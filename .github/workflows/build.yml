@@ -14,6 +14,8 @@
 name: Build mod
 
 on:
+  # Also by hand (Actions > Build mod > Run workflow, on `build`): a rebuild with no new commit.
+  workflow_dispatch:
   push:
     branches: [build]
     paths:
