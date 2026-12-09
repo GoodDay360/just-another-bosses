@@ -1,10 +1,9 @@
 # Just Another Bosses
 
 Beneath the world lies the **Rift**, where the dead are meant to rest. The **Ender Dragon** holds
-it shut, and so the dead never stay dead. In the cracks of its seal, the **Corrupted** grew:
-bosses you thought you knew, swollen with stolen souls. Bring them down, take back their power,
-and only then can the Dragon bleed. Slay it, and the Rift is free. The dead can finally rest, and
-the cycle of life and death begins again.
+it shut, and as long as the Dragon lives, the dead never stay dead. In the cracks of its seal,
+the **Corrupted** grew: bosses you thought you knew, swollen with stolen souls. Bring them down,
+take back their power, and only then can the Dragon bleed.
 
 *The full story is in [LORE.md](LORE.md).*
 
@@ -18,6 +17,9 @@ the cycle of life and death begins again.
   Built from soul sand and skulls, it is made of the dead, and it hungers for more.
 - [ ] **The Elder Guardian**, *Tyrant of the Deep*.
 - [ ] **The Warden**, *What the Silence Hid*.
+
+*More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on
+their way.*
 
 The final fight:
 
