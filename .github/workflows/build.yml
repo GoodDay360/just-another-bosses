@@ -1,7 +1,7 @@
 # Builds the mod's .hmod package and uploads it to a draft GitHub release.
 #
 # Runs on pushes to the `build` branch that change mod/build inputs: unit tests, `cargo horizon-mod
-# check`, `cargo horizon-mod build --wasm`, `cargo horizon-mod check <file>` on the built file (as the
+# build --wasm`, `cargo horizon-mod check`, `cargo horizon-mod check <file>` on the built file (as the
 # registry's bot does), then the package uploaded to the draft release `v<version>` (`version` in
 # horizon-mod.toml), with its SHA-256 for the registry entry. Documentation-only pushes are skipped.
 # Each push replaces the draft's files and moves it to the new commit. Publish the draft by hand
@@ -120,9 +120,6 @@ jobs:
       - name: Unit tests
         run: cargo test --lib
 
-      - name: Check the package
-        run: cargo horizon-mod check
-
       - name: Build the package
         id: package
         run: |
@@ -136,6 +133,10 @@ jobs:
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
           echo "### Built \`$name\`" >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-256: \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the package
+        # After the build: mod.wasm isn't committed (the build writes it, and the [wasm] table).
+        run: cargo horizon-mod check
 
       - name: Check the built file
         # The same check the registry's `stage` bot runs on a submitted file. Run outside the
