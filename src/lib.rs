@@ -1,0 +1,387 @@
+//! Just Another Bosses: overhauls vanilla bosses and mini-bosses with new attacks.
+//!
+//! Server-side only. Every effect is made of vanilla parts (particles, sounds, explosions,
+//! effects, display entities), so a vanilla client sees it with nothing installed.
+//!
+//! This file only wires hooks: entities that `bosses::create` knows are tracked as they join
+//! and leave a level, and their boss logic runs once per server tick. The mod does not use
+//! `entity_tick_*`, which would call into the WASM module for every ticking mob, every tick.
+//!
+//! Clean-up, so a fight never leaves anything behind (see "Clean-up" in `CLAUDE.md`):
+//! - a boss leaving its level cleans up after itself (`Boss::clean_up`);
+//! - the server stopping (closing a world, quitting) cleans up every boss and removes every
+//!   helper entity, before the world's last save (`server_stopping`);
+//! - the mod's custom boss bars (saved with the world) go with their boss, and any left over
+//!   are swept when the server starts and stops (`common::phases::sweep_bars`);
+//! - a helper saved anyway (its chunk unloaded mid-attack, a crash or quit after an autosave)
+//!   is swept from the world when the server starts, every few seconds after (its chunk may
+//!   load late) and when it stops (`common::fx::sweep`). Displays never reach
+//!   `entity_join_level`; other helper kinds are also refused there.
+//!
+//! - `bosses`: the registry, and one folder per overhauled entity
+//! - `common`: the `Boss`/`Attack` traits and shared effect helpers
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use mod_api::{
+    self, AttackEntityEvent, Config, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent,
+    ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, Flow,
+    Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
+    LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent, LivingHealEvent,
+    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, PlayerLoggedInEvent,
+    RegisterConfigsEvent, Registrar, RegistrationContext, ServerHost, ServerStoppingEvent,
+    ServerTickEvent, ServerTickPhase,
+};
+
+use common::boss::{Boss, Ctx};
+
+mod bosses;
+mod common;
+
+pub const MOD_ID: &str = "just_another_bosses";
+
+/// Ticks between sweeps of leftover helpers (`common::fx::sweep`).
+const SWEEP_EVERY: i32 = 100;
+
+/// Tag put on every helper entity the mod summons (display-entity meteors and the like), so a
+/// leftover one saved mid-attack is removed when it's loaded again (`common::fx::sweep`).
+pub const FX_TAG: &str = "just_another_bosses.fx";
+
+/// A tracked boss: dimension and entity id.
+type BossKey = (String, u32);
+
+/// The tracked bosses.
+///
+/// Never hold the lock across a call into the game: a call can fire another of this mod's hooks
+/// at once (summoning an entity fires `entity_join_level` inside it), and a WASM mutex taken
+/// twice panics, which stops the mod. So the tick takes the bosses out, ticks them unlocked, and
+/// puts them back with whatever joined or left meanwhile.
+#[derive(Default)]
+struct Tracker {
+    bosses: HashMap<BossKey, Box<dyn Boss>>,
+    /// Set while the tick has the bosses out.
+    ticking: bool,
+    /// Bosses that left while the tick had them out.
+    left: Vec<BossKey>,
+    /// Ticks to the next sweep of leftover helpers (`common::fx::sweep`); 0 on the first tick,
+    /// which also sweeps leftover boss bars.
+    sweep_in: i32,
+    /// The first tick since the server started is done.
+    started: bool,
+}
+
+#[derive(Default)]
+struct Mod {
+    tracker: Mutex<Tracker>,
+}
+
+impl Mod {
+    fn tracker(&self) -> std::sync::MutexGuard<'_, Tracker> {
+        self.tracker
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+}
+
+#[mod_api::horizon_mod]
+impl Hooks for Mod {
+    fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
+        common::fx::register(r);
+    }
+
+    fn register_configs(&self, _host: HostSide, event: &mut RegisterConfigsEvent<'_>) {
+        for (name, text) in bosses::configs() {
+            let file = common::config::file_of(name);
+            event
+                .configs
+                .push(Config::new(MOD_ID, ConfigKind::Server, &text).file(&file));
+        }
+    }
+
+    fn config_loading(&self, _host: HostSide, event: &mut ConfigLoadingEvent<'_>) {
+        load_config(event.config);
+    }
+
+    fn config_reloading(&self, _host: HostSide, event: &mut ConfigReloadingEvent<'_>) {
+        load_config(event.config);
+    }
+
+    fn config_unloading(&self, _host: &mut dyn ServerHost, event: &mut ConfigUnloadingEvent<'_>) {
+        if event.config.mod_id == MOD_ID
+            && let Some(name) = common::config::name_of(&event.config.file)
+        {
+            common::config::unload(name);
+        }
+    }
+
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        if let Some(boss) = bosses::create(event.kind, event.entity) {
+            let key = (event.dimension.to_owned(), event.entity);
+            self.tracker().bosses.insert(key, boss);
+        } else if event.loaded_from_disk
+            && event.kind.ends_with("_display")
+            && common::fx::is_fx(host, event.entity)
+        {
+            // A helper saved mid-attack: no attack drives it any more.
+            return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+
+    fn entity_leave_level(&self, host: &mut dyn ServerHost, event: &mut EntityLeaveLevelEvent<'_>) {
+        let key = (event.dimension.to_owned(), event.entity);
+        let removed = {
+            let mut tracker = self.tracker();
+            let removed = tracker.bosses.remove(&key);
+            if removed.is_none() && tracker.ticking {
+                tracker.left.push(key);
+            }
+            removed
+        };
+        if let Some(mut boss) = removed {
+            boss.clean_up(host);
+        }
+    }
+
+    /// The server is loading its data: add the mod's advancement tab.
+    fn data_pack_files(&self, _host: &mut dyn ServerHost, event: &mut DataPackFilesEvent<'_>) {
+        event
+            .files
+            .extend(common::advancements::files(bosses::ADVANCEMENTS));
+    }
+
+    /// Before the world's last save: end every fight, so nothing the mod summoned or changed is
+    /// saved with the world.
+    fn server_stopping(&self, host: &mut dyn ServerHost, _event: &mut ServerStoppingEvent) {
+        // Phases still in their silence rise now, so they're saved and the fight goes on.
+        common::phases::flush_pending(host);
+        let bosses = {
+            let mut tracker = self.tracker();
+            tracker.left.clear();
+            tracker.sweep_in = 0;
+            tracker.started = false;
+            std::mem::take(&mut tracker.bosses)
+        };
+        for (_, mut boss) in bosses {
+            boss.clean_up(host);
+        }
+        common::fx::discard_all(host);
+        // Anything of ours left in the loaded world, tracked or not, before the last save.
+        common::fx::sweep(host);
+        common::phases::sweep_bars(host);
+    }
+
+    /// A boss with a next phase dies for real, and that phase comes after a silence
+    /// (`common::phases`).
+    fn living_death(&self, _host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        common::phases::on_death(event.entity, event.source.damage_type);
+        Flow::Continue
+    }
+
+    /// A phase that isn't the last drops nothing (the fight isn't won), nor do the mobs a boss
+    /// summons.
+    fn living_drops(&self, _host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
+        if common::phases::no_loot(event.entity) || common::fx::is_helper(event.entity) {
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+
+    fn living_experience_drop(
+        &self,
+        _host: &mut dyn ServerHost,
+        event: &mut LivingExperienceDropEvent<'_>,
+    ) -> Flow {
+        if common::phases::no_loot(event.entity) || common::fx::is_helper(event.entity) {
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+
+    /// A hit on a scaled boss, past its armor: divided by the boss's health scale.
+    /// A boss that can't be hurt right now (shielded, rising) refuses the hit outright: no
+    /// damage, no flinch, no knockback.
+    fn living_incoming_damage(
+        &self,
+        _level: &mut dyn LevelRandomHost,
+        event: &mut LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        if common::gate::refuses(event.kind, event.source.damage_type, event.source.causing) {
+            return Flow::Cancel;
+        }
+        match u32::try_from(event.entity) {
+            Ok(id) if common::health::shrugs_off(id, event.source.damage_type) => Flow::Cancel,
+            _ => Flow::Continue,
+        }
+    }
+
+    /// Nor is it pushed by anything else (explosions, other mobs) meanwhile.
+    fn living_knockback(
+        &self,
+        _level: &mut dyn LevelRandomHost,
+        event: &mut LivingKnockbackEvent<'_>,
+    ) -> Flow {
+        match u32::try_from(event.entity) {
+            Ok(id) if common::health::shrugs_off(id, event.source.damage_type) => Flow::Cancel,
+            _ => Flow::Continue,
+        }
+    }
+
+    fn living_damage_pre(
+        &self,
+        _level: &mut dyn LevelRandomHost,
+        event: &mut LivingDamagePreEvent<'_>,
+    ) {
+        let Ok(id) = u32::try_from(event.entity) else {
+            return;
+        };
+        let damage = event.container.new_damage();
+        if let Some(scaled) = common::health::scaled_damage(id, event.source.damage_type, damage) {
+            event.container.set_new_damage(scaled);
+        }
+    }
+
+    /// A boss hurt something: its soul drain plays from the boss's tick (`common::souls`).
+    fn living_damage_post(
+        &self,
+        _level: &mut dyn LevelRandomHost,
+        event: &mut LivingDamagePostEvent<'_>,
+    ) {
+        let (Ok(boss), Ok(victim)) = (
+            u32::try_from(event.source.causing),
+            u32::try_from(event.entity),
+        ) else {
+            return;
+        };
+        if event.container.health_damage() > 0.0 && common::health::is_boss(boss) {
+            common::souls::on_hit(boss, victim);
+        }
+    }
+
+    /// Someone joined: who may hurt the Ender Dragon may have changed (`common::gate`).
+    fn player_logged_in(&self, _host: &mut dyn ServerHost, _event: &mut PlayerLoggedInEvent<'_>) {
+        common::gate::request();
+    }
+
+    /// A player strikes something: a puzzle's target takes the blow (`common::strikes`).
+    fn attack_entity(&self, _host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        match u32::try_from(event.entity) {
+            Ok(id) if common::strikes::on_attack(id) => Flow::Cancel,
+            _ => Flow::Continue,
+        }
+    }
+
+    /// A boss is healing: shown by its soul drain.
+    fn living_heal(&self, _context: &dyn LoopContext, event: &mut LivingHealEvent) -> Flow {
+        if common::health::is_boss(event.entity) {
+            common::souls::on_heal(event.entity, event.amount);
+        }
+        Flow::Continue
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
+        let ServerTickPhase::ServerTickEnd {
+            world_running: true,
+        } = event.phase
+        else {
+            return;
+        };
+        let (mut bosses, first, sweep) = {
+            let mut tracker = self.tracker();
+            if tracker.ticking {
+                return;
+            }
+            tracker.ticking = true;
+            let first = !std::mem::replace(&mut tracker.started, true);
+            tracker.sweep_in -= 1;
+            let sweep = tracker.sweep_in <= 0;
+            if sweep {
+                tracker.sweep_in = SWEEP_EVERY;
+            }
+            (std::mem::take(&mut tracker.bosses), first, sweep)
+        };
+        if first {
+            // Bars a crash left in the world; live bosses make theirs again this tick.
+            common::phases::sweep_bars(host);
+        }
+        if first {
+            common::fx::sweep(host);
+        } else if sweep {
+            // Helpers a crash, a quit or an unloaded chunk saved, as their chunks load near a
+            // player.
+            common::fx::sweep_near_players(host);
+        }
+        // The Ender Dragon's seal: who may hurt it (`common::gate`).
+        let keys: Vec<&str> = bosses::ADVANCEMENTS.iter().map(|b| b.key).collect();
+        common::gate::tick(host, &keys);
+        // Phases rising after their silence; they join the tracker on their summon.
+        common::phases::tick_pending(host);
+
+        bosses.retain(|(dimension, id), boss| {
+            let found = host
+                .entity(*id)
+                .and_then(|entity| Some((entity, host.living(entity)?, host.level(dimension)?)));
+            let Some((entity, living, level)) = found else {
+                boss.clean_up(host);
+                return false;
+            };
+            let mut cx = Ctx {
+                host: &mut *host,
+                dimension,
+                level,
+                entity,
+                living,
+            };
+            boss.tick(&mut cx);
+            true
+        });
+
+        let mut gone = Vec::new();
+        {
+            let mut tracker = self.tracker();
+            tracker.ticking = false;
+            for key in std::mem::take(&mut tracker.left) {
+                gone.extend(bosses.remove(&key));
+            }
+            // Bosses that joined during the tick are in `tracker.bosses` already.
+            let joined = std::mem::take(&mut tracker.bosses);
+            bosses.extend(joined);
+            tracker.bosses = bosses;
+        }
+        for mut boss in gone {
+            boss.clean_up(host);
+        }
+    }
+}
+
+/// Every mod hears every config: take ours only.
+fn load_config(file: &mod_api::ConfigFile) {
+    if file.mod_id != MOD_ID {
+        return;
+    }
+    let Some(name) = common::config::name_of(&file.file) else {
+        return;
+    };
+    for warning in common::config::load(name, &file.text) {
+        eprintln!("{MOD_ID}: {}: {warning}", file.file);
+    }
+    let defaults = bosses::configs()
+        .into_iter()
+        .find(|(boss, _)| *boss == name);
+    if let Some((_, defaults)) = defaults {
+        let missing = common::config::missing(&file.text, &defaults);
+        if !missing.is_empty() {
+            eprintln!(
+                "{MOD_ID}: {}: saved by an older version, using defaults for {}. Delete the file to get them written in.",
+                file.file,
+                missing.join(", ")
+            );
+        }
+    }
+}

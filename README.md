@@ -1,0 +1,60 @@
+# Just Another Bosses
+
+Beneath the world lies the **Rift**, where the dead are meant to rest. The **Ender Dragon** holds
+it shut, and so the dead never stay dead. In the cracks of its seal, the **Corrupted** grew:
+bosses you thought you knew, swollen with stolen souls. Bring them down, take back their power,
+and only then can the Dragon bleed. Slay it, and the Rift is free. The dead can finally rest, and
+the cycle of life and death begins again.
+
+*The full story is in [LORE.md](LORE.md).*
+
+---
+
+## The Corrupted
+
+*Each one has fed on the Rift. Each one fights like it.*
+
+- [x] **The Wither**, *Devourer of Souls*.
+  Built from soul sand and skulls, it is made of the dead, and it hungers for more.
+- [ ] **The Elder Guardian**, *Tyrant of the Deep*.
+- [ ] **The Warden**, *What the Silence Hid*.
+
+The final fight:
+
+- [ ] **The Ender Dragon**, *The Last Flight*.
+  Keeper of the Rift. The reason death is gone.
+
+Every boss you defeat is recorded in the **Just Another Bosses** advancement tab. Defeat them
+all, and the Dragon can finally bleed.
+
+---
+
+## Server-side only
+
+Install it on the server, or in single player, and anyone can join with a **plain vanilla
+client**: nothing to download. Every effect is built from vanilla particles, sounds, explosions,
+effects and display entities.
+
+A [Horizon](https://gitlab.com/horizon-rust/horizon) mod, built for WebAssembly: it runs
+sandboxed and needs no `--trust-native-code`.
+
+## Configuration
+
+Server owners can tune each boss on its own, in `config/just_another_bosses/<boss>.toml`
+(`wither.toml`, ...): its health, how much tougher it gets for each extra player, and its
+attacks. The files are created on first run, and a world's own `serverconfig/` copy takes
+priority. Saved changes apply without a restart.
+
+## Building
+
+Requires `cargo-horizon-mod` built from the pinned Horizon commit (`Cargo.toml`,
+`[package.metadata.horizon] sdk`) and Rust 1.99.1 with the `wasm32-unknown-unknown` target.
+
+```sh
+./build.sh   # build mod.wasm, pack the .hmod, install it into the "Just Another Bosses Dev" instance
+./play.sh    # start that instance (extra arguments go to `easy-horizon play`)
+```
+
+---
+
+> *Defeat the Corrupted. Break the Dragon. Let death return.*

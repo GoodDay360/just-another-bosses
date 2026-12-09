@@ -1,0 +1,17 @@
+//! Building blocks shared by every boss: the [`boss::Boss`] and [`boss::Attack`] traits,
+//! vanilla visual and sound helpers, and a random source.
+pub mod advancements;
+pub mod armor;
+pub mod boss;
+pub mod cadence;
+pub mod config;
+pub mod cue;
+pub mod damage;
+pub mod fx;
+pub mod gate;
+pub mod health;
+pub mod phases;
+pub mod rng;
+pub mod souls;
+pub mod speech;
+pub mod strikes;

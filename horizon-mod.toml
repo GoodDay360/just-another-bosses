@@ -1,0 +1,18 @@
+id = "just_another_bosses"
+name = "Just Another Bosses"
+version = "0.1.0"
+description = "Overhauls Minecraft's bosses and mini-bosses with new attacks, and gives hostile mobs boss variants. Server-side only: vanilla clients can join without the mod."
+authors = ["GoodDay360"]
+license = "MIT"
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK
+# build Cargo.toml pins. Server-side only: every attack is built from vanilla particles, sounds,
+# explosions and effects, so clients need nothing. Never add registries (items, blocks, entity
+# types, custom assets): that would force players to install the mod.
+api = "0.2"
+side = "server"
+# Required as-is in every Horizon manifest; it does not mean the mod adds registry content.
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "ee4f2c8c9f8e09dfd8086a207725e1b38efbdaffb360fa93d176d41ac67c14ea5760782045f0ee1be840bace42fdc51fb1d9f044d369de5f1b105a7957b4a1d2"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
