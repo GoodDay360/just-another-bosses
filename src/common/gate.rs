@@ -1,13 +1,16 @@
-//! The Ender Dragon's seal: it can't be hurt until the bosses are beaten. A player who holds
-//! every boss advancement of the mod's tab (`bosses::ADVANCEMENTS`, the dragon's own left out)
-//! can hurt it; anyone else's blows do nothing. Damage no player causes (a bed's blast) counts
-//! when a worthy player is online. `/kill` and the void always work.
+//! The Ender Dragon's seal: the End is closed until the bosses are beaten. A player who does not
+//! hold every boss advancement of the mod's tab (`bosses::ADVANCEMENTS`, the dragon's own left
+//! out) is turned back from `minecraft:the_end` by `entity_travel_to_dimension` in `src/lib.rs`,
+//! with a line in chat. Their blows are refused too, as a backstop. Because they cannot get
+//! there, a blow no player causes (a bed's blast, TNT, an End Crystal, a mob) is not checked:
+//! only a known unworthy player's own blow is. Arrows and throwables carry their thrower as the
+//! cause, so they are judged by that player. `/kill` and the void always work.
 //!
 //! Cheap, even under spam: the hook looks the attacker up in a list. The whole list is read
 //! from the players' advancements only when [`request`]ed (a player joins, the mod grants a
 //! boss), at most once a second. A refused player is looked at again alone, at most every
-//! `RECHECK` (an advancement granted by command counts then); an attacker who turns out not to
-//! be a player is remembered and never looked at again. All from the server tick; no polling.
+//! `RECHECK` (an advancement granted by command counts then). All from the server tick; no
+//! polling.
 use std::sync::Mutex;
 
 use mod_api::{PermissionLevel, ServerHost};
@@ -26,12 +29,12 @@ const ALWAYS: &[&str] = &["minecraft:generic_kill", "minecraft:out_of_world"];
 /// notices to one player.
 const READ_EVERY: i32 = 20;
 const RECHECK: i32 = 600;
-/// Attackers remembered as not players.
-const MAX_STRANGERS: usize = 64;
 const NOTICE_EVERY: i32 = 200;
 /// What a blocked player is told in chat (flavour only).
 const NOTICE: &str =
     "You are not strong enough to wound this beast. Harvest the power of its kin first.";
+/// What a player turned back from the End is told (flavour only).
+const ENTRY_NOTICE: &str = "The End will not open for you. Harvest the power of its kin first.";
 const VANILLA_LEVELS: [&str; 3] = [
     "minecraft:overworld",
     "minecraft:the_nether",
@@ -44,11 +47,12 @@ struct State {
     players: Vec<(u32, bool)>,
     /// The list should be read again.
     stale: bool,
-    /// Attackers to look at alone, and those that aren't players.
+    /// Attackers to look at alone.
     check: Vec<u32>,
-    strangers: Vec<u32>,
     /// Players whose blow was refused since the last tick.
     refused: Vec<u32>,
+    /// Unworthy players turned back from the End since the last tick.
+    entry: Vec<u32>,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
@@ -74,7 +78,6 @@ pub fn refuses(kind: &str, damage_type: &str, causing: i32) -> bool {
         return false;
     }
     with(|state| {
-        let any = state.players.iter().any(|(_, worthy)| *worthy);
         match u32::try_from(causing)
             .ok()
             .and_then(|id| state.players.iter().find(|(p, _)| *p == id))
@@ -91,23 +94,40 @@ pub fn refuses(kind: &str, damage_type: &str, causing: i32) -> bool {
                 true
             }
             None => {
-                // Not a player we know: a mob, nobody, or a player who just respawned.
-                if let Ok(id) = u32::try_from(causing)
-                    && id > 0
-                    && !state.strangers.contains(&id)
-                    && !state.check.contains(&id)
-                {
-                    state.check.push(id);
-                }
-                !any
+                // No known player caused it: a bed's blast, TNT, an End Crystal, a mob, or a
+                // player who just respawned. Not checked: the End entry gate keeps unworthy
+                // players out, so looking up every attacker would only cost time.
+                false
             }
         }
     })
 }
 
+/// Whether player entity `id` holds every boss advancement in `keys` (the dragon's own left
+/// out): a direct read, for the End entry gate before the cached list has them. Hook-safe.
+pub fn player_worthy(host: &mut dyn ServerHost, id: u32, keys: &[&str]) -> bool {
+    let player = host
+        .entity(id)
+        .and_then(|entity| entity.uuid(host))
+        .and_then(|uuid| host.player(uuid));
+    player.is_some_and(|player| {
+        let json = player.advancements(&*host).unwrap_or_default();
+        worthy(&json, keys)
+    })
+}
+
+/// Unworthy player `id` just tried to enter the End: the tick tells them. Hook-safe.
+pub fn refuse_entry(id: u32) {
+    with(|state| {
+        if !state.entry.contains(&id) {
+            state.entry.push(id);
+        }
+    });
+}
+
 /// From the server tick: reads the list when asked (at most every `READ_EVERY`), looks at
-/// attackers it doesn't know, and tells the refused why, now and then. Its state is taken out
-/// of its lock for the tick (no lock held across a host call).
+/// refused attackers again, and tells them why, now and then. Its state is taken out of its
+/// lock for the tick (no lock held across a host call).
 pub fn tick(host: &mut dyn ServerHost, keys: &[&str]) {
     let taken = GATE
         .lock()
@@ -140,10 +160,11 @@ impl Gate {
             *left -= 1;
         }
         self.rechecked.retain(|(_, left)| *left > 0);
-        let (stale, refused, check) = with(|state| {
+        let (stale, refused, entry, check) = with(|state| {
             (
                 state.stale,
                 std::mem::take(&mut state.refused),
+                std::mem::take(&mut state.entry),
                 std::mem::take(&mut state.check),
             )
         });
@@ -152,7 +173,14 @@ impl Gate {
                 continue;
             }
             self.noticed.push((id, NOTICE_EVERY));
-            notice(host, id);
+            notice(host, id, NOTICE);
+        }
+        for id in entry {
+            if self.noticed.iter().any(|(p, _)| *p == id) {
+                continue;
+            }
+            self.noticed.push((id, NOTICE_EVERY));
+            notice(host, id, ENTRY_NOTICE);
         }
         for id in check {
             if self.rechecked.iter().any(|(p, _)| *p == id) {
@@ -167,18 +195,12 @@ impl Gate {
                 let json = player.advancements(&*host).unwrap_or_default();
                 worthy(&json, keys)
             });
-            with(|state| match worthy {
-                Some(worthy) => {
+            if let Some(worthy) = worthy {
+                with(|state| {
                     state.players.retain(|(p, _)| *p != id);
                     state.players.push((id, worthy));
-                }
-                None => {
-                    if state.strangers.len() >= MAX_STRANGERS {
-                        state.strangers.remove(0);
-                    }
-                    state.strangers.push(id);
-                }
-            });
+                });
+            }
         }
         if stale && self.read_in <= 0 {
             self.read_in = READ_EVERY;
@@ -213,13 +235,13 @@ fn worthy(json: &str, keys: &[&str]) -> bool {
         .all(|key| done(json, key))
 }
 
-/// The refused player is told, in chat, with a dull toll.
-fn notice(host: &mut dyn ServerHost, id: u32) {
+/// The refused player is told `text`, in chat, with a dull toll.
+fn notice(host: &mut dyn ServerHost, id: u32, text: &str) {
     let Some(player) = host.entity(id) else {
         return;
     };
     let line =
-        format!("tellraw @s {{\"text\":\"{NOTICE}\",\"color\":\"dark_purple\",\"italic\":true}}");
+        format!("tellraw @s {{\"text\":\"{text}\",\"color\":\"dark_purple\",\"italic\":true}}");
     let _ = player.run_command(host, &line, PermissionLevel::Gamemasters);
     if let (Some(at), Some(level)) = (player.position(&*host), player.level(&*host)) {
         fx::sound(
@@ -292,5 +314,25 @@ mod tests {
     fn only_the_dragon_is_sealed_and_kill_always_works() {
         assert!(!refuses("minecraft:zombie", "minecraft:player_attack", 5));
         assert!(!refuses(DRAGON, "minecraft:generic_kill", 5));
+    }
+
+    #[test]
+    fn only_a_worthy_players_own_blow_gets_through() {
+        with(|state| state.players = vec![(7, true), (8, false)]);
+        // A worthy player's blow, arrow or throwable lands.
+        assert!(!refuses(DRAGON, "minecraft:player_attack", 7));
+        assert!(!refuses(DRAGON, "minecraft:arrow", 7));
+        assert!(!refuses(DRAGON, "minecraft:thrown", 7));
+        // An unworthy player's does not, whatever it is.
+        assert!(refuses(DRAGON, "minecraft:player_attack", 8));
+        assert!(refuses(DRAGON, "minecraft:arrow", 8));
+        assert!(refuses(DRAGON, "minecraft:thrown", 8));
+        // A blow no known player caused is not checked: the End entry gate keeps the unworthy
+        // out, so beds, TNT, crystals and mobs cost no per-attacker lookup.
+        assert!(!refuses(DRAGON, "minecraft:bad_respawn_point", 0));
+        assert!(!refuses(DRAGON, "minecraft:explosion", 9001));
+        assert!(!refuses(DRAGON, "minecraft:mob_attack", 9002));
+        // The void still works.
+        assert!(!refuses(DRAGON, "minecraft:out_of_world", 0));
     }
 }

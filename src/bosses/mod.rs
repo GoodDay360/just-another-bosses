@@ -51,7 +51,7 @@ const WARDEN: BossAdvancement = BossAdvancement {
 const ENDER_DRAGON: BossAdvancement = BossAdvancement {
     key: "ender_dragon",
     title: "The Last Flight",
-    description: "Bring the last tyrant of the sky to the ground",
+    description: "Grant the last guardian its rest",
     icon: "minecraft:dragon_head",
 };
 

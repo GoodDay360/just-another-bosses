@@ -130,12 +130,12 @@ does (skull volleys, its armored half).
   - Ender Dragon: **The Last Flight** (coming later).
 
 ## The Ender Dragon's seal
-- Until you hold every boss advancement in the tab (the dragon's own aside), nothing you do
-  can hurt the Ender Dragon: blades, arrows, tridents, explosions, crystals.
-  - The bosses still to come already count, so for now the dragon can't be hurt at all.
-  - Refused blows do nothing, and a line in chat tells you you're not worthy (at most
-    every 10 s).
-  - Damage no player causes (a bed's blast) counts if a player who holds them all is online.
+- Until you hold every boss advancement in the tab (the dragon's own aside), the End is closed
+  to you.
+  - A portal or a teleport to the End turns you back, with a line in chat (at most every 10 s).
+  - If you are somehow inside anyway, your blows do nothing (a backstop): blades, arrows,
+    tridents, your own explosions.
+  - The bosses still to come already count, so for now nobody can enter.
 - `/kill` and the void always work.
 
 ## Coming later

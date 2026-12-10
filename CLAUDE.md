@@ -158,7 +158,9 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
   `living_damage_post`/`living_heal` hooks; `souls::spend`: an ability's health cost), `fx.rs` (particles, sounds, display NBT), `rng.rs`,
   `config.rs`, `health.rs`, `phases.rs`, `speech.rs` (chat lines and mid-screen words), `strikes.rs` (puzzle targets players
   strike, via the `attack_entity` hook), `gate.rs` (the Ender Dragon's seal: only a player
-  holding every boss advancement can hurt it; add a boss's advancement and it joins the seal).
+  holding every boss advancement may enter the End — a portal or a teleport turns them back
+  with a line in chat — and their blows are the only ones it takes; add a boss's advancement
+  and it joins the seal).
 - `src/bosses/mod.rs`: **the registry**: entity kind → boss. One line per overhauled entity.
 - `src/bosses/<entity>/mod.rs`: that entity's brain (phases, cooldowns, attack choice).
 - `src/bosses/<entity>/<attack>.rs`: one attack, with its tuning constants at the top.
@@ -171,8 +173,8 @@ dies a fair death (`phases::take_fair`: not `/kill`, not the void).
 **Advancement text: short, serious, epic.** A title of two to four words, a name or a myth
 ("Devourer of Souls", "Tyrant of the Deep", "What the Silence Hid"); a description of one
 plain line, an imperative that tells the deed without explaining it ("Set its stolen souls
-free", "Slay what the Deep Dark kept buried", "Bring the last tyrant of the sky to the
-ground"). Tie it to the boss's lore when it can (the Wither's echoes its last words). Never
+free", "Slay what the Deep Dark kept buried", "Grant the last guardian its rest"). Tie it to
+the boss's lore when it can (the Wither's echoes its last words). Never
 jokes, slang, exclamation marks, "epic"/"legendary"-style boasts, or a hint of its moveset.
 
 **Working on one boss: don't read the other bosses' code** (it costs tokens and teaches nothing

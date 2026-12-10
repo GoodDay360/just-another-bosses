@@ -25,7 +25,8 @@ use std::sync::Mutex;
 
 use mod_api::{
     self, AttackEntityEvent, Config, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent,
-    ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, Flow,
+    ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent,
+    EntityTravelToDimensionEvent, Flow,
     Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
     LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent, LivingHealEvent,
     LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, PlayerLoggedInEvent,
@@ -128,6 +129,23 @@ impl Hooks for Mod {
         {
             // A helper saved mid-attack: no attack drives it any more.
             return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+
+    /// The End is sealed: a player without every boss advancement is turned back from it, with
+    /// a line in chat. Their blows would be refused anyway (`common::gate`), as a backstop.
+    fn entity_travel_to_dimension(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityTravelToDimensionEvent<'_>,
+    ) -> Flow {
+        if event.dimension == "minecraft:the_end" && is_player(host, event.entity.id()) {
+            let keys: Vec<&str> = bosses::ADVANCEMENTS.iter().map(|a| a.key).collect();
+            if !common::gate::player_worthy(host, event.entity.id(), &keys) {
+                common::gate::refuse_entry(event.entity.id());
+                return Flow::Cancel;
+            }
         }
         Flow::Continue
     }
