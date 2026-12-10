@@ -15,8 +15,9 @@ Elden Ring-punishing:
   know what's coming by ear. No two abilities share one; never note-block tunes.
 - **Every attack declares its damage kind** (`common::damage::Kind`): `Physical` (armor
   reduces it, a shield facing it blocks it) or `Soul` (ignores armor, Protection still helps,
-  unblockable: dodge it). Keep soul numbers lower than physical ones. New kinds go there (one
-  variant: its vanilla damage type and rules); only vanilla damage types.
+  unblockable: dodge it; the Warden's Resonant Wave is the exception — a raised shield blocks
+  it). Keep soul numbers lower than physical ones. New kinds go there (one variant: its vanilla
+  damage type and rules); only vanilla damage types.
 - **Punishing but fair.** Big hits hurt (armor and difficulty still apply), but each one can be
   dodged by moving or reading the tell. No unavoidable chip damage and no stacking effects.
 - **Targets.** An ability's damage falls on the players and the mob the boss is currently after

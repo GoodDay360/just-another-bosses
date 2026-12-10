@@ -1,11 +1,11 @@
 //! The Resonant Wave: a sonic pulse out from the Warden in every direction. The charge draws
 //! its reach on the ground (red for the last moment); then the edge bursts outward. The edge is
-//! the danger: jump over it or get outside. Soul damage, so it ignores armor but Protection
-//! helps. It pays for the wave with its own health (`common::souls::spend`), earned back by
-//! every player the edge hits.
+//! the danger: jump over it, get outside, or raise a shield toward the Warden. Soul damage, so
+//! it ignores armor but Protection helps; a raised shield still blocks the hit. It pays for
+//! the wave with its own health (`common::souls::spend`).
 use mod_api::ServerHost;
 
-use crate::common::boss::{Attack, Ctx, Progress, lift};
+use crate::common::boss::{Attack, Ctx, Progress, block, guarding_against, lift};
 use crate::common::config;
 use crate::common::damage::Kind;
 use crate::common::fx;
@@ -259,6 +259,12 @@ impl SonicWave {
                 continue;
             }
             // A player in the edge's band on the ground. Jumping clears the height.
+            // A shield raised toward the Warden holds: steel catches the wave.
+            if let Some(slot) = guarding_against(&*cx.host, entity, at, Kind::Physical) {
+                block(cx.host, cx.level, entity, slot, self.settings.damage);
+                self.hit.push(id);
+                continue;
+            }
             if Kind::Soul.hurt(cx.host, entity, self.settings.damage, None, Some(cx.entity)) {
                 self.hit.push(id);
                 fx::burst(cx.host, cx.level, particles.sonic_boom, pos, [0.4; 3], 0.05, 8);

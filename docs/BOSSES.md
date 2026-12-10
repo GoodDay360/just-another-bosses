@@ -131,8 +131,9 @@ does (skull volleys, its armored half).
   with its own blue bar.
 - **Resonant Wave (phase 2 only):** it charges for 1.5 s, drawing its reach (16 blocks) on the
   ground, red for the last moment; then a sonic ring bursts out from it. The edge is the danger:
-  **jump over it or get outside**. 8 soul damage; it spends **0.75% of its health** per wave
-  (a real cost, nothing heals it back); after it, it stands exposed for 2 s.
+  **jump over it, get outside, or raise a shield toward it**. 8 soul damage (a raised shield
+  blocks the hit); it spends **0.75% of its health** per wave (a real cost, nothing heals it
+  back); after it, it stands exposed for 2 s.
 - **The false end:** when it falls it dies for real (no loot) and goes silent for about 6 s.
 - **Phase 2:** it rises **bigger (1.5×)**, with its own purple bar, at **1 health**, and roars.
   The sculk answers: **3 mini Wardens** tear out of the ground around it — each has 15% of the
