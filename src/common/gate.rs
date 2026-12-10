@@ -20,7 +20,7 @@ const DRAGON_KEY: &str = "ender_dragon";
 /// Ticks between notices to one player.
 const NOTICE_EVERY: i32 = 200;
 /// What a player turned back from the End is told (flavour only).
-const ENTRY_NOTICE: &str = "The End will not open for you. Harvest the power of its kin first.";
+const ENTRY_NOTICE: &str = "The End will not open for you. The Corrupted must fall first.";
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 

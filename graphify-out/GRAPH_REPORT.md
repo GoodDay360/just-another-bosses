@@ -1,17 +1,17 @@
 # Graph Report - just-another-bosses  (2026-12-10)
 
 ## Corpus Check
-- 37 files · ~43,809 words
+- 37 files · ~43,807 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .toml 1)
 
 ## Summary
-- 900 nodes · 1943 edges · 37 communities (30 shown, 7 thin omitted)
+- 900 nodes · 1942 edges · 37 communities (30 shown, 7 thin omitted)
 - Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 99 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e5196fe4`
+- Built from commit: `45624a7e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -57,7 +57,7 @@
 1. `Ctx` - 95 edges
 2. `lift()` - 42 edges
 3. `Rng` - 34 edges
-4. `sound()` - 32 edges
+4. `sound()` - 31 edges
 5. `particles()` - 28 edges
 6. `Wither` - 27 edges
 7. `burst()` - 26 edges
@@ -211,7 +211,7 @@ Nodes (3): Step, Lunge, WindUp
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Ctx` connect `fx.rs` to `advancements.rs`, `soul_meteor_barrage.rs`, `soul_rift.rs`, `soul_tether.rs`, `wither/mod.rs`, `phases.rs`, `soul_whirl.rs`, `soul_blade.rs`, `soul_rend.rs`, `health.rs`, `souls.rs`, `lib.rs`, `boss.rs`?**
-  _High betweenness centrality (0.198) - this node is a cross-community bridge._
+  _High betweenness centrality (0.197) - this node is a cross-community bridge._
 - **Are the 31 inferred relationships involving `lift()` (e.g. with `exhausted()` and `rise()`) actually correct?**
   _`lift()` has 31 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `mod-just-another-bosses`, `Barrage`, `Blade` to the rest of the system?**
