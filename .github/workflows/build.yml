@@ -164,8 +164,6 @@ jobs:
           name="$id-${{ steps.mod.outputs.version }}.hmod"
           mkdir -p "$GITHUB_WORKSPACE/dist"
           cp "target/horizon-mod/$id.hmod" "$GITHUB_WORKSPACE/dist/$name"
-          # The tool wrote the package's [wasm] table into the copy: bring it back for the checks.
-          unzip -p "target/horizon-mod/$id.hmod" horizon-mod.toml > "$GITHUB_WORKSPACE/horizon-mod.toml"
           sha=$(sha256sum "$GITHUB_WORKSPACE/dist/$name" | cut -d' ' -f1)
           echo "$sha  $name" > "$GITHUB_WORKSPACE/dist/$name.sha256"
           echo "name=$name" >> "$GITHUB_OUTPUT"
@@ -179,8 +177,13 @@ jobs:
             -C graphify-out graph.html graph.json GRAPH_REPORT.md
 
       - name: Check the package
-        # After the build: mod.wasm isn't committed (the build writes it, and the [wasm] table).
-        run: cargo horizon-mod check
+        # In the game tree the check reads the built mod.wasm and skips the SDK's uses table:
+        # the game source is the API.
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.rust }}
+        run: |
+          cd "$RUNNER_TEMP/horizon/mods/just-another-bosses"
+          cargo horizon-mod check
 
       - name: Check the built file
         # The same check the registry's `stage` bot runs on a submitted file. Run outside the
