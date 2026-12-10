@@ -16,7 +16,7 @@ take back their power, and only then can the Dragon bleed.
 - [x] **The Wither**, *Devourer of Souls*.
   Built from soul sand and skulls, it is made of the dead, and it hungers for more.
 - [ ] **The Elder Guardian**, *Tyrant of the Deep*.
-- [ ] **The Warden**, *What the Silence Hid*.
+- [x] **The Warden**, *What the Silence Hid*.
 
 *More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on
 their way.*
@@ -28,6 +28,26 @@ The final fight:
 
 Every boss you defeat is recorded in the **Just Another Bosses** advancement tab. Defeat them
 all, and the Dragon can finally bleed.
+
+## Souls Power
+
+Every Corrupted you defeat for the first time leaves part of its strength in you: a permanent
+**Souls Power** bonus. Each unique boss counts once; killing it again adds nothing.
+
+| Boss tier | Souls Power | Armor toughness |
+|---|---|---|
+| A mob's boss version | +1.5% | +1 |
+| A mini-boss | +3% | +2 |
+| A major boss | +5% | +3 |
+| The final boss | +5% | +3 |
+
+- **Souls Power** raises every blow you cause — melee, arrows, thrown weapons, potions — by its
+  share.
+- **Armor toughness** comes with it, up to **+15** in total. It only matters while you wear
+  armor, where it keeps the armor holding against big hits.
+- The bonuses live in your advancements, so a reload keeps them; a repeat kill adds nothing.
+- Each boss's advancement shows its own share under its description; the **Souls Power** entry
+  in the tab explains the system.
 
 ---
 
