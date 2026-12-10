@@ -166,7 +166,7 @@ does (skull volleys, its armored half).
   - mob bosses **+1.5%**, mini bosses **+3%**, major bosses **+5%**, the final boss **+5%**.
   - Each counts once; killing the same boss again adds nothing.
 - Each boss also adds **armor toughness** (only matters while wearing armor):
-  - mob +1, mini +2, major +3, final +5; the total is capped at **+15**.
+  - mob +1, mini +2, major and final +3; the total is capped at **+15**.
 - Each boss's advancement shows its own share under its description (e.g. **“+5% Souls Power”**).
 - The **Souls Power** icon in the tab explains the system.
   - Vanilla advancement tooltips are shared by every player, so there is no personal total line.

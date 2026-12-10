@@ -180,7 +180,7 @@ call `souls_power::granted`; the total is recomputed from the player's advanceme
 kill adds nothing) and cached per player entity. Each boss's advancement description carries its
 own **`+X% Souls Power`** line under the lore (Souls Power covers both the damage and the
 toughness, so the toughness isn't listed); the tab has a **Souls Power** icon
-explaining the system. The toughness comes from the same tiers (mob 1, mini 2, major 3, final 5,
+explaining the system. The toughness comes from the same tiers (mob 1, mini 2, major and final 3,
 total capped at 15) as a transient `minecraft:armor_toughness` modifier, re-applied on
 login/level entry; it only matters while the player wears armor. Vanilla advancement tooltips
 are static and shared by every player, so there is no personal total display. A new boss's tier

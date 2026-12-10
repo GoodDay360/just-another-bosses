@@ -1,7 +1,7 @@
 # Graph Report - just-another-bosses  (2026-12-11)
 
 ## Corpus Check
-- 43 files · ~52,751 words
+- 43 files · ~52,766 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `65f3729d`
+- Built from commit: `098ae219`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -59,23 +59,23 @@
 7. `sound()` - 22 edges
 8. `Attack` - 21 edges
 9. `Progress` - 20 edges
-10. `distance()` - 20 edges
+10. `burst()` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Warden` --references--> `Scaling`  [INFERRED]
-  src/bosses/warden/mod.rs → src/common/health.rs
+- `SoulRend` --references--> `Refund`  [INFERRED]
+  src/bosses/wither/soul_rend.rs → src/common/souls.rs
 - `Wither` --references--> `SoulRift`  [INFERRED]
   src/bosses/wither/mod.rs → src/bosses/wither/soul_rift.rs
 - `Wither` --references--> `Scaling`  [INFERRED]
   src/bosses/wither/mod.rs → src/common/health.rs
-- `exhausted()` --calls--> `lift()`  [INFERRED]
-  src/bosses/wither/mod.rs → src/common/boss.rs
-- `rise()` --calls--> `lift()`  [INFERRED]
-  src/bosses/wither/mod.rs → src/common/boss.rs
+- `fly()` --references--> `Particles`  [INFERRED]
+  src/bosses/wither/soul_meteor_barrage.rs → src/common/fx.rs
+- `Warden` --references--> `Scaling`  [INFERRED]
+  src/bosses/warden/mod.rs → src/common/health.rs
 
 ## Import Cycles
-- 1-file cycle: `src/common/health.rs -> src/common/health.rs`
 - 1-file cycle: `src/common/boss.rs -> src/common/boss.rs`
+- 1-file cycle: `src/common/health.rs -> src/common/health.rs`
 
 ## Communities (33 total, 7 thin omitted)
 
@@ -184,7 +184,7 @@ Cohesion: 0.08
 Nodes (19): BEAT_FAST, BEAT_SLOW, CORE_AT, CORE_DEPTH, CORE_SCALE, GLIDE, GLOW, lerp() (+11 more)
 
 ## Knowledge Gaps
-- **36 isolated node(s):** `Idle`, `Recovering`, `Rising`, `Dead`, `Barrage` (+31 more)
+- **36 isolated node(s):** `MobBoss`, `MiniBoss`, `MajorBoss`, `FinalBoss`, `mod-just-another-bosses` (+31 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 419 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -192,15 +192,15 @@ Nodes (19): BEAT_FAST, BEAT_SLOW, CORE_AT, CORE_DEPTH, CORE_SCALE, GLIDE, GLOW, 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Ctx` connect `Ctx` to `soul_meteor_barrage.rs`, `soul_rift.rs`, `soul_tether.rs`, `wither/mod.rs`, `phases.rs`, `soul_whirl.rs`, `fx.rs`, `soul_blade.rs`, `warden/mod.rs`, `armor.rs`, `health.rs`, `soul_rend.rs`, `lib.rs`, `souls.rs`?**
-  _High betweenness centrality (0.239) - this node is a cross-community bridge._
+  _High betweenness centrality (0.246) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `lift()` (e.g. with `.tick()` and `.charge()`) actually correct?**
   _`lift()` has 34 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Idle`, `Recovering`, `Rising` to the rest of the system?**
+- **What connects `MobBoss`, `MiniBoss`, `MajorBoss` to the rest of the system?**
   _36 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `speech.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.08780487804878048 - nodes in this community are weakly interconnected._
 - **Why does `lift()` connect `fx.rs` to `soul_meteor_barrage.rs`, `soul_rift.rs`, `Ctx`, `warden/rebirth.rs`, `soul_tether.rs`, `wither/mod.rs`, `soul_whirl.rs`, `rebirth.rs`, `soul_blade.rs`, `armor.rs`, `soul_rend.rs`, `souls.rs`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Wither` (e.g. with `SoulRift` and `Scaling`) actually correct?**
   _`Wither` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `soul_meteor_barrage.rs` be split into smaller, more focused modules?**

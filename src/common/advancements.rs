@@ -34,13 +34,13 @@ impl Tier {
         }
     }
 
-    /// The permanent armor toughness it adds. Only helps while the player wears armor.
+    /// The permanent armor toughness it adds. Only helps while the player wears armor. The
+    /// final boss gives the same as a major boss: both give +5% Souls Power.
     pub const fn toughness(self) -> f64 {
         match self {
             Tier::MobBoss => 1.0,
             Tier::MiniBoss => 2.0,
-            Tier::MajorBoss => 3.0,
-            Tier::FinalBoss => 5.0,
+            Tier::MajorBoss | Tier::FinalBoss => 3.0,
         }
     }
 }
@@ -232,7 +232,7 @@ mod tests {
         assert!((Tier::MobBoss.toughness() - 1.0).abs() < 1e-9);
         assert!((Tier::MiniBoss.toughness() - 2.0).abs() < 1e-9);
         assert!((Tier::MajorBoss.toughness() - 3.0).abs() < 1e-9);
-        assert!((Tier::FinalBoss.toughness() - 5.0).abs() < 1e-9);
+        assert!((Tier::FinalBoss.toughness() - 3.0).abs() < 1e-9);
     }
 
     #[test]
