@@ -107,6 +107,8 @@ jobs:
           rust=$(python3 -c 'import json; print(json.load(open(".horizon/sdk/sdk.json"))["toolchain"]["rust"])')
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           rustup toolchain install "$rust" --profile minimal --target wasm32-unknown-unknown
+          # The wasm cross-build compiles the standard library, which needs its sources.
+          rustup component add rust-src --toolchain "$rust"
           rustup override set "$rust"
           rustc --version
 
