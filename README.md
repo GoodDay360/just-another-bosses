@@ -57,6 +57,24 @@ Requires `cargo-horizon-mod` built from the pinned Horizon commit (`Cargo.toml`,
 ./play.sh    # start that instance (extra arguments go to `easy-horizon play`)
 ```
 
+## The knowledge graph
+
+The code, docs and lore are mapped into a [graphify](https://graphify.com) knowledge graph, committed
+under [`graphify-out/`](graphify-out/). Open
+[`graphify-out/graph.html`](graphify-out/graph.html) in a browser to explore it, or read
+[`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) for the summary. Every release also
+attaches the graph rebuilt from that exact commit, as `just_another_bosses-graph.html`, `.json` and
+`-graph-report.md`.
+
+To rebuild or query the graph yourself, install [graphify](https://pypi.org/project/graphifyy/)
+(Python 3.11+) and run it in the project folder:
+
+```sh
+uv tool install graphifyy    # or: pipx install graphifyy
+graphify update .            # refresh the graph from the code (no API key needed)
+graphify query "how does a boss choose its next attack?"
+```
+
 ---
 
 > *Defeat the Corrupted. Break the Dragon. Let death return.*

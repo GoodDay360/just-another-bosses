@@ -3,7 +3,9 @@
 # Runs on pushes to the `build` branch that change mod/build inputs: unit tests, `cargo horizon-mod
 # build --wasm`, `cargo horizon-mod check`, `cargo horizon-mod check <file>` on the built file (as the
 # registry's bot does), then the package uploaded to the draft release `v<version>` (`version` in
-# horizon-mod.toml), with its SHA-256 for the registry entry. Documentation-only pushes are skipped.
+# horizon-mod.toml), with its SHA-256 for the registry entry. The knowledge graph (`graphify-out/`,
+# refreshed from the commit without an API key) is attached to the release too. Documentation-only
+# pushes are skipped.
 # Each push replaces the draft's files and moves it to the new commit. Publish the draft by hand
 # when it's ready; a published release is never changed: once `v<version>` is published, a build
 # checks the published file too and uploads nothing (bump the version for a new release).
@@ -122,6 +124,16 @@ jobs:
       - name: Unit tests
         run: cargo test --lib
 
+      - name: Refresh the knowledge graph
+        # AST only, no API key. Rebuilt here so the attached graph is the one for this commit.
+        # Fails soft: the committed graph under graphify-out/ is attached either way.
+        # The version matches the one the graph is built with locally (bump both together).
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/graphify"
+          "$RUNNER_TEMP/graphify/bin/pip" install --quiet "graphifyy==0.9.127"
+          "$RUNNER_TEMP/graphify/bin/graphify" update .
+
       - name: Build the package
         id: package
         run: |
@@ -135,6 +147,12 @@ jobs:
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
           echo "### Built \`$name\`" >> "$GITHUB_STEP_SUMMARY"
           echo "SHA-256: \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage the knowledge graph for the release
+        run: |
+          cp graphify-out/graph.html "dist/${{ steps.mod.outputs.id }}-graph.html"
+          cp graphify-out/graph.json "dist/${{ steps.mod.outputs.id }}-graph.json"
+          cp graphify-out/GRAPH_REPORT.md "dist/${{ steps.mod.outputs.id }}-graph-report.md"
 
       - name: Check the package
         # After the build: mod.wasm isn't committed (the build writes it, and the [wasm] table).
@@ -194,6 +212,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.mod.outputs.version }}
           NAME: ${{ steps.package.outputs.name }}
+          ID: ${{ steps.mod.outputs.id }}
           SHA256: ${{ steps.package.outputs.sha256 }}
           VERSION: ${{ steps.mod.outputs.version }}
           PIN: ${{ steps.mod.outputs.pin }}
@@ -207,6 +226,11 @@ jobs:
           |---|---|
           | \`$NAME\` | \`$SHA256\` |
 
+          The knowledge graph built from this commit ([graphify](https://graphify.com)) is attached:
+          \`$ID-graph.html\` (open it in a browser), \`$ID-graph.json\` (query it with the tool) and
+          \`$ID-graph-report.md\` (the summary). See "The knowledge graph" in the README for how to
+          read and rebuild it.
+
           EOF
 
           if gh release view "$TAG" > /dev/null 2>&1; then
@@ -214,10 +238,12 @@ jobs:
               echo "::error::Release $TAG is already published. A published file never changes: bump the version."
               exit 1
             fi
-            gh release upload "$TAG" "dist/$NAME" "dist/$NAME.sha256" --clobber
+            gh release upload "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
+              "dist/$ID-graph.html" "dist/$ID-graph.json" "dist/$ID-graph-report.md" --clobber
             gh release edit "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
           else
             gh release create "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
+              "dist/$ID-graph.html" "dist/$ID-graph.json" "dist/$ID-graph-report.md" \
               --draft --target "$GITHUB_SHA" --title "Just Another Bosses $VERSION" --notes-file notes.md
           fi
           echo "Uploaded to draft release $TAG: $(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
