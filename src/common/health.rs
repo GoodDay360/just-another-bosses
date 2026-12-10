@@ -22,17 +22,35 @@ use crate::common::config;
 
 /// Defaults for every boss; a boss's own file can set others.
 pub const HEALTH_SCALE: f64 = 3.0;
-pub const EXTRA_PLAYER_HEALTH_SCALE: f64 = 0.3;
+pub const EXTRA_PLAYER_HEALTH_SCALE: f64 = 0.125;
 pub const MAX_SCALED_PLAYERS: usize = 6;
+
+/// The `[boss]` lines with `health_scale` set to `scale`: a boss whose armor already carries its
+/// durability can start lower than the default. Otherwise the same as [`CONFIG`].
+pub fn config(scale: f64) -> String {
+    format!(
+        "\
+# The whole fight's health, in times vanilla's (every phase together): {scale} takes {scale}
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = {scale}
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+"
+    )
+}
 
 /// The `[boss]` lines every boss's config file starts with.
 pub const CONFIG: &str = "\
 # The whole fight's health, in times vanilla's (every phase together): 3 takes three times as
 # many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
 health_scale = 3.0
-# Added per extra player in the fight, as a share of health_scale: 0.3 makes two players
-# face 1.3 times the health, four players 1.9 times. 0 for no scaling.
-extra_player_health_scale = 0.3
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
 # The most players that count toward it (anyone in survival nearby counts, watching or not).
 # 0 for no cap.
 max_scaled_players = 6
@@ -111,14 +129,22 @@ pub fn scaled_damage(id: u32, damage_type: &str, damage: f32) -> Option<f32> {
 pub struct Scaling {
     name: &'static str,
     reach: f64,
+    /// `boss.health_scale`'s default when the file lacks it (the boss's own, not the global).
+    default_scale: f64,
     countdown: i32,
 }
 
 impl Scaling {
     pub fn new(name: &'static str, reach: f64) -> Self {
+        Self::with_scale(name, reach, HEALTH_SCALE)
+    }
+
+    /// Its scale defaults to `default_scale` when the config file has no `boss.health_scale`.
+    pub fn with_scale(name: &'static str, reach: f64, default_scale: f64) -> Self {
         Self {
             name,
             reach,
+            default_scale,
             countdown: 0,
         }
     }
@@ -134,7 +160,7 @@ impl Scaling {
         }
         self.countdown = RECOUNT;
         let values = config::current(self.name);
-        let health_scale = values.ranged("boss.health_scale", HEALTH_SCALE, 0.01, 1000.0);
+        let health_scale = values.ranged("boss.health_scale", self.default_scale, 0.01, 1000.0);
         let extra = values.ranged(
             "boss.extra_player_health_scale",
             EXTRA_PLAYER_HEALTH_SCALE,

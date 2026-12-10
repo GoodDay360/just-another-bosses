@@ -241,8 +241,7 @@ impl SoulWhirl {
             .entities_in(&*cx.host, min, max)
             .unwrap_or_default()
         {
-            if entity == cx.entity || fx::is_helper(entity.id()) || cx.host.living(entity).is_none()
-            {
+            if !cx.hits(entity) {
                 continue;
             }
             let Some(pos) = entity.position(&*cx.host) else {

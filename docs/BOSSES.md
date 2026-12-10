@@ -14,12 +14,14 @@ does (skull volleys, its armored half).
 ### The fight
 - **Health:** 3× a vanilla Wither, shared by both phases.
   - Phase 1 has 25% of it, phase 2 has 75%.
-  - Each extra player nearby adds 30%, counting up to 6 players.
+  - Each extra player nearby adds 12.5%, counting up to 6 players.
 - **Rhythm:** no fixed beat.
   - The gap between attacks is 1.5–6 s.
   - About 1 in 3 times it follows up almost at once, at most twice in a row.
 - **Sounds:** every ability opens with its own sound (a horn, a roar, ringing steel...), so
   you can tell what's coming without looking.
+- **Targets:** an ability hurts players and whatever the boss is after. Its own kind and its
+  minions are allies and are spared, and unrelated nearby mobs are left alone.
 - **Openings:** after each attack it stops for 1.8–3 s, that's your window to hit it.
   After a meteor barrage only briefly (about 1 s), and after Soul Rend not at all.
 - **Soul drain:** every time it hurts something, souls tear out of the victim and fly into
@@ -33,7 +35,7 @@ does (skull volleys, its armored half).
 - **Greeting:** it speaks once when summoned.
 - **Soul Meteor Barrage**, its only attack:
   - Rings of soul fire mark spots on the ground around every player.
-  - Power over souls has its price: it pays 0.5% of its health for each barrage, torn out
+  - Power over souls has its price: it pays 0.75% of its health for each barrage, torn out
     of it and flung into the sky. Each target a meteor hurts gives that back.
   - Giant soul skulls fall onto the spots, a few at a time.
   - Each ring is exactly the blast's size. Stay out of the rings.
@@ -79,7 +81,7 @@ does (skull volleys, its armored half).
 - **Below 50% health**, three close-range moves join in. If it heals back above 50%, it stops
   using them, even mid-attack.
 - **Soul Rend**, a lunge from up to 16 blocks away:
-  - It pays 0.5% of its health in souls to cast it; they flare out around it. Each target
+  - It pays 0.75% of its health in souls to cast it; they flare out around it. Each target
     it hurts gives that back.
   - It rears back while a soul-fire path on the ground shows the lunge, with a ring where
     it lands.
@@ -120,14 +122,54 @@ does (skull volleys, its armored half).
   (or look up at the falling blade) against the Soul Blade. A blocked hit does no damage but
   wears the shield.
 
+## Warden
+
+- **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.
+- **Armor:** it keeps its vanilla armor until it reaches **60% health in either phase**; then
+  the shell breaks off completely (armor and toughness to 0).
+- **Phase 1:** fights with its vanilla attacks (sonic boom, melee), scaled to the boss fight,
+  with its own blue bar.
+- **Resonant Wave (phase 2 only):** it charges for 1.5 s, drawing its reach (16 blocks) on the
+  ground, red for the last moment; then a sonic ring bursts out from it. The edge is the danger:
+  **jump over it or get outside**. 8 soul damage; it spends **0.75% of its health** per wave
+  (a real cost, nothing heals it back); after it, it stands exposed for 2 s.
+- **The false end:** when it falls it dies for real (no loot) and goes silent for about 6 s.
+- **Phase 2:** it rises **bigger (1.5×)**, with its own purple bar, at **1 health**, and roars.
+  The sculk answers: **3 mini Wardens** tear out of the ground around it — each has 15% of the
+  Warden's health, a quarter of its armor and damage, is smaller than a vanilla Warden, and
+  drops nothing.
+- **Tether:** while the mini Wardens live they tether to it, healing it **7.5% of its maximum
+  health each second**. It **can't attack** while they live, and while it is below 50% health
+  it **can't be hurt by anything** (bar `/kill` and the void). Kill them all to break the
+  tether; or let it drink its fill — at full health it kills them itself.
+- **Soul drink:** below 60% health it can drink the **nearest Warden** near it — any the sculk
+  shriekers woke. A 1–5 s wind-up, then that Warden dies and it heals **25% of its maximum
+  health**. One at a time; it can drink again while still below 60%.
+- **No traps:** every other tick it breaks any solid block its body is inside — never
+  **unbreakable** blocks (bedrock, barriers, portal frames, command blocks), which it may get
+  stuck inside but never deletes. A wall it only leans against stays. Suffocation does not hurt
+  it while it breaks out.
+- **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
+
 ## Advancements
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
 - Beating a boss for good (its last phase) awards its advancement to every player who
   fought it nearby.
   - Wither: **Devourer of Souls**.
   - Elder Guardian: **Tyrant of the Deep** (coming later).
-  - Warden: **What the Silence Hid** (coming later).
+  - Warden: **What the Silence Hid**.
   - Ender Dragon: **The Last Flight** (coming later).
+
+## Souls Power
+- Every unique boss you defeat for the first time adds a **permanent damage bonus** to every
+  blow you cause — melee, arrows, thrown weapons and potions:
+  - mob bosses **+1.5%**, mini bosses **+3%**, major bosses **+5%**, the final boss **+5%**.
+  - Each counts once; killing the same boss again adds nothing.
+- Each boss also adds **armor toughness** (only matters while wearing armor):
+  - mob +1, mini +2, major +3, final +5; the total is capped at **+15**.
+- Each boss's advancement shows its own share under its description (e.g. **“+5% Souls Power”**).
+- The **Souls Power** icon in the tab explains the system.
+  - Vanilla advancement tooltips are shared by every player, so there is no personal total line.
 
 ## The Ender Dragon's seal
 - Until you hold every boss advancement in the tab (the dragon's own aside), the End is closed
@@ -137,4 +179,3 @@ does (skull volleys, its armored half).
 ## Coming later
 - Ender Dragon
 - Elder Guardian
-- Warden

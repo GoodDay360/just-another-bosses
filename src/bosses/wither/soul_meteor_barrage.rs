@@ -87,7 +87,7 @@ min_interval_seconds = 14
 recovery_seconds = 1.2
 # Share of its health (percent) it spends calling a barrage: its own souls, torn out to bring
 # the sky down. Power over souls has its price. Never its last health. 0 for free.
-health_cost_percent = 0.5
+health_cost_percent = 0.75
 # Skull spots marked for one player, their own spot included.
 spots_per_player = 10
 # Skulls that fall together for each player in every wave (their own spot always falls alone,
@@ -409,7 +409,7 @@ fn summon_meteor(
 fn spend_souls(cx: &mut Ctx<'_>) -> souls::Refund {
     let percent = config::current(super::NAME).ranged(
         "soul_meteor_barrage.health_cost_percent",
-        0.5,
+        0.75,
         0.0,
         50.0,
     );
@@ -556,7 +556,7 @@ fn land(cx: &mut Ctx<'_>, spot: &mut Spot, settings: &Settings, particles: &fx::
         .entities_in(&*cx.host, min, max)
         .unwrap_or_default()
     {
-        if entity == cx.entity {
+        if !cx.hits(entity) || spot.struck.contains(&entity.id()) {
             continue;
         }
         let Some(living) = cx.host.living(entity) else {
@@ -567,9 +567,6 @@ fn land(cx: &mut Ctx<'_>, spot: &mut Spot, settings: &Settings, particles: &fx::
         };
         let distance = ((pos[0] - at[0]).powi(2) + (pos[2] - at[2]).powi(2)).sqrt();
         if distance > RADIUS {
-            continue;
-        }
-        if spot.struck.contains(&entity.id()) {
             continue;
         }
         if hit(cx, entity, living, distance, settings, effect) {
@@ -590,7 +587,7 @@ fn strike_in_air(cx: &mut Ctx<'_>, spot: &mut Spot, to: f64, from: f64, settings
         .entities_in(&*cx.host, min, max)
         .unwrap_or_default()
     {
-        if entity == cx.entity || spot.struck.contains(&entity.id()) || fx::is_helper(entity.id()) {
+        if !cx.hits(entity) || spot.struck.contains(&entity.id()) {
             continue;
         }
         let (Some(living), Some(pos)) = (cx.host.living(entity), entity.position(&*cx.host)) else {

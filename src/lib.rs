@@ -29,8 +29,8 @@ use mod_api::{
     EntityTravelToDimensionEvent, Flow,
     Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
     LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent, LivingHealEvent,
-    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, RegisterConfigsEvent, Registrar,
-    RegistrationContext, ServerHost, ServerStoppingEvent,
+    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, PlayerLoggedInEvent,
+    RegisterConfigsEvent, Registrar, RegistrationContext, ServerHost, ServerStoppingEvent,
     ServerTickEvent, ServerTickPhase,
 };
 
@@ -120,15 +120,22 @@ impl Hooks for Mod {
         host: &mut dyn ServerHost,
         event: &mut EntityJoinLevelEvent<'_>,
     ) -> Flow {
+        // A player (re)enters a level: keep their Souls Power cache current.
+        if event.kind == "minecraft:player" {
+            common::souls_power::refresh(host, event.entity, bosses::ADVANCEMENTS);
+        }
+        // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
+        // one: the Warden's summoned Wardens are the case.
+        if common::fx::is_fx(host, event.entity) {
+            // A helper saved mid-attack: no attack drives it any more.
+            if event.loaded_from_disk && event.kind.ends_with("_display") {
+                return Flow::Cancel;
+            }
+            return Flow::Continue;
+        }
         if let Some(boss) = bosses::create(event.kind, event.entity) {
             let key = (event.dimension.to_owned(), event.entity);
             self.tracker().bosses.insert(key, boss);
-        } else if event.loaded_from_disk
-            && event.kind.ends_with("_display")
-            && common::fx::is_fx(host, event.entity)
-        {
-            // A helper saved mid-attack: no attack drives it any more.
-            return Flow::Cancel;
         }
         Flow::Continue
     }
@@ -150,7 +157,17 @@ impl Hooks for Mod {
         Flow::Continue
     }
 
+    /// A player joined: cache the Souls Power their advancements already carry.
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
+        let Some(player) = host.player(event.player) else {
+            return;
+        };
+        common::souls_power::refresh(host, player.entity().id(), bosses::ADVANCEMENTS);
+    }
+
     fn entity_leave_level(&self, host: &mut dyn ServerHost, event: &mut EntityLeaveLevelEvent<'_>) {
+        // A player's cached Souls Power goes with the entity id (it may be reused).
+        common::souls_power::forget(event.entity);
         let key = (event.dimension.to_owned(), event.entity);
         let removed = {
             let mut tracker = self.tracker();
@@ -212,10 +229,20 @@ impl Hooks for Mod {
     /// summons.
     fn living_drops(&self, _host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow {
         if common::phases::no_loot(event.entity) || common::fx::is_helper(event.entity) {
-            Flow::Cancel
-        } else {
-            Flow::Continue
+            return Flow::Cancel;
         }
+        // The Warden's spoils are a quarter richer: each dropped stack has a 25% chance of
+        // one more (it drops a sculk catalyst, so this is 1 or 2).
+        if event.kind == "minecraft:warden" {
+            let mut rng =
+                common::rng::Rng::new(u64::from(event.entity) ^ 0x9e37_79b9_7f4a_7c15);
+            for drop in event.drops.iter_mut() {
+                if rng.unit() < 0.25 {
+                    let _ = drop.stack.grow(1);
+                }
+            }
+        }
+        Flow::Continue
     }
 
     fn living_experience_drop(
@@ -224,10 +251,13 @@ impl Hooks for Mod {
         event: &mut LivingExperienceDropEvent<'_>,
     ) -> Flow {
         if common::phases::no_loot(event.entity) || common::fx::is_helper(event.entity) {
-            Flow::Cancel
-        } else {
-            Flow::Continue
+            return Flow::Cancel;
         }
+        // The Warden's final death is worth a full 150, ten times vanilla's five.
+        if event.kind == "minecraft:warden" {
+            event.amount = 150;
+        }
+        Flow::Continue
     }
 
     /// A hit on a scaled boss, past its armor: divided by the boss's health scale.
@@ -238,6 +268,11 @@ impl Hooks for Mod {
         _level: &mut dyn LevelRandomHost,
         event: &mut LivingIncomingDamageEvent<'_>,
     ) -> Flow {
+        // The Warden breaks the blocks it is inside (`bosses::warden`); until it does, the
+        // vanilla suffocation must not chip it.
+        if event.kind == "minecraft:warden" && event.source.damage_type == "minecraft:in_wall" {
+            return Flow::Cancel;
+        }
         match u32::try_from(event.entity) {
             Ok(id) if common::health::shrugs_off(id, event.source.damage_type) => Flow::Cancel,
             _ => Flow::Continue,
@@ -264,7 +299,25 @@ impl Hooks for Mod {
         let Ok(id) = u32::try_from(event.entity) else {
             return;
         };
-        let damage = event.container.new_damage();
+        let damage = {
+            let mut damage = event.container.new_damage();
+            if let Ok(causing) = u32::try_from(event.source.causing) {
+                if common::minis::is_mini(causing) {
+                    // A mini Warden's blows are a quarter of the boss's.
+                    damage *= common::minis::DAMAGE_SHARE;
+                    event.container.set_new_damage(damage);
+                } else {
+                    // A player's Souls Power: the permanent bonus on every blow it causes —
+                    // melee, arrows, throwables, potions.
+                    let power = common::souls_power::power(causing);
+                    if power > 0.0 {
+                        damage *= 1.0 + power;
+                        event.container.set_new_damage(damage);
+                    }
+                }
+            }
+            damage
+        };
         if let Some(scaled) = common::health::scaled_damage(id, event.source.damage_type, damage) {
             event.container.set_new_damage(scaled);
         }
@@ -288,11 +341,17 @@ impl Hooks for Mod {
     }
 
     /// A player strikes something: a puzzle's target takes the blow (`common::strikes`).
-    fn attack_entity(&self, _host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
-        match u32::try_from(event.entity) {
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        let flow = match u32::try_from(event.entity) {
             Ok(id) if common::strikes::on_attack(id) => Flow::Cancel,
             _ => Flow::Continue,
+        };
+        // A player's melee is about to land: make sure their Souls Power is cached for the
+        // damage hook.
+        if let Some(player) = host.players().acting_player() {
+            common::souls_power::ensure(host, player.entity().id(), bosses::ADVANCEMENTS);
         }
+        flow
     }
 
     /// A boss is healing: shown by its soul drain.

@@ -19,6 +19,9 @@ Elden Ring-punishing:
   variant: its vanilla damage type and rules); only vanilla damage types.
 - **Punishing but fair.** Big hits hurt (armor and difficulty still apply), but each one can be
   dodged by moving or reading the tell. No unavoidable chip damage and no stacking effects.
+- **Targets.** An ability's damage falls on the players and the mob the boss is currently after
+  (`Ctx::hits`/`victims`); its own kind and helpers are allies and are never hit, and unrelated
+  nearby mobs are spared. A new ability's damage loops use `cx.hits(entity)`, not every living.
 - **Break the rhythm.** Never a fixed gap between attacks: every boss times them with
   `common::cadence` (its `CONFIG` in `[boss]`, a `Cadence` it calls when its recovery ends).
   Mostly a random wait between `min_cooldown_seconds` and `max_cooldown_seconds` (the middle
@@ -51,7 +54,7 @@ play-testing says otherwise; don't "rebalance" them on a hunch.
   again; the pressure move (Soul Rend) none; a shield phase breaking: 3 s.
 - **Telegraphs:** aim follows until locked, 8 to 10 ticks before the hit (blue turns orange);
   wind-ups jittered; later hits of a combo quicker, 30% of them held to catch early dodges.
-- **Health:** `health_scale` 3.0 for the whole fight, +0.3 per extra player (up to 6);
+- **Health:** `health_scale` 3.0 for the whole fight, +0.125 per extra player (up to 6);
   phases 25% / 75%.
 - **Armor below 50% health** (both phases, `common::armor`): +12 armor, +6 toughness (about
   55% off an ~8-damage hit); shed if healed above.
@@ -107,7 +110,7 @@ should find nothing).
   registered in `bosses::configs`. Read values with `config::current(NAME)`, always with a
   default in code, so an older file missing a key still works.
 - Every file starts `[boss]` with `common::health::CONFIG`: `health_scale` (the whole fight,
-  default 3.0), `extra_player_health_scale` (default 0.3 per extra close player) and
+  default 3.0), `extra_player_health_scale` (default 0.125 per extra close player) and
   `max_scaled_players` (default 6; 0 for no cap). Then one `[phase_N]` per phase (its
   `health_percent` of the fight; the Wither's are 25 then 75), then one `[section]` per attack.
 
@@ -169,6 +172,20 @@ Every boss also gets an entry in the mod's advancement tab (`common::advancement
 the `data_pack_files` hook as plain data-pack JSON, so vanilla clients see it): add its
 `BossAdvancement` to `bosses::ADVANCEMENTS` and call `advancements::grant` when its last phase
 dies a fair death (`phases::take_fair`: not `/kill`, not the void).
+**Souls Power:** a boss's advancement is also its first-kill record. Its `Tier`
+(`common::advancements::Tier`) adds a permanent, once-only damage bonus to each player who earns
+it (`common::souls_power`, applied in `living_damage_pre` to every blow the player causes: melee,
+arrows, throwables and potions). After `advancements::grant`,
+call `souls_power::granted`; the total is recomputed from the player's advancements (so a repeat
+kill adds nothing) and cached per player entity. Each boss's advancement description carries its
+own **`+X% Souls Power`** line under the lore (Souls Power covers both the damage and the
+toughness, so the toughness isn't listed); the tab has a **Souls Power** icon
+explaining the system. The toughness comes from the same tiers (mob 1, mini 2, major 3, final 5,
+total capped at 15) as a transient `minecraft:armor_toughness` modifier, re-applied on
+login/level entry; it only matters while the player wears armor. Vanilla advancement tooltips
+are static and shared by every player, so there is no personal total display. A new boss's tier
+must be set in its `ADVANCEMENT`.
+
 **Advancement text: short, serious, epic.** A title of two to four words, a name or a myth
 ("Devourer of Souls", "Tyrant of the Deep", "What the Silence Hid"); a description of one
 plain line, an imperative that tells the deed without explaining it ("Set its stolen souls

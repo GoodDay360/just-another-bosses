@@ -108,11 +108,69 @@ impl Ctx<'_> {
         self.host.mob(self.entity)?.target(&*self.host)
     }
 
-    /// Where the current target stands, when it is within `reach` blocks.
+    /// Where the current target stands, when it is within `reach` blocks and not one of the
+    /// boss's own (its kind, or a helper).
     pub fn target_position(&self, reach: f64) -> Option<[f64; 3]> {
-        let at = self.target()?.entity().position(&*self.host)?;
+        let target = self.target()?.entity();
+        if self.is_ally(target) {
+            return None;
+        }
+        let at = target.position(&*self.host)?;
         let from = self.position()?;
         (distance(at, from) <= reach).then_some(at)
+    }
+
+    /// Whether `entity` is one of the boss's own: itself, a summoned helper, or its own kind
+    /// (its kin, which it never attacks).
+    pub fn is_ally(&self, entity: EntityRef) -> bool {
+        let host = &*self.host;
+        if entity.id() == self.entity.id() || crate::common::fx::is_helper(entity.id()) {
+            return true;
+        }
+        let kind = |entity: EntityRef| {
+            entity
+                .kind(host)
+                .map(|kind| kind.id(host).as_str().to_owned())
+        };
+        match (kind(entity), kind(self.entity)) {
+            (Some(kind), Some(own)) => kind == own,
+            _ => false,
+        }
+    }
+
+    /// Whether an attack may fall on `entity`: it is alive, not one of the boss's own, and is
+    /// either a player or the mob the boss is after. Bystander mobs are spared.
+    pub fn hits(&self, entity: EntityRef) -> bool {
+        if self.is_ally(entity) {
+            return false;
+        }
+        let host = &*self.host;
+        let alive = host
+            .living(entity)
+            .and_then(|living| living.health(host))
+            .is_some_and(|health| health > 0.0);
+        if !alive {
+            return false;
+        }
+        let player = entity
+            .kind(host)
+            .is_some_and(|kind| kind.id(host).as_str() == "minecraft:player");
+        player || self.target().is_some_and(|target| target.entity().id() == entity.id())
+    }
+
+    /// The players in the fight, plus the mob the boss is after when that is not one of its
+    /// own. Attacks may fall on them; other nearby mobs are not pulled in.
+    pub fn victims(&self, reach: f64) -> Vec<EntityRef> {
+        let mut victims = self.fighter_entities(reach);
+        if let Some(target) = self.target().map(|living| living.entity())
+            && !victims.contains(&target)
+            && self.hits(target)
+            && let (Some(at), Some(from)) = (target.position(&*self.host), self.position())
+            && distance(at, from) <= reach
+        {
+            victims.push(target);
+        }
+        victims
     }
 
     /// Where each player in the fight stands: alive, in survival or adventure, in this level and
@@ -173,6 +231,7 @@ impl Ctx<'_> {
         let mut options = self.fighter_entities(reach);
         if let Some(target) = self.target().map(|living| living.entity())
             && !options.contains(&target)
+            && self.hits(target)
             && target
                 .position(&*self.host)
                 .is_some_and(|at| distance(at, from) <= reach)

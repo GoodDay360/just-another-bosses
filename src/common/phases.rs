@@ -428,7 +428,17 @@ fn raise(host: &mut dyn ServerHost, rise: &Rise) -> bool {
         Tag::String(format!("{PHASE_TAG}{}", rise.phase).as_str().into()),
         Tag::String(RISING_TAG.into()),
     ];
-    let Tag::Compound(nbt) = Tag::compound(vec![("Tags", Tag::List(tags))]) else {
+    // Persistent from the summon: the phase must not calm-dig (the Warden) or despawn before
+    // its own first tick. A Warden summoned with NBT also skips the finalize that creates its
+    // dig cooldown, so seed that brain memory too.
+    let mut entries: Vec<(&str, Tag)> = vec![
+        ("Tags", Tag::List(tags)),
+        ("PersistenceRequired", Tag::Byte(1)),
+    ];
+    if rise.kind == "minecraft:warden" {
+        entries.push(("Brain", crate::common::fx::warden_dig_cooldown()));
+    }
+    let Tag::Compound(nbt) = Tag::compound(entries) else {
         unreachable!()
     };
     host.summon(&rise.dimension, rise.kind, rise.at, nbt)

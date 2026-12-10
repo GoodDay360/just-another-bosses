@@ -57,7 +57,7 @@ pub const CONFIG: &str = "\
 below_health = 0.5
 # Share of its health (percent) it spends on each Soul Rend: its own souls, burning in the
 # lunge. Never its last health. 0 for free.
-health_cost_percent = 0.5
+health_cost_percent = 0.75
 # How likely it is picked against its other attacks (their weights add up; 0 turns it off),
 # when a player is within `range` blocks.
 weight = 1.2
@@ -145,7 +145,7 @@ impl SoulRend {
         let aim = cx.aim_at(focus, settings.range)?;
         // It pays for the lunge with its own souls; they flare around it as it rears back.
         let cost =
-            config::current(super::NAME).ranged("soul_rend.health_cost_percent", 0.5, 0.0, 50.0);
+            config::current(super::NAME).ranged("soul_rend.health_cost_percent", 0.75, 0.0, 50.0);
         let mut refund = souls::Refund::default();
         if let Some((chest, paid)) = souls::spend(cx, cost)
             && let Some(particles) = fx::particles()
@@ -286,8 +286,7 @@ impl SoulRend {
             .entities_in(&*cx.host, min, max)
             .unwrap_or_default()
         {
-            if entity == cx.entity || fx::is_helper(entity.id()) || cx.host.living(entity).is_none()
-            {
+            if !cx.hits(entity) {
                 continue;
             }
             let Some(pos) = entity.position(&*cx.host) else {

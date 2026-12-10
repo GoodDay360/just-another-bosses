@@ -17,6 +17,7 @@ pub struct Particles {
     pub flame: ParticleKey,
     pub smoke: ParticleKey,
     pub reverse_portal: ParticleKey,
+    pub sonic_boom: ParticleKey,
 }
 
 static PARTICLES: OnceLock<Particles> = OnceLock::new();
@@ -31,6 +32,7 @@ pub fn register(r: &mut dyn Registrar) {
         flame: r.particle_key("minecraft:flame"),
         smoke: r.particle_key("minecraft:smoke"),
         reverse_portal: r.particle_key("minecraft:reverse_portal"),
+        sonic_boom: r.particle_key("minecraft:sonic_boom"),
     });
 }
 
@@ -272,6 +274,31 @@ pub fn block_display(block: &str, glow: i32, teleport_ticks: i32) -> Compound {
         unreachable!()
     };
     nbt
+}
+
+/// The NBT that keeps a mob from calming away (`PersistenceRequired`): the Warden's calm dig,
+/// or a hostile mob despawning.
+pub fn persistent() -> Compound {
+    let Tag::Compound(nbt) = compound(vec![("PersistenceRequired", Tag::Byte(1))]) else {
+        unreachable!()
+    };
+    nbt
+}
+
+/// A Warden's brain memory that keeps it from digging down for 1200 ticks. A Warden summoned
+/// with NBT skips `Warden.finalizeSpawn`, which is what normally creates this memory, so it
+/// would dig at once; persistence only refreshes one that exists.
+pub fn warden_dig_cooldown() -> Tag {
+    Tag::compound([(
+        "memories",
+        Tag::compound([(
+            "minecraft:dig_cooldown",
+            Tag::compound([
+                ("value", Tag::Compound(Compound::new())),
+                ("ttl", Tag::Long(1200)),
+            ]),
+        )]),
+    )])
 }
 
 /// The compound of an invisible helper (an empty text display), tagged as the mod's.

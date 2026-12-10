@@ -163,6 +163,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     title: "Devourer of Souls",
     description: "Set its stolen souls free",
     icon: "minecraft:nether_star",
+    tier: advancements::Tier::MajorBoss,
 };
 
 /// Its attacks, to choose between.
@@ -469,12 +470,11 @@ impl Wither {
                     .map(|a| Box::new(a) as Box<dyn Attack>),
                 Move::Barrage => {
                     // Every player in the fight; with none, whatever the Wither is after.
-                    let mut targets = cx.fighters(REACH);
-                    if targets.is_empty()
-                        && let Some(at) = cx.target_position(REACH)
-                    {
-                        targets.push(at);
-                    }
+                    let targets: Vec<[f64; 3]> = cx
+                        .victims(REACH)
+                        .into_iter()
+                        .filter_map(|entity| entity.position(&*cx.host))
+                        .collect();
                     (!targets.is_empty()).then(|| {
                         Box::new(soul_meteor_barrage::SoulMeteorBarrage::start(
                             cx,
@@ -596,6 +596,12 @@ impl Wither {
         // advancement.
         if phases::take_fair(self.id) && next >= PHASES.len() {
             advancements::grant(cx.host, cx.entity, REACH, ADVANCEMENT.key);
+            crate::common::souls_power::granted(
+                cx.host,
+                cx.entity,
+                REACH,
+                crate::bosses::ADVANCEMENTS,
+            );
         }
         if rises
             && next < PHASES.len()

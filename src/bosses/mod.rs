@@ -10,15 +10,17 @@
 //!    scales the same way.
 //! 3. Add its entry to [`ADVANCEMENTS`] (the mod's advancement tab) and call
 //!    `common::advancements::grant` with its key when it's beaten for good.
-use crate::common::advancements::BossAdvancement;
+use crate::common::advancements::{BossAdvancement, Tier};
 use crate::common::boss::Boss;
 
+mod warden;
 mod wither;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
 /// leaves alone.
 pub fn create(kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     let boss: Box<dyn Boss> = match kind {
+        warden::KIND => Box::new(warden::Warden::new(id)),
         wither::KIND => Box::new(wither::Wither::new(id)),
         _ => return None,
     };
@@ -28,8 +30,12 @@ pub fn create(kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 /// Every boss's entry in the mod's advancement tab, in the order they're shown. Planned bosses
 /// are listed before they're built: they can't be earned yet, but they already seal the Ender
 /// Dragon (`common::gate`). When one is built, move its entry into its own module.
-pub const ADVANCEMENTS: &[BossAdvancement] =
-    &[wither::ADVANCEMENT, ELDER_GUARDIAN, WARDEN, ENDER_DRAGON];
+pub const ADVANCEMENTS: &[BossAdvancement] = &[
+    wither::ADVANCEMENT,
+    ELDER_GUARDIAN,
+    warden::ADVANCEMENT,
+    ENDER_DRAGON,
+];
 
 /// Planned: the Elder Guardian.
 const ELDER_GUARDIAN: BossAdvancement = BossAdvancement {
@@ -37,14 +43,7 @@ const ELDER_GUARDIAN: BossAdvancement = BossAdvancement {
     title: "Tyrant of the Deep",
     description: "Break the ancient sentinel beneath the waves",
     icon: "minecraft:heart_of_the_sea",
-};
-
-/// Planned: the Warden.
-const WARDEN: BossAdvancement = BossAdvancement {
-    key: "warden",
-    title: "What the Silence Hid",
-    description: "Slay what the Deep Dark kept buried",
-    icon: "minecraft:echo_shard",
+    tier: Tier::MiniBoss,
 };
 
 /// Planned: the Ender Dragon, last. Its own entry doesn't seal it (`common::gate`).
@@ -53,12 +52,16 @@ const ENDER_DRAGON: BossAdvancement = BossAdvancement {
     title: "The Last Flight",
     description: "Grant the last guardian its rest",
     icon: "minecraft:dragon_head",
+    tier: Tier::FinalBoss,
 };
 
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
 /// and default text.
 pub fn configs() -> Vec<(&'static str, String)> {
-    vec![(wither::NAME, wither::config_text())]
+    vec![
+        (wither::NAME, wither::config_text()),
+        (warden::NAME, warden::config_text()),
+    ]
 }
 
 #[cfg(test)]

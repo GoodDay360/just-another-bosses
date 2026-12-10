@@ -11,7 +11,7 @@ use std::sync::Mutex;
 
 use mod_api::{PermissionLevel, ServerHost};
 
-use crate::MOD_ID;
+use crate::common::advancements;
 use crate::common::fx;
 
 /// Its own advancement's key, when it has one: not needed to break its seal.
@@ -121,37 +121,7 @@ fn notice(host: &mut dyn ServerHost, id: u32) {
 fn worthy(json: &str, keys: &[&str]) -> bool {
     keys.iter()
         .filter(|key| **key != DRAGON_KEY)
-        .all(|key| done(json, key))
-}
-
-/// Whether advancement `just_another_bosses:<key>` is done in a player's advancements JSON.
-fn done(json: &str, key: &str) -> bool {
-    let needle = format!("\"{MOD_ID}:{key}\"");
-    let Some(at) = json.find(&needle) else {
-        return false;
-    };
-    let rest = &json[at + needle.len()..];
-    let Some(open) = rest.find('{') else {
-        return false;
-    };
-    let mut depth = 0;
-    for (i, c) in rest[open..].char_indices() {
-        match c {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth == 0 {
-                    let body: String = rest[open..open + i]
-                        .chars()
-                        .filter(|c| !c.is_whitespace())
-                        .collect();
-                    return body.contains("\"done\":true");
-                }
-            }
-            _ => {}
-        }
-    }
-    false
+        .all(|key| advancements::done(json, key))
 }
 
 #[cfg(test)]
@@ -170,10 +140,10 @@ mod tests {
 
     #[test]
     fn reads_done_advancements_only() {
-        assert!(done(JSON, "wither"));
-        assert!(done(JSON, "root"));
-        assert!(!done(JSON, "warden"));
-        assert!(!done(
+        assert!(advancements::done(JSON, "wither"));
+        assert!(advancements::done(JSON, "root"));
+        assert!(!advancements::done(JSON, "warden"));
+        assert!(!advancements::done(
             r#"{"just_another_bosses:wither":{"criteria":{},"done":false}}"#,
             "wither"
         ));
