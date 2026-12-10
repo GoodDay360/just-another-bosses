@@ -1,7 +1,7 @@
 # Graph Report - just-another-bosses  (2026-12-10)
 
 ## Corpus Check
-- 36 files · ~43,402 words
+- 36 files · ~43,395 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4701bd5c`
+- Built from commit: `e7727bc5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -64,12 +64,12 @@
 10. `SoulRift` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `SoulMeteorBarrage` --references--> `Refund`  [INFERRED]
+  src/bosses/wither/soul_meteor_barrage.rs → src/common/souls.rs
 - `Wither` --references--> `SoulRift`  [INFERRED]
   src/bosses/wither/mod.rs → src/bosses/wither/soul_rift.rs
 - `Wither` --references--> `Scaling`  [INFERRED]
   src/bosses/wither/mod.rs → src/common/health.rs
-- `SoulMeteorBarrage` --references--> `Refund`  [INFERRED]
-  src/bosses/wither/soul_meteor_barrage.rs → src/common/souls.rs
 - `fly()` --references--> `Particles`  [INFERRED]
   src/bosses/wither/soul_meteor_barrage.rs → src/common/fx.rs
 - `AURA_KIND` --references--> `Kind`  [INFERRED]

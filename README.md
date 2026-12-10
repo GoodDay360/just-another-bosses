@@ -63,8 +63,8 @@ The code, docs and lore are mapped into a [graphify](https://graphify.com) knowl
 under [`graphify-out/`](graphify-out/). Open
 [`graphify-out/graph.html`](graphify-out/graph.html) in a browser to explore it, or read
 [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) for the summary. Every release also
-attaches the graph rebuilt from that exact commit, as `just_another_bosses-graph.html`, `.json` and
-`-graph-report.md`.
+attaches the graph rebuilt from that exact commit as `just_another_bosses-graph.tar.gz`
+(`graph.html`, `graph.json` and `GRAPH_REPORT.md`).
 
 To rebuild or query the graph yourself, install [graphify](https://pypi.org/project/graphifyy/)
 (Python 3.11+) and run it in the project folder:

@@ -4,8 +4,8 @@
 # build --wasm`, `cargo horizon-mod check`, `cargo horizon-mod check <file>` on the built file (as the
 # registry's bot does), then the package uploaded to the draft release `v<version>` (`version` in
 # horizon-mod.toml), with its SHA-256 for the registry entry. The knowledge graph (`graphify-out/`,
-# refreshed from the commit without an API key) is attached to the release too. Documentation-only
-# pushes are skipped.
+# refreshed from the commit without an API key) is attached to the release too, as a .tar.gz.
+# Documentation-only pushes are skipped.
 # Each push replaces the draft's files and moves it to the new commit. Publish the draft by hand
 # when it's ready; a published release is never changed: once `v<version>` is published, a build
 # checks the published file too and uploads nothing (bump the version for a new release).
@@ -150,9 +150,8 @@ jobs:
 
       - name: Stage the knowledge graph for the release
         run: |
-          cp graphify-out/graph.html "dist/${{ steps.mod.outputs.id }}-graph.html"
-          cp graphify-out/graph.json "dist/${{ steps.mod.outputs.id }}-graph.json"
-          cp graphify-out/GRAPH_REPORT.md "dist/${{ steps.mod.outputs.id }}-graph-report.md"
+          tar -czf "dist/${{ steps.mod.outputs.id }}-graph.tar.gz" \
+            -C graphify-out graph.html graph.json GRAPH_REPORT.md
 
       - name: Check the package
         # After the build: mod.wasm isn't committed (the build writes it, and the [wasm] table).
@@ -226,10 +225,10 @@ jobs:
           |---|---|
           | \`$NAME\` | \`$SHA256\` |
 
-          The knowledge graph built from this commit ([graphify](https://graphify.com)) is attached:
-          \`$ID-graph.html\` (open it in a browser), \`$ID-graph.json\` (query it with the tool) and
-          \`$ID-graph-report.md\` (the summary). See "The knowledge graph" in the README for how to
-          read and rebuild it.
+          The knowledge graph built from this commit ([graphify](https://graphify.com)) is attached
+          as \`$ID-graph.tar.gz\`: \`graph.html\` (open it in a browser), \`graph.json\` (query it with
+          the tool) and \`GRAPH_REPORT.md\` (the summary). See "The knowledge graph" in the README
+          for how to read and rebuild it.
 
           EOF
 
@@ -239,11 +238,11 @@ jobs:
               exit 1
             fi
             gh release upload "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
-              "dist/$ID-graph.html" "dist/$ID-graph.json" "dist/$ID-graph-report.md" --clobber
+              "dist/$ID-graph.tar.gz" --clobber
             gh release edit "$TAG" --notes-file notes.md --target "$GITHUB_SHA"
           else
             gh release create "$TAG" "dist/$NAME" "dist/$NAME.sha256" \
-              "dist/$ID-graph.html" "dist/$ID-graph.json" "dist/$ID-graph-report.md" \
+              "dist/$ID-graph.tar.gz" \
               --draft --target "$GITHUB_SHA" --title "Just Another Bosses $VERSION" --notes-file notes.md
           fi
           echo "Uploaded to draft release $TAG: $(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_STEP_SUMMARY"
