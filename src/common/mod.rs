@@ -10,6 +10,7 @@ pub mod damage;
 pub mod fx;
 pub mod gate;
 pub mod health;
+pub mod kills;
 pub mod phases;
 pub mod rng;
 pub mod souls;

@@ -37,6 +37,11 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # The server release's game source. The package is built against this exact checkout, because
+  # the published SDKs lag the server (the newest ones still carry the banned clipboard calls).
+  # Bump this with the server build.
+  GAME_REPO: https://gitlab.com/horizon-rust/horizon.git
+  GAME_COMMIT: 6e51d0376a684b3b24d0e4e933ef45720230c31a
   # The Horizon commit the registry's reviewers check with; the tool is built from it.
   REGISTRY_REV_URL: https://gitlab.com/horizon-rust/horizon-mods/-/raw/main/.github/horizon-rev
   # Horizon moved to GitLab; SDKs are published here, not on GitHub releases.
@@ -134,15 +139,35 @@ jobs:
           "$RUNNER_TEMP/graphify/bin/pip" install --quiet "graphifyy==0.9.127"
           "$RUNNER_TEMP/graphify/bin/graphify" update .
 
-      - name: Build the package
+      - name: Build the package against the server's game source
         id: package
+        env:
+          # The game's pinned toolchain (the same one the SDK step installed).
+          RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.rust }}
         run: |
+          # Build inside a checkout of the game the server release is built from. There the tool
+          # takes the in-game-tree path (a path dependency on the game's `crates/horizon-mod-api`)
+          # and fetches no SDK, so the API matches the server exactly.
+          game="$RUNNER_TEMP/horizon"
+          git init --quiet "$game"
+          git -C "$game" remote add origin "$GAME_REPO"
+          git -C "$game" fetch --quiet --depth 1 origin "$GAME_COMMIT"
+          git -C "$game" checkout --quiet --detach FETCH_HEAD
+          mkdir -p "$game/mods/just-another-bosses"
+          git archive HEAD | tar -x -C "$game/mods/just-another-bosses"
+          cd "$game/mods/just-another-bosses"
+          sed -i 's|path = ".horizon/sdk/api/crates/horizon-mod-api"|path = "../../crates/horizon-mod-api"|' Cargo.toml
+          printf '\n[workspace]\n' >> Cargo.toml
           cargo horizon-mod build --wasm
-          name="${{ steps.mod.outputs.id }}-${{ steps.mod.outputs.version }}.hmod"
-          mkdir -p dist
-          cp "target/horizon-mod/${{ steps.mod.outputs.id }}.hmod" "dist/$name"
-          sha=$(sha256sum "dist/$name" | cut -d' ' -f1)
-          echo "$sha  $name" > "dist/$name.sha256"
+
+          id="${{ steps.mod.outputs.id }}"
+          name="$id-${{ steps.mod.outputs.version }}.hmod"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp "target/horizon-mod/$id.hmod" "$GITHUB_WORKSPACE/dist/$name"
+          # The tool wrote the package's [wasm] table into the copy: bring it back for the checks.
+          unzip -p "target/horizon-mod/$id.hmod" horizon-mod.toml > "$GITHUB_WORKSPACE/horizon-mod.toml"
+          sha=$(sha256sum "$GITHUB_WORKSPACE/dist/$name" | cut -d' ' -f1)
+          echo "$sha  $name" > "$GITHUB_WORKSPACE/dist/$name.sha256"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
           echo "### Built \`$name\`" >> "$GITHUB_STEP_SUMMARY"

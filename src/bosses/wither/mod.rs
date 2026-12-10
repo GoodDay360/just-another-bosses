@@ -3,6 +3,9 @@
 //!
 //! Below half health (both phases) it wears armor (`common::armor`), and sheds it if healed.
 //!
+//! A player its own blow kills is drunk down: `kill_heal_percent` of its maximum health, souls
+//! streaming in (`common::kills`). Killing a mob heals nothing extra.
+//!
 //! The fight's health is `[boss] health_scale` (3 times vanilla); phase 1 gets 25% of it,
 //! phase 2 the other 75%.
 //!
@@ -51,6 +54,7 @@ use crate::common::config;
 use crate::common::cue::{Cue, Playing, layer};
 use crate::common::fx;
 use crate::common::health;
+use crate::common::kills;
 use crate::common::phases::{self, Bar, Phase, PhaseSpec, Rise};
 use crate::common::rng::Rng;
 use crate::common::souls::Souls;
@@ -145,6 +149,9 @@ phase_2_attack_rate = 2.5
 # shorter), and after its soul shield breaks. The barrage has its own.
 recovery_seconds = 3
 shield_break_recovery_seconds = 3
+# Share of its maximum health (percent) it drinks back when its killing blow takes a player.
+# Kills of anything else heal nothing extra.
+kill_heal_percent = 25
 ";
 
 /// Ticks from spawning (or rising) to the first signature attack.
@@ -232,6 +239,8 @@ struct Settings {
     phase_2_rate: f64,
     recovery: i32,
     shield_break_recovery: i32,
+    /// Share of its health it regains per player its own blow killed (`kill_heal_percent`).
+    kill_heal: f32,
 }
 
 impl Settings {
@@ -246,6 +255,7 @@ impl Settings {
             phase_2_rate: 1.0 + values.ranged("boss.phase_2_attack_rate", 2.5, 0.0, 1000.0) / 100.0,
             recovery: ticks("recovery_seconds", 3.0),
             shield_break_recovery: ticks("shield_break_recovery_seconds", 3.0),
+            kill_heal: values.ranged("boss.kill_heal_percent", 25.0, 0.0, 100.0) as f32 / 100.0,
         }
     }
 }
@@ -344,6 +354,28 @@ impl Wither {
 
     fn phase(&self) -> Phase {
         phases::load_all(&PHASES, NAME).swap_remove(self.phase.min(PHASES.len() - 1))
+    }
+
+    /// Players its blows killed since the last tick: it drinks `kill_heal_percent` of its
+    /// health back for each, up to its maximum. The souls it gains stream in and play on their
+    /// own (`common::souls`, fed by the heal hook).
+    fn drink(&mut self, cx: &mut Ctx<'_>, killed: u32) {
+        let share = Settings::load().kill_heal;
+        if share <= 0.0 {
+            return;
+        }
+        let (health, max) = {
+            let host = &*cx.host;
+            (cx.living.health(host), cx.living.max_health(host))
+        };
+        let (Some(health), Some(max)) = (health, max) else {
+            return;
+        };
+        // Never past the maximum: several kills at once, or a kill while already high.
+        let gain = (max * share * killed as f32).min((max - health).max(0.0));
+        if gain > 0.0 {
+            cx.living.heal(cx.host, gain);
+        }
     }
 
     /// Phase 2's soul tether, when its health has fallen to the mark and it hasn't run yet.
@@ -608,6 +640,11 @@ impl Boss for Wither {
         if matches!(self.state, State::Dead) {
             return;
         }
+        // Players its blows killed since the last tick: it drinks the share back.
+        let killed = kills::take(self.id);
+        if killed > 0 {
+            self.drink(cx, killed);
+        }
         let rising = matches!(self.state, State::Rising { .. });
         // While a next phase is left, its death brings it (not mid-rise: it can't be hurt).
         phases::guard(self.id, self.phase + 1 < PHASES.len() && !rising);
@@ -825,6 +862,7 @@ impl Boss for Wither {
         phases::clear_size(host, self.id);
         self.armor.clear(host, self.id);
         self.souls.clear(self.id);
+        kills::forget(self.id);
         self.size_in = 0;
         // The pause is saved with the entity: undo it while the entity can still be reached.
         self.set_paused(host, false);

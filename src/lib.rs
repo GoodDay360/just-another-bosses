@@ -177,8 +177,16 @@ impl Hooks for Mod {
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
     /// (`common::phases`).
-    fn living_death(&self, _host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+    fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
         common::phases::on_death(event.entity, event.source.damage_type);
+        // A boss's killing blow on a player: note it for the boss's next tick (the Wither
+        // drinks a share of its health back). Only players count, never a mob.
+        if let Ok(killer) = u32::try_from(event.source.causing)
+            && common::health::is_boss(killer)
+            && is_player(host, event.entity)
+        {
+            common::kills::note(killer);
+        }
         Flow::Continue
     }
 
@@ -358,6 +366,13 @@ impl Hooks for Mod {
             boss.clean_up(host);
         }
     }
+}
+
+/// Whether entity `id` is a player.
+fn is_player(host: &dyn ServerHost, id: u32) -> bool {
+    host.entity(id)
+        .and_then(|entity| entity.kind(host))
+        .is_some_and(|kind| kind.id(host).as_str() == "minecraft:player")
 }
 
 /// Every mod hears every config: take ours only.

@@ -24,6 +24,8 @@ does (skull volleys, its armored half).
   After a meteor barrage only briefly (about 1 s), and after Soul Rend not at all.
 - **Soul drain:** every time it hurts something, souls tear out of the victim and fly into
   it. When it heals, souls fly in from around it and are absorbed.
+- **Soul feast:** when its own blow kills a player, it drinks back a quarter of its health
+  (souls stream in). Killing a mob gives it nothing extra.
 - **Armor:** below 50% health, in both phases, it puts on armor (a heavy clank) and takes
   less damage. It sheds the armor if it heals back above 50%.
 
