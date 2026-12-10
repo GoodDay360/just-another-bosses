@@ -56,10 +56,28 @@ jobs:
 
       - name: Read the mod's id, version and pins
         id: mod
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           manifest=horizon-mod.toml
           id=$(sed -n 's/^id = "\(.*\)"$/\1/p' "$manifest" | head -1)
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$manifest" | head -1)
+          # The next release version, computed from what exists: a draft is replaced by the next
+          # build; a published release never changes, so bump its patch. Nothing is committed;
+          # the next run recomputes from the releases this one created.
+          used=$( {
+            printf 'v%s\n' "$version"
+            gh release list --limit 200 --json tagName --jq '.[].tagName'
+            git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY" 'v*'
+          } 2>/dev/null \
+            | sed -n 's|^v\([0-9][0-9.]*\)$|\1|p; s|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' \
+            | sort -V | tail -1 )
+          [ -n "$used" ] || used="$version"
+          if gh release view "v$used" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
+            version="${used%.*}.$(( ${used##*.} + 1 ))"
+          else
+            version="$used"
+          fi
           # A wasm mod: the SDK build it's pinned to is in Cargo.toml.
           pin=$(sed -n '/^\[package.metadata.horizon\]/,/^\[/ s/^sdk = "\(.*\)"$/\1/p' Cargo.toml | head -1)
           tool_rev=$(curl -fsSL "$REGISTRY_REV_URL" | tr -d '[:space:]' || true)
@@ -156,6 +174,8 @@ jobs:
           mkdir -p "$game/mods/just-another-bosses"
           git archive HEAD | tar -x -C "$game/mods/just-another-bosses"
           cd "$game/mods/just-another-bosses"
+          # The release version the workflow computed: put it in the package and its crate.
+          sed -i "s/^version = \".*\"$/version = \"${{ steps.mod.outputs.version }}\"/" horizon-mod.toml Cargo.toml
           sed -i 's|path = ".horizon/sdk/api/crates/horizon-mod-api"|path = "../../crates/horizon-mod-api"|' Cargo.toml
           printf '\n[workspace]\n' >> Cargo.toml
           cargo horizon-mod build --wasm
