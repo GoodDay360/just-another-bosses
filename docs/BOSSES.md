@@ -131,12 +131,8 @@ does (skull volleys, its armored half).
 
 ## The Ender Dragon's seal
 - Until you hold every boss advancement in the tab (the dragon's own aside), the End is closed
-  to you.
-  - A portal or a teleport to the End turns you back, with a line in chat (at most every 10 s).
-  - If you are somehow inside anyway, your blows do nothing (a backstop): blades, arrows,
-    tridents, your own explosions.
-  - The bosses still to come already count, so for now nobody can enter.
-- `/kill` and the void always work.
+  to you: a portal or a teleport there turns you back, with a line in chat (at most every 10 s).
+- The bosses still to come already count, so for now nobody can enter.
 
 ## Coming later
 - Ender Dragon

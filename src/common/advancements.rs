@@ -41,8 +41,6 @@ pub fn grant(host: &mut dyn ServerHost, source: EntityRef, reach: f64, key: &str
     let command =
         format!("advancement grant @a[distance=..{reach},gamemode=!spectator] only {MOD_ID}:{key}");
     let _ = source.run_command(host, &command, PermissionLevel::Gamemasters);
-    // Who may hurt the Ender Dragon may have changed.
-    crate::common::gate::request();
 }
 
 fn path(key: &str) -> String {

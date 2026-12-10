@@ -159,8 +159,7 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
   `config.rs`, `health.rs`, `phases.rs`, `speech.rs` (chat lines and mid-screen words), `strikes.rs` (puzzle targets players
   strike, via the `attack_entity` hook), `gate.rs` (the Ender Dragon's seal: only a player
   holding every boss advancement may enter the End — a portal or a teleport turns them back
-  with a line in chat — and their blows are the only ones it takes; add a boss's advancement
-  and it joins the seal).
+  with a line in chat; add a boss's advancement and it joins the seal).
 - `src/bosses/mod.rs`: **the registry**: entity kind → boss. One line per overhauled entity.
 - `src/bosses/<entity>/mod.rs`: that entity's brain (phases, cooldowns, attack choice).
 - `src/bosses/<entity>/<attack>.rs`: one attack, with its tuning constants at the top.

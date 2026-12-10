@@ -29,8 +29,8 @@ use mod_api::{
     EntityTravelToDimensionEvent, Flow,
     Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
     LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent, LivingHealEvent,
-    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, PlayerLoggedInEvent,
-    RegisterConfigsEvent, Registrar, RegistrationContext, ServerHost, ServerStoppingEvent,
+    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, RegisterConfigsEvent, Registrar,
+    RegistrationContext, ServerHost, ServerStoppingEvent,
     ServerTickEvent, ServerTickPhase,
 };
 
@@ -238,9 +238,6 @@ impl Hooks for Mod {
         _level: &mut dyn LevelRandomHost,
         event: &mut LivingIncomingDamageEvent<'_>,
     ) -> Flow {
-        if common::gate::refuses(event.kind, event.source.damage_type, event.source.causing) {
-            return Flow::Cancel;
-        }
         match u32::try_from(event.entity) {
             Ok(id) if common::health::shrugs_off(id, event.source.damage_type) => Flow::Cancel,
             _ => Flow::Continue,
@@ -288,11 +285,6 @@ impl Hooks for Mod {
         if event.container.health_damage() > 0.0 && common::health::is_boss(boss) {
             common::souls::on_hit(boss, victim);
         }
-    }
-
-    /// Someone joined: who may hurt the Ender Dragon may have changed (`common::gate`).
-    fn player_logged_in(&self, _host: &mut dyn ServerHost, _event: &mut PlayerLoggedInEvent<'_>) {
-        common::gate::request();
     }
 
     /// A player strikes something: a puzzle's target takes the blow (`common::strikes`).
@@ -344,8 +336,7 @@ impl Hooks for Mod {
             common::fx::sweep_near_players(host);
         }
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
-        let keys: Vec<&str> = bosses::ADVANCEMENTS.iter().map(|b| b.key).collect();
-        common::gate::tick(host, &keys);
+        common::gate::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.
         common::phases::tick_pending(host);
 
