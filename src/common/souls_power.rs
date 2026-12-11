@@ -12,11 +12,12 @@ use std::sync::Mutex;
 
 use mod_api::{
     AttributeModifier, AttributeOperation, EntityRef, Identifier, LivingRef, ModifierLifetime,
-    ServerHost,
+    PlayerRef, ServerHost,
 };
 
 use crate::common::advancements::{self, BossAdvancement};
 use crate::common::boss::distance;
+use crate::common::speech;
 
 /// The most armor toughness the bosses can add, whatever their number.
 const TOUGHNESS_CAP: f64 = 15.0;
@@ -144,6 +145,21 @@ pub fn granted(
     }
 }
 
+/// Tells each player who just earned `boss` how much Souls Power it gave them, in purple chat.
+pub fn announce(host: &mut dyn ServerHost, players: &[PlayerRef], boss: &BossAdvancement) {
+    if players.is_empty() {
+        return;
+    }
+    let line = format!(
+        "{} from {}",
+        advancements::bonus_line(boss.tier),
+        boss.title
+    );
+    for player in players {
+        speech::tell(host, player.entity(), &line, "light_purple");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,5 +178,4 @@ mod tests {
         let toughness = toughness_of(json, crate::bosses::ADVANCEMENTS);
         assert!((toughness - 6.0).abs() < 1e-9, "{toughness}");
     }
-
 }

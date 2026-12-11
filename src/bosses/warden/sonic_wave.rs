@@ -138,12 +138,7 @@ impl SonicWave {
             );
         }
         let locked = t + LOCK >= self.settings.charge;
-        let ring = fx::ring(
-            lift(at, 0.1),
-            self.settings.radius,
-            64,
-            t as f64 * 0.03,
-        );
+        let ring = fx::ring(lift(at, 0.1), self.settings.radius, 64, t as f64 * 0.03);
         fx::points(
             cx.host,
             cx.level,
@@ -205,8 +200,24 @@ impl SonicWave {
             0.5,
         );
         if let Some(particles) = fx::particles() {
-            fx::burst(cx.host, cx.level, particles.sonic_boom, eyes, [0.8; 3], 0.05, 24);
-            fx::burst(cx.host, cx.level, particles.sculk_soul, eyes, [1.0; 3], 0.05, 24);
+            fx::burst(
+                cx.host,
+                cx.level,
+                particles.sonic_boom,
+                eyes,
+                [0.8; 3],
+                0.05,
+                24,
+            );
+            fx::burst(
+                cx.host,
+                cx.level,
+                particles.sculk_soul,
+                eyes,
+                [1.0; 3],
+                0.05,
+                24,
+            );
         }
     }
 
@@ -267,8 +278,24 @@ impl SonicWave {
             }
             if Kind::Soul.hurt(cx.host, entity, self.settings.damage, None, Some(cx.entity)) {
                 self.hit.push(id);
-                fx::burst(cx.host, cx.level, particles.sonic_boom, pos, [0.4; 3], 0.05, 8);
-                fx::burst(cx.host, cx.level, particles.sculk_soul, pos, [0.5; 3], 0.05, 10);
+                fx::burst(
+                    cx.host,
+                    cx.level,
+                    particles.sonic_boom,
+                    pos,
+                    [0.4; 3],
+                    0.05,
+                    8,
+                );
+                fx::burst(
+                    cx.host,
+                    cx.level,
+                    particles.sculk_soul,
+                    pos,
+                    [0.5; 3],
+                    0.05,
+                    10,
+                );
                 fx::sound(
                     cx.host,
                     cx.level,

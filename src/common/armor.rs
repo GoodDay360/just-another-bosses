@@ -89,6 +89,11 @@ impl Armor {
             remove(host, living);
         }
     }
+
+    /// Whether the armor is on now.
+    pub fn worn(&self) -> bool {
+        self.worn
+    }
 }
 
 fn set(host: &mut dyn ServerHost, living: LivingRef, id: &str, attribute: &str, amount: f64) {

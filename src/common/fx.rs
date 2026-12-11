@@ -18,6 +18,7 @@ pub struct Particles {
     pub smoke: ParticleKey,
     pub reverse_portal: ParticleKey,
     pub sonic_boom: ParticleKey,
+    pub electric_spark: ParticleKey,
 }
 
 static PARTICLES: OnceLock<Particles> = OnceLock::new();
@@ -33,6 +34,7 @@ pub fn register(r: &mut dyn Registrar) {
         smoke: r.particle_key("minecraft:smoke"),
         reverse_portal: r.particle_key("minecraft:reverse_portal"),
         sonic_boom: r.particle_key("minecraft:sonic_boom"),
+        electric_spark: r.particle_key("minecraft:electric_spark"),
     });
 }
 

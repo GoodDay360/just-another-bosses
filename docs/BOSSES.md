@@ -86,7 +86,8 @@ does (skull volleys, its armored half).
   - It rears back while a soul-fire path on the ground shows the lunge, with a ring where
     it lands.
   - The path follows you, then turns orange and locks half a second before it dashes.
-  - It dashes along the path, up to 22 blocks, and hits anything on it hard.
+  - It dashes along the path, up to 22 blocks, and hits anything on it hard. Breakable blocks
+    in the way are torn apart; bedrock and barriers stop it.
   - It lunges once or twice at random. A second lunge turns back for you, with a shorter
     wind-up, so it dashes back and forth.
   - It crashes down inside the ring: most damage at the centre, a push for everyone inside.
@@ -121,6 +122,74 @@ does (skull volleys, its armored half).
 - Blocking with a shield: face the Wither against Soul Rend and Soul Whirl, and face the hilt
   (or look up at the falling blade) against the Soul Blade. A blocked hit does no damage but
   wears the shield.
+
+## The Hollow (zombie), Undead Lord
+
+A giant zombie in old diamond armor, the undead lord of a court that cannot rest. One phase;
+it fights with the zombie's own blows, and with its sword.
+
+- **Summoning:** lay a 3×3 altar flat on the ground: soul sand at the four corners, gold blocks
+  between them, and get **64 rotten flesh** into the middle — one full stack, or one at a time;
+  they add up. **The altar and the offering are consumed** when the lord rises.
+- **Size:** the giant's: **6×** a zombie, hitbox included.
+- **Armor:** a full diamond set — helmet, chestplate, leggings, boots — each with **Protection V**
+  and **Unbreaking I**, but old: every piece starts at a random **5–15% durability**, as though
+  he died in it.
+- **Hide:** beneath the plates its dead flesh is armor too — **10 base armor and 4 toughness** —
+  so a broken set leaves it scarred, not bare.
+- **Sword:** a diamond sword at **20% durability**; it wears while he is in melee.
+- **Breaking:** every piece that breaks says its own line in chat: the helm, the plate, the
+  greaves, the boots, and the sword.
+- **Health:** 25× a vanilla zombie — **500 effective HP** at one player, one phase. Each extra
+  player nearby adds 12.5%, counting up to 6.
+- **Daylight and fire:** the helmet takes the sun's wear; when it breaks, the zombie head
+  beneath is revealed and keeps the sun off. It also has fire resistance, and never turns into
+  a Drowned.
+- **Targets:** its own blows hit what a zombie's do; it leaves other zombies alone.
+- **At half health (once):** its hide hardens — **+12 armor, +6 toughness** — a soul-fire aura
+  circles it, and **arrows and throwables no longer hurt it**. Melee and soul damage still do.
+  The first time it drops to **50% or below**, it also becomes a **meteor**: it vanishes and
+  comes back far across the sky at a **45° angle**, clearly visible as it falls the whole way
+  onto a random nearby player — but no burning line points at the landing. A wide ring marks
+  the impact; the landing is a huge, loud physical blast (40 at the centre, half at the edge)
+  and a crater. This happens only once.
+
+### The sword throw
+- It tears the diamond sword out of its hand, and a **giant blade falls out of the sky** toward
+  a player — **two or three times**, each onto a fresh marked ring.
+- Each ring follows the target until it locks, then turns orange just before impact. Anything
+  inside takes physical damage; armor and a raised shield help.
+- The lord stands still for the whole sequence. After the last drop the sword tears back
+  through the air into its hand, its remaining durability with it.
+- It cannot throw while its sword is broken.
+
+### The dash
+- It rears back, and a path and a crash ring are drawn on the ground. Once the aim locks they
+  turn orange.
+- It tears along the path at its target: whatever stands on the path is hit once, hard, the
+  crash at the end hits the ring, hardest at its centre, and breakable blocks in the way are
+  torn apart. Armor helps; a shield facing the dash blocks it.
+- It picks between the dash, the sword throw and the stomp; after any it waits 1.5–6 s
+  (sometimes a quick follow-up).
+- **Stuck?** If it sits idle in one spot for about 3 s — trapped in a hole, walled in — it
+  forces a dash to tear itself free. If its target keeps running out of reach for about 4 s,
+  it also forces a dash to close the gap.
+
+### The stomp
+- It crouches inside a **wide** ring around itself for about **two seconds** — wider than the
+  sword throw's ring. That ring is exactly the impact zone, and turns orange just before the
+  leap.
+- Then it leaps and slams back down on the same spot. Anything on the ground inside the ring
+  takes physical damage; a raised shield facing it blocks the landing, and **jumping** keeps
+  your feet above the ground shockwave.
+- The ground answers: closing charge rings rooted by a soul column, then expanding shockwave
+  rings, eight cracks thrown across the ground, a soul pillar and a high sonic ring at the slam.
+
+### The arrival
+- The altar and the offering are spent first. Rotten flesh tears out of the bare ground and
+  pulls itself into the shape of a giant body — helm, chest, arms, legs — while a storm cracks
+  around it, then the lord tears in between the pieces.
+- **Death:** its body implodes, then bursts apart into scattered rotten flesh and is gone.
 
 ## Warden
 
@@ -157,6 +226,7 @@ does (skull volleys, its armored half).
 - Beating a boss for good (its last phase) awards its advancement to every player who
   fought it nearby.
   - Wither: **Devourer of Souls**.
+  - The Hollow: **Undead Lord**.
   - Elder Guardian: **Tyrant of the Deep** (coming later).
   - Warden: **What the Silence Hid**.
   - Ender Dragon: **The Last Flight** (coming later).
@@ -169,6 +239,8 @@ does (skull volleys, its armored half).
 - Each boss also adds **armor toughness** (only matters while wearing armor):
   - mob +1, mini +2, major and final +3; the total is capped at **+15**.
 - Each boss's advancement shows its own share under its description (e.g. **“+5% Souls Power”**).
+- When a boss falls, every player nearby who just earned its share gets a purple chat line
+  (e.g. **“+5% Souls Power from Devourer of Souls”**).
 - The **Souls Power** icon in the tab explains the system.
   - Vanilla advancement tooltips are shared by every player, so there is no personal total line.
 

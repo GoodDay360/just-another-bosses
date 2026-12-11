@@ -163,7 +163,18 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     title: "Devourer of Souls",
     description: "Set its stolen souls free",
     icon: "minecraft:nether_star",
+    head: Some("minecraft:wither_skeleton_skull"),
     tier: advancements::Tier::MajorBoss,
+    encounter: advancements::Encounter::Rite {
+        // Top row first: three skulls over a T of soul sand.
+        grid: [
+            [Some("minecraft:wither_skeleton_skull"); 3],
+            [Some("minecraft:soul_sand"); 3],
+            [None, Some("minecraft:soul_sand"), None],
+        ],
+        note: &["Build it upright", "Set the skulls last"],
+        offering: None,
+    },
 };
 
 /// Its attacks, to choose between.
@@ -595,13 +606,14 @@ impl Wither {
         // Beaten for good: the last phase, a fair death. The players near it earn its
         // advancement.
         if phases::take_fair(self.id) && next >= PHASES.len() {
-            advancements::grant(cx.host, cx.entity, REACH, ADVANCEMENT.key);
+            let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
             crate::common::souls_power::granted(
                 cx.host,
                 cx.entity,
                 REACH,
                 crate::bosses::ADVANCEMENTS,
             );
+            crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
         }
         if rises
             && next < PHASES.len()

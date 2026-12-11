@@ -67,7 +67,15 @@ impl Prelude for Rebirth {
         let center = lift(at, 1.5);
         // Souls seeping up, faster as it comes together.
         let seep = 1 + t / 20;
-        fx::burst(host, level, particles.sculk_soul, at, [1.4, 0.2, 1.4], 0.02, seep);
+        fx::burst(
+            host,
+            level,
+            particles.sculk_soul,
+            at,
+            [1.4, 0.2, 1.4],
+            0.02,
+            seep,
+        );
         if t % 3 == 0 {
             fx::burst(host, level, particles.soul, at, [1.6, 0.1, 1.6], 0.03, seep);
         }
@@ -208,14 +216,7 @@ impl Prelude for Rebirth {
                 3.0,
                 0.6,
             );
-            fx::sound(
-                host,
-                level,
-                "minecraft:entity.warden.roar",
-                at,
-                5.0,
-                0.7,
-            );
+            fx::sound(host, level, "minecraft:entity.warden.roar", at, 5.0, 0.7);
             fx::burst(host, level, particles.sculk_soul, center, [1.2; 3], 0.1, 40);
             let ring = fx::ring(center, 3.5, 24, 0.0);
             fx::points(host, level, particles.soul, &ring);

@@ -5,16 +5,16 @@
 //! A boss lists itself in `bosses::ADVANCEMENTS` and calls [`grant`] at its true end (its last
 //! phase dying a fair death: not `/kill`, not the void). Titles are flavour only: never a
 //! moveset (see "Keep it a mystery" in `CLAUDE.md`).
-use mod_api::{EntityRef, PermissionLevel, ServerHost};
+use mod_api::{EntityRef, PermissionLevel, PlayerRef, ServerHost};
 
 use crate::MOD_ID;
+use crate::common::boss::distance;
 
 /// What a unique boss is worth in Souls Power: the share of melee damage it adds, once, the
 /// first time it falls.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tier {
     /// Every hostile mob's boss version.
-    #[allow(dead_code)] // Planned: no mob boss exists yet.
     MobBoss,
     /// The Elder Guardian, the Ravager.
     MiniBoss,
@@ -45,6 +45,23 @@ impl Tier {
     }
 }
 
+/// How the player meets a boss, as its entry in the `/boss` compendium says.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Encounter {
+    /// It spawns on its own. The line hints where it lingers; clicking its entry does nothing.
+    Lingering(&'static str),
+    /// A rite summons it. The grid is laid out top row first, left to right, with `None` for an
+    /// empty space; clicking its entry opens the page that shows it.
+    Rite {
+        /// The blocks to place, as a 3x3 wall.
+        grid: [[Option<&'static str>; 3]; 3],
+        /// The rite page's note lines: how to stand the pattern up, or what to place last.
+        note: &'static [&'static str],
+        /// The offering shown in the middle of the rite page, and how many of it.
+        offering: Option<(&'static str, u32)>,
+    },
+}
+
 /// One boss's entry in the tab.
 pub struct BossAdvancement {
     /// Its id: `just_another_bosses:<key>`.
@@ -53,8 +70,13 @@ pub struct BossAdvancement {
     pub description: &'static str,
     /// The item shown in its frame.
     pub icon: &'static str,
+    /// The in-game head item the `/boss` list shows for it, where vanilla has one; otherwise
+    /// the list falls back to `icon`.
+    pub head: Option<&'static str>,
     /// What it adds to the player's Souls Power.
     pub tier: Tier,
+    /// How the player meets it (`common::compendium`, the `/boss` menu).
+    pub encounter: Encounter,
 }
 
 const ROOT: &str = "root";
@@ -71,6 +93,10 @@ const SOULS_POWER: &str = "souls_power";
 const SOULS_POWER_TITLE: &str = "Souls Power";
 const SOULS_POWER_DESCRIPTION: &str = "Every unique boss you defeat feeds you Souls Power.";
 const SOULS_POWER_ICON: &str = "minecraft:experience_bottle";
+
+/// The line the tab's first node (the root) shows: how to open the `/boss` compendium. The boss
+/// nodes below it keep only their lore and Souls Power share.
+const COMPENDIUM_LINE: &str = "Use /boss to open the boss compendium";
 
 /// The pack files for the tab, the Souls Power icon and every boss in `bosses`: `(path, json)`
 /// as the hook wants.
@@ -115,12 +141,51 @@ pub fn done(json: &str, key: &str) -> bool {
     false
 }
 
-/// Grants boss advancement `key` to every player (not spectating) within `reach` of `source`:
-/// those who fought it. Silent (run as the boss); vanilla shows the toast and the chat line.
-pub fn grant(host: &mut dyn ServerHost, source: EntityRef, reach: f64, key: &str) {
-    let command =
-        format!("advancement grant @a[distance=..{reach},gamemode=!spectator] only {MOD_ID}:{key}");
+/// Grants boss `boss`'s advancement to every player (not spectating) within `reach` of
+/// `source`: those who fought it. Silent (run as the boss); vanilla shows the toast and the chat
+/// line. Returns the players who just earned it, for the Souls Power announcement.
+pub fn grant(
+    host: &mut dyn ServerHost,
+    source: EntityRef,
+    reach: f64,
+    boss: &BossAdvancement,
+) -> Vec<PlayerRef> {
+    let Some(at) = source.position(&*host) else {
+        return Vec::new();
+    };
+    let Some(level) = source.level(&*host) else {
+        return Vec::new();
+    };
+    let mut earned = Vec::new();
+    for player in level.online_players(&*host).unwrap_or_default() {
+        if player.is_spectator(&*host) == Some(true) {
+            continue;
+        }
+        let entity = player.entity();
+        let Some(pos) = entity.position(&*host) else {
+            continue;
+        };
+        if distance(at, pos) > reach {
+            continue;
+        }
+        let json = player.advancements(&*host).unwrap_or_default();
+        if !done(&json, boss.key) {
+            earned.push(player);
+        }
+    }
+    let command = format!(
+        "advancement grant @a[distance=..{reach},gamemode=!spectator] only {MOD_ID}:{}",
+        boss.key
+    );
     let _ = source.run_command(host, &command, PermissionLevel::Gamemasters);
+    // Keep only those the grant actually reached (a refused or refused-by-their-game command
+    // must not claim a share they did not get).
+    earned.retain(|player| {
+        player
+            .advancements(&*host)
+            .is_some_and(|json| done(&json, boss.key))
+    });
+    earned
 }
 
 fn path(key: &str) -> String {
@@ -134,7 +199,7 @@ fn root() -> String {
   "display": {{
     "icon": {{ "id": "{ROOT_ICON}" }},
     "title": {title},
-    "description": {description},
+    "description": {{ "text": "{lore}", "color": "gray", "extra": [{{ "text": "\n{compendium}", "color": "gold" }}] }},
     "background": "{BACKGROUND}",
     "show_toast": false,
     "announce_to_chat": false
@@ -142,7 +207,8 @@ fn root() -> String {
   "requirements": [["joined"]]
 }}"#,
         title = text(ROOT_TITLE, "dark_purple"),
-        description = text(ROOT_DESCRIPTION, "gray"),
+        lore = escaped(ROOT_DESCRIPTION),
+        compendium = escaped(COMPENDIUM_LINE),
     )
 }
 
@@ -188,8 +254,9 @@ fn defeat(boss: &BossAdvancement) -> String {
     )
 }
 
-/// What a tier's share of Souls Power reads as, under a boss's description.
-fn bonus_line(tier: Tier) -> String {
+/// What a tier's share of Souls Power reads as, under a boss's description and in the death
+/// announcement.
+pub fn bonus_line(tier: Tier) -> String {
     let percent = tier.bonus() * 100.0;
     let percent = if (percent - percent.round()).abs() < 0.05 {
         format!("{}", percent.round() as i32)
@@ -201,10 +268,7 @@ fn bonus_line(tier: Tier) -> String {
 
 /// A text component, escaped for JSON.
 fn text(words: &str, color: &str) -> String {
-    format!(
-        r#"{{ "text": "{}", "color": "{color}" }}"#,
-        escaped(words)
-    )
+    format!(r#"{{ "text": "{}", "color": "{color}" }}"#, escaped(words))
 }
 
 /// `words` escaped for a JSON string.
@@ -242,7 +306,9 @@ mod tests {
             title: "Say \"hi\"",
             description: "x",
             icon: "minecraft:nether_star",
+            head: None,
             tier: Tier::MajorBoss,
+            encounter: Encounter::Lingering("y"),
         }];
         let files = files(&bosses);
         assert_eq!(files.len(), 3);
@@ -254,8 +320,17 @@ mod tests {
             assert!(text.trim_start().starts_with('{') && text.trim_end().ends_with('}'));
             assert_eq!(text.matches('{').count(), text.matches('}').count());
         }
+        let root = String::from_utf8(files[0].1.clone()).unwrap();
+        assert!(
+            root.contains(COMPENDIUM_LINE),
+            "the root shows the /boss line"
+        );
         let defeat = String::from_utf8(files[2].1.clone()).unwrap();
         assert!(defeat.contains(r#"Say \"hi\""#));
+        assert!(
+            !defeat.contains(COMPENDIUM_LINE),
+            "a boss does not repeat the /boss line"
+        );
         assert!(defeat.contains("+5% Souls Power"));
     }
 }

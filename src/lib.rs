@@ -26,12 +26,12 @@ use std::sync::Mutex;
 use mod_api::{
     self, AttackEntityEvent, Config, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent,
     ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent,
-    EntityTravelToDimensionEvent, Flow,
-    Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent, LivingDamagePreEvent,
-    LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent, LivingHealEvent,
-    LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext, PlayerLoggedInEvent,
-    RegisterConfigsEvent, Registrar, RegistrationContext, ServerHost, ServerStoppingEvent,
-    ServerTickEvent, ServerTickPhase,
+    EntityTravelToDimensionEvent, Flow, Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent,
+    LivingDamagePreEvent, LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent,
+    LivingHealEvent, LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext,
+    MenuClickedEvent, MenuClosedEvent, PlayerLoggedInEvent, RegisterCommandsEvent,
+    RegisterConfigsEvent, Registrar, RegistrationContext, RunModCommandEvent, ServerHost,
+    ServerStoppingEvent, ServerTickEvent, ServerTickPhase,
 };
 
 use common::boss::{Boss, Ctx};
@@ -90,6 +90,24 @@ impl Hooks for Mod {
         common::fx::register(r);
     }
 
+    /// `/boss`: the chest menu of every boss in the advancement tab (`common::compendium`).
+    fn register_commands(&self, _host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        common::compendium::register(event);
+    }
+
+    /// A mod command ran: the compendium's own.
+    fn run_mod_command(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut RunModCommandEvent<'_>,
+    ) -> Flow {
+        if common::compendium::is_command(event.command) {
+            common::compendium::run(host, event.source, bosses::ADVANCEMENTS);
+            return Flow::Cancel;
+        }
+        Flow::Continue
+    }
+
     fn register_configs(&self, _host: HostSide, event: &mut RegisterConfigsEvent<'_>) {
         for (name, text) in bosses::configs() {
             let file = common::config::file_of(name);
@@ -124,6 +142,12 @@ impl Hooks for Mod {
         if event.kind == "minecraft:player" {
             common::souls_power::refresh(host, event.entity, bosses::ADVANCEMENTS);
         }
+        // Dropped rotten flesh may be the Hollow's offering: watch it find its altar.
+        if event.kind == "minecraft:item"
+            && let Some(entity) = host.entity(event.entity)
+        {
+            bosses::zombie::on_item(host, entity, event.dimension);
+        }
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
         if common::fx::is_fx(host, event.entity) {
@@ -133,7 +157,7 @@ impl Hooks for Mod {
             }
             return Flow::Continue;
         }
-        if let Some(boss) = bosses::create(event.kind, event.entity) {
+        if let Some(boss) = bosses::create(&*host, event.kind, event.entity) {
             let key = (event.dimension.to_owned(), event.entity);
             self.tracker().bosses.insert(key, boss);
         }
@@ -189,6 +213,16 @@ impl Hooks for Mod {
             .extend(common::advancements::files(bosses::ADVANCEMENTS));
     }
 
+    /// A click in a menu the mod opened: the `/boss` compendium's.
+    fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
+        common::compendium::clicked(host, event, bosses::ADVANCEMENTS);
+    }
+
+    /// A menu the mod opened closed, or its player left: forget its page.
+    fn menu_closed(&self, _host: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        common::compendium::closed(event);
+    }
+
     /// Before the world's last save: end every fight, so nothing the mod summoned or changed is
     /// saved with the world.
     fn server_stopping(&self, host: &mut dyn ServerHost, _event: &mut ServerStoppingEvent) {
@@ -208,6 +242,10 @@ impl Hooks for Mod {
         // Anything of ours left in the loaded world, tracked or not, before the last save.
         common::fx::sweep(host);
         common::phases::sweep_bars(host);
+        // Open compendium menus go with the connections.
+        common::compendium::forget_all();
+        // A rite still waiting to summon belongs to the world being closed.
+        bosses::zombie::forget_rites();
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -234,8 +272,7 @@ impl Hooks for Mod {
         // The Warden's spoils are a quarter richer: each dropped stack has a 25% chance of
         // one more (it drops a sculk catalyst, so this is 1 or 2).
         if event.kind == "minecraft:warden" {
-            let mut rng =
-                common::rng::Rng::new(u64::from(event.entity) ^ 0x9e37_79b9_7f4a_7c15);
+            let mut rng = common::rng::Rng::new(u64::from(event.entity) ^ 0x9e37_79b9_7f4a_7c15);
             for drop in event.drops.iter_mut() {
                 if rng.unit() < 0.25 {
                     let _ = drop.stack.grow(1);
@@ -271,6 +308,30 @@ impl Hooks for Mod {
         // The Warden breaks the blocks it is inside (`bosses::warden`); until it does, the
         // vanilla suffocation must not chip it.
         if event.kind == "minecraft:warden" && event.source.damage_type == "minecraft:in_wall" {
+            return Flow::Cancel;
+        }
+        // The Hollow never burns in the sun (its ward keeps the daylight off), and it cannot be
+        // suffocated by being walled in: no cheap kill for the giant.
+        if event.kind == "minecraft:zombie"
+            && matches!(
+                event.source.damage_type,
+                "minecraft:on_fire" | "minecraft:in_wall"
+            )
+            && u32::try_from(event.entity).is_ok_and(common::health::is_boss)
+        {
+            return Flow::Cancel;
+        }
+        // At half health the Hollow's hide turns arrows and throwables aside.
+        if matches!(
+            event.source.damage_type,
+            "minecraft:arrow"
+                | "minecraft:trident"
+                | "minecraft:snowball"
+                | "minecraft:egg"
+                | "minecraft:thrown"
+                | "minecraft:mob_projectile"
+        ) && u32::try_from(event.entity).is_ok_and(bosses::zombie::arrow_immune)
+        {
             return Flow::Cancel;
         }
         match u32::try_from(event.entity) {
@@ -394,6 +455,11 @@ impl Hooks for Mod {
             // player.
             common::fx::sweep_near_players(host);
         }
+        // Rites completed since the last tick: their bosses join the tracker here.
+        bosses::zombie::tick_offerings(host);
+        bosses::zombie::tick_rites(host);
+        bosses::zombie::tick_spawning(host);
+        bosses::zombie::tick_deaths(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.

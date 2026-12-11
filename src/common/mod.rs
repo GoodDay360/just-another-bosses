@@ -4,6 +4,7 @@ pub mod advancements;
 pub mod armor;
 pub mod boss;
 pub mod cadence;
+pub mod compendium;
 pub mod config;
 pub mod cue;
 pub mod damage;

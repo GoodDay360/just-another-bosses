@@ -21,7 +21,7 @@
 //! - A [`Boss`] is one entity's brain: it decides which attack to use and when.
 //! - An [`Attack`] is one move, started by its boss and ticked until it says it's done.
 //! - A [`Ctx`] is what both are handed each tick: the game, and the boss's entity and level.
-use mod_api::{EntityRef, LevelRef, LivingRef, ServerHost};
+use mod_api::{BlockState, EntityRef, HostBlockStates, LevelRef, LivingRef, ServerHost};
 
 use crate::common::rng::Rng;
 
@@ -155,7 +155,10 @@ impl Ctx<'_> {
         let player = entity
             .kind(host)
             .is_some_and(|kind| kind.id(host).as_str() == "minecraft:player");
-        player || self.target().is_some_and(|target| target.entity().id() == entity.id())
+        player
+            || self
+                .target()
+                .is_some_and(|target| target.entity().id() == entity.id())
     }
 
     /// The players in the fight, plus the mob the boss is after when that is not one of its
@@ -374,6 +377,135 @@ pub fn block(
     }
     if let Some(at) = entity.position(&*host) {
         crate::common::fx::sound(host, level, "minecraft:item.shield.block", at, 1.0, 0.8);
+    }
+}
+
+/// A block must reach this far inside the body to be broken: one it merely leans against stays.
+const BREAK_INSET: f64 = 1.0 / 64.0;
+
+/// A block whose breaking would spill or delete stored items: the bosses must leave these
+/// where they are, so players can come back for what they dropped.
+pub fn keeps_items(cx: &Ctx<'_>, state: BlockState) -> bool {
+    let Some(name) = cx.host.block_state_string(state) else {
+        return false;
+    };
+    let base = name.split('[').next().unwrap_or(&name);
+    base.contains("shulker_box")
+        || matches!(
+            base,
+            "minecraft:chest"
+                | "minecraft:trapped_chest"
+                | "minecraft:barrel"
+                | "minecraft:hopper"
+                | "minecraft:dispenser"
+                | "minecraft:dropper"
+                | "minecraft:furnace"
+                | "minecraft:blast_furnace"
+                | "minecraft:smoker"
+                | "minecraft:brewing_stand"
+                | "minecraft:beacon"
+                | "minecraft:lectern"
+                | "minecraft:decorated_pot"
+                | "minecraft:flower_pot"
+                | "minecraft:campfire"
+                | "minecraft:soul_campfire"
+                | "minecraft:jukebox"
+                | "minecraft:chiseled_bookshelf"
+                | "minecraft:crafter"
+                | "minecraft:ender_chest"
+                | "minecraft:enchanting_table"
+                | "minecraft:anvil"
+                | "minecraft:chipped_anvil"
+                | "minecraft:damaged_anvil"
+                | "minecraft:grindstone"
+                | "minecraft:smithing_table"
+                | "minecraft:cartography_table"
+                | "minecraft:loom"
+                | "minecraft:stonecutter"
+                | "minecraft:fletching_table"
+        )
+}
+
+/// Whether the body would enter a block that even a boss cannot break. Breakable blocks
+/// merely slow it by being torn away at each lunge tick.
+pub fn blocked_by_unbreakable(cx: &Ctx<'_>, body: [f64; 6]) -> bool {
+    let states = cx.host.block_states();
+    let (x0, x1) = (
+        (body[0] + BREAK_INSET).floor() as i32,
+        (body[3] - BREAK_INSET).floor() as i32,
+    );
+    let (y0, y1) = (
+        (body[1] + BREAK_INSET).floor() as i32,
+        (body[4] - BREAK_INSET).floor() as i32,
+    );
+    let (z0, z1) = (
+        (body[2] + BREAK_INSET).floor() as i32,
+        (body[5] - BREAK_INSET).floor() as i32,
+    );
+    for x in x0..=x1 {
+        for y in y0..=y1 {
+            for z in z0..=z1 {
+                let Some(state) = cx.level.block_state(&*cx.host, [x, y, z]) else {
+                    continue;
+                };
+                if states.replaceable(state) != Some(false) {
+                    continue;
+                }
+                if states.destroy_speed(state).is_some_and(|speed| speed < 0.0) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Tear away every breakable block the boss's body around `at` is inside. Bedrock, barriers and
+/// the like stay, and nothing drops: the boss eats the world's walls, not its loot.
+pub fn break_path(cx: &mut Ctx<'_>, at: [f64; 3]) {
+    let [width, height] = cx.entity.dimensions(&*cx.host).unwrap_or([0.9, 2.0]);
+    let half = width / 2.0;
+    let body = [
+        at[0] - half,
+        at[1],
+        at[2] - half,
+        at[0] + half,
+        at[1] + height,
+        at[2] + half,
+    ];
+    let (x0, x1) = (
+        (body[0] + BREAK_INSET).floor() as i32,
+        (body[3] - BREAK_INSET).floor() as i32,
+    );
+    let (y0, y1) = (
+        (body[1] + BREAK_INSET).floor() as i32,
+        (body[4] - BREAK_INSET).floor() as i32,
+    );
+    let (z0, z1) = (
+        (body[2] + BREAK_INSET).floor() as i32,
+        (body[5] - BREAK_INSET).floor() as i32,
+    );
+    for x in x0..=x1 {
+        for y in y0..=y1 {
+            for z in z0..=z1 {
+                let Some(state) = cx.level.block_state(&*cx.host, [x, y, z]) else {
+                    continue;
+                };
+                let states = cx.host.block_states();
+                if states.replaceable(state) != Some(false) {
+                    continue;
+                }
+                if states.destroy_speed(state).is_some_and(|speed| speed < 0.0) {
+                    continue;
+                }
+                if keeps_items(cx, state) {
+                    continue;
+                }
+                let _ = cx
+                    .level
+                    .destroy_block(cx.host, [x, y, z], false, None, false);
+            }
+        }
     }
 }
 

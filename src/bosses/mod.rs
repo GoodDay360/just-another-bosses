@@ -9,19 +9,23 @@
 //!    `common::health::Scaling` ticking (and clears it in `clean_up`): every boss's health
 //!    scales the same way.
 //! 3. Add its entry to [`ADVANCEMENTS`] (the mod's advancement tab) and call
-//!    `common::advancements::grant` with its key when it's beaten for good.
-use crate::common::advancements::{BossAdvancement, Tier};
+//!    `common::advancements::grant` with its entry when it's beaten for good.
+use mod_api::Host;
+
+use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::Boss;
 
 mod warden;
 mod wither;
+pub(crate) mod zombie;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
-/// leaves alone.
-pub fn create(kind: &str, id: u32) -> Option<Box<dyn Boss>> {
+/// leaves alone. A kind several creatures share (a zombie) is a boss only when the rite marked it.
+pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     let boss: Box<dyn Boss> = match kind {
         warden::KIND => Box::new(warden::Warden::new(id)),
         wither::KIND => Box::new(wither::Wither::new(id)),
+        zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
         _ => return None,
     };
     Some(boss)
@@ -32,6 +36,7 @@ pub fn create(kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 /// Dragon (`common::gate`). When one is built, move its entry into its own module.
 pub const ADVANCEMENTS: &[BossAdvancement] = &[
     wither::ADVANCEMENT,
+    zombie::ADVANCEMENT,
     ELDER_GUARDIAN,
     warden::ADVANCEMENT,
     ENDER_DRAGON,
@@ -43,7 +48,9 @@ const ELDER_GUARDIAN: BossAdvancement = BossAdvancement {
     title: "Tyrant of the Deep",
     description: "Break the ancient sentinel beneath the waves",
     icon: "minecraft:heart_of_the_sea",
+    head: None,
     tier: Tier::MiniBoss,
+    encounter: Encounter::Lingering("The Corrupted lingers beneath the drowned halls"),
 };
 
 /// Planned: the Ender Dragon, last. Its own entry doesn't seal it (`common::gate`).
@@ -52,7 +59,9 @@ const ENDER_DRAGON: BossAdvancement = BossAdvancement {
     title: "The Last Flight",
     description: "Grant the last guardian its rest",
     icon: "minecraft:dragon_head",
+    head: Some("minecraft:dragon_head"),
     tier: Tier::FinalBoss,
+    encounter: Encounter::Lingering("The Corrupted lingers beyond the sealed sky"),
 };
 
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
@@ -61,6 +70,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
     vec![
         (wither::NAME, wither::config_text()),
         (warden::NAME, warden::config_text()),
+        (zombie::NAME, zombie::config_text()),
     ]
 }
 

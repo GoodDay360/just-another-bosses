@@ -56,6 +56,17 @@ When it finally falls, the souls it was made of are set free.
 
 > *"The souls... are free... at last..."*
 
+### The Hollow, Undead Lord
+
+The first lord to drink from the Rift was already dead. His armor had outlived him, and the
+Rift would not let him rest: while the Dragon holds it shut, the dead cannot cross. He keeps
+his court in the dark, and tests those who come for him. Prove yourself, and you may lay him
+to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him home.
+
+> *"Kneel. Even the dead must kneel."*
+
+> *"Kneel. Even the dead must kneel."*
+
 ### The Elder Guardian, Tyrant of the Deep
 
 *Its story is yet to be told.*

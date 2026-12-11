@@ -16,7 +16,10 @@ use std::collections::HashSet;
 
 use mod_api::{ExplosionCalculator, ExplosionInteraction, ExplosionSettings, ServerHost};
 
-use crate::common::boss::{Attack, Ctx, Progress, block, distance, guarding_against, lift};
+use crate::common::boss::{
+    Attack, Ctx, Progress, block, blocked_by_unbreakable, break_path, distance, guarding_against,
+    lift,
+};
 use crate::common::config;
 use crate::common::damage;
 use crate::common::fx;
@@ -229,7 +232,7 @@ impl SoulRend {
                 at[1] + height,
                 at[2] + half,
             ];
-            if cx.level.has_collisions(&*cx.host, body).unwrap_or(true) {
+            if blocked_by_unbreakable(cx, body) {
                 break;
             }
             end = at;
@@ -430,6 +433,7 @@ impl Attack for SoulRend {
                     from[2] + (to[2] - from[2]) * p,
                 ];
                 cx.entity.teleport_to(cx.host, at, None);
+                break_path(cx, at);
                 fx::burst(
                     cx.host,
                     cx.level,

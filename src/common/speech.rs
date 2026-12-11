@@ -74,6 +74,13 @@ pub fn say(
     run(host, source, &format!("tellraw {} {text}", near(reach)));
 }
 
+/// A chat line shown only to `who` (no center text), in `text_color`.
+pub fn tell(host: &mut dyn ServerHost, who: EntityRef, line: &str, text_color: &str) {
+    let c = color(text_color);
+    let text = format!("{{\"text\":\"{}\",\"color\":\"{c}\"}}", escape(line));
+    run(host, who, &format!("tellraw @s {text}"));
+}
+
 /// A line's big text and its chat words (see [`say`]).
 fn split(line: &str) -> (&str, &str) {
     match line.split_once('|') {

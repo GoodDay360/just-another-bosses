@@ -157,7 +157,9 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
 
 ## Layout
 - `src/lib.rs`: hooks only (tracking and the per-tick loop).
-- `src/common/`: `boss.rs` (`Boss`, `Attack`, `Ctx`), `cadence.rs` (gaps between attacks), `armor.rs`
+- `src/common/`: `boss.rs` (`Boss`, `Attack`, `Ctx`), `cadence.rs` (gaps between attacks),
+  `compendium.rs` (the `/boss` chest menu: every boss in the advancement tab, and how a rite
+  summons the ones that need one), `armor.rs`
   (armor below a health share), `souls.rs` (soul drain on hits and heals, fed by the
   `living_damage_post`/`living_heal` hooks; `souls::spend`: an ability's health cost), `fx.rs` (particles, sounds, display NBT), `rng.rs`,
   `config.rs`, `health.rs`, `phases.rs`, `speech.rs` (chat lines and mid-screen words), `strikes.rs` (puzzle targets players
@@ -178,7 +180,9 @@ dies a fair death (`phases::take_fair`: not `/kill`, not the void).
 it (`common::souls_power`, applied in `living_damage_pre` to every blow the player causes: melee,
 arrows, throwables and potions). After `advancements::grant`,
 call `souls_power::granted`; the total is recomputed from the player's advancements (so a repeat
-kill adds nothing) and cached per player entity. Each boss's advancement description carries its
+kill adds nothing) and cached per player entity. `grant` returns the players who just earned it:
+pass them to `souls_power::announce` and each gets a purple chat line, `+X% Souls Power from
+<boss title>` (chat only). Each boss's advancement description carries its
 own **`+X% Souls Power`** line under the lore (Souls Power covers both the damage and the
 toughness, so the toughness isn't listed); the tab has a **Souls Power** icon
 explaining the system. The toughness comes from the same tiers (mob 1, mini 2, major and final 3,

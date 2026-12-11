@@ -81,7 +81,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     title: "What the Silence Hid",
     description: "Slay what the Deep Dark kept buried",
     icon: "minecraft:echo_shard",
+    head: None,
     tier: advancements::Tier::MajorBoss,
+    encounter: advancements::Encounter::Lingering(
+        "The Corrupted lingers where the deep dark listens",
+    ),
 };
 
 /// The rise: its length, the ticks its health takes to refill, and the tick its shockwave goes
@@ -145,13 +149,19 @@ fn helper_nbt() -> Option<mod_api::Compound> {
 
 enum State {
     /// Fighting; after `cooldown` ticks it may begin its wave.
-    Idle { cooldown: i32 },
+    Idle {
+        cooldown: i32,
+    },
     /// The Resonant Wave is running.
     Attacking(Box<dyn Attack>),
     /// The opening after a wave: it stands still, and can't act.
-    Recovering { left: i32 },
+    Recovering {
+        left: i32,
+    },
     /// Rising into this phase: its health refills and it can't be hurt.
-    Rising { tick: i32 },
+    Rising {
+        tick: i32,
+    },
     Dead,
 }
 
@@ -235,7 +245,9 @@ impl Warden {
         Self {
             id,
             rng: Rng::new(id as u64),
-            state: State::Idle { cooldown: FIRST_COOLDOWN },
+            state: State::Idle {
+                cooldown: FIRST_COOLDOWN,
+            },
             settings: Settings::load(),
             cadence: Cadence::default(),
             scaling: health::Scaling::with_scale(NAME, REACH, FIGHT_SCALE),
@@ -300,7 +312,8 @@ impl Warden {
 
     /// Ticks to the next wave, from the rhythm in `[boss]`.
     fn next_cooldown(&mut self) -> i32 {
-        self.cadence.next(&mut self.rng, &self.settings.cadence, 1.0)
+        self.cadence
+            .next(&mut self.rng, &self.settings.cadence, 1.0)
     }
 
     /// Phase 2's opening: the summoned mini Wardens stay tethered to it, healing it while it
@@ -390,7 +403,15 @@ impl Warden {
             if healed > health {
                 cx.living.set_health(cx.host, healed);
                 if let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) {
-                    fx::burst(cx.host, cx.level, particles.sculk_soul, at, [0.8; 3], 0.05, 10);
+                    fx::burst(
+                        cx.host,
+                        cx.level,
+                        particles.sculk_soul,
+                        at,
+                        [0.8; 3],
+                        0.05,
+                        10,
+                    );
                 }
             }
             if healed >= max - 0.01 {
@@ -434,7 +455,15 @@ impl Warden {
         self.absorb_in = 40;
         if let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) {
             fx::burst(cx.host, cx.level, particles.soul, at, [1.5; 3], 0.1, 50);
-            fx::burst(cx.host, cx.level, particles.sculk_soul, at, [1.0; 3], 0.1, 50);
+            fx::burst(
+                cx.host,
+                cx.level,
+                particles.sculk_soul,
+                at,
+                [1.0; 3],
+                0.1,
+                50,
+            );
             fx::sound(
                 cx.host,
                 cx.level,
@@ -484,15 +513,19 @@ impl Warden {
         );
         let next = self.phase + 1;
         if phases::take_fair(self.id) && next >= PHASES.len() {
-            advancements::grant(cx.host, cx.entity, REACH, ADVANCEMENT.key);
+            let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
             crate::common::souls_power::granted(
                 cx.host,
                 cx.entity,
                 REACH,
                 crate::bosses::ADVANCEMENTS,
             );
+            crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
         }
-        if rises && next < PHASES.len() && let Some(at) = cx.position() {
+        if rises
+            && next < PHASES.len()
+            && let Some(at) = cx.position()
+        {
             let next = PHASES[next].load(NAME);
             let speaker = next.speaker(OWN_NAME).to_owned();
             phases::schedule(Rise {
@@ -533,7 +566,15 @@ impl Warden {
                 5.0,
                 0.7,
             );
-            fx::burst(cx.host, cx.level, particles.sculk_soul, at, [1.5; 3], 0.1, 60);
+            fx::burst(
+                cx.host,
+                cx.level,
+                particles.sculk_soul,
+                at,
+                [1.5; 3],
+                0.1,
+                60,
+            );
             fx::burst(cx.host, cx.level, particles.soul, at, [1.0; 3], 0.05, 30);
         }
         if tick < SHOCKWAVE_AT {
@@ -601,7 +642,15 @@ impl Warden {
                     0.7,
                 );
                 if let Some(particles) = particles {
-                    fx::burst(cx.host, cx.level, particles.sculk_soul, at, [2.0; 3], 0.05, 40);
+                    fx::burst(
+                        cx.host,
+                        cx.level,
+                        particles.sculk_soul,
+                        at,
+                        [2.0; 3],
+                        0.05,
+                        40,
+                    );
                 }
             }
             for spot in &summon.spots {
@@ -633,7 +682,15 @@ impl Warden {
                     self.summons.push(id);
                 }
                 if let Some(particles) = particles {
-                    fx::burst(cx.host, cx.level, particles.sculk_soul, *spot, [0.5; 3], 0.05, 30);
+                    fx::burst(
+                        cx.host,
+                        cx.level,
+                        particles.sculk_soul,
+                        *spot,
+                        [0.5; 3],
+                        0.05,
+                        30,
+                    );
                 }
                 fx::sound(
                     cx.host,
@@ -801,7 +858,15 @@ impl Warden {
         self.set_paused(cx.host, false);
         self.absorb_in = self.rng.range(200.0, 400.0) as i32;
         if let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) {
-            fx::burst(cx.host, cx.level, particles.sculk_soul, at, [1.0; 3], 0.1, 80);
+            fx::burst(
+                cx.host,
+                cx.level,
+                particles.sculk_soul,
+                at,
+                [1.0; 3],
+                0.1,
+                80,
+            );
             fx::sound(
                 cx.host,
                 cx.level,
@@ -931,7 +996,9 @@ impl Boss for Warden {
             self.rise(cx, tick, &phase);
             if tick + 1 >= RISE {
                 self.set_paused(cx.host, false);
-                self.state = State::Idle { cooldown: FIRST_COOLDOWN };
+                self.state = State::Idle {
+                    cooldown: FIRST_COOLDOWN,
+                };
                 self.scaling.refresh();
                 phases::apply_size(cx.host, cx.living, &phase);
             } else {
@@ -995,7 +1062,15 @@ impl Boss for Warden {
                     1.5,
                     0.7,
                 );
-                fx::burst(cx.host, cx.level, particles.sculk_soul, at, [1.0; 3], 0.05, 30);
+                fx::burst(
+                    cx.host,
+                    cx.level,
+                    particles.sculk_soul,
+                    at,
+                    [1.0; 3],
+                    0.05,
+                    30,
+                );
             }
         }
         // Its size, set again every second (it's never saved, and the file may change).

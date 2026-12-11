@@ -15,6 +15,9 @@ take back their power, and only then can the Dragon bleed.
 
 - [x] **The Wither**, *Devourer of Souls*.
   Built from soul sand and skulls, it is made of the dead, and it hungers for more.
+- [x] **The Hollow** (zombie), *Undead Lord*.
+  The Rift will not let him rest while the Dragon holds it shut. Lay his altar, and get 64
+  rotten flesh into its center — one stack, or one at a time.
 - [ ] **The Elder Guardian**, *Tyrant of the Deep*.
 - [x] **The Warden**, *What the Silence Hid*.
 
@@ -28,6 +31,9 @@ The final fight:
 
 Every boss you defeat is recorded in the **Just Another Bosses** advancement tab. Defeat them
 all, and the Dragon can finally bleed.
+
+Run `/boss` at any time to open the compendium: every Corrupted, and for those a rite calls, how
+to wake them.
 
 ## Souls Power
 
@@ -49,6 +55,8 @@ and each unique boss grows it once; killing that boss again adds nothing.
 - The bonuses live in your advancements, so a reload keeps them; a repeat kill adds nothing.
 - Each boss's advancement shows its own share under its description; the **Souls Power** entry
   in the tab explains the system.
+- When a boss falls, every player nearby who just earned its share gets a purple chat line
+  (e.g. **+5% Souls Power from Devourer of Souls**).
 
 ---
 
