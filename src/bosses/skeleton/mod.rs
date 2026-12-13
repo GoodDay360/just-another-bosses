@@ -1,10 +1,11 @@
 //! The Bonewright: a skeleton lord in old diamond armor, with a bow it never let fall.
 //!
 //! Only a summoned skeleton is a boss: the summon tags it with [`MARKER_TAG`], so ordinary
-//! skeletons are left alone. For now it fights with a vanilla skeleton's own bow, made a boss's
-//! bow: Power V, Punch II, Flame I, Infinity I and Unbreaking III. Its armor and its hide beneath
-//! are the Hollow's (the zombie lord's): a full diamond set at 5–15% durability, and 10 base
-//! armor with 4 toughness, so a broken set leaves it scarred, not bare.
+//! skeletons are left alone. It fights with a vanilla skeleton's own bow, made a boss's bow:
+//! Power V, Punch II, Flame I, Infinity I and Unbreaking III, and with one signature move of its
+//! own: an arrow rain that marches a 3x3 patch down the line to its target (`arrow_rain`). Its
+//! armor and its hide beneath are the Hollow's (the zombie lord's): a full diamond set at 5–15%
+//! durability, and 10 base armor with 4 toughness, so a broken set leaves it scarred, not bare.
 //!
 //! Summon one with:
 //! `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
@@ -12,7 +13,9 @@ use std::sync::Arc;
 
 use mod_api::{ActiveEffect, EquipmentSlot, Host, Identifier, ItemStack, ServerHost, Tag};
 
-use crate::common::boss::{Boss, Ctx};
+use crate::common::advancements::{self, BossAdvancement, Encounter, Tier};
+use crate::common::boss::{Attack, Boss, Ctx, Progress};
+use crate::common::cadence::{self, Cadence};
 use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
@@ -20,12 +23,28 @@ use crate::common::phases::{self, Bar, Phase, PhaseSpec};
 use crate::common::rng::Rng;
 use crate::common::speech;
 
+mod arrow_rain;
+
 pub const KIND: &str = "minecraft:skeleton";
 /// Its config file's name: `config/just_another_bosses/skeleton.toml`.
 pub const NAME: &str = "skeleton";
 
+/// Its entry in the mod's advancement tab (`common::advancements`). No rite calls it yet, so
+/// its encounter is `Summoned`: listed, but it does not seal the End until it can be fought.
+pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
+    key: "bonewright",
+    title: "The Last Archer",
+    description: "Lay the Bonewright's bow to rest",
+    icon: "minecraft:bow",
+    head: Some("minecraft:skeleton_skull"),
+    tier: Tier::MobBoss,
+    encounter: Encounter::Summoned("No rite has called it yet"),
+};
+
 const OWN_NAME: &str = "The Bonewright";
 const REACH: f64 = 40.0;
+/// Ticks before its first arrow rain.
+const FIRST_COOLDOWN: i32 = 60;
 /// The fight's health, in times vanilla's: 25 x a skeleton's 20 HP = 500 effective HP for one
 /// player, the Hollow's. It has a single phase (100% of that).
 const FIGHT_SCALE: f64 = 25.0;
@@ -86,11 +105,13 @@ pub fn config_text() -> String {
          # Saved changes apply within a second.\n\n[boss]\n",
     );
     text.push_str(&health::config(FIGHT_SCALE));
+    text.push_str(&cadence::CONFIG);
     text.push_str(Tuning::BOSS_TEXT);
     for phase in &PHASES {
         text.push('\n');
         text.push_str(&phase.config());
     }
+    text.push_str(Tuning::ATTACK_TEXT);
     text
 }
 
@@ -101,8 +122,9 @@ pub fn is_marked(host: &dyn Host, id: u32) -> bool {
         .is_some_and(|tags| tags.iter().any(|tag| tag == MARKER_TAG))
 }
 
-/// The `[boss]` values its body needs.
+/// The `[boss]` values its rhythm and its body need.
 struct Settings {
+    cadence: cadence::Settings,
     tuning: Tuning,
 }
 
@@ -110,6 +132,7 @@ impl Settings {
     fn load() -> Self {
         let values = config::current(NAME);
         Self {
+            cadence: cadence::Settings::load(&values),
             tuning: Tuning::load(&values),
         }
     }
@@ -122,6 +145,16 @@ pub struct Tuning {
     pub base_armor: f64,
     pub base_toughness: f64,
     pub knockback: f64,
+    pub rain_aim: i32,
+    pub rain_duration: i32,
+    pub rain_wave: i32,
+    pub rain_warn: i32,
+    pub rain_height: f64,
+    pub rain_damage: f32,
+    pub rain_radius: f64,
+    pub rain_spacing: f64,
+    pub rain_range: f64,
+    pub rain_recovery: i32,
 }
 
 impl Tuning {
@@ -131,13 +164,57 @@ base_toughness = 4
 knockback_resistance = 1.0
 ";
 
+    const ATTACK_TEXT: &str = "
+[arrow_rain]
+# Ticks it holds the bow to the sky before loosing the signal arrow.
+aim_ticks = 30
+# Ticks the arrows rain (about 8 s).
+duration_ticks = 160
+# Ticks between waves.
+wave_ticks = 20
+# Ticks each wave's arrows take to fall (its warning).
+warn_ticks = 12
+# How high above the ground the arrows start, in blocks.
+height = 30
+# Physical damage a wave deals: a target is hit at most once per wave.
+damage = 4
+# How close to a landing cell a target is hit, in blocks.
+radius = 0.7
+# Blocks between the 3x3 cells.
+spacing = 1.0
+# How far away it picks a target, in blocks.
+range = 40
+# Ticks it stands exposed after the last wave.
+recovery_ticks = 20
+";
+
     fn load(values: &config::Values) -> Self {
         Self {
             base_armor: values.ranged("boss.base_armor", 10.0, 0.0, 30.0),
             base_toughness: values.ranged("boss.base_toughness", 4.0, 0.0, 20.0),
             knockback: values.ranged("boss.knockback_resistance", 1.0, 0.0, 1.0),
+            rain_aim: values.ranged("arrow_rain.aim_ticks", 30.0, 10.0, 200.0) as i32,
+            rain_duration: values.ranged("arrow_rain.duration_ticks", 160.0, 20.0, 1200.0) as i32,
+            rain_wave: values.ranged("arrow_rain.wave_ticks", 20.0, 4.0, 200.0) as i32,
+            rain_warn: values.ranged("arrow_rain.warn_ticks", 12.0, 4.0, 200.0) as i32,
+            rain_height: values.ranged("arrow_rain.height", 30.0, 2.0, 200.0),
+            rain_damage: values.ranged("arrow_rain.damage", 4.0, 0.0, 200.0) as f32,
+            rain_radius: values.ranged("arrow_rain.radius", 0.7, 0.1, 10.0),
+            rain_spacing: values.ranged("arrow_rain.spacing", 1.0, 0.5, 10.0),
+            rain_range: values.ranged("arrow_rain.range", 40.0, 1.0, 100.0),
+            rain_recovery: values.ranged("arrow_rain.recovery_ticks", 20.0, 0.0, 200.0) as i32,
         }
     }
+}
+
+enum State {
+    /// The vanilla bow; waiting to call the rain.
+    Idle {
+        cooldown: i32,
+    },
+    /// Its bow is up; it stands still while the rain runs.
+    Attacking(Box<dyn Attack>),
+    Dead,
 }
 
 pub struct Skeleton {
@@ -161,6 +238,12 @@ pub struct Skeleton {
     settings: Settings,
     /// Ticks to reloading the config and setting its name again.
     refresh_in: i32,
+    state: State,
+    cadence: Cadence,
+    /// The last player the rain went for, less likely next time.
+    last_target: Option<u32>,
+    /// Whether we paused its vanilla bow AI.
+    paused: bool,
 }
 
 impl Skeleton {
@@ -178,7 +261,36 @@ impl Skeleton {
             rng: Rng::new(u64::from(id)),
             settings: Settings::load(),
             refresh_in: 0,
+            state: State::Idle {
+                cooldown: FIRST_COOLDOWN,
+            },
+            cadence: Cadence::default(),
+            last_target: None,
+            paused: false,
         }
+    }
+
+    fn next_cooldown(&mut self) -> i32 {
+        self.cadence
+            .next(&mut self.rng, &self.settings.cadence, 1.0)
+    }
+
+    /// Pauses or resumes its vanilla bow (the arrow rain).
+    fn set_paused(&mut self, host: &mut dyn ServerHost, paused: bool) {
+        if self.paused == paused {
+            return;
+        }
+        if let Some(mob) = host.entity(self.id).and_then(|entity| host.mob(entity)) {
+            let _ = mob.set_ai_paused(host, paused);
+        }
+        self.paused = paused;
+    }
+
+    fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
+        let target = cx.pick_target(&mut self.rng, REACH, self.last_target)?;
+        self.last_target = Some(target.id());
+        let rain = arrow_rain::ArrowRain::new(cx, target.id(), self.settings.tuning.clone())?;
+        Some(Box::new(rain))
     }
 
     fn current_phase(&mut self) -> Arc<Phase> {
@@ -354,6 +466,10 @@ impl Skeleton {
     /// It died: its last words and its bar.
     fn die(&mut self, cx: &mut Ctx<'_>) {
         self.dead = true;
+        if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
+            attack.clean_up(cx.host);
+        }
+        self.set_paused(cx.host, false);
         self.bar.remove(cx.host);
         health::clear(self.id);
         let phase = self.current_phase();
@@ -365,6 +481,13 @@ impl Skeleton {
             &phase.death_line,
             &phase.text_color,
         );
+        if phases::take_fair(self.id) {
+            let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
+            crate::common::souls_power::granted(cx.host, &earned, crate::bosses::ADVANCEMENTS);
+            crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
+        } else {
+            advancements::forget(ADVANCEMENT.key);
+        }
     }
 }
 
@@ -403,9 +526,40 @@ impl Boss for Skeleton {
         self.check_breaks(cx);
         // The sun never burns through a helm, and the ward keeps what is left of it from fire.
         cx.entity.extinguish_fire(cx.host);
+        // The vanilla bow between arrow rains, still while its own rain runs.
+        let state = std::mem::replace(&mut self.state, State::Dead);
+        self.state = match state {
+            State::Attacking(mut attack) => {
+                self.set_paused(cx.host, true);
+                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.set_paused(cx.host, false);
+                    State::Idle {
+                        cooldown: self.next_cooldown(),
+                    }
+                } else {
+                    State::Attacking(attack)
+                }
+            }
+            State::Idle { cooldown } => {
+                let cooldown = cooldown - 1;
+                if cooldown > 0 {
+                    State::Idle { cooldown }
+                } else if let Some(attack) = self.start_attack(cx) {
+                    self.set_paused(cx.host, true);
+                    State::Attacking(attack)
+                } else {
+                    State::Idle { cooldown: 20 }
+                }
+            }
+            State::Dead => State::Dead,
+        };
     }
 
     fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
+            attack.clean_up(host);
+        }
+        self.set_paused(host, false);
         self.bar.remove(host);
         health::clear(self.id);
         phases::forget(self.id);

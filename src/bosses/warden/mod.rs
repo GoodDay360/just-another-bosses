@@ -512,15 +512,13 @@ impl Warden {
             &phase.text_color,
         );
         let next = self.phase + 1;
-        if phases::take_fair(self.id) && next >= PHASES.len() {
+        let fair = phases::take_fair(self.id);
+        if fair && next >= PHASES.len() {
             let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
-            crate::common::souls_power::granted(
-                cx.host,
-                cx.entity,
-                REACH,
-                crate::bosses::ADVANCEMENTS,
-            );
+            crate::common::souls_power::granted(cx.host, &earned, crate::bosses::ADVANCEMENTS);
             crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
+        } else if !fair {
+            advancements::forget(ADVANCEMENT.key);
         }
         if rises
             && next < PHASES.len()

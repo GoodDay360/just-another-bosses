@@ -679,6 +679,26 @@ pub fn tick_deaths(host: &mut dyn ServerHost) {
                 display.teleport_to(host, at, Some([t as f32 * 30.0 + index as f32 * 17.0, 0.0]));
             }
         }
+        if death.tick >= DEATH_IMPLODE + DEATH_EXPLODE {
+            // The burst is over: clean its flesh away even if its dimension has unloaded.
+            for id in death.pieces.drain(..) {
+                fx::discard_helper(host, id);
+            }
+            if let Some(level) = host.level(&death.dimension)
+                && let Some(particles) = fx::particles()
+            {
+                fx::burst(
+                    host,
+                    level,
+                    particles.large_smoke,
+                    death.center,
+                    [2.5; 3],
+                    0.05,
+                    40,
+                );
+            }
+            continue;
+        }
         if let Some(level) = host.level(&death.dimension) {
             if death.tick == DEATH_IMPLODE {
                 if let Some(particles) = fx::particles() {
@@ -710,23 +730,6 @@ pub fn tick_deaths(host: &mut dyn ServerHost) {
                     0.5,
                 );
             }
-            if death.tick >= DEATH_IMPLODE + DEATH_EXPLODE {
-                for id in death.pieces.drain(..) {
-                    fx::discard_helper(host, id);
-                }
-                if let Some(particles) = fx::particles() {
-                    fx::burst(
-                        host,
-                        level,
-                        particles.large_smoke,
-                        death.center,
-                        [2.5; 3],
-                        0.05,
-                        40,
-                    );
-                }
-                continue;
-            }
         }
         keep.push(death);
     }
@@ -755,21 +758,36 @@ fn consume_altar(host: &mut dyn ServerHost, dimension: &str, [x, y, z]: [i32; 3]
     }
 }
 
-/// The server is stopping: a rite not yet summoned goes with the world it was built in.
-pub fn forget_rites() {
+/// The server is stopping: a rite not yet summoned goes with the world it was built in, and
+/// an arrival or a death burst still playing has its flesh removed (a crash's leftovers are
+/// swept on the next start).
+pub fn forget_rites(host: &mut dyn ServerHost) {
+    // Take the pieces out under the locks, then discard them after: a host call can fire
+    // another hook, and a lock held across one would be taken twice.
+    let (mut spawning, mut deaths) = {
+        let mut spawning = SPAWNING
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut deaths = DEATHS
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        (std::mem::take(&mut *spawning), std::mem::take(&mut *deaths))
+    };
+    for burst in &mut spawning {
+        for id in burst.pieces.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+    for burst in &mut deaths {
+        for id in burst.pieces.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
     PENDING
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .clear();
     OFFERINGS
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .clear();
-    SPAWNING
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .clear();
-    DEATHS
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .clear();
@@ -1463,13 +1481,10 @@ impl Zombie {
         );
         if phases::take_fair(self.id) {
             let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
-            crate::common::souls_power::granted(
-                cx.host,
-                cx.entity,
-                REACH,
-                crate::bosses::ADVANCEMENTS,
-            );
+            crate::common::souls_power::granted(cx.host, &earned, crate::bosses::ADVANCEMENTS);
             crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
+        } else {
+            advancements::forget(ADVANCEMENT.key);
         }
     }
 }

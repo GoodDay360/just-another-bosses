@@ -193,8 +193,8 @@ it fights with the zombie's own blows, and with its sword.
 
 ## The Bonewright (skeleton), the Last Archer
 
-A skeleton lord in old diamond armor, its bow already drawn. One phase. For now it fights with
-the skeleton's own bow, made a boss's bow.
+A skeleton lord in old diamond armor, its bow already drawn. One phase. It fights with the
+skeleton's own bow, made a boss's bow, and with one move of its own: an arrow rain.
 
 - **Summoning:** `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
   for now; its rite is still to come.
@@ -209,6 +209,18 @@ the skeleton's own bow, made a boss's bow.
 - **Daylight and fire:** the helmet takes the sun; beneath it, fire resistance keeps fire and lava
   from burning the dead.
 - **Breaking:** every piece that breaks says its own line in chat.
+
+### Arrow Rain
+- The lord plants its feet, turns its bow to the sky and looses a **signal arrow**; a raid horn
+  and a drawn string announce it. It stays still for the whole rain, an opening to hit it.
+- About **1.5 s** after the shot, arrows begin to fall in a **3×3** patch.
+- The patch marches in a **straight line from the lord toward its target**, re-aiming every wave,
+  for about **8 s**.
+- Each wave is **marked on the ground** — blue, then **orange** just before impact. Its arrows
+  fall for about **0.6 s**.
+- A wave deals **4 physical damage**; armor reduces it, and a raised shield facing the sky blocks
+  it. A target is hit at most once per wave, so **step out of the patch**.
+- After the last wave it stands exposed for **1 s**.
 
 ## Warden
 
@@ -242,10 +254,11 @@ the skeleton's own bow, made a boss's bow.
 
 ## Advancements
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
-- Beating a boss for good (its last phase) awards its advancement to every player who
-  fought it nearby.
+- Beating a boss for good (its last phase) awards its advancement to every player who hurt
+  it, however far away, and to those nearby at its fall.
   - Wither: **Devourer of Souls**.
   - The Hollow: **Undead Lord**.
+  - The Bonewright: **The Last Archer**.
   - Elder Guardian: **Tyrant of the Deep** (coming later).
   - Warden: **What the Silence Hid**.
   - Ender Dragon: **The Last Flight** (coming later).
@@ -258,8 +271,8 @@ the skeleton's own bow, made a boss's bow.
 - Each boss also adds **armor toughness** (only matters while wearing armor):
   - mob +1, mini +2, major and final +3; the total is capped at **+15**.
 - Each boss's advancement shows its own share under its description (e.g. **“+5% Souls Power”**).
-- When a boss falls, every player nearby who just earned its share gets a purple chat line
-  (e.g. **“+5% Souls Power from Devourer of Souls”**).
+- When a boss falls, every player who just earned its share, however far away, gets a purple
+  chat line (e.g. **“+5% Souls Power from Devourer of Souls”**).
 - The **Souls Power** icon in the tab explains the system.
   - Vanilla advancement tooltips are shared by every player, so there is no personal total line.
 

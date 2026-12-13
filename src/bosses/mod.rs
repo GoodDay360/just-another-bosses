@@ -34,12 +34,24 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     Some(boss)
 }
 
+/// The advancement of the boss of entity `kind`, when the mod awards one for that kind.
+pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
+    match kind {
+        wither::KIND => Some(&wither::ADVANCEMENT),
+        zombie::KIND => Some(&zombie::ADVANCEMENT),
+        skeleton::KIND => Some(&skeleton::ADVANCEMENT),
+        warden::KIND => Some(&warden::ADVANCEMENT),
+        _ => None,
+    }
+}
+
 /// Every boss's entry in the mod's advancement tab, in the order they're shown. Planned bosses
 /// are listed before they're built: they can't be earned yet, but they already seal the Ender
 /// Dragon (`common::gate`). When one is built, move its entry into its own module.
 pub const ADVANCEMENTS: &[BossAdvancement] = &[
     wither::ADVANCEMENT,
     zombie::ADVANCEMENT,
+    skeleton::ADVANCEMENT,
     ELDER_GUARDIAN,
     warden::ADVANCEMENT,
     ENDER_DRAGON,

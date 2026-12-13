@@ -1,15 +1,15 @@
 //! The Ender Dragon's seal at the door: the End is closed until the bosses are beaten. A player
 //! who does not hold every boss advancement of the mod's tab (`bosses::ADVANCEMENTS`, the
-//! dragon's own left out) is turned back from `minecraft:the_end` by
+//! dragon's own left out, and a boss with no encounter yet) is turned back from `minecraft:the_end` by
 //! `entity_travel_to_dimension` in `src/lib.rs`, with a line in chat.
 //!
 //! Nothing else is checked: no hit is judged and no advancement list is polled. The check runs
-//! only when a player tries to travel there: one direct read of that player's advancements, then
+//! only when a player tries to travel there: one direct read of that player's saved wins, then
 //! the travel is cancelled. The only per-tick work is the chat notice's cooldown, so a portal
 //! that retries cannot spam the player.
 use std::sync::Mutex;
 
-use mod_api::{PermissionLevel, ServerHost};
+use mod_api::{Compound, PermissionLevel, ServerHost};
 
 use crate::common::advancements;
 use crate::common::fx;
@@ -45,8 +45,8 @@ pub fn player_worthy(host: &mut dyn ServerHost, id: u32, keys: &[&str]) -> bool 
         .and_then(|entity| entity.uuid(host))
         .and_then(|uuid| host.player(uuid));
     player.is_some_and(|player| {
-        let json = player.advancements(&*host).unwrap_or_default();
-        worthy(&json, keys)
+        let data = player.persistent_data(&*host).unwrap_or_default();
+        worthy(&data, keys)
     })
 }
 
@@ -117,43 +117,31 @@ fn notice(host: &mut dyn ServerHost, id: u32) {
     }
 }
 
-/// Whether a player's advancements JSON holds every boss in `keys` (the dragon's left out).
-fn worthy(json: &str, keys: &[&str]) -> bool {
+/// Whether a player's saved wins hold every boss in `keys` (the dragon's left out).
+fn worthy(data: &Compound, keys: &[&str]) -> bool {
     keys.iter()
         .filter(|key| **key != DRAGON_KEY)
-        .all(|key| advancements::done(json, key))
+        .all(|key| advancements::recorded(data, key))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const JSON: &str = r#"{
-  "just_another_bosses:root": { "criteria": { "joined": "2026-12-10 10:00:00 +0000" }, "done": true },
-  "just_another_bosses:wither": {
-    "criteria": { "defeated": "2026-12-10 11:00:00 +0000" },
-    "done": true
-  },
-  "minecraft:story/root": { "criteria": {}, "done": false },
-  "DataVersion": 4000
-}"#;
-
     #[test]
-    fn reads_done_advancements_only() {
-        assert!(advancements::done(JSON, "wither"));
-        assert!(advancements::done(JSON, "root"));
-        assert!(!advancements::done(JSON, "warden"));
-        assert!(!advancements::done(
-            r#"{"just_another_bosses:wither":{"criteria":{},"done":false}}"#,
-            "wither"
-        ));
+    fn reads_saved_wins_only() {
+        let data = advancements::sample(&["wither", "root"]);
+        assert!(advancements::recorded(&data, "wither"));
+        assert!(advancements::recorded(&data, "root"));
+        assert!(!advancements::recorded(&data, "warden"));
+        assert!(!advancements::recorded(&Compound::new(), "wither"));
     }
 
     #[test]
     fn the_dragons_own_advancement_is_not_required() {
-        let json = r#"{"just_another_bosses:wither":{"criteria":{},"done":true},"just_another_bosses:ender_dragon":{"criteria":{},"done":true}}"#;
-        assert!(worthy(json, &["wither"]));
-        assert!(worthy(json, &["wither", DRAGON_KEY]));
-        assert!(!worthy(json, &["wither", "warden"]));
+        let data = advancements::sample(&["wither", DRAGON_KEY]);
+        assert!(worthy(&data, &["wither"]));
+        assert!(worthy(&data, &["wither", DRAGON_KEY]));
+        assert!(!worthy(&data, &["wither", "warden"]));
     }
 }

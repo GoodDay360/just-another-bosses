@@ -1,11 +1,20 @@
 //! The mod's advancement tab: a root every player has from the start, and one advancement per
-//! boss, granted to the players near it when it's beaten for good. Plain data-pack JSON pushed
-//! from the `data_pack_files` hook, so a vanilla client shows the tab with nothing installed.
+//! boss, granted to everyone who hurt it (and the players near its fall) when it's beaten for
+//! good. Plain data-pack JSON pushed from the `data_pack_files` hook, so a vanilla client shows
+//! the tab with nothing installed.
 //!
 //! A boss lists itself in `bosses::ADVANCEMENTS` and calls [`grant`] at its true end (its last
 //! phase dying a fair death: not `/kill`, not the void). Titles are flavour only: never a
 //! moveset (see "Keep it a mystery" in `CLAUDE.md`).
-use mod_api::{EntityRef, PermissionLevel, PlayerRef, ServerHost};
+//!
+//! The mod also records the win in the player's persistent data, under `PlayerPersisted` (the
+//! part that survives a death): the game has no way to read an advancement's progress, so that
+//! record is what Souls Power and the End's seal read. The advancement itself is the vanilla
+//! toast and tab entry.
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use mod_api::{Compound, EntityRef, PermissionLevel, PlayerRef, ServerHost, Tag};
 
 use crate::MOD_ID;
 use crate::common::boss::distance;
@@ -50,6 +59,9 @@ impl Tier {
 pub enum Encounter {
     /// It spawns on its own. The line hints where it lingers; clicking its entry does nothing.
     Lingering(&'static str),
+    /// Nothing in play summons it yet (a command does): listed in the tab and the compendium,
+    /// but it cannot seal the End until it has an encounter.
+    Summoned(&'static str),
     /// A rite summons it. The grid is laid out top row first, left to right, with `None` for an
     /// empty space; clicking its entry opens the page that shows it.
     Rite {
@@ -111,79 +123,139 @@ pub fn files(bosses: &[BossAdvancement]) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// Whether advancement `just_another_bosses:<key>` is done in a player's advancements JSON.
-pub fn done(json: &str, key: &str) -> bool {
-    let needle = format!("\"{MOD_ID}:{key}\"");
-    let Some(at) = json.find(&needle) else {
-        return false;
-    };
-    let rest = &json[at + needle.len()..];
-    let Some(open) = rest.find('{') else {
-        return false;
-    };
-    let mut depth = 0;
-    for (i, c) in rest[open..].char_indices() {
-        match c {
-            '{' => depth += 1,
-            '}' => {
-                depth -= 1;
-                if depth == 0 {
-                    let body: String = rest[open..open + i]
-                        .chars()
-                        .filter(|c| !c.is_whitespace())
-                        .collect();
-                    return body.contains("\"done\":true");
-                }
-            }
-            _ => {}
-        }
+/// The player-data key the death-surviving compound lives under, and the prefix of each win.
+const PERSISTED: &str = "PlayerPersisted";
+const WIN_PREFIX: &str = "just_another_bosses.";
+
+fn wins(data: &Compound) -> Option<&Compound> {
+    match data.get(&PERSISTED.into())? {
+        Tag::Compound(wins) => Some(wins),
+        _ => None,
     }
-    false
 }
 
-/// Grants boss `boss`'s advancement to every player (not spectating) within `reach` of
-/// `source`: those who fought it. Silent (run as the boss); vanilla shows the toast and the chat
-/// line. Returns the players who just earned it, for the Souls Power announcement.
+/// Whether player data `data` records boss `key` as beaten.
+pub fn recorded(data: &Compound, key: &str) -> bool {
+    let Some(wins) = wins(data) else {
+        return false;
+    };
+    matches!(
+        wins.get(&format!("{WIN_PREFIX}{key}").as_str().into()),
+        Some(Tag::Byte(1))
+    )
+}
+
+/// Records boss `key` as beaten in player data `data`.
+fn record(data: &mut Compound, key: &str) {
+    let persisted = data
+        .entry(PERSISTED.into())
+        .or_insert_with(|| Tag::Compound(Compound::new()));
+    if !matches!(persisted, Tag::Compound(_)) {
+        *persisted = Tag::Compound(Compound::new());
+    }
+    let Tag::Compound(wins) = persisted else {
+        unreachable!()
+    };
+    wins.insert(format!("{WIN_PREFIX}{key}").as_str().into(), Tag::Byte(1));
+}
+
+/// Whether player `player` has already beaten boss `key`.
+pub fn has_earned(host: &dyn ServerHost, player: PlayerRef, key: &str) -> bool {
+    player
+        .persistent_data(&*host)
+        .is_some_and(|data| recorded(&data, key))
+}
+
+/// Records boss `key` as beaten by `player`; false when their data could not be written.
+pub fn mark(host: &mut dyn ServerHost, player: PlayerRef, key: &str) -> bool {
+    let mut data = player.persistent_data(&*host).unwrap_or_default();
+    record(&mut data, key);
+    player.set_persistent_data(host, data).is_ok()
+}
+
+/// Player data recording `keys` as beaten: for tests outside this module.
+#[cfg(test)]
+pub fn sample(keys: &[&str]) -> Compound {
+    let mut data = Compound::new();
+    for key in keys {
+        record(&mut data, key);
+    }
+    data
+}
+
+/// Every boss's players who hurt it, by advancement key: its phases are separate entities,
+/// so what a player earns is keyed by the boss, not by an id. Only ids: the key is looked up
+/// again when the fight ends, and the player may have left.
+static HURT: Mutex<Option<HashMap<&'static str, Vec<u32>>>> = Mutex::new(None);
+
+/// A player hurt boss `key`: they earn its advancement when it falls, however far they are.
+/// Called from `living_damage_post`, so it makes no host calls.
+pub fn hurt(key: &'static str, player: u32) {
+    let mut hurt = HURT.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let players = hurt
+        .get_or_insert_with(HashMap::new)
+        .entry(key)
+        .or_default();
+    // Bounded: a long, crowded fight must not grow this without end. A mob that hurt the
+    // boss can be here too; only ids of players still online earn anything at the grant.
+    if players.len() < 128 && !players.contains(&player) {
+        players.push(player);
+    }
+}
+
+/// Forgets who hurt boss `key`: a fight ended unfairly (`/kill`, the void) starts clean.
+pub fn forget(key: &str) {
+    let mut hurt = HURT.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(map) = hurt.as_mut() {
+        map.remove(key);
+    }
+}
+
+/// Takes who hurt boss `key`: a true death spends the list on its grant.
+fn take_hurt(key: &str) -> Vec<u32> {
+    let mut hurt = HURT.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    hurt.as_mut()
+        .and_then(|map| map.remove(key))
+        .unwrap_or_default()
+}
+
+/// Grants boss `boss`'s advancement to every player who hurt it, wherever they are, and to
+/// those near the fall (not spectating) who may have fought it from a distance. Silent (run as
+/// each player); vanilla shows the toast and the chat line. Returns the players who just earned
+/// it, for the Souls Power announcement.
 pub fn grant(
     host: &mut dyn ServerHost,
     source: EntityRef,
     reach: f64,
     boss: &BossAdvancement,
 ) -> Vec<PlayerRef> {
-    let Some(at) = source.position(&*host) else {
-        return Vec::new();
-    };
-    let Some(level) = source.level(&*host) else {
-        return Vec::new();
-    };
+    let at = source.position(&*host);
+    let hurt = take_hurt(boss.key);
     let mut earned = Vec::new();
-    for player in level.online_players(&*host).unwrap_or_default() {
+    for player in host.players().server_players() {
         if player.is_spectator(&*host) == Some(true) {
             continue;
         }
         let entity = player.entity();
-        let Some(pos) = entity.position(&*host) else {
-            continue;
-        };
-        if distance(at, pos) > reach {
+        let near = at
+            .zip(entity.position(&*host))
+            .is_some_and(|(at, pos)| distance(at, pos) <= reach);
+        if !near && !hurt.contains(&entity.id()) {
             continue;
         }
-        let json = player.advancements(&*host).unwrap_or_default();
-        if !done(&json, boss.key) {
+        if !has_earned(&*host, player, boss.key) {
             earned.push(player);
         }
     }
-    let command = format!(
-        "advancement grant @a[distance=..{reach},gamemode=!spectator] only {MOD_ID}:{}",
-        boss.key
-    );
-    let _ = source.run_command(host, &command, PermissionLevel::Gamemasters);
-    // Keep only those the grant actually reached (a refused or refused-by-their-game command
-    // must not claim a share they did not get).
+    // Run it as each player, not as the boss: `@s` reaches a contributor in another dimension,
+    // and works even when the boss's body is already gone. A player the command refused keeps
+    // no share.
+    let command = format!("advancement grant @s only {MOD_ID}:{}", boss.key);
     earned.retain(|player| {
         player
-            .advancements(&*host)
-            .is_some_and(|json| done(&json, boss.key))
+            .entity()
+            .run_command(host, &command, PermissionLevel::Gamemasters)
+            && mark(host, *player, boss.key)
     });
     earned
 }
@@ -286,6 +358,27 @@ fn escaped(words: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_win_is_recorded_in_the_part_of_player_data_that_survives_death() {
+        let mut data = Compound::new();
+        assert!(!recorded(&data, "wither"));
+        record(&mut data, "wither");
+        assert!(recorded(&data, "wither"));
+        assert!(!recorded(&data, "warden"));
+        assert!(matches!(data.get(&PERSISTED.into()), Some(Tag::Compound(_))));
+    }
+
+    #[test]
+    fn hurt_players_are_kept_per_boss_and_spent_once() {
+        hurt("test-wither", 7);
+        hurt("test-wither", 7);
+        hurt("test-wither", 9);
+        hurt("test-warden", 7);
+        assert_eq!(take_hurt("test-wither"), vec![7, 9]);
+        assert!(take_hurt("test-wither").is_empty());
+        assert_eq!(take_hurt("test-warden"), vec![7]);
+    }
 
     #[test]
     fn each_tier_has_its_share() {

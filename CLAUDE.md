@@ -174,12 +174,17 @@ To add an entity, copy `src/bosses/wither/`, then add `mod <entity>;` and a `mat
 Every boss also gets an entry in the mod's advancement tab (`common::advancements`, pushed from
 the `data_pack_files` hook as plain data-pack JSON, so vanilla clients see it): add its
 `BossAdvancement` to `bosses::ADVANCEMENTS` and call `advancements::grant` when its last phase
-dies a fair death (`phases::take_fair`: not `/kill`, not the void).
-**Souls Power:** a boss's advancement is also its first-kill record. Its `Tier`
+dies a fair death (`phases::take_fair`: not `/kill`, not the void). A boss with no encounter yet
+(only a command summons it, like the Bonewright) uses `Encounter::Summoned`: it is listed in the
+tab and `/boss`, but `gate` leaves it out of the End's seal until it has a rite.
+**Souls Power:** a boss's advancement is its visible tab entry, and its win is also written to
+the player's persistent data under `PlayerPersisted` (the part that survives death); the API
+cannot read an advancement's progress, so that saved win is the record Souls Power and the End's
+seal read. Its `Tier`
 (`common::advancements::Tier`) adds a permanent, once-only damage bonus to each player who earns
 it (`common::souls_power`, applied in `living_damage_pre` to every blow the player causes: melee,
 arrows, throwables and potions). After `advancements::grant`,
-call `souls_power::granted`; the total is recomputed from the player's advancements (so a repeat
+call `souls_power::granted`; the total is recomputed from the player's saved wins (so a repeat
 kill adds nothing) and cached per player entity. `grant` returns the players who just earned it:
 pass them to `souls_power::announce` and each gets a purple chat line, `+X% Souls Power from
 <boss title>` (chat only). Each boss's advancement description carries its

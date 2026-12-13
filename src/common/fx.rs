@@ -1,4 +1,6 @@
 //! Shared visual and sound helpers. Everything here is vanilla, so vanilla clients render it.
+use std::collections::HashSet;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use mod_api::{
@@ -56,13 +58,12 @@ pub fn burst(
     level.send_particles(host, &options, None, at, spread, speed, count);
 }
 
-/// One particle of `kind` at each of `points`, in a single call.
+/// One particle of `kind` at each of `points`.
 pub fn points(host: &mut dyn ServerHost, level: LevelRef, kind: ParticleKey, points: &[[f64; 3]]) {
-    if points.is_empty() {
-        return;
-    }
     let options = ParticleOptions::simple(kind);
-    level.send_particles_at(host, &options, None, points, [0.0; 3], 0.0, 1);
+    for at in points {
+        level.send_particles(host, &options, None, *at, [0.0; 3], 0.0, 1);
+    }
 }
 
 /// `n` evenly spaced points on a horizontal circle of `radius` around `center`, turned by `phase`.
@@ -193,7 +194,7 @@ pub fn sweep_near_players(host: &mut dyn ServerHost) {
             continue;
         };
         let players = level.online_players(&*host).unwrap_or_default();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
         let mut entities = Vec::new();
         for player in players {
             let Some([x, y, z]) = player.entity().position(&*host) else {
@@ -205,12 +206,20 @@ pub fn sweep_near_players(host: &mut dyn ServerHost) {
                 .unwrap_or_default();
             entities.extend(near.into_iter().filter(|entity| seen.insert(entity.id())));
         }
-        discard_unused(host, entities);
+        discard_unused_some(host, entities);
     }
 }
 
 /// How far around each player [`sweep_near_players`] looks.
 const SWEEP_RANGE: f64 = 96.0;
+
+/// How many entities [`sweep_near_players`] reads per call: every one is a host call, and a
+/// big crowd or a mob farm around a player must not run past the host's per-call budget. The
+/// next call starts where this one stopped, so the whole box is covered over a few sweeps.
+const SWEEP_BUDGET: usize = 256;
+
+/// Where the next budgeted sweep starts.
+static SWEEP_CURSOR: AtomicUsize = AtomicUsize::new(0);
 
 fn sweep_dimensions() -> Vec<String> {
     let mut dimensions: Vec<String> = VANILLA_DIMENSIONS.iter().map(|d| (*d).to_owned()).collect();
@@ -226,17 +235,37 @@ fn sweep_dimensions() -> Vec<String> {
 
 /// Removes those of `entities` that are the mod's helpers and nothing is using.
 fn discard_unused(host: &mut dyn ServerHost, entities: Vec<mod_api::EntityRef>) {
-    let live = helpers().clone();
+    let live: HashSet<u32> = helpers().iter().copied().collect();
     for entity in entities {
-        if live.contains(&entity.id()) {
-            continue;
-        }
-        let ours = entity
-            .tags(&*host)
-            .is_some_and(|tags| tags.iter().any(|tag| tag == FX_TAG));
-        if ours {
-            entity.discard(host);
-        }
+        discard_if_unused(host, &live, entity);
+    }
+}
+
+/// [`discard_unused`], but at most [`SWEEP_BUDGET`] entities, starting where the last call
+/// stopped.
+fn discard_unused_some(host: &mut dyn ServerHost, entities: Vec<mod_api::EntityRef>) {
+    if entities.is_empty() {
+        return;
+    }
+    let live: HashSet<u32> = helpers().iter().copied().collect();
+    let len = entities.len();
+    let count = len.min(SWEEP_BUDGET);
+    let start = SWEEP_CURSOR.fetch_add(count, Ordering::Relaxed) % len;
+    for offset in 0..count {
+        discard_if_unused(host, &live, entities[(start + offset) % len]);
+    }
+}
+
+/// Removes `entity` when it is one of the mod's helpers and nothing is using it.
+fn discard_if_unused(host: &mut dyn ServerHost, live: &HashSet<u32>, entity: mod_api::EntityRef) {
+    if live.contains(&entity.id()) {
+        return;
+    }
+    let ours = entity
+        .tags(&*host)
+        .is_some_and(|tags| tags.iter().any(|tag| tag == FX_TAG));
+    if ours {
+        entity.discard(host);
     }
 }
 

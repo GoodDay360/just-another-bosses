@@ -18,6 +18,8 @@ take back their power, and only then can the Dragon bleed.
 - [x] **The Hollow** (zombie), *Undead Lord*.
   The Rift will not let him rest while the Dragon holds it shut. Lay his altar, and get 64
   rotten flesh into its center — one stack, or one at a time.
+- [x] **The Bonewright** (skeleton), *The Last Archer*.
+  A bowman who never put the bow down. Its rite is still to come; for now, only a summon reaches it.
 - [ ] **The Elder Guardian**, *Tyrant of the Deep*.
 - [x] **The Warden**, *What the Silence Hid*.
 
@@ -52,10 +54,11 @@ and each unique boss grows it once; killing that boss again adds nothing.
   potions — by its share.
 - **Toughness:** the same stat also grants armor toughness, up to **+15** in total. It only
   matters while you wear armor, where it keeps the armor holding against big hits.
-- The bonuses live in your advancements, so a reload keeps them; a repeat kill adds nothing.
+- The bonuses are recorded on your player, so a reload and a death keep them; a repeat kill adds nothing.
 - Each boss's advancement shows its own share under its description; the **Souls Power** entry
   in the tab explains the system.
-- When a boss falls, every player nearby who just earned its share gets a purple chat line
+- When a boss falls, every player who just earned its share, however far away, gets a purple
+  chat line
   (e.g. **+5% Souls Power from Devourer of Souls**).
 
 ---

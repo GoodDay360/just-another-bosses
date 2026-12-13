@@ -172,7 +172,13 @@ impl Hooks for Mod {
         event: &mut EntityTravelToDimensionEvent<'_>,
     ) -> Flow {
         if event.dimension == "minecraft:the_end" && is_player(host, event.entity.id()) {
-            let keys: Vec<&str> = bosses::ADVANCEMENTS.iter().map(|a| a.key).collect();
+            // A Summoned boss (the Bonewright, until its rite exists) is listed but cannot
+            // seal the End: nobody can earn it yet.
+            let keys: Vec<&str> = bosses::ADVANCEMENTS
+                .iter()
+                .filter(|a| !matches!(a.encounter, common::advancements::Encounter::Summoned(_)))
+                .map(|a| a.key)
+                .collect();
             if !common::gate::player_worthy(host, event.entity.id(), &keys) {
                 common::gate::refuse_entry(event.entity.id());
                 return Flow::Cancel;
@@ -245,7 +251,7 @@ impl Hooks for Mod {
         // Open compendium menus go with the connections.
         common::compendium::forget_all();
         // A rite still waiting to summon belongs to the world being closed.
-        bosses::zombie::forget_rites();
+        bosses::zombie::forget_rites(host);
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -384,19 +390,30 @@ impl Hooks for Mod {
         }
     }
 
-    /// A boss hurt something: its soul drain plays from the boss's tick (`common::souls`).
+    /// A boss hurt something: its soul drain plays from the boss's tick (`common::souls`). A
+    /// player hurt a boss: they are noted for its advancement (`common::advancements`).
     fn living_damage_post(
         &self,
         _level: &mut dyn LevelRandomHost,
         event: &mut LivingDamagePostEvent<'_>,
     ) {
-        let (Ok(boss), Ok(victim)) = (
-            u32::try_from(event.source.causing),
-            u32::try_from(event.entity),
-        ) else {
+        if event.container.health_damage() <= 0.0 {
+            return;
+        }
+        let Ok(victim) = u32::try_from(event.entity) else {
             return;
         };
-        if event.container.health_damage() > 0.0 && common::health::is_boss(boss) {
+        if let Some(advancement) = bosses::advancement_for_kind(event.kind)
+            && common::health::is_boss(victim)
+            && let Ok(player) = u32::try_from(event.source.causing)
+            && player != 0
+        {
+            common::advancements::hurt(advancement.key, player);
+        }
+        let Ok(boss) = u32::try_from(event.source.causing) else {
+            return;
+        };
+        if common::health::is_boss(boss) {
             common::souls::on_hit(boss, victim);
         }
     }

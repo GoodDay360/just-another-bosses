@@ -241,7 +241,9 @@ pub fn guard(id: u32, on: bool) {
 /// Entity `id` dies from `damage_type`. When it's a guarded boss, its next phase is due and its
 /// loot is cancelled.
 pub fn on_death(id: u32, damage_type: &str) {
-    if !FINAL.contains(&damage_type) {
+    // Only a boss's death is remembered: this hook sees every mob and player, and an entry
+    // nothing takes would stay in the set for the server's whole life.
+    if crate::common::health::is_boss(id) && !FINAL.contains(&damage_type) {
         insert(&FAIR, id);
     }
     if !FINAL.contains(&damage_type) && remove(&GUARDED, id) {

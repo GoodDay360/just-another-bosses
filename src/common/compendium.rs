@@ -199,7 +199,7 @@ fn list(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) -> (Text, Vec<Opt
         hide_equipment_tooltip(&mut item);
         let name = styled(boss.title, "red", true);
         let lore = match boss.encounter {
-            Encounter::Lingering(hint) => vec![
+            Encounter::Lingering(hint) | Encounter::Summoned(hint) => vec![
                 styled(boss.description, "gray", false),
                 Text::literal(""),
                 styled(hint, "dark_purple", false),
