@@ -15,17 +15,20 @@ use mod_api::Host;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::Boss;
 
+mod skeleton;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
-/// leaves alone. A kind several creatures share (a zombie) is a boss only when the rite marked it.
+/// leaves alone. A kind several creatures share (a zombie, a skeleton) is a boss only when its
+/// marker tag says so.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     let boss: Box<dyn Boss> = match kind {
         warden::KIND => Box::new(warden::Warden::new(id)),
         wither::KIND => Box::new(wither::Wither::new(id)),
         zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
+        skeleton::KIND if skeleton::is_marked(host, id) => Box::new(skeleton::Skeleton::new(id)),
         _ => return None,
     };
     Some(boss)
@@ -71,6 +74,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (wither::NAME, wither::config_text()),
         (warden::NAME, warden::config_text()),
         (zombie::NAME, zombie::config_text()),
+        (skeleton::NAME, skeleton::config_text()),
     ]
 }
 

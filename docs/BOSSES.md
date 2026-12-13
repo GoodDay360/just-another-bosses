@@ -191,6 +191,25 @@ it fights with the zombie's own blows, and with its sword.
   around it, then the lord tears in between the pieces.
 - **Death:** its body implodes, then bursts apart into scattered rotten flesh and is gone.
 
+## The Bonewright (skeleton), the Last Archer
+
+A skeleton lord in old diamond armor, its bow already drawn. One phase. For now it fights with
+the skeleton's own bow, made a boss's bow.
+
+- **Summoning:** `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
+  for now; its rite is still to come.
+- **Armor:** a full diamond set — helmet, chestplate, leggings, boots — each with **Protection V**
+  and **Unbreaking I**, old: every piece starts at a random **5–15% durability**.
+- **Hide:** beneath the plates, **10 base armor and 4 toughness** — the Hollow's — so a broken
+  set leaves it scarred, not bare.
+- **Bow:** a bow with every enchantment a bow takes at its highest level — **Power V**, **Punch II**,
+  **Flame I**, **Infinity I** and **Unbreaking III**.
+- **Health:** 25× a vanilla skeleton — **500 effective HP** at one player, one phase. Each extra
+  player nearby adds 12.5%, counting up to 6.
+- **Daylight and fire:** the helmet takes the sun; beneath it, fire resistance keeps fire and lava
+  from burning the dead.
+- **Breaking:** every piece that breaks says its own line in chat.
+
 ## Warden
 
 - **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.

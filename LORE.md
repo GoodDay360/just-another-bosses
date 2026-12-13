@@ -67,6 +67,15 @@ to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him hom
 
 > *"Kneel. Even the dead must kneel."*
 
+### The Bonewright, the Last Archer
+
+The Bonewright was a hunter before the Rift was sealed, and it never put the bow down. Its
+armor outlived its body; the Rift would not let the rest of it go. Now it guards a mark no one
+else can see, and its quiver never empties. Bone and diamond hold it together, and the sun no
+longer touches it.
+
+> *"The dead are patient. It kept its last arrow for you."*
+
 ### The Elder Guardian, Tyrant of the Deep
 
 *Its story is yet to be told.*

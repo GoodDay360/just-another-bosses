@@ -6,5 +6,6 @@
 /graphify-out/.graphify_labels.pending.json
 /graphify-out/.graphify_partition_cache.json
 /graphify-out/.graphify_root
+/graphify-out/.graphify_python
 /graphify-out/manifest.json
 /mod.wasm
