@@ -58,7 +58,7 @@ partial work to preserve.
 | 6 | Slime | done |
 | 7 | Stray | done |
 | 8 | Vex | done |
-| 9 | Vindicator | missing |
+| 9 | Vindicator | done |
 | 10 | Witch | missing |
 | 11 | Wither Skeleton | missing |
 | 12 | Zoglin | missing |
@@ -159,3 +159,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
   set and restored). Also replaced "drank" with "fed"/"took" in `LORE.md`.
 - Stray: The Rimebound, a one-phase archer (leather gear + named bow, quiver display).
 - Vex: The Uninvited, a one-phase summoner (flicker strike, named iron sword).
+- Vindicator: The Last Order, a one-phase axeman (full iron gear + named axe).
