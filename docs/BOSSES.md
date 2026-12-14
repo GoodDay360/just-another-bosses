@@ -6,6 +6,186 @@
 Numbers are the defaults. Server owners can change all of them in
 `config/just_another_bosses/<boss>.toml`.
 
+## Session A: hostile mob bosses
+
+These are boss versions of ordinary hostile mobs. Their health is the Zombie's ~500 effective
+HP baseline (a mini-boss the Wither's ~900), adjusted down for mobs whose vanilla body is
+already large. Every one has a configurable chance to be the boss when the world spawns it
+(spawners, summons and conversions do not roll; the Endermite also rolls for pearl spawns).
+None needs a rite. Above half health each normal boss uses a smaller subset of its kit on a
+slower cadence; below half it uses everything, faster, with a short enrage. A mini-boss's first
+phase has 25% of the fight and only a few moves; its second rises after a jittered transition
+with the rest. Every attack is marked on the ground before it lands. All numbers below are
+defaults and live in the boss's config file.
+
+### Blaze: The Cinder Sovereign
+- **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
+- **Spawn:** 3% of world-spawned Blazes. Fireproof.
+- **Cinder Nova:** a 6-block ring, 34-tick wind-up, orange for the last 10; 10 soul damage.
+- **Ember Volley:** 4 ember shots, 8 ticks apart; 6 soul each.
+- **Flame Column:** 3 marked columns fall from 24 blocks; 12 soul each.
+- **Inferno Spin:** an 8-block edge expands out from it; 8 soul, jump or step out.
+- **Cinder Step:** a 12-block fire dash; 8 soul on the path, 10 at the crash.
+- Above half health it opens with Cinder Nova and Ember Volley only.
+
+### Bogged: The Mirebound
+- **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
+- **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
+  **The Fen's Answer** (Power III, Punch I, Unbreaking II).
+- **Spawn:** 5% of world-spawned Bogged.
+- **Mire Volley:** 3 arrows, 5 physical each.
+- **Spore Bloom:** a 6-block poison cloud, 5 s.
+- **Bog Grasp:** drags everything within 7 blocks in.
+- **Rot Fan:** 5 arrows in a fast fan, 6 physical each.
+- **Fen Shroud:** 5 s of slowness in a 5-block cloud.
+- Above half health: Mire Volley and Spore Bloom.
+
+### Breeze: The Hollow Gale
+- **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
+- **Spawn:** 8% of world-spawned Breezes.
+- **Wind Burst:** a 5-block burst, 8 physical.
+- **Gale Leap:** 2 marked landings from 20 blocks up, 9 physical each.
+- **Vortex:** drags everything within 7 blocks toward it.
+- **Cyclone Arcs:** a 14-block line, 7 physical.
+- **Tempest:** a 9-block edge expands; 6 physical, jump or leave.
+- Above half health: Wind Burst and Gale Leap.
+
+### Creaking: The Heartless Wood (mini-boss)
+- **Health:** 900 effective HP; 25% in phase 1, 75% in phase 2.
+- **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
+- **Spawn:** 50% of world-spawned Creakings; it is summoned without a heart link so it can be
+  hurt, and the heart is a display, not a block.
+- **Phase 1:** Root Snare (slowness II in a 6-block ring) and Pale Stare (blindness), plus its
+  vanilla attacks.
+- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
+  wood rises again.
+- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10/12) and Root
+  Eruption (3 falls, 11); below half it adds Pale Wail, a 10-block soul wave (9).
+- **Death:** the wood goes still.
+
+### Creeper: The Last Fuse
+- **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none.
+- **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
+  self-destructs.
+- **Blast Ring:** a 7-block ring, 40-tick wind-up, 18 physical.
+- **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path.
+- **Cluster Fuse:** 3 marked TNT falls, 10 physical each.
+- **Shock Line:** a 16-block line of blasts, 10 physical.
+- **Charged Core:** a 10-block electric edge; 12 physical, jump or leave.
+- Above half health: Blast Ring and Fuse Charge.
+
+### Elder Guardian: Tyrant of the Deep (mini-boss)
+- **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
+- **Spawn:** 50% of world-spawned Elder Guardians. **Advancement:** Tyrant of the Deep.
+- **Phase 1:** Tide Pull and Prismarine Lance, plus its vanilla beam.
+- **Transition:** about 5 s plus up to 2 s of jitter.
+- **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
+  edge, 8 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
+  10 soul) and Abyssal Wave (a 12-block edge, 10 soul).
+- **Death:** the deep falls silent.
+
+### Endermite: The Pearl's Debt
+- **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
+- **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
+  spawns.
+- **Burrow:** 3 marked strikes, 8 physical each.
+- **Blink Bite:** a 6-block blink and bite, 7 on the path, 9 at the end.
+- **Chitin Rush:** 2 pulses of a 3.5-block burst, 6 physical.
+- **Brood:** 3 endermites.
+- **Molt:** 4 s of nausea in a 5-block cloud.
+- Above half health: Burrow and Blink Bite.
+
+### Evoker: The Rite Unspoken (mini-boss)
+- **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
+- **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
+  the offhand; no armor.
+- **Spawn:** 40% of world-spawned Evokers.
+- **Phase 1:** Fang Line and its vanilla fangs.
+- **Transition:** about 5 s plus up to 2 s of jitter.
+- **Phase 2:** above half health it uses Fang Line, Fang Cage (4 falls, 12) and Rift Bolt
+  (3 soul shots, 9); below half it adds Vex Swarm (3 vexes), Wololo Pulse (a 9-block soul edge,
+  8) and Fang Storm (3 pulses, 9 physical).
+- **Death:** the words are spent.
+
+### Ghast: The Weeping Sky
+- **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
+- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
+- **Fireball Barrage:** 4 fireballs, 9 soul each.
+- **Soul Scream:** a 12-block edge, 8 soul; jump or leave.
+- **Tear Rain:** 4 marked tears fall from 40 blocks; 8 soul each.
+- **Grasp:** drags and lifts everything within 10 blocks.
+- **Nether Storm:** 2 pulses of an 8-block ring, 12 soul.
+- Above half health: Fireball Barrage and Soul Scream.
+
+### Guardian: The Drowned Watch
+- **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
+- **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
+- **Beam Sweep:** a 14-block line, 9 soul.
+- **Spike Ring:** 2 pulses of a 5-block ring, 8 physical.
+- **Tide Pull:** drags everything within 7 blocks in.
+- **Prismarine Shot:** 3 shots, 7 soul each.
+- **Laser Lock:** 3 marked strikes from above, 10 soul each.
+- Above half health: Beam Sweep and Spike Ring.
+
+### Hoglin: The Blooded Herd
+- **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
+- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
+- **Tusk Charge:** a 16-block dash, 12 on the path, 14 at the crash.
+- **Stampede:** 2 hoglins.
+- **Gore:** 2 pulses of a 4-block ring, 10 physical.
+- **Bellow:** a 9-block edge, 8 physical.
+- **Earthshaker:** 2 marked falls, 14 physical each.
+- Above half health: Tusk Charge and Stampede.
+
+### Husk: The Thirst That Remains
+- **Health:** 25× a Husk (500 effective HP). **Armor:** 2 hide + 7 leather (9 total), toughness 1.
+- **Size:** 2×. **Gear:** sand-dyed leather helm, coat, legs and boots (Protection II) and the
+  sword **The Last Drought** (Sharpness III, Knockback I).
+- **Spawn:** 3% of world-spawned Husks.
+- **Sandstorm:** 5 s of blindness in a 7-block cloud.
+- **Burrow Strike:** 3 marked strikes, 9 physical each.
+- **Dry Grasp:** drags everything within 7 blocks in.
+- **Relentless Advance:** a 12-block dash, 8 on the path, 10 at the crash.
+- **Desiccation:** 6 s of hunger in a 6-block cloud.
+- Above half health: Sandstorm and Burrow Strike.
+
+### Magma Cube: The Molten Heart
+- **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
+- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
+- **Lava Leap:** 2 marked landings, 12 soul each.
+- **Split:** 2 smaller magma cubes.
+- **Molten Wave:** a 9-block edge, 9 soul.
+- **Eruption:** 3 pulses of a 6-block ring, 11 soul.
+- **Core Meltdown:** 5 shots, 8 soul each.
+- The body is kept at vanilla size 1 so it never splits into ordinary cubes; its vanilla size
+  returns when the fight ends. Above half health: Lava Leap and Split.
+
+### Parched: The Sun's Debt
+- **Health:** 25× a Parched (500 effective HP). **Armor:** 2 hide + a golden helm (4 total),
+  toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
+  **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
+- **Spawn:** 5% of world-spawned Parched.
+- **Withering Volley:** 3 arrows, 6 physical each.
+- **Sand Shroud:** 4 s of blindness in a 6-block cloud.
+- **Bone Shards:** a 14-block line, 8 physical.
+- **Heat Haze:** 3 marked strikes, 9 physical each.
+- **Dry Rain:** 6 arrows in a fast fan, 5 physical each.
+- **Desiccation:** 5 s of weakness II in a 6-block cloud.
+- Above half health: Withering Volley, Sand Shroud and Bone Shards.
+
+### Phantom: The Wings in the Dark
+- **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
+- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Phantoms.
+- **Swoop:** a 14-block dive, 10 on the path, 12 at the crash.
+- **Screech:** a 10-block edge, 7 soul.
+- **Nightmare:** 2 phantoms.
+- **Talon Storm:** 3 marked dives, 9 physical each.
+- **Fade:** 3 s of blindness in a 7-block cloud.
+- **Midnight Hunt:** 2 pulses of a 5-block ring, 11 physical.
+- Above half health: Swoop, Screech and Talon Storm.
+
 ## Wither
 
 A two-phase fight. Between its signature attacks it still does everything a vanilla Wither
@@ -256,10 +436,25 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
   it, however far away, and to those nearby at its fall.
+  - Session A mob bosses:
+    - Blaze: **Heart of the Furnace**.
+    - Bogged: **The Drowned Wood**.
+    - Breeze: **What the Wind Left**.
+    - Creaking: **The Wood Remembers** (mini-boss).
+    - Creeper: **The Last Spark**.
+    - Elder Guardian: **Tyrant of the Deep** (mini-boss).
+    - Endermite: **The Unwelcome Guest**.
+    - Evoker: **The Rite Unspoken** (mini-boss).
+    - Ghast: **The Weeping Sky**.
+    - Guardian: **The Drowned Watch**.
+    - Hoglin: **The Blooded Herd**.
+    - Husk: **The Thirst That Remains**.
+    - Magma Cube: **The Molten Heart**.
+    - Parched: **The Sun's Debt**.
+    - Phantom: **The Wings in the Dark**.
   - Wither: **Devourer of Souls**.
   - The Hollow: **Undead Lord**.
   - The Bonewright: **The Last Archer**.
-  - Elder Guardian: **Tyrant of the Deep** (coming later).
   - Warden: **What the Silence Hid**.
   - Ender Dragon: **The Last Flight** (coming later).
 
@@ -283,4 +478,4 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 
 ## Coming later
 - Ender Dragon
-- Elder Guardian
+- Frostbite (no such entity exists in game 26.3 yet)

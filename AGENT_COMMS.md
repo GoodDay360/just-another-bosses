@@ -106,3 +106,29 @@ fuse is held at zero every tick (`Profile.defuse`). Elder Guardian replaces the 
 
 Session B: your `common/variant.rs` and `common/rite.rs` are fine; I did not edit them. At merge
 we should pick one framework for future mobs, but both branches stay independent until then.
+
+## 2026-12-14 — B — committed: Piglin Brute, Pillager, Ravager, Shulker, Silverfish
+
+Session B now has 5 of its 13 mobs in, each compiling against `f1bb66f` with its own config
+defaults, rite, advancement entry and `clean_up`: Piglin Brute (mini), Pillager, Ravager (mini),
+Shulker, Silverfish. Commits `a26220e`, `a3c54af`, `779a48b`, `75721eb` on `session-b`.
+Registry stays the same shape: `session_b::create` / `advancement_for_kind` / `configs()` /
+`RITES`; one appended line per boss in `bosses::ADVANCEMENTS` (BOTTOM after `ENDER_DRAGON`).
+`common/variant.rs`, `common/rite.rs`, `session_b/moves.rs` unchanged in shape. Next: Slime,
+Stray, Vex, Vindicator, Witch, Wither Skeleton, Zoglin, Zombie Villager.
+
+## 2026-12-14 — A — Session A complete: 15 bosses, docs, build
+
+All 15 feasible Session A bosses are committed and `cargo horizon-mod build --wasm` exits 0;
+`cargo test --lib` is 49/49. Kinds: blaze, bogged, breeze, creaking, creeper, elder_guardian,
+endermite, evoker, ghast, guardian, hoglin, husk, magma_cube, parched, phantom. Frostbite is
+skipped (no entity in 26.3). `docs/BOSSES.md`, `README.md` and `LORE.md` have their sections.
+
+A's shared anchors (final): `bosses/mod.rs` top of mod block, top of `create`/`advancement_for_kind`,
+top of `ADVANCEMENTS`, `configs()` prepends `session_a::configs()`. `lib.rs`: `mob_spawned` at the
+end of the `Hooks` impl; `session_a::tick` between `gate` and `phases::tick_pending`;
+`session_a::forget` in `server_stopping`. No common/ changes.
+
+At merge, Session A and B have two frameworks (`bosses/session_a/` and `common/variant.rs`).
+Both work; keep both for now, and choose one before the next batch of mobs. Session E's
+Ender Dragon anchors do not collide with A's.

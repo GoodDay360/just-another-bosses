@@ -164,3 +164,20 @@ default. Particle counts/colours stay in code (look, not balance).
 - **Frostbite**: there is no `minecraft:frostbite` (or any frost-named hostile mob) in the
   pinned 26.3 game or the SDK. Need the user's call: treat it as the **Stray**
   (`minecraft:stray`) boss, skip it, or name a different mob.
+
+## Completion — 2026-12-14
+
+All 15 feasible Session A bosses are built, registered and committed (one commit per mob):
+Blaze, Bogged, Breeze, Creaking (mini), Creeper, Elder Guardian (mini), Endermite, Evoker
+(mini), Ghast, Guardian, Hoglin, Husk, Magma Cube, Parched, Phantom. Frostbite is skipped: the
+pinned game 26.3 has no `minecraft:frostbite` or any frost-name hostile entity (verified against
+the full EntityTypeIds list); Stray belongs to Session B.
+
+- `cargo test --lib`: 49/49 pass.
+- `cargo horizon-mod build --wasm`: exit 0 (all 15).
+- `docs/BOSSES.md`, `README.md` and `LORE.md` updated with every boss, its kit, stats, unique
+  advancement and lore.
+- Every number is a per-boss TOML key with a code default; no custom textures, models, resource
+  packs or custom model data.
+- Shared-file insertions are at the TOP of `bosses/mod.rs` / `ADVANCEMENTS` / `configs`, and
+  `lib.rs` owns `mob_spawned` + `session_a::tick`/`forget`.

@@ -13,6 +13,44 @@ take back their power, and only then can the Dragon bleed.
 
 *Each one has fed on the Rift. Each one fights like it.*
 
+### Hostile mob bosses
+
+*The mobs you knew, swollen with stolen souls. One in many is the Corrupted; you will know it
+when it turns.*
+
+- [x] **The Cinder Sovereign** (Blaze), *Heart of the Furnace*.
+  The fire that has burned since before the world.
+- [x] **The Mirebound** (Bogged), *The Drowned Wood*.
+  A drowned archer whose arrows still remember the fen.
+- [x] **The Hollow Gale** (Breeze), *What the Wind Left*.
+  It never quite lands, and it will not settle.
+- [x] **The Heartless Wood** (Creaking), *The Wood Remembers*.
+  The heart breaks; the wood does not stop.
+- [x] **The Last Fuse** (Creeper), *The Last Spark*.
+  A fuse that never burns down, waiting for the right night.
+- [x] **The Drowned Watch** (Guardian), *The Drowned Watch*.
+  The tide kept its sentinel; the sentinel kept the tide.
+- [x] **The Pearl's Debt** (Endermite), *The Unwelcome Guest*.
+  What the pearl let through did not go back.
+- [x] **The Rite Unspoken** (Evoker), *The Rite Unspoken*.
+  A voice that outlived the words it was saying.
+- [x] **The Weeping Sky** (Ghast), *The Weeping Sky*.
+  It has been crying since the first fire.
+- [x] **The Blooded Herd** (Hoglin), *The Blooded Herd*.
+  The crimson wood's hunt still follows its lead.
+- [x] **The Thirst That Remains** (Husk), *The Thirst That Remains*.
+  A soldier the desert would not let lie down.
+- [x] **The Molten Heart** (Magma Cube), *The Molten Heart*.
+  The fire beneath the world, given a shape.
+- [x] **The Sun's Debt** (Parched), *The Sun's Debt*.
+  The desert's dead, come to collect.
+- [x] **The Wings in the Dark** (Phantom), *The Wings in the Dark*.
+  It hunts the sleepless, and it never sleeps.
+- [x] **Tyrant of the Deep** (Elder Guardian), *Tyrant of the Deep*.
+  The drowned halls' oldest sentinel.
+
+### The old lords
+
 - [x] **The Wither**, *Devourer of Souls*.
   Built from soul sand and skulls, it is made of the dead, and it hungers for more.
 - [x] **The Hollow** (zombie), *Undead Lord*.
@@ -20,7 +58,6 @@ take back their power, and only then can the Dragon bleed.
   rotten flesh into its center — one stack, or one at a time.
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
   A bowman who never put the bow down. Its rite is still to come; for now, only a summon reaches it.
-- [ ] **The Elder Guardian**, *Tyrant of the Deep*.
 - [x] **The Warden**, *What the Silence Hid*.
 
 *More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on

@@ -6,7 +6,7 @@ use mod_api::{
     ActiveEffect, EquipmentSlot, Host, Identifier, ItemStack, ServerHost, Tag, Text,
 };
 
-use crate::common::advancements::{self, BossAdvancement};
+use crate::common::advancements;
 use crate::common::armor::{self, Armor};
 use crate::common::boss::{Attack, Boss, Ctx, Progress};
 use crate::common::cadence::{self, Cadence};
@@ -757,9 +757,4 @@ fn gear_piece(host: &mut dyn ServerHost, piece: GearPiece) -> Option<ItemStack> 
         let _ = stack.set_components(patch);
     }
     Some(stack)
-}
-
-/// The public advancement of a profile, for the shared registry.
-pub fn advancement(profile: &'static Profile) -> &'static BossAdvancement {
-    &profile.advancement
 }

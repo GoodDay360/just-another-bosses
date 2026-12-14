@@ -76,9 +76,121 @@ longer touches it.
 
 > *"The dead are patient. It kept its last arrow for you."*
 
+### The Cinder Sovereign (Blaze)
+
+The first blaze to drink from the Rift did not become a lord of the Nether. It became a lord of
+the fire itself: the forge-flame learned to think, and to remember being one of many. It keeps a
+court of embers in the places where the Nether's heat pools, and it has never forgiven the world
+for making it a servant first.
+
+> *"Every fire you lit was mine."*
+
+### The Mirebound (Bogged)
+
+A bogged archer sank in the fen with its bow still drawn. The Rift would not let it drown, and the
+roots would not let it rise. It keeps a quiver of spores now, and it remembers every step that led
+it into the water.
+
+> *"The fen keeps what it is given."*
+
+### The Hollow Gale (Breeze)
+
+A breeze tried to hold still, once. The Rift filled the shape it left behind. It circles the same
+patch of air for years, and the wind it makes still carries the sound of that first failure.
+
+> *"You cannot hold what was never yours."*
+
+### The Heartless Wood (Creaking)
+
+A creaking whose heart was taken and replaced with something that had crossed the Rift. The pale
+garden still keeps it; it keeps the garden. When its heart breaks, it does not stop. It only
+becomes more honest.
+
+> *"There was never a heart. Only the hunger where one should be."*
+
+### The Last Fuse (Creeper)
+
+A creeper understood what it was made to do, and refused. The fuse never lights. The hunger
+stays. It waits in the quiet places for someone who will stand close enough to make it matter.
+
+> *"I was made to end. I chose to wait."*
+
+### The Drowned Watch (Guardian)
+
+A guardian watched a drowned hall until the hall forgot it was watched. The Rift offered it
+something better than duty. It is still standing where the sentinel stood, and it still does not
+let anything pass.
+
+> *"Nothing passes. Not even time."*
+
+### The Pearl's Debt (Endermite)
+
+Something came through a pearl and found a world it liked. It goes back, and comes again, and
+every time it is a little more certain that the debt is not the pearl's. It is the door's.
+
+> *"You opened it. I only stayed."*
+
+### The Rite Unspoken (Evoker)
+
+An evoker spoke a word the Rift answered. The word outlived the mouth that said it; the totem
+holds what is left. It walks the mansions it once served, still finishing the rite, still
+speaking to a congregation that is no longer there.
+
+> *"The words are not mine. They never were."*
+
+### The Weeping Sky (Ghast)
+
+A ghast wept for something it lost before the Rift was sealed. The Rift heard, and offered it a
+place in the grief. It has not stopped crying since. The fire it throws is the shape of that
+grief, given somewhere to go.
+
+> *"I do not cry for you. I cry for what I was."*
+
+### The Blooded Herd (Hoglin)
+
+A hoglin led its herd through a crack in the Rift and came back leading something else. The herd
+follows. It has not noticed that it is no longer the one choosing the road.
+
+> *"The herd knows the way. The herd has always known."*
+
+### The Thirst That Remains (Husk)
+
+A husk walked out of the dunes and kept walking. The desert took the water, the skin, and the
+name; it did not take the debt. Now it walks the edges of the world where the sand runs thin,
+asking the dead for what the living owe.
+
+> *"The desert owes me. I am here to collect."*
+
+### The Molten Heart (Magma Cube)
+
+A magma cube found a soul in the fire and kept it. It is not a heart, exactly; it is the shape a
+heart makes when it has been burning long enough. It has never been cold, and it has never
+forgiven the cold things for existing.
+
+> *"I have been burning since the first stone. Do not ask me to stop."*
+
+### The Sun's Debt (Parched)
+
+A parched archer was left in the dunes until the sun took everything but the debt. It draws a bow
+of dry bone and keeps its quiver full. Somewhere under the sand is the person it used to be, and
+it has stopped looking.
+
+> *"The sun takes. The sand keeps. I remember."*
+
+### The Wings in the Dark (Phantom)
+
+A phantom hunted the sleepless until it forgot sleep itself. The Rift gave it a sky with no
+dawn, and it has been circling that sky ever since. It hunts the ones who remember sleep best.
+
+> *"You close your eyes. I am what happens next."*
+
 ### The Elder Guardian, Tyrant of the Deep
 
-*Its story is yet to be told.*
+The oldest sentinel of the drowned halls drank from the Rift and the halls bowed to it. It has not
+bowed since. It keeps its watch over a throne that was never built, in water that has never
+warmed, and it counts every soul that passes its light.
+
+> *"The deep does not forgive. The deep remembers."*
 
 ### The Warden, What the Silence Hid
 

@@ -130,12 +130,6 @@ fn spawn_display(
     )
 }
 
-fn discard(cx: &mut Ctx<'_>, displays: &mut Vec<u32>) {
-    for id in displays.drain(..) {
-        fx::discard_helper(cx.host, id);
-    }
-}
-
 fn teleport(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], spin: f32) {
     if let Some(entity) = cx.host.entity(id) {
         entity.teleport_to(cx.host, at, Some([spin, 0.0]));
@@ -372,6 +366,7 @@ impl Attack for MarkAttack {
                         if self.fired >= self.spec.count {
                             return Progress::Done;
                         }
+                        self.tick = 0;
                         return Progress::Running;
                     }
                     MarkState::Fall

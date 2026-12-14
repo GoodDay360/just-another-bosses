@@ -332,8 +332,7 @@ impl Pattern {
     }
 
     /// Reads its `[section]` back, falling back to its default struct for missing keys.
-    pub fn load(&self, values: &Values, section: &str) -> Self {
-        match self {
+    pub fn load(&self, values: &Values, section: &str) -> Self {        match self {
             Pattern::Nova(d) => Pattern::Nova(NovaSpec {
                 damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
                 radius: num(values, section, "radius", d.radius, 0.5, 64.0),
@@ -433,11 +432,6 @@ impl Pattern {
                 particle: d.particle,
             }),
         }
-    }
-
-    /// The section's default text, for testing and generation.
-    pub fn defaults(&self, section: &str) -> String {
-        self.config(section)
     }
 }
 
