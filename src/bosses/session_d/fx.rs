@@ -2,8 +2,9 @@
 //! frost, rot, copper and earth). Everything is a vanilla particle, so a vanilla client renders
 //! it. Registered once at startup by [`super::register`].
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
-use mod_api::{ParticleKey, Registrar};
+use mod_api::{LevelRef, ParticleKey, ParticleOptions, Registrar, ServerHost};
 
 pub struct Particles {
     pub flame: ParticleKey,
@@ -33,6 +34,53 @@ pub struct Particles {
 }
 
 static PARTICLES: OnceLock<Particles> = OnceLock::new();
+
+/// How many single-point particle calls Session D's attack telegraphs may make in one server
+/// tick, across every boss: each point is a host call, and a hook has a time budget.
+const POINTS_PER_TICK: usize = 64;
+/// The same for the cosmetic auras, kept apart so an aura never clips a danger ring.
+const AURA_POINTS_PER_TICK: usize = 24;
+static POINTS_LEFT: AtomicUsize = AtomicUsize::new(POINTS_PER_TICK);
+static AURA_LEFT: AtomicUsize = AtomicUsize::new(AURA_POINTS_PER_TICK);
+
+/// Starts a new server tick's particle-point budgets (before the bosses tick).
+pub fn reset_points() {
+    POINTS_LEFT.store(POINTS_PER_TICK, Ordering::Relaxed);
+    AURA_LEFT.store(AURA_POINTS_PER_TICK, Ordering::Relaxed);
+}
+
+fn spend(counter: &AtomicUsize) -> bool {
+    counter
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |left| left.checked_sub(1))
+        .is_ok()
+}
+
+fn send(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    kind: ParticleKey,
+    at: &[[f64; 3]],
+    counter: &AtomicUsize,
+) {
+    let options = ParticleOptions::simple(kind);
+    for pos in at {
+        if !spend(counter) {
+            break;
+        }
+        level.send_particles(host, &options, None, *pos, [0.0; 3], 0.0, 1);
+    }
+}
+
+/// Sends attack telegraph points as individual particles while this tick's budget lasts. Under
+/// heavy load a telegraph may lose its far side rather than overrun the hook.
+pub fn points(host: &mut dyn ServerHost, level: LevelRef, kind: ParticleKey, at: &[[f64; 3]]) {
+    send(host, level, kind, at, &POINTS_LEFT);
+}
+
+/// Sends aura points, from the separate aura budget.
+pub fn aura_points(host: &mut dyn ServerHost, level: LevelRef, kind: ParticleKey, at: &[[f64; 3]]) {
+    send(host, level, kind, at, &AURA_LEFT);
+}
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = PARTICLES.set(Particles {
