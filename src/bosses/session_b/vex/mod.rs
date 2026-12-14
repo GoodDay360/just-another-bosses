@@ -326,7 +326,7 @@ impl Flicker {
             0.8,
         );
         if let Some(particles) = fx::particles() {
-            let ring = fx::ring([at[0], at[1] + 0.4, at[2]], self.settings.radius, 36, 0.0);
+            let ring = fx::ring([at[0], at[1] + 0.4, at[2]], self.settings.radius, 20, 0.0);
             fx::points(cx.host, cx.level, particles.large_smoke, &ring);
             fx::burst(cx.host, cx.level, particles.smoke, at, [0.8; 3], 0.05, 25);
         }
@@ -347,10 +347,10 @@ impl Attack for Flicker {
             let ring = fx::ring(
                 [self.to[0], self.to[1] + 0.05, self.to[2]],
                 self.settings.radius * (0.35 + left * 0.65),
-                (self.settings.radius * 12.0) as usize,
+                ((self.settings.radius * 4.0) as usize).clamp(10, 14),
                 self.tick as f64 * 0.08,
             );
-            fx::points(
+            moves::paint(
                 cx.host,
                 cx.level,
                 if self.left <= 5 {
@@ -359,6 +359,8 @@ impl Attack for Flicker {
                     particles.large_smoke
                 },
                 &ring,
+                12,
+                self.tick,
             );
         }
         self.tick += 1;

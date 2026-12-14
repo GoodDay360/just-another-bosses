@@ -96,10 +96,10 @@ impl Burrow {
         let ring = fx::ring(
             center,
             self.settings.radius,
-            (self.settings.radius * 12.0) as usize,
+            ((self.settings.radius * 4.0) as usize).clamp(12, 24),
             self.tick as f64 * 0.05,
         );
-        fx::points(
+        super::super::moves::paint(
             cx.host,
             cx.level,
             if warning {
@@ -108,15 +108,17 @@ impl Burrow {
                 particles.large_smoke
             },
             &ring,
+            14,
+            self.tick,
         );
         let left = (self.left as f64 / self.total as f64).max(0.0);
         let inner = fx::ring(
             center,
             self.settings.radius * (0.2 + left * 0.8),
-            18,
+            8,
             -self.tick as f64 * 0.1,
         );
-        fx::points(cx.host, cx.level, particles.smoke, &inner);
+        super::super::moves::paint(cx.host, cx.level, particles.smoke, &inner, 6, self.tick);
     }
 
     fn emerge(&mut self, cx: &mut Ctx<'_>) {
