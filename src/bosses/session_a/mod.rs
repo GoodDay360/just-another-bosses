@@ -239,6 +239,45 @@ mod tests {
     }
 
     #[test]
+    fn shields_stop_only_a_physical_minority() {
+        let mut any = false;
+        for profile in PROFILES {
+            let mut blockable = 0;
+            for ability in profile.abilities {
+                let (can_block, kind) = match &ability.pattern {
+                    profile::Pattern::Line(spec) => (spec.blockable, spec.kind),
+                    profile::Pattern::Volley(spec) => (spec.blockable, spec.kind),
+                    _ => (false, crate::common::damage::Kind::Physical),
+                };
+                if can_block {
+                    assert_eq!(
+                        kind,
+                        crate::common::damage::Kind::Physical,
+                        "{} {}",
+                        profile.name,
+                        ability.name
+                    );
+                    blockable += 1;
+                    any = true;
+                }
+            }
+            assert!(
+                blockable * 2 <= profile.abilities.len(),
+                "{}: {} of {} blockable",
+                profile.name,
+                blockable,
+                profile.abilities.len()
+            );
+            assert!(
+                blockable < profile.abilities.len(),
+                "{} has no unblockable move",
+                profile.name
+            );
+        }
+        assert!(any);
+    }
+
+    #[test]
     fn every_kind_finds_its_profile_directly() {
         for profile in PROFILES {
             let found = profile_for_kind(profile.kind).expect(profile.name);

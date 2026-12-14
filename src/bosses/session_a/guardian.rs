@@ -96,6 +96,7 @@ const ABILITIES: [Ability; 5] = [
             dash_speed: 1.0,
             crash_damage: 0.0,
             crash_radius: 2.0,
+            blockable: false,
         }),
     },
     Ability {
@@ -143,6 +144,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:prismarine_shard"),
             display_scale: 1.4,
             glow: 0x33ffff,
+            blockable: false,
         }),
     },
     Ability {

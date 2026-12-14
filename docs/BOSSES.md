@@ -20,8 +20,9 @@ around the center, then drop the offering into the middle; `/boss` draws the exa
 Above half health each normal boss uses a smaller subset of its kit on a slower cadence; below
 half it uses everything, faster, with a short enrage. A mini-boss's first phase has 25% of the
 fight and only a few moves; its second rises after a jittered transition with the rest. Every
-attack is marked on the ground before it lands. All numbers below are defaults and live in the
-boss's config file.
+attack is marked on the ground before it lands. A raised shield facing a physical blow blocks the
+hits noted below: no damage is dealt and the shield wears. All numbers below are defaults and
+live in the boss's config file.
 
 | Boss | Rite blocks (8) | Offering |
 | --- | --- | --- |
@@ -56,10 +57,10 @@ boss's config file.
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
-- **Mire Volley:** 3 arrows, 5 physical each.
+- **Mire Volley:** 3 arrows, 5 physical each — a raised shield facing it blocks it.
 - **Spore Bloom:** a 6-block poison cloud, 5 s.
 - **Bog Grasp:** drags everything within 7 blocks in.
-- **Rot Fan:** 5 arrows in a fast fan, 6 physical each.
+- **Rot Fan:** 5 arrows in a fast fan, 6 physical each — a raised shield facing it blocks it.
 - **Fen Shroud:** 5 s of slowness in a 5-block cloud.
 - Above half health: Mire Volley and Spore Bloom.
 
@@ -69,7 +70,7 @@ boss's config file.
 - **Wind Burst:** a 5-block burst, 8 physical.
 - **Gale Leap:** 2 marked landings from 20 blocks up, 9 physical each.
 - **Vortex:** drags everything within 7 blocks toward it.
-- **Cyclone Arcs:** a 14-block line, 7 physical.
+- **Cyclone Arcs:** a 14-block line, 7 physical — a raised shield facing it blocks it.
 - **Tempest:** a 9-block edge expands; 6 physical, jump or leave.
 - Above half health: Wind Burst and Gale Leap.
 
@@ -82,7 +83,8 @@ boss's config file.
   vanilla attacks.
 - **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
   wood rises again.
-- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10/12) and Root
+- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane —
+  a raised shield facing it blocks that hit — and 12 at the crash) and Root
   Eruption (3 falls, 11); below half it adds Pale Wail, a 10-block soul wave (9).
 - **Death:** the wood goes still.
 
@@ -91,7 +93,8 @@ boss's config file.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
 - **Blast Ring:** a 7-block ring, 40-tick wind-up, 18 physical.
-- **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path.
+- **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path — a raised shield
+  facing it blocks the path hit.
 - **Cluster Fuse:** 3 marked TNT falls, 10 physical each.
 - **Shock Line:** a 16-block line of blasts, 10 physical.
 - **Charged Core:** a 10-block electric edge; 12 physical, jump or leave.
@@ -114,7 +117,8 @@ boss's config file.
 - **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
   spawns.
 - **Burrow:** 3 marked strikes, 8 physical each.
-- **Blink Bite:** a 6-block blink and bite, 7 on the path, 9 at the end.
+- **Blink Bite:** a 6-block blink and bite, 7 on the path — a raised shield facing it blocks
+  that hit — and 9 at the end.
 - **Chitin Rush:** 2 pulses of a 3.5-block burst, 6 physical.
 - **Brood:** 3 endermites.
 - **Molt:** 4 s of nausea in a 5-block cloud.
@@ -156,7 +160,8 @@ boss's config file.
 ### Hoglin: The Blooded Herd
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
-- **Tusk Charge:** a 16-block dash, 12 on the path, 14 at the crash.
+- **Tusk Charge:** a 16-block dash, 12 on the path — a raised shield facing it blocks that hit —
+  and 14 at the crash.
 - **Stampede:** 2 hoglins.
 - **Gore:** 2 pulses of a 4-block ring, 10 physical.
 - **Bellow:** a 9-block edge, 8 physical.
@@ -171,7 +176,8 @@ boss's config file.
 - **Sandstorm:** 5 s of blindness in a 7-block cloud.
 - **Burrow Strike:** 3 marked strikes, 9 physical each.
 - **Dry Grasp:** drags everything within 7 blocks in.
-- **Relentless Advance:** a 12-block dash, 8 on the path, 10 at the crash.
+- **Relentless Advance:** a 12-block dash, 8 on the path — a raised shield facing it blocks that
+  hit — and 10 at the crash.
 - **Desiccation:** 6 s of hunger in a 6-block cloud.
 - Above half health: Sandstorm and Burrow Strike.
 
@@ -191,18 +197,19 @@ boss's config file.
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Parched entering the world.
-- **Withering Volley:** 3 arrows, 6 physical each.
+- **Withering Volley:** 3 arrows, 6 physical each — a raised shield facing it blocks it.
 - **Sand Shroud:** 4 s of blindness in a 6-block cloud.
-- **Bone Shards:** a 14-block line, 8 physical.
+- **Bone Shards:** a 14-block line, 8 physical — a raised shield facing it blocks it.
 - **Heat Haze:** 3 marked strikes, 9 physical each.
-- **Dry Rain:** 6 arrows in a fast fan, 5 physical each.
+- **Dry Rain:** 6 arrows in a fast fan, 5 physical each — a raised shield facing it blocks it.
 - **Desiccation:** 5 s of weakness II in a 6-block cloud.
 - Above half health: Withering Volley, Sand Shroud and Bone Shards.
 
 ### Phantom: The Wings in the Dark
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
-- **Swoop:** a 14-block dive, 10 on the path, 12 at the crash.
+- **Swoop:** a 14-block dive, 10 on the path — a raised shield facing it blocks that hit — and 12
+  at the crash.
 - **Screech:** a 10-block edge, 7 soul.
 - **Nightmare:** 2 phantoms.
 - **Talon Storm:** 3 marked dives, 9 physical each.

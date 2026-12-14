@@ -107,6 +107,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:fire_charge"),
             display_scale: 1.4,
             glow: 0xff8800,
+            blockable: false,
         }),
     },
     Ability {
@@ -162,6 +163,7 @@ const ABILITIES: [Ability; 5] = [
             dash_speed: 0.8,
             crash_damage: 10.0,
             crash_radius: 3.5,
+            blockable: false,
         }),
     },
 ];

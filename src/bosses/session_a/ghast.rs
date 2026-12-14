@@ -92,6 +92,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:fire_charge"),
             display_scale: 2.0,
             glow: 0xff8800,
+            blockable: false,
         }),
     },
     Ability {

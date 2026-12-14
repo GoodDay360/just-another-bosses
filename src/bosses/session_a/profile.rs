@@ -230,6 +230,9 @@ pub struct LineSpec {
     pub dash_speed: f64,
     pub crash_damage: f32,
     pub crash_radius: f64,
+    /// Whether a raised shield facing the lane start blocks the hit (only for Physical hits;
+    /// the crash at the end is always an area hit).
+    pub blockable: bool,
 }
 
 /// An expanding ring whose edge hurts.
@@ -260,6 +263,9 @@ pub struct VolleySpec {
     pub display: Option<Display>,
     pub display_scale: f32,
     pub glow: i32,
+    /// Whether a raised shield facing the launch point blocks the shot (only for Physical
+    /// shots, like arrows).
+    pub blockable: bool,
 }
 
 /// Helpers called into the fight.
@@ -318,9 +324,9 @@ impl Pattern {
             }
             Pattern::Line(s) => {
                 text.push_str(&format!(
-                    "# The strip's damage, reach and width.\nkind = \"{}\"\ndamage = {}\nlength = {}\nhalf_width = {}\nwindup_ticks = {}\nlock_ticks = {}\ndash = {}\ndash_speed = {}\ncrash_damage = {}\ncrash_radius = {}\n",
+                    "# The strip's damage, reach and width.\nkind = \"{}\"\ndamage = {}\nlength = {}\nhalf_width = {}\nwindup_ticks = {}\nlock_ticks = {}\ndash = {}\ndash_speed = {}\ncrash_damage = {}\ncrash_radius = {}\n# Physical lane hits can be stopped by a shield facing the lane start; the crash cannot.\nblockable = {}\n",
                     kind_name(s.kind), s.damage, s.length, s.width, s.windup, s.lock, s.dash,
-                    s.dash_speed, s.crash_damage, s.crash_radius
+                    s.dash_speed, s.crash_damage, s.crash_radius, s.blockable
                 ));
             }
             Pattern::Wave(s) => {
@@ -332,8 +338,9 @@ impl Pattern {
             }
             Pattern::Volley(s) => {
                 text.push_str(&format!(
-                    "# The thrown shots.\nkind = \"{}\"\ndamage = {}\nradius = {}\ncount = {}\ninterval_ticks = {}\nspeed = {}\n",
-                    kind_name(s.kind), s.damage, s.radius, s.count, s.interval, s.speed
+                    "# The thrown shots.\nkind = \"{}\"\ndamage = {}\nradius = {}\ncount = {}\ninterval_ticks = {}\nspeed = {}\n# Physical shots can be stopped by a shield facing the launch point.\nblockable = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.count, s.interval, s.speed,
+                    s.blockable
                 ));
             }
             Pattern::Summon(s) => {
@@ -411,6 +418,7 @@ impl Pattern {
                     500.0,
                 ) as f32,
                 crash_radius: num(values, section, "crash_radius", d.crash_radius, 0.0, 32.0),
+                blockable: flag(values, section, "blockable", d.blockable),
                 ..*d
             }),
             Pattern::Wave(d) => Pattern::Wave(WaveSpec {
@@ -431,6 +439,7 @@ impl Pattern {
                 interval: ticks(values, section, "interval_ticks", d.interval as f64),
                 speed: num(values, section, "speed", d.speed, 0.05, 10.0),
                 kind: kind(values, section, d.kind),
+                blockable: flag(values, section, "blockable", d.blockable),
                 ..*d
             }),
             Pattern::Summon(d) => Pattern::Summon(SummonSpec {
