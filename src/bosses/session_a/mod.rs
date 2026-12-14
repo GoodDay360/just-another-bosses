@@ -25,6 +25,7 @@ pub mod guardian;
 pub mod hoglin;
 pub mod husk;
 pub mod magma_cube;
+pub mod parched;
 
 use profile::Profile;
 
@@ -43,6 +44,7 @@ pub static PROFILES: &[&Profile] = &[
     &hoglin::PROFILE,
     &husk::PROFILE,
     &magma_cube::PROFILE,
+    &parched::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
