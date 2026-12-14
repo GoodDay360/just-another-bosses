@@ -1,4 +1,4 @@
-//! The Quiet Plague: a villager the rot never finished taking. One phase.
+//! The Rotting Villager: a villager the rot never finished taking. One phase.
 //! It lurches, calls rot down on its mark, leaves a lingering cloud where it walks, drops grave
 //! dirt on its prey, and still keeps its talisman.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:zombie_villager";
 pub const NAME: &str = "zombie_villager";
 pub const MARKER_TAG: &str = "just_another_bosses.zombie_villager";
 
-const OWN_NAME: &str = "The Quiet Plague";
+const OWN_NAME: &str = "The Rotting Villager";
 const REACH: f64 = 28.0;
 /// 22 x a zombie villager's 20 HP = 440 effective HP.
 const FIGHT_SCALE: f64 = 22.0;
@@ -42,17 +42,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The rot finally rests.",
+    death_line: "The rot is gone, and the villager finally rests.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It still has work to finish.",
+    rise_line: "I kept my emerald, and I am still waiting for a customer.",
     text_color: "dark_green",
     size: 1.15,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombie_villager",
-    title: "The Quiet Plague",
+    title: "The Rotting Villager",
     description: "End what the rot kept standing",
     icon: EMERALD,
     head: None,
@@ -190,7 +190,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Quiet Plague, a villager the rot never finished taking. Saved changes apply within\n\
+        "# The Rotting Villager, a villager the rot never finished taking. Saved changes apply within\n\
          # a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

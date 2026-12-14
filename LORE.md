@@ -242,107 +242,115 @@ warmed, and it counts every soul that passes its light.
 
 > *"The deep does not forgive. The deep remembers."*
 
-### The Warden, Keeper of the Deep
+### The Warden, What the Silence Hid
 
-The sculk in the deepest caves grows where the Rift's power seeps into the stone. Something
-was already down there, guarding the dark, when the power settled into it. The sculk grew a
-shell of armor over its body, and the souls that could not cross gathered in its chest. It
-wakes when the shriekers call, and it does not stop until the silence returns. When the shell
-breaks, the sculk beneath it answers and sends its smaller Wardens to its side.
+*Its story is yet to be told.*
 
-> *"You broke the shell. Now the dark beneath it is awake."*
+### The Gilded Warden (Piglin Brute)
 
-### The Gilded Brute (Piglin Brute)
+The golden hall had a warden before it had a lord. When the gold ran out and the others left, the
+warden stayed at its post, and power leaking from the Rift filled the empty hall. It still wears a
+crown no one gave it and guards gold no one is coming back to claim.
 
-The hall had a warden before it had a lord. When the gold ran out and the others left, the warden
-stayed, and the Rift's power filled the empty seat. It has worn the same crown since, and it has
-never once sat down.
+> *"This hall still has a warden. Its gold stays where it is."*
 
-> *"The hall is not empty while I stand in it."*
+### The Raid Captain (Pillager)
 
-### The Red Hand (Pillager)
+A raid is many hands, and this pillager was the one that led them. It took its raiders into the
+snow and lost every one of them, but it did not stop walking. The Rift's power kept it on its feet,
+and the horn at its belt now calls new raiders to a raid that never ended.
 
-A raid is a hand with many fingers. This was the hand. It lost the raid in the snow and kept
-walking, and the horn at its belt learned to call without lungs.
+> *"You have walked into a raid that never ended."*
 
-> *"There is still a raid to finish."*
+### The Unyoked Ravager (Ravager)
 
-### The Unyoked (Ravager)
+A raid bred this ravager and put a rider on its back. When the rider died, the Rift took him and
+left the saddle behind. The beast came back without a master, and it now breaks every road and
+every rider that tries to claim it.
 
-They put a saddle on it and a rider on the saddle. The Rift took the rider and left the saddle.
-What came back does not know which of the two it is.
+> *"The rider is dead, and I answer to no one now."*
 
-> *"No one rides me now."*
+### The Shulker Choir (Shulker)
 
-### The Sealed Choir (Shulker)
+A shulker's shell is meant to hold one small life. This one drew in power leaking from the Rift
+and took in more than its shell could carry: many voices, all of them its own, sealed together in
+one body. It has kept its shell shut in the End ever since, singing to itself in many voices and
+turning away anything that comes near.
 
-A shulker does not sing. This one does: many voices, all of them its own, sealed in one shell.
-The End has been quiet since it learned.
+> *"The End is quiet, and this shell will keep it that way."*
 
-> *"The End is quieter with the shell shut."*
+### The Infested Nest (Silverfish)
 
-### The Quiet Swarm (Silverfish)
+Silverfish are never alone; they live in stone in numbers. This one consumed its brood and kept
+consuming, and the Rift's power bound the whole nest into a single will. The walls around it are no
+longer empty: when the nest moves, the stone moves with it.
 
-Silverfish are never one. This one ate its brood and kept eating, and the stone made room for it.
-When it moves, the wall moves with it.
+> *"This stone is full of silverfish, and they are all awake."*
 
-> *"There is always room in the stone."*
+### The Devouring Slime (Slime)
 
-### The Swallowing Mire (Slime)
+A slime swallows whatever it lands on. This one fell on a corpse that had been dead for years, and
+the Rift's power held the shape together inside it. The slime kept the form, the weight and the
+hunger, and it has not let go since.
 
-A slime keeps everything it falls on. This one fell on something that had been dead a long time,
-took its shape, and would not give it back.
+> *"Everything that touches the ground is mine to keep."*
 
-> *"What I have, I keep."*
+### The Rimebound Archer (Stray)
 
-### The Rimebound (Stray)
+A stray was posted to guard a door in the frozen north. The door is gone, and no one remembers
+what lay behind it, but the archer never left its post. The cold that keeps it standing comes from
+the Rift now, not the snow, and it still keeps its bow ready for anyone who approaches.
 
-A stray was set to watch a door. The door is gone; the watch is not. The cold in it no longer
-comes from the snow.
+> *"I was ordered to hold this post, and no one has released me."*
 
-> *"Nothing passed. Nothing passes."*
+### The Unbidden Vex (Vex)
 
-### The Uninvited (Vex)
+An evoker summoned a vex and died before he could dismiss it. The summons should have ended with
+him, but the Rift's power held the vex in the world. It has waited ever since, patient and angry,
+and it does not intend to be sent back.
 
-An evoker called it, and died before he could dismiss it. The summons stayed, and the Rift made
-the small thing patient.
+> *"An evoker summoned me and never dismissed me. I will not be sent back now."*
 
-> *"I was called. I am still here."*
+### The Last Vindicator (Vindicator)
 
-### The Last Order (Vindicator)
+A house of illagers gave this vindicator one order, and then the house fell. Its master is dead,
+its halls are ash, and the list of names exists now only in the vindicator's memory. The Rift keeps
+it standing at the work, carrying out the last order one name at a time.
 
-The order was written by a hand that no longer exists and given to a house that no longer stands.
-This one still carries it out, one name at a time.
+> *"The house gave me an order before it fell. I am still carrying it out."*
 
-> *"The list is not finished."*
+### The Coven Matriarch (Witch)
 
-### The Unbound Hex (Witch)
+A witch tried to bottle the power leaking from the Rift, and the brew changed her. She became its
+keeper, bound to the cauldron and to the coven that still answers her call. Her potions no longer
+fade, and she will not let anyone near the work.
 
-A witch brews what she cannot hold. She held too much, and the Rift finished the work. Her brews
-still finish theirs.
+> *"I brewed these potions with power from the Rift, and they are mine."*
 
-> *"The work is not mine to stop."*
+### The Cinder Knight (Wither Skeleton)
 
-### The Cinder Oath (Wither Skeleton)
+This wither skeleton swore to hold a fortress gate until relief came. The fire came instead. The
+gate burned, the fortress fell, and the knight died at its post, but the Rift would not let it rest.
+It still stands in the ashes with its sword in hand, keeping an oath no one is left to release it
+from.
 
-It swore at the gate of a fortress that has since burned. The fire took the gate, the gate took
-the fortress, and the oath kept the last of them standing.
+> *"I swore to hold this gate, and death has not released me."*
 
-> *"I did not leave. I will not."*
+### The Fearless Zoglin (Zoglin)
 
-### The Fearless (Zoglin)
+A zoglin already knows no fear, which is why the Rift took hold of this one when it died. It came
+back stronger and angrier, with no memory of pain and no sense of when to stop. It attacks anything
+that moves and keeps attacking until it is put down for good.
 
-A zoglin fears nothing, which is why the Rift chose one. It came back without the part that knows
-when to stop.
+> *"I do not fear you, and I will not stop fighting."*
 
-> *"Why would I stop?"*
+### The Rotting Villager (Zombie Villager)
 
-### The Quiet Plague (Zombie Villager)
+The rot took this villager's village and everyone in it, then took its voice. It kept the emerald
+it was paid with and the trade it knew, and it still stands where its stall used to be. The Rift
+keeps it standing, and it waits for a customer who will never come.
 
-The rot took its village, then took its voice. It kept the emerald it was paid with, and it still
-waits for a customer who will never come.
-
-> *"I have what you need."*
+> *"I kept my emerald, and I am still waiting for a customer."*
 
 ### The Hoardkeeper (Piglin)
 

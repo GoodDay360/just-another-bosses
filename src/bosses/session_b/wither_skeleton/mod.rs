@@ -1,4 +1,4 @@
-//! The Cinder Oath: a wither skeleton that swore to hold a gate long after the gate burned.
+//! The Cinder Knight: a wither skeleton that swore to hold a gate long after the gate burned.
 //! One phase. It sweeps its blade, looses a wave of black fire down a lane, calls the flame down
 //! on its mark, and does not tire.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:wither_skeleton";
 pub const NAME: &str = "wither_skeleton";
 pub const MARKER_TAG: &str = "just_another_bosses.wither_skeleton";
 
-const OWN_NAME: &str = "The Cinder Oath";
+const OWN_NAME: &str = "The Cinder Knight";
 const REACH: f64 = 30.0;
 /// 25 x a wither skeleton's 20 HP = 500 effective HP.
 const FIGHT_SCALE: f64 = 25.0;
@@ -43,18 +43,18 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The fire lets it go.",
+    death_line: "The oath is kept, and the knight can finally rest.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You came into the heat unasked.",
+    rise_line: "I swore to hold this gate, and death has not released me.",
     text_color: "gray",
     size: 1.25,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "wither_skeleton",
-    title: "The Cinder Oath",
-    description: "Break the oath the fire kept",
+    title: "The Cinder Knight",
+    description: "Release the knight from its oath",
     icon: SKULL,
     head: None,
     tier: Tier::MobBoss,
@@ -185,7 +185,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Cinder Oath, a wither skeleton that kept a burned gate. Saved changes apply within\n\
+        "# The Cinder Knight, a wither skeleton that kept a burned gate. Saved changes apply within\n\
          # a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

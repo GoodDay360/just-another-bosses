@@ -1,6 +1,6 @@
 # Session B progress — hostile-mob bosses
 
-> **Status: complete; 0.2.2 rework on branch `session-b-rework`.** All 13 Session B bosses are
+> **Status: complete; 0.2.3 names/dialogue on branch `session-b-names`.** All 13 Session B bosses are
 > built, configured, documented and merged into `main`; they ship in release **0.2.0**. Rites
 > were revised after review so every altar is survival-reachable. The 0.2.2 rework gives every
 > boss a distinct kit and showpiece (see the last section). The final kits and numbers are in
@@ -227,3 +227,27 @@ Per boss (new identity):
 Every new ability has its own layered cue; every new prop/telegraph is budgeted and removed on
 death, phase change, unload, stop or cleanup. `docs/BOSSES.md` entries updated for every changed
 ability/default. `cargo horizon-mod build --wasm` and `cargo test --lib` pass.
+
+
+## 0.2.3 names, dialogue and lore rewrite (branch `session-b-names`)
+
+Rewrote every Session B boss's display name, advancement title, dialogue (phase rise/death lines),
+LORE.md entry (heading, story, pull-quote matching the in-game main line), README line and
+docs/BOSSES.md heading. Advancement keys, mechanics, stats, config keys, phase keys, rites and the
+seal are unchanged. Plain, coherent lines tied to the Rift lore; pull-quotes match the phase 1
+greeting (or the first line heard).
+
+Old name → new name:
+- The Gilded Brute → **The Gilded Warden** (Piglin Brute)
+- The Red Hand → **The Raid Captain** (Pillager)
+- The Unyoked → **The Unyoked Ravager** (Ravager)
+- The Sealed Choir → **The Shulker Choir** (Shulker)
+- The Quiet Swarm → **The Infested Nest** (Silverfish)
+- The Swallowing Mire → **The Devouring Slime** (Slime)
+- The Rimebound → **The Rimebound Archer** (Stray)
+- The Uninvited → **The Unbidden Vex** (Vex)
+- The Last Order → **The Last Vindicator** (Vindicator)
+- The Unbound Hex → **The Coven Matriarch** (Witch)
+- The Cinder Oath → **The Cinder Knight** (Wither Skeleton)
+- The Fearless → **The Fearless Zoglin** (Zoglin)
+- The Quiet Plague → **The Rotting Villager** (Zombie Villager)

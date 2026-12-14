@@ -1,4 +1,4 @@
-//! The Red Hand, the pillager that leads a raid it never intends to end. A one-phase boss:
+//! The Raid Captain, the pillager that leads a raid it never intends to end. A one-phase boss:
 //! fewer bolts above half health, the whole rain below it.
 use mod_api::{EquipmentSlot, Host, ServerHost, ItemStack, Identifier};
 
@@ -22,7 +22,7 @@ pub const KIND: &str = "minecraft:pillager";
 pub const NAME: &str = "pillager";
 pub const MARKER_TAG: &str = "just_another_bosses.pillager";
 
-const OWN_NAME: &str = "The Red Hand";
+const OWN_NAME: &str = "The Raid Captain";
 const REACH: f64 = 44.0;
 /// 21 x a pillager's 24 HP = 504 effective HP for one player, the Hollow's baseline.
 const FIGHT_SCALE: f64 = 21.0;
@@ -44,18 +44,18 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The horn falls silent.",
+    death_line: "The raid is over, and the horn will call no one else.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The raid already knows your name.",
+    rise_line: "You have walked into a raid that never ended.",
     text_color: "dark_red",
     size: 1.25,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "pillager",
-    title: "The Red Hand",
-    description: "Break the hand that leads the raid",
+    title: "The Raid Captain",
+    description: "Break the captain who leads the raid",
     icon: CROSSBOW,
     head: None,
     tier: Tier::MobBoss,
@@ -192,7 +192,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Red Hand, the pillager that leads the raid. Saved changes apply within a second.\n",
+        "# The Raid Captain, the pillager that leads the raid. Saved changes apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));
     for phase in &PHASES {

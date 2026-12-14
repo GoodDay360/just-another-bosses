@@ -1,4 +1,4 @@
-//! The Sealed Choir: a shulker grown into a small End fortress. It keeps its distance, sends
+//! The Shulker Choir: a shulker grown into a small End fortress. It keeps its distance, sends
 //! shells circling before loosing them one by one, and opens a field that lifts what stands in it.
 use mod_api::{Host, ServerHost};
 
@@ -22,7 +22,7 @@ pub const KIND: &str = "minecraft:shulker";
 pub const NAME: &str = "shulker";
 pub const MARKER_TAG: &str = "just_another_bosses.shulker";
 
-const OWN_NAME: &str = "The Sealed Choir";
+const OWN_NAME: &str = "The Shulker Choir";
 const REACH: f64 = 44.0;
 /// 17 x a shulker's 30 HP = 510 effective HP for one player.
 const FIGHT_SCALE: f64 = 17.0;
@@ -44,17 +44,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "purple",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The shell is empty.",
+    death_line: "The shell is empty, and the End is quiet again.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The End has no more doors for you.",
+    rise_line: "The End is quiet, and this shell will keep it that way.",
     text_color: "dark_purple",
     size: 1.4,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "shulker",
-    title: "The Sealed Choir",
+    title: "The Shulker Choir",
     description: "Open the shell the End left shut",
     icon: SHELL,
     head: None,
@@ -166,7 +166,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Sealed Choir, a shulker grown into a small End fortress. Saved changes apply\n\
+        "# The Shulker Choir, a shulker grown into a small End fortress. Saved changes apply\n\
          # within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

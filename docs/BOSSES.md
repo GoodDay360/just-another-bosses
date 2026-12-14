@@ -295,7 +295,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
   A raised shield facing it blocks it.
 - **Below 50%:** the full kit, faster, with a short roar and a gold burst.
 
-### Pillager: The Red Hand
+### Pillager: The Raid Captain
 - **Health:** 21× a Pillager (504 effective HP). **Armor:** 10, toughness 3. **Size:** 1.25×.
 - **Gear:** leather hood, coat and boots over its own rags; the crossbow **The Long Toll**, and a
   quiver display.
@@ -308,7 +308,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **The horn:** calls 2 pillagers.
 - Above half health: Volley, Raider's Mark, Barrage and Smoke Step.
 
-### Shulker: The Sealed Choir
+### Shulker: The Shulker Choir
 - **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
 - **Gear:** none.
 - **Rite:** deepslate tiles at the corners, amethyst blocks at the edges; offering 2 ender
@@ -321,7 +321,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Shell Warp:** closes 7 blocks, no damage; it resets the range.
 - Above half health: Choir, Shell Bloom and Shell Warp.
 
-### Silverfish: The Quiet Swarm
+### Silverfish: The Infested Nest
 - **Health:** 50× a Silverfish (400 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none.
 - **Rite:** stone bricks at the corners, mossy stone bricks at the edges; offering 8 stone
@@ -334,7 +334,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Swarm:** calls 5 silverfish.
 - Above half health: Burrow and Crawl.
 
-### Slime: The Swallowing Mire
+### Slime: The Devouring Slime
 - **Health:** 20 max health x 20 (400 effective HP). **Armor:** 2, toughness 1. **Size:** 3.4×.
 - **Gear:** none. Its body is a size-1 slime, so it never splits on death; the size comes from
   scale.
@@ -399,7 +399,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - Above half health: Venom Fang and Pounce. Below half health: adds Web Weave, Brood Swarm
   and Web Lattice.
 
-### Stray: The Rimebound
+### Stray: The Rimebound Archer
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
 - **Gear:** leather hood, coat, wraps and boots; the bow **The Long Watch**, and a quiver display.
 - **Rite:** packed ice at the corners, snow blocks at the edges; offering 8 tipped arrows.
@@ -411,7 +411,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **The watch:** calls 2 strays.
 - Above half health: Glacial Shot, Icicle Fall, Rime and the watch.
 
-### Vex: The Uninvited
+### Vex: The Unbidden Vex
 - **Health:** 26× a Vex (364 effective HP). **Armor:** 4, toughness 1. **Size:** 2×.
 - **Gear:** the iron sword **The Grudge**.
 - **Rite:** crying obsidian at the corners, soul lanterns at the edges; offering 8 emeralds.
@@ -424,7 +424,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Brood:** calls 3 vexes.
 - Above half health: Blades, Flicker and the brood.
 
-### Vindicator: The Last Order
+### Vindicator: The Last Vindicator
 - **Health:** 25× a Vindicator (600 effective HP). **Armor:** 15, toughness 4. **Size:** 1.35×.
 - **Gear:** a full suit of iron plate and the axe **The Verdict**.
 - **Rite:** dark oak planks at the corners, cobblestone at the edges; offering 1 iron axe.
@@ -436,7 +436,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **The household:** calls 2 vindicators.
 - Above half health: Cleave, Verdict and the household.
 
-### Witch: The Unbound Hex
+### Witch: The Coven Matriarch
 - **Health:** 16× a Witch (416 effective HP). **Armor:** 6, toughness 2. **Size:** 1.2×.
 - **Gear:** the splash potion **The Unbound Brew** and a potion in the off hand, display only.
 - **Rite:** a ring of 8 nether wart blocks; offering 8 nether wart.
@@ -447,7 +447,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Coven:** calls 2 witches.
 - Above half health: Flasks, Vanish and the coven.
 
-### Wither Skeleton: The Cinder Oath
+### Wither Skeleton: The Cinder Knight
 - **Health:** 25x a Wither Skeleton (500 effective HP). **Armor:** 12, toughness 3.
   **Size:** 1.25×. Fireproof.
 - **Gear:** a chain coif, hauberk, greaves and boots; the stone sword **The Blight**.
@@ -474,7 +474,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - Above half health: Savage Bite, Pounce and Pack Howl. Below half health: adds Frenzy and
   Blood Nova.
 
-### Zombie Villager: The Quiet Plague
+### Zombie Villager: The Rotting Villager
 - **Health:** 22× a Zombie Villager (440 effective HP). **Armor:** 4, toughness 1.
   **Size:** 1.15×.
 - **Gear:** an emerald talisman in the off hand, display only.
@@ -559,7 +559,7 @@ Rot and anger. It keeps the golden blade it died with.
   facing it blocks it; 15 physical) and **Magnetic Nova** (a 9-block pull with orbiting
   lodestones, then a 5-block slam; 14 physical). Armor goes on below half.
 
-### Piglin Brute: The Gilded Brute (mini-boss)
+### Piglin Brute: The Gilded Warden (mini-boss)
 - **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 16, toughness 4. **Size:** 1.3× then 1.7×.
 - **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
@@ -592,7 +592,7 @@ winter comes back larger.
     wind-up, locked 0.5 s; step out of the fan or behind it.
 - **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
 
-### Ravager: The Unyoked (mini-boss)
+### Ravager: The Unyoked Ravager (mini-boss)
 - **Health:** 8.5× a Ravager (850 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 12, toughness 5. **Size:** 1.15× then 1.35×. **Gear:** none.
 - **Rite:** hay at the corners, dark oak logs at the edges; offering 1 saddle.
@@ -603,7 +603,7 @@ winter comes back larger.
   blocks it). Below half it adds Earthbreak (4 marked spots, 12 physical each, 3.2 blocks; rubble
   falls onto them in turn) and Bellow (a 12-block burst, 8), and 2 pillagers ride out with it.
 
-### Zoglin: The Fearless (mini-boss)
+### Zoglin: The Fearless Zoglin (mini-boss)
 - **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 10, toughness 4. **Size:** 1.2× then 1.45x. **Gear:** none. Fireproof.
 - **Rite:** crimson stems at the corners, netherrack at the edges; offering 8 rotten flesh.
@@ -731,7 +731,7 @@ does (skull volleys, its armored half).
 - **Death:** it speaks its last words and drops its loot; the nether stars it kept implode and
   scatter first.
 
-### Warden: Keeper of the Deep
+### Warden
 
 - **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.
 - **Armor:** it keeps its vanilla armor until it reaches **60% health in either phase**; then
@@ -932,33 +932,33 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Parched: **The Sun's Debt**.
   - Phantom: **The Wings in the Dark**.
   - Piglin: **Master of the Vault**.
-  - Pillager: **The Red Hand**.
-  - Shulker: **The Sealed Choir**.
-  - Silverfish: **The Quiet Swarm**.
-  - Slime: **The Swallowing Mire**.
+  - Pillager: **The Raid Captain**.
+  - Shulker: **The Shulker Choir**.
+  - Silverfish: **The Infested Nest**.
+  - Slime: **The Devouring Slime**.
   - Sniffer: **The Long Sleep**.
   - Snow Golem: **The Buried Watch**.
   - Spider: **The Web of Souls**.
-  - Stray: **The Rimebound**.
-  - Vex: **The Uninvited**.
-  - Vindicator: **The Last Order**.
-  - Witch: **The Unbound Hex**.
-  - Wither Skeleton: **The Cinder Oath**.
+  - Stray: **The Rimebound Archer**.
+  - Vex: **The Unbidden Vex**.
+  - Vindicator: **The Last Vindicator**.
+  - Witch: **The Coven Matriarch**.
+  - Wither Skeleton: **The Cinder Knight**.
   - Wolf: **The Tireless Pack**.
-  - Zombie Villager: **The Quiet Plague**.
+  - Zombie Villager: **The Rotting Villager**.
   - Zombified Piglin: **Rest for the Wrathful**.
 - **Mini-bosses:**
   - Creaking: **The Wood Remembers**.
   - Elder Guardian: **Tyrant of the Deep**.
   - Evoker: **The Rite Unspoken**.
   - Iron Golem: **Warden of the Graves**.
-  - Piglin Brute: **The Gilded Brute**.
+  - Piglin Brute: **The Gilded Warden**.
   - Polar Bear: **Winter's End**.
-  - Ravager: **The Unyoked**.
-  - Zoglin: **The Fearless**.
+  - Ravager: **The Unyoked Ravager**.
+  - Zoglin: **The Fearless Zoglin**.
 - **Major bosses:**
   - Wither: **Devourer of Souls**.
-  - Warden: **Keeper of the Deep**.
+  - Warden: **What the Silence Hid**.
   - Hollow: **Undead Lord**.
   - Bonewright: **The Last Archer**.
 - **Final boss:**

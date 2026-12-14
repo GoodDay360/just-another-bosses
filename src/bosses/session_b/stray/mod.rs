@@ -1,4 +1,4 @@
-//! The Rimebound: a stray that kept its post long after the cold took it. One phase.
+//! The Rimebound Archer: a stray that kept its post long after the cold took it. One phase.
 //! It looses a long shot down a marked lane, drops icicles on its mark, freezes the ground solid,
 //! and calls the rest of its watch.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:stray";
 pub const NAME: &str = "stray";
 pub const MARKER_TAG: &str = "just_another_bosses.stray";
 
-const OWN_NAME: &str = "The Rimebound";
+const OWN_NAME: &str = "The Rimebound Archer";
 const REACH: f64 = 40.0;
 /// 20 x a skeleton's 20 HP = 400 effective HP. Its bow does the work; its body does not.
 const FIGHT_SCALE: f64 = 20.0;
@@ -43,17 +43,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "blue",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The cold lets go.",
+    death_line: "The watch is over, and the archer is finally free.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You should have kept your distance.",
+    rise_line: "I was ordered to hold this post, and no one has released me.",
     text_color: "aqua",
     size: 1.15,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "stray",
-    title: "The Rimebound",
+    title: "The Rimebound Archer",
     description: "Release the archer from its watch",
     icon: ARROW,
     head: None,
@@ -187,7 +187,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Rimebound, a stray still keeping a post nobody remembers giving it. Saved changes\n\
+        "# The Rimebound Archer, a stray still keeping a post nobody remembers giving it. Saved changes\n\
          # apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));
