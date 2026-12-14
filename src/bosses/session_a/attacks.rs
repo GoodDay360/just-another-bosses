@@ -61,25 +61,61 @@ fn points(cx: &mut Ctx<'_>, particle: super::profile::P, at: &[[f64; 3]]) {
     }
 }
 
+/// Draws a ring in clustered bursts: half as many host calls as one particle per point, with
+/// two particles per call so the line stays dense.
 fn ring(cx: &mut Ctx<'_>, particle: super::profile::P, center: [f64; 3], radius: f64, n: usize, turn: f64) {
-    let at = fx::ring(center, radius, n, turn);
-    points(cx, particle, &at);
+    let Some(key) = particle.key() else {
+        return;
+    };
+    let count = (n / 2).max(8);
+    for at in fx::ring(center, radius, count, turn) {
+        fx::burst(cx.host, cx.level, key, at, [0.12; 3], 0.0, 2);
+    }
 }
 
 fn horizontal(a: [f64; 3], b: [f64; 3]) -> f64 {
     ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
-/// The living things near `center` that this attack may hurt.
+/// The living things near `center` that this attack may hurt: the players in this level and
+/// the boss's current target, never an `entities_in` scan over every mob and display around.
 fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec<EntityRef> {
-    let min = [center[0] - radius, center[1] - height, center[2] - radius];
-    let max = [center[0] + radius, center[1] + height, center[2] + radius];
-    cx.level
-        .entities_in(&*cx.host, min, max)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|entity| cx.host.living(*entity).is_some() && cx.hits(*entity))
-        .collect()
+    let host = &*cx.host;
+    let in_box = |pos: [f64; 3]| {
+        (pos[0] - center[0]).abs() <= radius + 0.5
+            && (pos[2] - center[2]).abs() <= radius + 0.5
+            && pos[1] >= center[1] - height
+            && pos[1] <= center[1] + height
+    };
+    let mut out = Vec::new();
+    for player in cx.level.online_players(host).unwrap_or_default() {
+        let entity = player.entity();
+        if player.is_creative(host) == Some(true) || player.is_spectator(host) == Some(true) {
+            continue;
+        }
+        let Some(pos) = entity.position(host) else {
+            continue;
+        };
+        if !in_box(pos) {
+            continue;
+        }
+        if host
+            .living(entity)
+            .and_then(|living| living.health(host))
+            .is_some_and(|health| health > 0.0)
+        {
+            out.push(entity);
+        }
+    }
+    if let Some(target) = cx.target().map(|target| target.entity())
+        && !out.contains(&target)
+        && cx.hits(target)
+        && let Some(pos) = target.position(host)
+        && in_box(pos)
+    {
+        out.push(target);
+    }
+    out
 }
 
 /// Applies `kind`'s harm to `entity`, with a shield check and a small impact.
@@ -179,7 +215,7 @@ impl NovaAttack {
             particle,
             lift(self.center, 0.08),
             self.spec.radius,
-            72,
+            48,
             t * 0.03,
         );
         ring(
@@ -187,7 +223,7 @@ impl NovaAttack {
             self.spec.particle,
             lift(self.center, 0.35),
             self.spec.radius * 0.55,
-            40,
+            24,
             -t * 0.12,
         );
         if let Some(display) = self.display {
@@ -224,8 +260,14 @@ impl NovaAttack {
                 (radius * 8.0) as i32,
             );
         }
-        let edge = fx::ring(lift(center, 0.15), radius, 72, 0.0);
-        points(cx, self.spec.particle, &edge);
+        ring(
+            cx,
+            self.spec.particle,
+            lift(center, 0.15),
+            radius,
+            48,
+            0.0,
+        );
         sound(cx, center, "minecraft:entity.generic.explode", 4.0, 0.6);
         sound(cx, center, "minecraft:block.deepslate.break", 2.0, 0.5);
         if let Some(display) = self.display {
@@ -323,7 +365,7 @@ impl Attack for MarkAttack {
         self.state = match state {
             MarkState::Aim => {
                 let aim_left = self.spec.aim - self.tick;
-                if aim_left > 0 && self.tick % 2 == 0 {
+                if aim_left > 0 && self.tick % 4 == 0 {
                     if let Some(id) = self.focus
                         && let Some(entity) = cx.host.entity(id)
                         && let Some(ground) = target_ground(cx, entity)
@@ -337,7 +379,7 @@ impl Attack for MarkAttack {
                     if warn { super::profile::P::Flame } else { self.spec.particle },
                     lift(self.mark, 0.06),
                     self.spec.radius,
-                    56,
+                    40,
                     self.tick as f64 * 0.05,
                 );
                 if aim_left <= 0 {
@@ -412,7 +454,7 @@ impl Attack for MarkAttack {
                     super::profile::P::Smoke,
                     lift(self.mark, 0.1),
                     self.spec.radius * 0.7,
-                    32,
+                    24,
                     self.tick as f64 * 0.1,
                 );
                 if left <= 1 {
@@ -466,7 +508,14 @@ impl MarkAttack {
                 40,
             );
         }
-        points(cx, super::profile::P::LargeSmoke, &fx::ring(lift(center, 0.15), self.spec.radius, 40, 0.0));
+        ring(
+            cx,
+            super::profile::P::LargeSmoke,
+            lift(center, 0.15),
+            self.spec.radius,
+            32,
+            0.0,
+        );
         sound(cx, center, "minecraft:entity.generic.explode", 3.0, 0.7);
         sound(cx, center, "minecraft:block.anvil.land", 2.0, 0.6);
     }
@@ -529,9 +578,9 @@ impl LineAttack {
             let offset = [self.direction[2] * side, 0.0, -self.direction[0] * side];
             let a = [self.from[0] + offset[0], self.from[1] + 0.12, self.from[2] + offset[2]];
             let b = [end[0] + offset[0], end[1] + 0.12, end[2] + offset[2]];
-            points(cx, particle, &fx::line(a, b, 24));
+            points(cx, particle, &fx::line(a, b, 10));
         }
-        ring(cx, particle, lift(end, 0.12), self.spec.radius_for_end(), 32, 0.0);
+        ring(cx, particle, lift(end, 0.12), self.spec.radius_for_end(), 24, 0.0);
     }
 
     fn release(&mut self, cx: &mut Ctx<'_>) {
@@ -730,7 +779,7 @@ impl Attack for WaveAttack {
         if !self.released {
             let warn = self.tick + self.spec.lock >= self.spec.charge;
             let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
-            ring(cx, particle, lift(self.center, 0.1), self.spec.radius, 72, self.tick as f64 * 0.03);
+            ring(cx, particle, lift(self.center, 0.1), self.spec.radius, 48, self.tick as f64 * 0.03);
             let left = 1.0 - self.tick as f64 / self.spec.charge.max(1) as f64;
             if self.spec.radius * left > 0.6 {
                 ring(
@@ -738,7 +787,7 @@ impl Attack for WaveAttack {
                     self.spec.inner_particle,
                     lift(self.center, 0.4),
                     self.spec.radius * left,
-                    40,
+                    24,
                     -self.tick as f64 * 0.12,
                 );
             }
@@ -755,8 +804,8 @@ impl Attack for WaveAttack {
             return Progress::Done;
         }
         if step > 0 {
-            let n = ((radius * 6.0) as usize).clamp(16, 160);
-            for height in [0.2, 0.7, 1.2] {
+            let n = ((radius * 3.0) as usize).clamp(12, 64);
+            for height in [0.25, 1.0] {
                 ring(
                     cx,
                     if height < 0.5 { self.spec.particle } else { self.spec.inner_particle },
@@ -1060,7 +1109,7 @@ impl Attack for DebuffAttack {
                 if warn { super::profile::P::Flame } else { self.spec.particle },
                 lift(self.center, 0.08),
                 self.spec.radius,
-                56,
+                40,
                 self.tick as f64 * 0.04,
             );
             return Progress::Running;
@@ -1142,7 +1191,7 @@ impl Attack for PullAttack {
                 if warn { super::profile::P::Flame } else { self.spec.particle },
                 lift(self.center, 0.1),
                 self.spec.radius,
-                64,
+                40,
                 self.tick as f64 * 0.05,
             );
             return Progress::Running;

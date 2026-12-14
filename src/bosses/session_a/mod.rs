@@ -2,6 +2,7 @@
 //! the shared advancement tab. The one generic brain is [`boss::MobBoss`]; each mob module only
 //! describes itself.
 use mod_api::{Host, MobSpawnedEvent, ServerHost};
+use std::sync::OnceLock;
 
 use crate::common::advancements::BossAdvancement;
 use crate::common::boss::Boss;
@@ -50,9 +51,32 @@ pub static PROFILES: &[&Profile] = &[
     &phantom::PROFILE,
 ];
 
+/// The Session A profile of `kind`, by a direct match: this runs on every entity join and every
+/// damage event in the world, so it does not walk the profile list.
+fn profile_for_kind(kind: &str) -> Option<&'static Profile> {
+    Some(match kind {
+        blaze::KIND => &blaze::PROFILE,
+        bogged::KIND => &bogged::PROFILE,
+        breeze::KIND => &breeze::PROFILE,
+        creaking::KIND => &creaking::PROFILE,
+        creeper::KIND => &creeper::PROFILE,
+        elder_guardian::KIND => &elder_guardian::PROFILE,
+        endermite::KIND => &endermite::PROFILE,
+        evoker::KIND => &evoker::PROFILE,
+        ghast::KIND => &ghast::PROFILE,
+        guardian::KIND => &guardian::PROFILE,
+        hoglin::KIND => &hoglin::PROFILE,
+        husk::KIND => &husk::PROFILE,
+        magma_cube::KIND => &magma_cube::PROFILE,
+        parched::KIND => &parched::PROFILE,
+        phantom::KIND => &phantom::PROFILE,
+        _ => return None,
+    })
+}
+
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
-    let profile = PROFILES.iter().copied().find(|profile| profile.kind == kind)?;
+    let profile = profile_for_kind(kind)?;
     if !is_marked(host, id, profile.marker) {
         return None;
     }
@@ -61,18 +85,21 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 
 /// The advancement of the boss for entity `kind`, when Session A owns that kind.
 pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
-    PROFILES
-        .iter()
-        .find(|profile| profile.kind == kind)
-        .map(|profile| &profile.advancement)
+    profile_for_kind(kind).map(|profile| &profile.advancement)
 }
 
-/// Every Session A boss's config file and default text.
+/// Every Session A boss's config file and default text. The default texts are built once and
+/// reused: `load_config` asks for them on every config file load.
 pub fn configs() -> Vec<(&'static str, String)> {
-    PROFILES
-        .iter()
-        .map(|profile| (profile.name, config_text(profile)))
-        .collect()
+    static CACHE: OnceLock<Vec<(&'static str, String)>> = OnceLock::new();
+    CACHE
+        .get_or_init(|| {
+            PROFILES
+                .iter()
+                .map(|profile| (profile.name, config_text(profile)))
+                .collect()
+        })
+        .clone()
 }
 
 /// A world-spawned mob may become its boss. Returns it for the tracker (the Creaking case is
@@ -209,6 +236,16 @@ mod tests {
                 assert_ne!(profile.advancement.key, other.advancement.key);
             }
         }
+    }
+
+    #[test]
+    fn every_kind_finds_its_profile_directly() {
+        for profile in PROFILES {
+            let found = profile_for_kind(profile.kind).expect(profile.name);
+            assert_eq!(found.name, profile.name);
+            assert_eq!(found.advancement.key, profile.advancement.key);
+        }
+        assert!(profile_for_kind("minecraft:not_a_mob").is_none());
     }
 
     #[test]

@@ -26,12 +26,6 @@ pub fn on_spawned(
         return None;
     }
     let entity = find(host, event, profile.marker)?;
-    if entity
-        .tags(&*host)
-        .is_some_and(|tags| tags.iter().any(|tag| tag == profile.marker))
-    {
-        return None;
-    }
     let mut rng = Rng::new(u64::from(entity.id()) ^ hash(profile.kind));
     if rng.unit() >= chance {
         return None;
@@ -64,6 +58,10 @@ pub fn on_spawned(
     ))
 }
 
+/// The most entities inspected per spawn; a pile of dropped items must not turn one promotion
+/// roll into thousands of host calls.
+const MAX_SCAN: usize = 64;
+
 /// The nearest matching mob around the event's position, not a helper and not already marked.
 fn find(
     host: &mut dyn ServerHost,
@@ -76,18 +74,32 @@ fn find(
     let min = [at[0] - r, at[1] - r, at[2] - r];
     let max = [at[0] + r, at[1] + r, at[2] + r];
     let mut best: Option<(f64, EntityRef)> = None;
-    for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
-        if fx::is_helper(entity.id()) || fx::is_fx(host, entity.id()) {
+    for (scanned, entity) in level
+        .entities_in(&*host, min, max)
+        .unwrap_or_default()
+        .into_iter()
+        .enumerate()
+    {
+        if scanned >= MAX_SCAN {
+            break;
+        }
+        // Kind first: most entities in a busy spot are items or other mobs, and do not need
+        // their tags or position read.
+        let Some(kind) = entity.kind(&*host) else {
+            continue;
+        };
+        if kind.id(&*host).as_str() != event.kind {
             continue;
         }
-        if entity
-            .tags(&*host)
-            .is_some_and(|tags| tags.iter().any(|tag| tag == marker))
+        if fx::is_helper(entity.id()) {
+            continue;
+        }
+        // One tag read covers both the mod's helpers and an already-marked boss.
+        if let Some(tags) = entity.tags(&*host)
+            && tags
+                .iter()
+                .any(|tag| tag == crate::FX_TAG || tag == marker)
         {
-            continue;
-        }
-        let kind = entity.kind(&*host).map(|kind| kind.id(&*host).as_str().to_owned());
-        if kind.as_deref() != Some(event.kind) {
             continue;
         }
         let Some(pos) = entity.position(&*host) else {
