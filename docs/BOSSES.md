@@ -456,6 +456,44 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   it while it breaks out.
 - **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
 
+## The Ender Dragon, the Last Guardian (final boss)
+
+- **Health:** vanilla 200 (its own bar), about **1200 effective** at one player (`health_scale`
+  6.0), **+12.5% per extra player** (up to 6). Its phases take **20%, 35% and 45%** of that.
+- **Armor:** none. **Gear:** none. **Size:** unchanged (the vanilla body is already huge).
+- Its vanilla fight stays in charge: the pillar crystals, the perching and breathing, the
+  strike, and on death the beams, experience, exit portal and egg. The mod adds the phases below.
+- **Phase changes:** at the end of a phase's bar it flies to the fountain and is invulnerable
+  for **8 s (±15%)**, its bar refills, and the next phase begins with a roar and a push. Each
+  phase after the first rekindles **2** then **4** end crystals in a ring above the fountain:
+  each beams to it and heals **2 HP/s** until shot down. The vanilla four-crystal respawn is
+  untouched.
+- **The fight's words:** one line in chat when the first players come near; phases 2 and 3 each
+  get a title and a line in chat; its last words as it dies.
+- **Void Cascade** (phase 1, and after): a ring on each player; a shard hangs or falls into it,
+  the ring turning pale before the drop; **9 soul** centre, **4** edge.
+- **Wing Gale** (phase 2+): a **10-block** ring under it; the beat of its wings throws everyone
+  out; **12 physical** and a push.
+- **Ender Storm** (phase 2 below half+): **3** lanes drawn through the players, each falling in
+  columns of light; **10 soul** along the lane.
+- **Breath of the End** (phase 2 below half+): a lasting **26°** cone on the ground; **6 soul**
+  each second still inside it.
+- **Crystal Lance** (phase 2 below half+): a line from the ground under it to each player. The
+  lines follow until half a second before the strike, then **11 soul** along each.
+- **Skyhammer** (phase 3): it rises **26 blocks** and dives onto a marked spot; **15 physical**
+  centre, **7** edge.
+- **Starless Barrage** (phase 3): **4 waves**, **2 shards per player** each, aimed at where they
+  stand when each wave falls; **8 soul**.
+- **Turning Eye** (phase 3): a beam from the fountain sweeps one full turn; **12 soul** once per
+  sweep, so step out of its line.
+- **Skyfall** (phase 3 below half, once): everything on the island outside the fountain's
+  **13-block** circle; **14 soul** and a push. The pale ring is the only safe ground.
+- **The Yielding** (phase 3 below half, once): it sets down, opens its guard and takes
+  **double damage** for **7 s**.
+- Phase 2 above half **its own** bar brings Void Cascade and Wing Gale; below half it adds Ender
+  Storm, Crystal Lance and Breath of the End. Phase 3 uses the full kit, faster.
+- Its vanilla bar keeps its name; the mod adds no second one.
+
 ## Advancements
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
@@ -480,7 +518,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - The Hollow: **Undead Lord**.
   - The Bonewright: **The Last Archer**.
   - Warden: **What the Silence Hid**.
-  - Ender Dragon: **The Last Flight** (coming later).
+  - Ender Dragon: **The Last Flight** (final boss).
 
 ## Souls Power
 - Every unique boss you defeat for the first time adds a **permanent damage bonus** to every
@@ -498,8 +536,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 ## The Ender Dragon's seal
 - Until you hold every boss advancement in the tab (the dragon's own aside), the End is closed
   to you: a portal or a teleport there turns you back, with a line in chat (at most every 10 s).
-- The bosses still to come already count, so for now nobody can enter.
+- Every boss in the tab counts, the dragon's own aside. When they are all done, the sky opens.
 
 ## Coming later
-- Ender Dragon
 - Frostbite (no such entity exists in game 26.3 yet)

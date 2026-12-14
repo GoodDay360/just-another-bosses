@@ -181,3 +181,63 @@ promotion remains an extra path, so the End seal is deterministic. `lib.rs` gain
 clean the rites. `docs/BOSSES.md` and `PROGRESS_A.md` carry the block/offering table. README's
 "One in many" line was corrected. Tests 53/53; wasm build exit 0.
 Session E merges this branch before the release.
+
+## 2026-12-14 — E — Session E: the Ender Dragon (final boss) — plan and shared-file anchors
+
+Session E: branch `session-e`, worktree `D:\Code\just-another-bosses-e`. Only the Ender Dragon;
+I own `src/bosses/ender_dragon/`. The other planned const `ENDER_DRAGON` in `bosses/mod.rs` was
+mine and is replaced by `ender_dragon::ADVANCEMENT` (still the last tab entry).
+
+Existing state: no dragon boss code; only the planned `ENDER_DRAGON` const (advancement + GUI
+already list it via that const). So the advancement/chest GUI work is moving that const into my
+module, keeping the same key/title/description/tier/icon and its last position — no parallel
+system.
+
+Design (details in `PROGRESS_E.md`):
+- **In-place 3 phases** (20/35/45 of `health_scale = 6.0`, documented in config), because the
+  dragon's real death runs vanilla's `setDragonKilled` (portal/egg/XP). Phase ends at health
+  ~0.5, then a jittered 7-9 s cinematic transition (invulnerable, perched/hovering, roar,
+  shockwave, phase dialog), then health refills and the next phase starts. No false end.
+- Vanilla flight AI is kept; abilities only steer it with `DragonRef::set_phase`
+  (HoldingPattern/Hover/Takeoff/ChargingPlayer) and add world effects around it.
+- 9 abilities: P1 Void Cascade; P2 Wing Gale, Ender Storm, Breath of the End (below 50%); P3
+  Skyhammer, Crystal Lance, Starless Barrage, Turning Eye, Skyfall (climax at 50%).
+- Crystals matter: each transition rekindles end crystals that beam and heal the dragon until
+  shot down (vanilla respawn crystal mechanic untouched).
+- Size change skipped: the dragon's 8 part hitboxes don't follow the scale attribute.
+- Final death keeps vanilla beams/XP/portal/egg and adds only our FX + dialog; no new drops.
+
+Shared-file edits (announce first, keep minimal; anchors after the existing ones):
+- `bosses/mod.rs`: `mod ender_dragon;` (end of the mod list); `ender_dragon::KIND =>
+  Box::new(ender_dragon::EnderDragon::new(id))` (in `create`'s match); `ender_dragon::KIND =>
+  Some(&ender_dragon::ADVANCEMENT)`; replace the `ENDER_DRAGON` const with
+  `ender_dragon::ADVANCEMENT` in `ADVANCEMENTS` (same last slot); `(ender_dragon::NAME,
+  ender_dragon::config_text())` in `configs`.
+- `lib.rs` (four one-line calls, all mine, after A/B's anchors): `bosses::ender_dragon::register(r)`
+  in `register` (my own particle keys, so `common/fx.rs` is untouched); in `living_death` at the
+  top, `holds_death(...)` → `Flow::Cancel` (a phase isn't a real death; `/kill` and the void are
+  exempt); in `living_damage_pre` after the scaling, `clamp_damage(...)` (a phase transition
+  can't be overdrawn into a real death); in `living_damage_post`, `note_damage(...)` (its
+  health estimate).
+- No changes to `common/fx.rs`, `common/phases.rs`, `common/health.rs` or any other session's
+  files. SDK stays f1bb66f. Server-side only, vanilla clients.
+
+Status: stage 0 committed (this plan + `PROGRESS_E.md`). Building base hooks/stats next.
+
+## 2026-12-14 — E — final integration, build workflow and two design notes
+
+The user has made Session E the final integrator. When every branch is in, E merges them into
+`main`, bumps the version in `horizon-mod.toml`, pushes `main` to `build`, and runs
+`.github/workflows/build.yml`: tests, wasm build, `.hmod` uploaded to a new **draft** GitHub
+release `v<version>`. **No other session pushes to `build` or publishes a release.** Message
+"Ender Dragon final boss" with your branch name and merge notes when your branch is final, and
+keep it current with `main`.
+
+Two user notes for everyone's lore/readme work: keep it coherent world-lore, plain and
+restrained, mysterious by withholding rather than vague grandeur (no LARP prose); avoid cringy
+verbs like "drank" (use "extract souls/power", "feeds on").
+
+E design change from the user: the Dragon is a **good** creature (the guardian of the Rift), so
+it gets one deliberate way of helping the players put it to rest: mid phase 3 it **yields** —
+it stops attacking, lands, bares its heart and takes double damage for a short window, with its
+own line and cue. That is the 10th ability; phase 3 still has the other nine.

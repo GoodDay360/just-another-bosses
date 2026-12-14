@@ -65,7 +65,7 @@ their way.*
 
 The final fight:
 
-- [ ] **The Ender Dragon**, *The Last Flight*.
+- [x] **The Ender Dragon**, *The Last Flight*.
   Keeper of the Rift. The reason death is gone.
 
 Every boss you defeat is recorded in the **Just Another Bosses** advancement tab. Defeat them

@@ -88,6 +88,7 @@ impl Mod {
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         common::fx::register(r);
+        bosses::ender_dragon::register(r);
     }
 
     /// `/boss`: the chest menu of every boss in the advancement tab (`common::compendium`).
@@ -260,6 +261,11 @@ impl Hooks for Mod {
     /// A boss with a next phase dies for real, and that phase comes after a silence
     /// (`common::phases`).
     fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow {
+        // The dragon's phases are worn in place: a death before its last one is held back
+        // (`bosses::ender_dragon::guard`), so the vanilla fight is never told half-way.
+        if bosses::ender_dragon::holds_death(event.entity, event.source.damage_type) {
+            return Flow::Cancel;
+        }
         common::phases::on_death(event.entity, event.source.damage_type);
         // A boss's killing blow on a player: note it for the boss's next tick (the Wither
         // drinks a share of its health back). Only players count, never a mob.
@@ -389,6 +395,9 @@ impl Hooks for Mod {
             damage
         };
         if let Some(scaled) = common::health::scaled_damage(id, event.source.damage_type, damage) {
+            // A phase of the dragon ends by its transition, never by a real death: the bar's
+            // last sliver is kept (`bosses::ender_dragon::guard`).
+            let scaled = bosses::ender_dragon::adjust_damage(id, scaled).unwrap_or(scaled);
             event.container.set_new_damage(scaled);
         }
     }
@@ -406,6 +415,8 @@ impl Hooks for Mod {
         let Ok(victim) = u32::try_from(event.entity) else {
             return;
         };
+        // The dragon's health estimate follows each landed hit (`bosses::ender_dragon::guard`).
+        bosses::ender_dragon::note_damage(victim, event.container.health_damage());
         if let Some(advancement) = bosses::advancement_for_kind(event.kind)
             && common::health::is_boss(victim)
             && let Ok(player) = u32::try_from(event.source.causing)
