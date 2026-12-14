@@ -62,24 +62,13 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_a::breeze::ADVANCEMENT,
     session_a::creaking::ADVANCEMENT,
     session_a::creeper::ADVANCEMENT,
+    session_a::elder_guardian::ADVANCEMENT,
     wither::ADVANCEMENT,
     zombie::ADVANCEMENT,
     skeleton::ADVANCEMENT,
-    ELDER_GUARDIAN,
     warden::ADVANCEMENT,
     ENDER_DRAGON,
 ];
-
-/// Planned: the Elder Guardian.
-const ELDER_GUARDIAN: BossAdvancement = BossAdvancement {
-    key: "elder_guardian",
-    title: "Tyrant of the Deep",
-    description: "Break the ancient sentinel beneath the waves",
-    icon: "minecraft:heart_of_the_sea",
-    head: None,
-    tier: Tier::MiniBoss,
-    encounter: Encounter::Lingering("The Corrupted lingers beneath the drowned halls"),
-};
 
 /// Planned: the Ender Dragon, last. Its own entry doesn't seal it (`common::gate`).
 const ENDER_DRAGON: BossAdvancement = BossAdvancement {

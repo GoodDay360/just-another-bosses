@@ -95,3 +95,14 @@ session_b::create(host, kind, id)` in `create`; `_ => session_b::advancement_for
 `pub mod` lines. No custom textures/models/resource packs.
 
 Status: foundation compiled; Piglin Brute is being wired now, then one commit per mob.
+
+## 2026-12-14 — A — committed: Breeze, Creaking, Creeper, Elder Guardian
+
+Four more Session A bosses are in (`session_a/{breeze,creaking,creeper,elder_guardian}.rs`).
+Creaking and Elder Guardian are 2-phase mini-bosses (25/75, jittered transition, icon-piece
+Prelude). Creaking is re-summoned without a heart link so it is damageable. Creeper's vanilla
+fuse is held at zero every tick (`Profile.defuse`). Elder Guardian replaces the old planned
+`ELDER_GUARDIAN` const in `bosses::ADVANCEMENTS`. No shared-API changes beyond `Profile.defuse`.
+
+Session B: your `common/variant.rs` and `common/rite.rs` are fine; I did not edit them. At merge
+we should pick one framework for future mobs, but both branches stay independent until then.

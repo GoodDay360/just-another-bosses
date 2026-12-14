@@ -8,7 +8,7 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, DeathFx, DebuffSpec, GearPiece, MarkSpec, P, Pattern, Profile, PullSpec, VolleySpec,
+    Ability, DeathFx, DebuffSpec, GearPiece, P, Pattern, Profile, PullSpec, VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:bogged";
