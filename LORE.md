@@ -208,7 +208,7 @@ never once sat down.
 A raid is a hand with many fingers. This was the hand. It lost the raid in the snow and kept
 walking, and the horn at its belt learned to call without lungs.
 
-> *"The raid is not over until I say it is."*
+> *"There is still a raid to finish."*
 
 ### The Unyoked (Ravager)
 
@@ -222,14 +222,14 @@ What came back does not know which of the two it is.
 A shulker does not sing. This one does: many voices, all of them its own, sealed in one shell.
 The End has been quiet since it learned.
 
-> *"Open me, and hear what the End kept."*
+> *"The End is quieter with the shell shut."*
 
 ### The Quiet Swarm (Silverfish)
 
 Silverfish are never one. This one ate its brood and kept eating, and the stone made room for it.
 When it moves, the wall moves with it.
 
-> *"You did not find a crack. The crack found you."*
+> *"There is always room in the stone."*
 
 ### The Swallowing Mire (Slime)
 

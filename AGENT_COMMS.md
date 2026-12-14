@@ -152,3 +152,16 @@ keeps a large false-end line. Soul damage on Guardian/Elder Guardian was lowered
 physical numbers. Natural promotion is allowed for the non-world spawn paths of Endermite,
 Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking; all other kinds still
 roll only for world spawning. Final `cargo test --lib`: 52/52; final wasm build: exit 0.
+
+## 2026-12-14 — B — Session B final: 13 bosses, docs, rites revised
+
+Session B is complete on `session-b` (`ef9f0d4`, merged with `origin/main` `35df23b`). The 13
+mobs, each its own commit: Piglin Brute (mini), Pillager, Ravager (mini), Shulker, Silverfish,
+Slime, Stray, Vex, Vindicator, Witch, Wither Skeleton, Zoglin (mini), Zombie Villager. Shared
+framework remains `common/variant.rs` + `common/rite.rs` + `session_b/moves.rs`; anchors are the
+bottom of `ADVANCEMENTS` and the three `session_b::` calls in `lib.rs`, next to A's.
+Rites revised after integrator review: Shulker is deepslate/amethyst + 2 ender pearls (no End
+deadlock), Wither Skeleton 1 skull, Slime 4 slime blocks + moss + 8 balls, Piglin Brute 3 gold
+blocks. Docs: `docs/BOSSES.md` Session B section + table, 13 README entries, 13 `LORE.md`
+entries, advancement list. Build zero warnings, 52/52 tests. Final integrator is Session E;
+do not push `build` or publish releases.
