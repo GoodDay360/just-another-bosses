@@ -21,7 +21,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "husk",
-    title: "Endless Thirst",
+    title: "Dune Husk",
     description: "Lay the desert's debt to rest",
     icon: "minecraft:dead_bush",
     head: None,

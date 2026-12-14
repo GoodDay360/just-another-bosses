@@ -23,7 +23,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "evoker",
-    title: "The Rift's Voice",
+    title: "Rift Evoker",
     description: "Silence the voice that speaks for the Rift.",
     icon: "minecraft:totem_of_undying",
     head: None,
@@ -38,7 +38,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "Rift Evoker",
+        name: TITLE,
         bar_color: "gray",
         health_percent: 25.0,
         delay_seconds: None,

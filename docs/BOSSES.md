@@ -915,41 +915,30 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
   it, however far away, and to those nearby at its fall.
 - **Mob bosses:**
-  - Blaze: **First Flame**.
-  - Bogged: **Fen Archer**.
-  - Breeze: **The Restless Gale**.
-<<<<<<< HEAD
+  - Blaze: **Cinder Blaze**.
+  - Bogged: **Bogged Archer**.
+  - Breeze: **Gale Breeze**.
   - Cave Spider: **The Deep Stalker**.
-  - Copper Golem: **The Final Hour**.
-=======
-  - Cave Spider: **The Buried Nest**.
   - Copper Golem: **The Copper Timekeeper**.
->>>>>>> origin/session-d-single-name
-  - Creeper: **The Unlit Fuse**.
+  - Creeper: **Fuse Creeper**.
   - Drowned: **The Drowned Captain**.
   - Enderman: **The Rift Seer**.
-  - Endermite: **Pearl Spawn**.
-  - Ghast: **Nether Tears**.
-  - Guardian: **Drowned Sentinel**.
-  - Hoglin: **The Crimson Herd**.
-  - Husk: **Endless Thirst**.
-  - Magma Cube: **Molten Core**.
-  - Parched: **The Long Drought**.
-  - Phantom: **Sleepless Hunter**.
+  - Endermite: **Pearl Endermite**.
+  - Ghast: **Wailing Ghast**.
+  - Guardian: **Tide Guardian**.
+  - Hoglin: **Crimson Hoglin**.
+  - Husk: **Dune Husk**.
+  - Magma Cube: **Molten Cube**.
+  - Parched: **Desert Parched**.
+  - Phantom: **Night Phantom**.
   - Piglin: **The Hoardkeeper**.
   - Pillager: **The Raid Captain**.
   - Shulker: **The Shulker Choir**.
   - Silverfish: **The Infested Nest**.
   - Slime: **The Devouring Slime**.
-<<<<<<< HEAD
-  - Sniffer: **The Long Sleep**.
-  - Snow Golem: **The Buried Watch**.
-  - Spider: **The Silk Widow**.
-=======
   - Sniffer: **The Rootkeeper**.
   - Snow Golem: **The Snow Guardian**.
-  - Spider: **The Web of Souls**.
->>>>>>> origin/session-d-single-name
+  - Spider: **The Silk Widow**.
   - Stray: **The Rimebound Archer**.
   - Vex: **The Unbidden Vex**.
   - Vindicator: **The Last Vindicator**.
@@ -959,9 +948,9 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Zombie Villager: **The Rotting Villager**.
   - Zombified Piglin: **The Wrathful Dead**.
 - **Mini-bosses:**
-  - Creaking: **The Heartless Tree**.
-  - Elder Guardian: **Deep Tyrant**.
-  - Evoker: **The Rift's Voice**.
+  - Creaking: **Pale Creaking**.
+  - Elder Guardian: **Ancient Guardian**.
+  - Evoker: **Rift Evoker**.
   - Iron Golem: **The Iron Warden**.
   - Piglin Brute: **The Gilded Warden**.
   - Polar Bear: **The Glacier Bear**.

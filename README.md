@@ -19,35 +19,35 @@ take back their power, and only then can the Dragon bleed.
 you will know it when it turns. The rest must be called: lay their rite and drop the offering at
 its center.*
 
-- [x] **Cinder Blaze** (Blaze), *First Flame*.
+- [x] **Cinder Blaze** (Blaze).
   A blaze that stole fire from the Rift and made the others follow.
-- [x] **Bogged Archer** (Bogged), *Fen Archer*.
+- [x] **Bogged Archer** (Bogged).
   A drowned archer the Rift will not let rest.
-- [x] **Gale Breeze** (Breeze), *The Restless Gale*.
+- [x] **Gale Breeze** (Breeze).
   A breeze that tried to stand still and was replaced by the Rift.
-- [x] **Pale Creaking** (Creaking), *The Heartless Tree*.
+- [x] **Pale Creaking** (Creaking).
   A pale-garden guardian whose heart was replaced by something from the Rift.
-- [x] **Fuse Creeper** (Creeper), *The Unlit Fuse*.
+- [x] **Fuse Creeper** (Creeper).
   A creeper that chose to wait instead of exploding.
-- [x] **Tide Guardian** (Guardian), *Drowned Sentinel*.
+- [x] **Tide Guardian** (Guardian).
   A drowned sentinel that still keeps its watch.
-- [x] **Pearl Endermite** (Endermite), *Pearl Spawn*.
+- [x] **Pearl Endermite** (Endermite).
   An endermite that came through a thrown pearl and stayed.
-- [x] **Rift Evoker** (Evoker), *The Rift's Voice*.
+- [x] **Rift Evoker** (Evoker).
   An evoker whose spoken word outlived him and still serves the Rift.
-- [x] **Wailing Ghast** (Ghast), *Nether Tears*.
+- [x] **Wailing Ghast** (Ghast).
   A ghast that has mourned one loss since before the Rift was sealed.
-- [x] **Crimson Hoglin** (Hoglin), *The Crimson Herd*.
+- [x] **Crimson Hoglin** (Hoglin).
   A hoglin that led its herd through the Rift and came back changed.
-- [x] **Dune Husk** (Husk), *Endless Thirst*.
+- [x] **Dune Husk** (Husk).
   A husk the desert would not let rest.
-- [x] **Molten Cube** (Magma Cube), *Molten Core*.
+- [x] **Molten Cube** (Magma Cube).
   A magma cube that found a soul in the fire and kept it.
-- [x] **Desert Parched** (Parched), *The Long Drought*.
+- [x] **Desert Parched** (Parched).
   A parched archer left in the dunes with a debt to collect.
-- [x] **Night Phantom** (Phantom), *Sleepless Hunter*.
+- [x] **Night Phantom** (Phantom).
   A phantom that hunted the sleepless until it forgot sleep.
-- [x] **Ancient Guardian** (Elder Guardian), *Deep Tyrant*.
+- [x] **Ancient Guardian** (Elder Guardian).
   The oldest sentinel of the drowned halls.
 - [x] **The Gilded Warden** (Piglin Brute), *The Gilded Warden*.
   A warden of a hall whose lord never came back, still guarding its gold.

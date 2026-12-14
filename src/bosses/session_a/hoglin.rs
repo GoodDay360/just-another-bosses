@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "hoglin",
-    title: "The Crimson Herd",
+    title: "Crimson Hoglin",
     description: "Break the beast that leads the herd",
     icon: "minecraft:crimson_fungus",
     head: None,

@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "breeze",
-    title: "The Restless Gale",
+    title: "Gale Breeze",
     description: "Scatter the gale that will not settle",
     icon: "minecraft:wind_charge",
     head: None,

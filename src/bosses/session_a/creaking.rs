@@ -22,7 +22,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creaking",
-    title: "The Heartless Tree",
+    title: "Pale Creaking",
     description: "Fell the guardian of the pale garden.",
     icon: "minecraft:resin_brick",
     head: None,
@@ -37,7 +37,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "Pale Creaking",
+        name: TITLE,
         bar_color: "white",
         health_percent: 25.0,
         delay_seconds: None,
@@ -50,7 +50,7 @@ const PHASES: [PhaseSpec; 2] = [
     },
     PhaseSpec {
         key: "phase_2",
-        name: "Heartless Creaking",
+        name: TITLE,
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(6.0),

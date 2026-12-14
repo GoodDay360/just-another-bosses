@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "ghast",
-    title: "Nether Tears",
+    title: "Wailing Ghast",
     description: "End the grief that haunts the Nether.",
     icon: "minecraft:ghast_tear",
     head: None,

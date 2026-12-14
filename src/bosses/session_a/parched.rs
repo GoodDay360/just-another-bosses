@@ -20,7 +20,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "parched",
-    title: "The Long Drought",
+    title: "Desert Parched",
     description: "Settle the debt the desert left behind.",
     icon: "minecraft:bone",
     head: None,

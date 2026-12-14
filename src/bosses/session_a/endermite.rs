@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "endermite",
-    title: "Pearl Spawn",
+    title: "Pearl Endermite",
     description: "Crush what the pearl let through",
     icon: "minecraft:ender_pearl",
     head: None,

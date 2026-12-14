@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creeper",
-    title: "The Unlit Fuse",
+    title: "Fuse Creeper",
     description: "End the creeper that chose its own end.",
     icon: "minecraft:gunpowder",
     head: None,
