@@ -58,6 +58,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     ENDER_DRAGON,
     session_b::piglin_brute::ADVANCEMENT,
     session_b::pillager::ADVANCEMENT,
+    session_b::ravager::ADVANCEMENT,
 ];
 
 /// Planned: the Elder Guardian.

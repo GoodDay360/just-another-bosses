@@ -4,6 +4,7 @@
 pub mod moves;
 pub mod piglin_brute;
 pub mod pillager;
+pub mod ravager;
 
 use mod_api::{Host, ServerHost};
 
@@ -17,6 +18,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     match kind {
         piglin_brute::KIND if piglin_brute::is_marked(host, id) => Some(piglin_brute::new(id)),
         pillager::KIND if pillager::is_marked(host, id) => Some(pillager::new(id)),
+        ravager::KIND if ravager::is_marked(host, id) => Some(ravager::new(id)),
         _ => None,
     }
 }
@@ -26,6 +28,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
     match kind {
         piglin_brute::KIND => Some(&piglin_brute::ADVANCEMENT),
         pillager::KIND => Some(&pillager::ADVANCEMENT),
+        ravager::KIND => Some(&ravager::ADVANCEMENT),
         _ => None,
     }
 }
@@ -34,6 +37,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
 pub const ADVANCEMENTS: &[BossAdvancement] = &[
     piglin_brute::ADVANCEMENT,
     pillager::ADVANCEMENT,
+    ravager::ADVANCEMENT,
 ];
 
 /// Every Session B boss's config file and default text.
@@ -41,11 +45,12 @@ pub fn configs() -> Vec<(&'static str, String)> {
     vec![
         (piglin_brute::NAME, piglin_brute::config_text()),
         (pillager::NAME, pillager::config_text()),
+        (ravager::NAME, ravager::config_text()),
     ]
 }
 
 /// Every Session B rite.
-pub static RITES: [RiteSpec; 2] = [piglin_brute::RITE, pillager::RITE];
+pub static RITES: [RiteSpec; 3] = [piglin_brute::RITE, pillager::RITE, ravager::RITE];
 
 /// A dropped offering joined a level: watch it for a rite.
 pub fn on_item(host: &mut dyn ServerHost, id: u32, dimension: &str) {
