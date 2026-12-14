@@ -711,14 +711,17 @@ Gold and debt. Above half health it only tolls and rains coins; below half it us
 - **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold falls onto them a beat apart.
 - **Greed Pull:** 1.2 s wind-up, then an 8-block pull toward it, 4 soul. It sets up the axe.
 - **Axe Cleave:** a 6.5-block strip, 3.4 blocks wide, 12 physical. 1.1 s wind-up, locked 0.4 s.
+  A raised shield facing it blocks it.
 - **Midas Charge:** a 14-block dash along a marked strip, 8 physical on the path, 10 in the
-  3.2-block crash at the end.
+  3.2-block crash at the end. A raised shield facing the lane blocks the path and the crash.
 - **Below 50%:** the full kit, faster, with a short roar and a gold burst.
 
 ### The Unquiet (zombified piglin)
 Rot and anger. It keeps the golden blade it died with.
-- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up.
-- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash.
+- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up. A raised shield
+  facing it blocks it.
+- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash. A raised
+  shield facing the lane blocks the path and the crash.
 - **Grave Rot:** an expanding ring to 7 blocks, 6 soul, 0.75 blocks a tick.
 - **Butcher Flurry:** three swipes around it, 4.5 blocks, 5 physical each, 0.5 s apart.
 - **Dread Roar:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
@@ -728,22 +731,26 @@ Rot and anger. It keeps the golden blade it died with.
 Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
 winter comes back larger.
 - **Phase 1 (25% health):** **Maul** (two swipes, 4 blocks, 10 physical each) and **Ice Charge**
-  (a 13-block dash, 8 + 11 in a 3.5-block crash), with a slower rhythm.
+  (a 13-block dash, 8 + 11 in a 3.5-block crash; a raised shield facing the lane blocks both),
+  with a slower rhythm.
 - **The false end:** it dies for real (no loot), and the cold gathers for 9 s plus up to 2 s of
   jitter. It is untouchable and attacks nothing during the silence.
 - **Phase 2 (75% health, size 2.1):** the title and line land as it rises. Above half its own bar
   it uses Maul, Ice Charge and **Glacial Roar** (an expanding 8-block ring, 6 soul); below half
   the rest joins in:
   - **Avalanche:** three marked spots, 11 physical, 26-block fall.
-  - **Ice Shards:** six shards thrown at the players, 6 physical each.
+  - **Ice Shards:** six shards thrown at the players, 6 physical each. A raised shield facing
+    the volley blocks it.
 - **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
 
 ### The Snowbound Sentinel (snow golem)
 Small, patient, and entirely snow. Above half health it only throws and lances.
-- **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second.
+- **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second. A
+  raised shield facing the volley blocks it.
 - **Ice Lance:** a 10-block strip, 2 blocks wide, 8 physical. 1.3 s wind-up.
 - **Whiteout:** an expanding ring to 7 blocks, 5 soul, 0.6 blocks a tick.
-- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash.
+- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash. A raised
+  shield facing the lane blocks the path and the crash.
 - **Frost Nova:** two pulses, 5 blocks, 6 soul each.
 - **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
 
@@ -753,15 +760,18 @@ Clockwork and charge. Its copper never oxidizes during the fight.
 - **Copper Lance:** a 12-block line, 1.8 blocks wide, 9 soul.
 - **Magnet Pull:** an 8-block pull toward it, 3 soul, then its next move.
 - **Clockwork Spin:** an expanding ring to 6 blocks, 6 physical, 0.8 blocks a tick.
-- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash.
+- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash. A raised
+  shield facing the lane blocks the path and the crash.
 - **Below 50%:** the full kit, faster, with a thunder crack.
 
 ### The First Root (sniffer, optional)
 Old ground given a body. Slow, huge and concrete: it makes the earth move.
 - **Root Eruption:** three marked spots, 9 physical, roots breaking upward.
 - **Ancient Stomp:** a 6-block stomp, 10 physical. 1.7 s wind-up, the longest telegraph.
-- **Seed Volley:** six seeds thrown, 5 physical each.
-- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash.
+- **Seed Volley:** six seeds thrown, 5 physical each. A raised shield facing the volley blocks
+  it.
+- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash. A
+  raised shield facing the lane blocks the path and the crash.
 - **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
 - **Below 50%:** the full kit, faster, with a ground-shaking roar.
 

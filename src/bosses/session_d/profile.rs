@@ -252,6 +252,8 @@ pub struct LineSpec {
     pub dash_speed: f64,
     pub crash_damage: f32,
     pub crash_radius: f64,
+    /// Whether a raised shield facing the lane can block it.
+    pub blockable: bool,
 }
 
 /// An expanding ring whose edge hurts.
