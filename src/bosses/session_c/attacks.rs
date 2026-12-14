@@ -23,23 +23,39 @@ pub fn start(
     rng: &mut Rng,
     last: Option<u32>,
 ) -> Option<Box<dyn Attack>> {
-    let tuning = profile.tuning(ability);
-    match ability.shape {
-        Shape::Cleave => Some(Box::new(Cleave::start(cx, ability, tuning))),
-        Shape::Slam => Some(Box::new(Slam::start(cx, rng, ability, tuning, last)?)),
-        Shape::Volley => Some(Box::new(Volley::start(cx, rng, ability, tuning, last)?)),
-        Shape::Dash => Some(Box::new(Dash::start(cx, rng, ability, tuning, last)?)),
-        Shape::Nova => Some(Box::new(Nova::start(cx, ability, tuning))),
-        Shape::Summon => Some(Box::new(Summon::start(cx, ability, tuning))),
-        Shape::Hex => Some(Box::new(Hex::start(cx, rng, ability, tuning, last)?)),
-        Shape::Pull => Some(Box::new(Pull::start(cx, ability, tuning))),
-        Shape::Leap => Some(Box::new(Leap::start(
-            cx, rng, ability, tuning, last, false,
-        )?)),
-        Shape::Ambush => Some(Box::new(Leap::start(
-            cx, rng, ability, tuning, last, true,
-        )?)),
-        Shape::Howl => Some(Box::new(Howl::start(cx, ability, tuning))),
+    let mut tuning = profile.tuning(ability);
+    // A readable tell, but never the same length twice: jittered by up to 12%.
+    tuning.windup = ((tuning.windup.max(8) as f64) * (1.0 + rng.range(-0.12, 0.12)))
+        .round()
+        .max(8.0) as i32;
+    let (attack, sigil): (Option<Box<dyn Attack>>, bool) = match ability.shape {
+        Shape::Cleave => (Some(Box::new(Cleave::start(cx, ability, tuning))), true),
+        Shape::Slam => (Some(Box::new(Slam::start(cx, rng, ability, tuning, last)?)), false),
+        Shape::Volley => (Some(Box::new(Volley::start(cx, rng, ability, tuning, last)?)), false),
+        Shape::Dash => (Some(Box::new(Dash::start(cx, rng, ability, tuning, last)?)), true),
+        Shape::Nova => (Some(Box::new(Nova::start(cx, ability, tuning))), true),
+        Shape::Summon => (Some(Box::new(Summon::start(cx, ability, tuning))), true),
+        Shape::Hex => (Some(Box::new(Hex::start(cx, rng, ability, tuning, last)?)), false),
+        Shape::Pull => (Some(Box::new(Pull::start(cx, ability, tuning))), true),
+        Shape::Leap => (
+            Some(Box::new(Leap::start(
+                cx, rng, ability, tuning, last, false,
+            )?)),
+            false,
+        ),
+        Shape::Ambush => (
+            Some(Box::new(Leap::start(
+                cx, rng, ability, tuning, last, true,
+            )?)),
+            false,
+        ),
+        Shape::Howl => (Some(Box::new(Howl::start(cx, ability, tuning))), true),
+    };
+    let attack = attack?;
+    if sigil {
+        Some(Box::new(Sigil::start(cx, ability, attack)))
+    } else {
+        Some(attack)
     }
 }
 
@@ -192,16 +208,22 @@ fn spot(cx: &Ctx<'_>, rng: &mut Rng, center: [f64; 3], spread: f64) -> [f64; 3] 
 
 /// Draws one ring of the tell: the full danger radius, and a closing inner ring.
 fn ring_tell(cx: &mut Ctx<'_>, center: [f64; 3], radius: f64, close: f64, rgb: [f32; 3], tick: i32) {
+    // Every other tick: the ring still reads as a ring, at half the particle cost.
+    if tick.rem_euclid(2) != 0 {
+        return;
+    }
     let t = tick as f64;
+    let warning = [1.0, 0.5, 0.1];
+    let ring_rgb = if close <= 0.22 { warning } else { rgb };
     let outer = fx::ring(lift(center, 0.08), radius, 56, t * 0.03);
-    fx::dust_points(cx.host, cx.level, rgb, 1.2, &outer);
+    fx::dust_points(cx.host, cx.level, ring_rgb, 1.2, &outer);
     let inner = fx::ring(
         lift(center, 0.16),
         (radius * close).max(0.6),
         40,
         -t * 0.09,
     );
-    fx::dust_points(cx.host, cx.level, [1.0, 0.55, 0.08], 1.0, &inner);
+    fx::dust_points(cx.host, cx.level, warning, 1.0, &inner);
 }
 
 /// The line from `from` to `to`, as dust, `n` points.
@@ -271,7 +293,68 @@ fn yaw(from: [f64; 3], to: [f64; 3]) -> f32 {
     (-(to[0] - from[0])).atan2(to[2] - from[2]).to_degrees() as f32
 }
 
+
+/// An ability's rune under the boss: a glowing display of its item that follows the boss while
+/// the move runs, for the shapes whose danger zone is the boss itself. It is the fifth kind of
+/// display the fight shows (with the marks, the projectiles, the ritual pieces and the death
+/// burst) and it makes every attack read as the boss's own.
+struct Sigil {
+    inner: Box<dyn Attack>,
+    id: Option<u32>,
+    age: i32,
+}
+
+impl Sigil {
+    fn start(cx: &mut Ctx<'_>, ability: &Ability, inner: Box<dyn Attack>) -> Self {
+        let id = cx
+            .position()
+            .map(|at| ground(cx, at))
+            .and_then(|at| mark(cx, at, ability.item, ability.color, 0.7));
+        Self { inner, id, age: 0 }
+    }
+}
+
+impl Attack for Sigil {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        self.age += 1;
+        if self.age % 2 == 0
+            && let (Some(id), Some(at)) = (self.id, cx.position())
+        {
+            glide(cx, id, lift(ground(cx, at), 0.2), 4.0);
+        }
+        let progress = self.inner.tick(cx, rng);
+        if progress == Progress::Done
+            && let Some(id) = self.id.take()
+        {
+            fx::discard_helper(cx.host, id);
+        }
+        progress
+    }
+
+    fn shields(&self) -> bool {
+        self.inner.shields()
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let Some(id) = self.id.take() {
+            fx::discard_helper(host, id);
+        }
+        self.inner.clean_up(host);
+    }
+}
+
 // Cleave: a wide blow (or a short combo of them) in front of the boss.
+
+/// The length of a blow: the first is the full wind-up, the rest of a combo are quicker, and a
+/// held one gets a beat more.
+fn window_of(tuning: Tuning, left: i32, hold: i32) -> i32 {
+    let base = if left == tuning.count.max(1) {
+        tuning.windup
+    } else {
+        (tuning.windup as f64 * 0.6) as i32
+    };
+    base + hold
+}
 
 pub struct Cleave {
     cue: Playing,
@@ -283,6 +366,9 @@ pub struct Cleave {
     /// Ticks into the current blow, and blows left.
     blow: i32,
     left: i32,
+    /// Extra ticks this blow is held (30% of them), to catch an early dodge.
+    hold: i32,
+    rolled: bool,
     helpers: Vec<u32>,
 }
 
@@ -301,6 +387,8 @@ impl Cleave {
             aim_at,
             blow: 0,
             left: tuning.count.max(1),
+            hold: 0,
+            rolled: false,
             helpers: Vec::new(),
         }
     }
@@ -330,7 +418,7 @@ impl Cleave {
                 [x, from[1] + 0.12, z]
             })
             .collect();
-        let warning = self.tuning.windup - self.blow <= 8;
+        let warning = window_of(self.tuning, self.left, self.hold) - self.blow <= 8;
         let rgb = if warning {
             [1.0, 0.5, 0.1]
         } else {
@@ -437,7 +525,7 @@ impl Cleave {
 }
 
 impl Attack for Cleave {
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
         self.tick += 1;
         if let Some(eyes) = cx.eyes() {
             self.cue.tick(cx.host, cx.level, eyes);
@@ -446,18 +534,25 @@ impl Attack for Cleave {
             discard(cx, &mut self.helpers);
             return Progress::Done;
         };
+        if self.blow == 0 && !self.rolled {
+            self.rolled = true;
+            self.hold = if rng.unit() < 0.3 { 10 } else { 0 };
+        }
+        // Later blows of a combo are quicker; any blow can be held.
+        let window = window_of(self.tuning, self.left, self.hold);
+        // The aim follows until the last 8 ticks, then locks: the zone shown is the zone hit.
+        if self.blow + 8 < window
+            && let Some(at) = cx.target_position(super::REACH)
+        {
+            self.aim_at = ground(cx, at);
+        }
         self.aim_at = ground(cx, self.aim_at);
         self.tell(cx);
         self.blow += 1;
-        // Later blows of a combo are quicker, so they catch an early dodge.
-        let window = if self.left == self.tuning.count.max(1) {
-            self.tuning.windup
-        } else {
-            (self.tuning.windup as f64 * 0.6) as i32
-        };
         if self.blow >= window {
             self.land(cx);
             self.blow = 0;
+            self.rolled = false;
             self.left -= 1;
             if self.left <= 0 {
                 discard(cx, &mut self.helpers);
