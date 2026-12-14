@@ -14,6 +14,7 @@ use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
 use super::moves::{self, Rain, RainDefaults, Ring, RingDefaults, Style};
+use super::specials::{self, Steps, StepsDefaults, Zone, ZoneDefaults};
 
 mod smoke;
 
@@ -94,18 +95,16 @@ const VOLLEY: RainDefaults = RainDefaults {
     range: 40.0,
 };
 
-const STORM: RainDefaults = RainDefaults {
-    waves: 5.0,
-    per_wave: 1.0,
-    spread: 8.0,
-    interval: 0.6,
-    fall: 1.0,
+const BARRAGE: StepsDefaults = StepsDefaults {
+    count: 5.0,
+    interval: 0.35,
+    wind_up: 0.75,
+    jitter: 0.25,
     warn: 0.35,
     radius: 2.2,
-    damage: 4.0,
-    height: 24.0,
+    damage: 5.0,
+    drop_height: 20.0,
     scale: 1.0,
-    range: 45.0,
 };
 
 const MARK: RingDefaults = RingDefaults {
@@ -119,18 +118,15 @@ const MARK: RingDefaults = RingDefaults {
     scale: 1.2,
 };
 
-const FIREBOLT: RainDefaults = RainDefaults {
-    waves: 3.0,
-    per_wave: 2.0,
-    spread: 5.0,
-    interval: 0.7,
-    fall: 1.1,
-    warn: 0.4,
-    radius: 2.0,
+const FIREBOMB: ZoneDefaults = ZoneDefaults {
+    wind_up: 1.3,
+    jitter: 0.4,
+    warn: 0.45,
+    radius: 4.0,
+    duration: 4.0,
+    pulse: 0.8,
     damage: 5.0,
-    height: 24.0,
     scale: 1.0,
-    range: 40.0,
 };
 
 const VOLLEY_CUE: Cue = &[
@@ -138,10 +134,10 @@ const VOLLEY_CUE: Cue = &[
     cue::layer(0, "entity.pillager.ambient", 0.7, 1.5),
     cue::layer(3, "item.crossbow.loading_end", 0.8, 1.5),
 ];
-const STORM_CUE: Cue = &[
-    cue::layer(0, "event.raid.horn", 0.7, 2.5),
-    cue::layer(0, "item.crossbow.shoot", 0.9, 2.0),
-    cue::layer(4, "entity.arrow.shoot", 0.6, 2.0),
+const BARRAGE_CUE: Cue = &[
+    cue::layer(0, "item.crossbow.loading_middle", 0.7, 1.5),
+    cue::layer(0, "entity.pillager.celebrate", 0.6, 1.4),
+    cue::layer(5, "entity.arrow.shoot", 0.7, 1.9),
 ];
 const MARK_CUE: Cue = &[
     cue::layer(0, "item.crossbow.loading_end", 0.5, 2.0),
@@ -149,9 +145,9 @@ const MARK_CUE: Cue = &[
     cue::layer(8, "item.crossbow.shoot", 1.0, 2.0),
 ];
 const FIRE_CUE: Cue = &[
-    cue::layer(0, "item.firecharge.use", 0.8, 2.0),
-    cue::layer(0, "item.crossbow.shoot", 0.8, 2.0),
-    cue::layer(5, "entity.blaze.shoot", 0.6, 1.5),
+    cue::layer(0, "item.firecharge.use", 0.8, 1.7),
+    cue::layer(0, "block.fire.ambient", 0.6, 1.2),
+    cue::layer(6, "entity.blaze.shoot", 0.7, 1.4),
 ];
 const CALL_CUE: Cue = &[
     cue::layer(0, "event.raid.horn", 0.6, 2.5),
@@ -204,9 +200,9 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(&moves::rain_config("volley", &VOLLEY));
-    text.push_str(&moves::rain_config("arrow_storm", &STORM));
     text.push_str(&moves::ring_config("raiders_mark", &MARK));
-    text.push_str(&moves::rain_config("firebolt", &FIREBOLT));
+    text.push_str(&specials::steps_config("barrage", &BARRAGE));
+    text.push_str(&specials::zone_config("firebomb", &FIREBOMB));
     text.push_str(
         "\n[smoke_step]\n\
          # How far back it steps, and how long the puff lasts.\n\
@@ -322,11 +318,11 @@ impl Brain for Pillager {
             icon: ARROW,
             glow: 0xA0A0A0,
         };
-        let storm = Style {
-            cue: STORM_CUE,
+        let barrage = Style {
+            cue: BARRAGE_CUE,
             ground: particles.smoke,
             warn: particles.flame,
-            air: particles.large_smoke,
+            air: particles.flame,
             impact_sound: "minecraft:entity.arrow.hit_player",
             kind,
             icon: ARROW,
@@ -349,7 +345,7 @@ impl Brain for Pillager {
             air: particles.flame,
             impact_sound: "minecraft:block.fire.extinguish",
             kind,
-            icon: ARROW,
+            icon: "minecraft:fire_charge",
             glow: 0xFF7020,
         };
         let call = Style {
@@ -366,31 +362,35 @@ impl Brain for Pillager {
         let low = cx.health_fraction() <= 0.5;
         let roll = rng.unit();
         if !low {
-            if roll < 0.45 {
+            if roll < 0.40 {
                 Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.75 {
+            } else if roll < 0.65 {
                 let aim = target.position(&*cx.host)?;
                 Ring::start(cx, rng, aim, NAME, "raiders_mark", &MARK, mark)
+                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
+            } else if roll < 0.85 {
+                Steps::start(cx, rng, target.id(), NAME, "barrage", &BARRAGE, barrage)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
                 smoke::Smoke::start(cx, rng, target.id())
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
-        } else if roll < 0.22 {
+        } else if roll < 0.20 {
             Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.40 {
-            Rain::start(cx, rng, target.id(), NAME, "arrow_storm", &STORM, storm)
+        } else if roll < 0.38 {
+            Steps::start(cx, rng, target.id(), NAME, "barrage", &BARRAGE, barrage)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.58 {
-            Rain::start(cx, rng, target.id(), NAME, "firebolt", &FIREBOLT, fire)
+        } else if roll < 0.56 {
+            let aim = target.position(&*cx.host)?;
+            Zone::start(cx, rng, aim, NAME, "firebomb", &FIREBOMB, fire)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.76 {
+        } else if roll < 0.74 {
             let aim = target.position(&*cx.host)?;
             Ring::start(cx, rng, aim, NAME, "raiders_mark", &MARK, mark)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.90 {
+        } else if roll < 0.88 {
             smoke::Smoke::start(cx, rng, target.id())
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {

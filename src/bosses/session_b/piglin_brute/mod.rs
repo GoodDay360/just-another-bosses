@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Charge, ChargeDefaults, Rain, RainDefaults, Ring, RingDefaults, Style,
-    Sweep, SweepDefaults};
+use super::moves::{self, Charge, ChargeDefaults, Style};
+use super::specials::{self, Line, LineDefaults, Steps, StepsDefaults};
 
 pub const KIND: &str = "minecraft:piglin_brute";
 pub const NAME: &str = "piglin_brute";
@@ -109,25 +109,28 @@ const CHARGE: ChargeDefaults = ChargeDefaults {
     range: 36.0,
 };
 
-const SWEEP: SweepDefaults = SweepDefaults {
-    hits: 2.0,
-    radius: 5.0,
-    damage: 12.0,
-    ground: 2.2,
-    wind_up: 0.8,
-    gap: 0.4,
-    warn: 0.3,
+const LINE: LineDefaults = LineDefaults {
+    wind_up: 1.2,
+    jitter: 0.5,
+    lock: 0.4,
+    width: 1.8,
+    range: 34.0,
+    damage: 14.0,
+    travel: 0.3,
+    scale: 2.6,
+    blocks: true,
 };
 
-const SLAM: RingDefaults = RingDefaults {
-    wind_up: 1.6,
-    jitter: 0.5,
-    warn: 0.5,
-    radius: 8.0,
-    damage: 16.0,
-    ground: 1.2,
-    height: 20.0,
-    scale: 1.4,
+const TRIBUTE: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.55,
+    wind_up: 0.9,
+    jitter: 0.3,
+    warn: 0.4,
+    radius: 2.8,
+    damage: 12.0,
+    drop_height: 16.0,
+    scale: 1.3,
 };
 
 const WAR_CRY: moves::BurstDefaults = moves::BurstDefaults {
@@ -139,44 +142,25 @@ const WAR_CRY: moves::BurstDefaults = moves::BurstDefaults {
     damage: 8.0,
 };
 
-const GOLD_TOSS: RainDefaults = RainDefaults {
-    waves: 2.0,
-    per_wave: 1.0,
-    spread: 6.0,
-    interval: 0.7,
-    fall: 1.0,
-    warn: 0.4,
-    radius: 2.5,
-    damage: 10.0,
-    height: 24.0,
-    scale: 1.6,
-    range: 40.0,
-};
-
 const CHARGE_CUE: Cue = &[
     cue::layer(0, "entity.hoglin.angry", 0.7, 2.0),
     cue::layer(0, "block.anvil.land", 0.6, 1.5),
     cue::layer(4, "entity.piglin_brute.angry", 0.6, 2.0),
 ];
-const SWEEP_CUE: Cue = &[
-    cue::layer(0, "entity.player.attack.sweep", 0.6, 2.0),
-    cue::layer(0, "entity.piglin_brute.angry", 0.7, 1.5),
-    cue::layer(3, "block.anvil.land", 0.8, 1.2),
-];
-const SLAM_CUE: Cue = &[
-    cue::layer(0, "entity.iron_golem.attack", 0.5, 2.0),
-    cue::layer(0, "block.anvil.land", 0.5, 2.0),
-    cue::layer(6, "entity.generic.explode", 0.6, 1.5),
+const LINE_CUE: Cue = &[
+    cue::layer(0, "block.anvil.place", 0.8, 1.4),
+    cue::layer(0, "item.trident.throw", 0.9, 1.5),
+    cue::layer(5, "entity.piglin_brute.angry", 0.7, 1.6),
 ];
 const CRY_CUE: Cue = &[
     cue::layer(0, "event.raid.horn", 0.8, 3.0),
     cue::layer(0, "entity.ravager.roar", 0.7, 2.5),
     cue::layer(5, "entity.piglin_brute.angry", 0.7, 2.0),
 ];
-const TOSS_CUE: Cue = &[
-    cue::layer(0, "entity.piglin.angry", 0.7, 2.0),
-    cue::layer(0, "item.trident.throw", 0.9, 2.0),
-    cue::layer(8, "block.anvil.land", 0.9, 1.2),
+const TRIBUTE_CUE: Cue = &[
+    cue::layer(0, "entity.piglin.celebrate", 0.7, 1.3),
+    cue::layer(0, "block.netherite_block.break", 0.8, 1.2),
+    cue::layer(6, "block.anvil.land", 0.8, 1.4),
 ];
 const CALL_CUE: Cue = &[
     cue::layer(0, "event.raid.horn", 0.6, 2.5),
@@ -230,15 +214,14 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(&moves::charge_config("gore_charge", &CHARGE));
-    text.push_str(&moves::sweep_config("axe_combo", &SWEEP));
-    text.push_str(&moves::ring_config("ground_slam", &SLAM));
+    text.push_str(&specials::line_config("goldtooth", &LINE));
     text.push_str(&moves::burst_config("war_cry", &WAR_CRY));
     text.push_str(
         "# The war cry also fills it with speed and strength for this long.\n\
          buff_seconds = 8\n\
          strength = 1\n",
     );
-    text.push_str(&moves::rain_config("gold_toss", &GOLD_TOSS));
+    text.push_str(&specials::steps_config("tribute", &TRIBUTE));
     text.push_str(
         "\n[reinforcements]\n\
          # How many piglin brutes it calls to the hall.\n\
@@ -384,22 +367,12 @@ impl Brain for Brute {
             icon: "",
             glow: 0,
         };
-        let sweep = Style {
-            cue: SWEEP_CUE,
+        let line = Style {
+            cue: LINE_CUE,
             ground: particles.electric_spark,
             warn: particles.flame,
             air: particles.flame,
-            impact_sound: "minecraft:entity.player.attack.sweep",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-        let slam = Style {
-            cue: SLAM_CUE,
-            ground: particles.flame,
-            warn: particles.electric_spark,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.iron_golem.attack",
+            impact_sound: "minecraft:entity.piglin_brute.angry",
             kind,
             icon: GOLDEN_AXE,
             glow: 0xF2C230,
@@ -411,17 +384,17 @@ impl Brain for Brute {
             air: particles.electric_spark,
             impact_sound: "minecraft:entity.ravager.roar",
             kind,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:bell",
+            glow: 0xF2C230,
         };
-        let toss = Style {
-            cue: TOSS_CUE,
+        let tribute = Style {
+            cue: TRIBUTE_CUE,
             ground: particles.electric_spark,
             warn: particles.flame,
-            air: particles.electric_spark,
+            air: particles.flame,
             impact_sound: "minecraft:block.anvil.land",
             kind,
-            icon: GOLDEN_AXE,
+            icon: GOLD_BLOCK,
             glow: 0xF2C230,
         };
         let call = Style {
@@ -451,32 +424,28 @@ impl Brain for Brute {
                 Charge::start(cx, rng, target.id(), NAME, "gore_charge", &CHARGE, charge)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
-                Sweep::start(cx, NAME, "axe_combo", &SWEEP, sweep)
+                Line::start(cx, rng, target.id(), NAME, "goldtooth", &LINE, line)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             };
         }
         let roll = rng.unit();
-        if roll < 0.18 {
+        if roll < 0.16 {
             Charge::start(cx, rng, target.id(), NAME, "gore_charge", &CHARGE, charge)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.36 {
-            Sweep::start(cx, NAME, "axe_combo", &SWEEP, sweep)
+        } else if roll < 0.34 {
+            Line::start(cx, rng, target.id(), NAME, "goldtooth", &LINE, line)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.54 {
-            let spot = cx.position()?;
-            Ring::start(cx, rng, spot, NAME, "ground_slam", &SLAM, slam)
+        } else if roll < 0.52 {
+            Steps::start(cx, rng, target.id(), NAME, "tribute", &TRIBUTE, tribute)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.70 {
+        } else if roll < 0.68 {
             self.war_cry(cx, cry)
-        } else if roll < 0.86 {
-            Rain::start(cx, rng, target.id(), NAME, "gold_toss", &GOLD_TOSS, toss)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
             self.adds.retain(|id| Self::alive(cx, *id));
             if self.adds.is_empty() {
                 self.call(cx, call)
             } else {
-                Charge::start(cx, rng, target.id(), NAME, "gore_charge", &CHARGE, charge)
+                Line::start(cx, rng, target.id(), NAME, "goldtooth", &LINE, line)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         }

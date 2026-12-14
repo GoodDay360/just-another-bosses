@@ -1,5 +1,6 @@
 //! The Rimebound: a stray that kept its post long after the cold took it. One phase.
-//! It shoots from range, marks the ground, and calls the rest of its watch.
+//! It looses a long shot down a marked lane, drops icicles on its mark, freezes the ground solid,
+//! and calls the rest of its watch.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,7 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Rain, RainDefaults, Ring, RingDefaults, Style};
+use super::moves::{self, Burst, BurstDefaults, Style};
+use super::specials::{self, Line, LineDefaults, Steps, StepsDefaults, Zone, ZoneDefaults};
 
 pub const KIND: &str = "minecraft:stray";
 pub const NAME: &str = "stray";
@@ -78,28 +80,38 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.stray.ambient",
 };
 
-const HAIL: RainDefaults = RainDefaults {
-    waves: 4.0,
-    per_wave: 4.0,
-    spread: 6.0,
-    interval: 0.6,
-    fall: 0.7,
-    warn: 0.6,
-    radius: 2.0,
-    damage: 6.0,
-    height: 8.0,
-    scale: 1.2,
-    range: 36.0,
+const GLACIAL: LineDefaults = LineDefaults {
+    wind_up: 1.0,
+    jitter: 0.35,
+    lock: 0.35,
+    width: 1.2,
+    range: 40.0,
+    damage: 12.0,
+    travel: 0.25,
+    scale: 2.4,
+    blocks: true,
 };
 
-const MARK: RingDefaults = RingDefaults {
+const ICICLE: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.5,
+    wind_up: 0.8,
+    jitter: 0.25,
+    warn: 0.35,
+    radius: 2.0,
+    damage: 8.0,
+    drop_height: 16.0,
+    scale: 1.2,
+};
+
+const RIME: ZoneDefaults = ZoneDefaults {
     wind_up: 1.1,
     jitter: 0.4,
-    warn: 0.5,
-    radius: 3.5,
-    damage: 8.0,
-    ground: 1.2,
-    height: 1.0,
+    warn: 0.45,
+    radius: 4.5,
+    duration: 4.5,
+    pulse: 0.9,
+    damage: 3.0,
     scale: 1.0,
 };
 
@@ -112,15 +124,20 @@ const SNAP: BurstDefaults = BurstDefaults {
     damage: 7.0,
 };
 
-const HAIL_CUE: Cue = &[
-    cue::layer(0, "entity.arrow.shoot", 1.0, 1.8),
-    cue::layer(0, "entity.skeleton.shoot", 0.8, 1.8),
-    cue::layer(3, "block.glass.break", 0.6, 1.5),
+const GLACIAL_CUE: Cue = &[
+    cue::layer(0, "entity.arrow.shoot", 0.9, 1.7),
+    cue::layer(0, "block.glass.break", 0.6, 1.8),
+    cue::layer(5, "entity.stray.ambient", 0.8, 1.4),
 ];
-const MARK_CUE: Cue = &[
-    cue::layer(0, "entity.arrow.hit", 1.0, 1.8),
-    cue::layer(0, "block.snow.break", 0.8, 1.8),
-    cue::layer(4, "entity.stray.ambient", 0.8, 1.5),
+const ICICLE_CUE: Cue = &[
+    cue::layer(0, "block.snow.break", 0.8, 1.6),
+    cue::layer(0, "block.glass.break", 0.6, 1.6),
+    cue::layer(5, "entity.stray.ambient", 0.8, 1.3),
+];
+const RIME_CUE: Cue = &[
+    cue::layer(0, "entity.stray.ambient", 1.0, 1.6),
+    cue::layer(0, "block.snow.place", 0.8, 1.3),
+    cue::layer(6, "entity.player.hurt_freeze", 0.6, 1.4),
 ];
 const SNAP_CUE: Cue = &[
     cue::layer(0, "entity.stray.ambient", 1.0, 2.0),
@@ -178,8 +195,9 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::rain_config("hail", &HAIL));
-    text.push_str(&moves::ring_config("mark", &MARK));
+    text.push_str(&specials::line_config("glacial_shot", &GLACIAL));
+    text.push_str(&specials::steps_config("icicle_fall", &ICICLE));
+    text.push_str(&specials::zone_config("rime", &RIME));
     text.push_str(&moves::burst_config("snap", &SNAP));
     text.push_str(
         "\n[guard]\n\
@@ -281,24 +299,34 @@ impl Brain for Watch {
         self.last = Some(target.id());
         let kind = Kind::Physical;
 
-        let hail = Style {
-            cue: HAIL_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.arrow.hit",
-            kind,
-            icon: ARROW,
-            glow: 0x9FD4E8,
-        };
-        let mark = Style {
-            cue: MARK_CUE,
+        let glacial = Style {
+            cue: GLACIAL_CUE,
             ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.arrow.hit_player",
             kind,
             icon: ARROW,
+            glow: 0x9FD4E8,
+        };
+        let icicle = Style {
+            cue: ICICLE_CUE,
+            ground: particles.smoke,
+            warn: particles.flame,
+            air: particles.large_smoke,
+            impact_sound: "minecraft:block.glass.break",
+            kind,
+            icon: "minecraft:pointed_dripstone",
+            glow: 0xC8E8FF,
+        };
+        let rime = Style {
+            cue: RIME_CUE,
+            ground: particles.smoke,
+            warn: particles.flame,
+            air: particles.large_smoke,
+            impact_sound: "minecraft:block.snow.place",
+            kind: Kind::Soul,
+            icon: SNOW,
             glow: 0xC8E8FF,
         };
         let snap = Style {
@@ -308,8 +336,8 @@ impl Brain for Watch {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.glass.break",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:snowball",
+            glow: 0xC8E8FF,
         };
         let guard = Style {
             cue: GUARD_CUE,
@@ -325,30 +353,36 @@ impl Brain for Watch {
         let low = cx.health_fraction() <= 0.5;
         let roll = rng.unit();
         if !low {
-            if roll < 0.6 {
-                Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+            if roll < 0.40 {
+                Line::start(cx, rng, target.id(), NAME, "glacial_shot", &GLACIAL, glacial)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.85 {
+            } else if roll < 0.66 {
+                Steps::start(cx, rng, target.id(), NAME, "icicle_fall", &ICICLE, icicle)
+                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
+            } else if roll < 0.86 {
                 let aim = cx.aim_at(Some(target.id()), REACH)?;
-                Ring::start(cx, rng, aim, NAME, "mark", &MARK, mark)
+                Zone::start(cx, rng, aim, NAME, "rime", &RIME, rime)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
                 self.adds.retain(|id| Self::alive(cx, *id));
                 if self.adds.is_empty() {
                     self.call(cx, guard)
                 } else {
-                    Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+                    Line::start(cx, rng, target.id(), NAME, "glacial_shot", &GLACIAL, glacial)
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
-        } else if roll < 0.34 {
-            Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+        } else if roll < 0.22 {
+            Line::start(cx, rng, target.id(), NAME, "glacial_shot", &GLACIAL, glacial)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.62 {
+        } else if roll < 0.42 {
+            Steps::start(cx, rng, target.id(), NAME, "icicle_fall", &ICICLE, icicle)
+                .map(|move_| Box::new(move_) as Box<dyn Attack>)
+        } else if roll < 0.60 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "mark", &MARK, mark)
+            Zone::start(cx, rng, aim, NAME, "rime", &RIME, rime)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.84 {
+        } else if roll < 0.78 {
             Burst::start(cx, NAME, "snap", &SNAP, snap)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {

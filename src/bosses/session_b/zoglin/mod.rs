@@ -13,9 +13,10 @@ use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
 use super::moves::{
-    self, Burst, BurstDefaults, Charge, ChargeDefaults, Leap, LeapDefaults, Ring, RingDefaults,
-    Style, Sweep, SweepDefaults,
+    self, Burst, BurstDefaults, Charge, ChargeDefaults, Leap, LeapDefaults, Style, Sweep,
+    SweepDefaults,
 };
+use super::specials::{self, Steps, StepsDefaults};
 
 pub const KIND: &str = "minecraft:zoglin";
 pub const NAME: &str = "zoglin";
@@ -120,14 +121,15 @@ const LEAPGORE: LeapDefaults = LeapDefaults {
     range: 24.0,
 };
 
-const SLAM: RingDefaults = RingDefaults {
-    wind_up: 0.9,
-    jitter: 0.3,
-    warn: 0.45,
-    radius: 4.0,
-    damage: 12.0,
-    ground: 1.2,
-    height: 1.2,
+const STAMPEDE: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.4,
+    wind_up: 0.7,
+    jitter: 0.25,
+    warn: 0.3,
+    radius: 2.8,
+    damage: 10.0,
+    drop_height: 12.0,
     scale: 1.0,
 };
 
@@ -160,10 +162,10 @@ const LEAPGORE_CUE: Cue = &[
     cue::layer(0, "entity.zoglin.angry", 0.8, 1.8),
     cue::layer(4, "entity.hoglin.retreat", 0.6, 1.5),
 ];
-const SLAM_CUE: Cue = &[
-    cue::layer(0, "entity.zoglin.angry", 1.0, 2.0),
-    cue::layer(0, "block.nylium.break", 0.8, 1.8),
-    cue::layer(5, "entity.generic.explode", 0.6, 1.5),
+const STAMPEDE_CUE: Cue = &[
+    cue::layer(0, "block.nylium.break", 0.8, 1.4),
+    cue::layer(0, "entity.zoglin.step", 0.9, 1.2),
+    cue::layer(4, "entity.zoglin.angry", 0.8, 1.7),
 ];
 const FRENZY_CUE: Cue = &[
     cue::layer(0, "entity.zoglin.attack", 1.1, 1.8),
@@ -223,7 +225,7 @@ pub fn config_text() -> String {
     }
     text.push_str(&moves::charge_config("gore", &GORE));
     text.push_str(&moves::leap_config("leapgore", &LEAPGORE));
-    text.push_str(&moves::ring_config("slam", &SLAM));
+    text.push_str(&specials::steps_config("stampede", &STAMPEDE));
     text.push_str(&moves::sweep_config("frenzy", &FRENZY));
     text.push_str(&moves::burst_config("bellow", &BELLOW));
     text.push_str(
@@ -277,15 +279,15 @@ impl Brain for Frenzied {
             icon: "",
             glow: 0,
         };
-        let slam = Style {
-            cue: SLAM_CUE,
+        let stampede = Style {
+            cue: STAMPEDE_CUE,
             ground: particles.large_smoke,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:block.nylium.break",
             kind,
-            icon: "",
-            glow: 0,
+            icon: NETHERRACK,
+            glow: 0x9A3040,
         };
         let frenzy = Style {
             cue: FRENZY_CUE,
@@ -304,8 +306,8 @@ impl Brain for Frenzied {
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.zoglin.ambient",
             kind,
-            icon: "",
-            glow: 0,
+            icon: FLESH,
+            glow: 0x9A3040,
         };
 
         if phase == 0 {
@@ -318,17 +320,16 @@ impl Brain for Frenzied {
         }
 
         let roll = rng.unit();
-        if roll < 0.26 {
+        if roll < 0.22 {
             Charge::start(cx, rng, target.id(), NAME, "gore", &GORE, gore)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.48 {
+        } else if roll < 0.42 {
             Leap::start(cx, rng, target.id(), NAME, "leapgore", &LEAPGORE, leap)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.68 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "slam", &SLAM, slam)
+        } else if roll < 0.62 {
+            Steps::start(cx, rng, target.id(), NAME, "stampede", &STAMPEDE, stampede)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.86 {
+        } else if roll < 0.82 {
             Sweep::start(cx, NAME, "frenzy", &FRENZY, frenzy)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {

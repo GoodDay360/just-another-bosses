@@ -1,5 +1,6 @@
 //! The Quiet Plague: a villager the rot never finished taking. One phase.
-//! It spreads what it carries, calls the others it took, and still keeps its talisman.
+//! It lurches, calls rot down on its mark, leaves a lingering cloud where it walks, drops grave
+//! dirt on its prey, and still keeps its talisman.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,10 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{
-    self, Burst, BurstDefaults, Charge, ChargeDefaults, Ring, RingDefaults, Style, Sweep,
-    SweepDefaults,
-};
+use super::moves::{self, Charge, ChargeDefaults, Ring, RingDefaults, Style};
+use super::specials::{self, Steps, StepsDefaults, Zone, ZoneDefaults};
 
 pub const KIND: &str = "minecraft:zombie_villager";
 pub const NAME: &str = "zombie_villager";
@@ -80,13 +79,15 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.zombie_villager.ambient",
 };
 
-const PLAGUE: BurstDefaults = BurstDefaults {
-    charge: 1.0,
-    radius: 7.5,
-    speed: 0.8,
-    band: 0.8,
-    height: 1.4,
-    damage: 6.0,
+const PLAGUE: ZoneDefaults = ZoneDefaults {
+    wind_up: 1.2,
+    jitter: 0.4,
+    warn: 0.5,
+    radius: 4.5,
+    duration: 5.0,
+    pulse: 0.9,
+    damage: 4.0,
+    scale: 1.4,
 };
 
 const ROT: RingDefaults = RingDefaults {
@@ -114,20 +115,22 @@ const LURCH: ChargeDefaults = ChargeDefaults {
     range: 26.0,
 };
 
-const GRAVE: SweepDefaults = SweepDefaults {
-    hits: 3.0,
-    radius: 3.8,
+const GRAVE: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.55,
+    wind_up: 0.95,
+    jitter: 0.35,
+    warn: 0.4,
+    radius: 2.4,
     damage: 8.0,
-    ground: 2.0,
-    wind_up: 0.6,
-    gap: 0.35,
-    warn: 0.3,
+    drop_height: 12.0,
+    scale: 1.0,
 };
 
 const PLAGUE_CUE: Cue = &[
-    cue::layer(0, "entity.zombie_villager.ambient", 1.0, 2.0),
-    cue::layer(0, "block.soul_sand.break", 0.7, 1.8),
-    cue::layer(5, "entity.generic.explode", 0.5, 1.5),
+    cue::layer(0, "entity.zombie_villager.ambient", 0.9, 1.8),
+    cue::layer(0, "block.soul_sand.break", 0.7, 1.7),
+    cue::layer(5, "entity.zombie.ambient", 0.7, 1.4),
 ];
 const ROT_CUE: Cue = &[
     cue::layer(0, "entity.zombie_villager.ambient", 1.1, 2.0),
@@ -140,9 +143,9 @@ const LURCH_CUE: Cue = &[
     cue::layer(4, "entity.zombie_villager.hurt", 0.6, 1.5),
 ];
 const GRAVE_CUE: Cue = &[
-    cue::layer(0, "entity.zombie_villager.ambient", 1.0, 2.0),
-    cue::layer(0, "block.gravel.break", 0.9, 1.8),
-    cue::layer(3, "block.dirt.break", 0.7, 1.5),
+    cue::layer(0, "block.dirt.break", 0.9, 1.6),
+    cue::layer(0, "entity.zombie.step", 0.8, 1.4),
+    cue::layer(4, "block.gravel.break", 0.8, 1.5),
 ];
 const CALL_CUE: Cue = &[
     cue::layer(0, "entity.zombie_villager.ambient", 1.2, 2.2),
@@ -195,10 +198,10 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::burst_config("plague", &PLAGUE));
+    text.push_str(&specials::zone_config("plague_cloud", &PLAGUE));
     text.push_str(&moves::ring_config("rot", &ROT));
     text.push_str(&moves::charge_config("lurch", &LURCH));
-    text.push_str(&moves::sweep_config("grave", &GRAVE));
+    text.push_str(&specials::steps_config("grave_dirt", &GRAVE));
     text.push_str(
         "\n[call]\n\
          # How many of the taken answer it.\n\
@@ -293,8 +296,8 @@ impl Brain for Rot {
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.zombie_villager.ambient",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:rotten_flesh",
+            glow: 0x50A060,
         };
         let rot = Style {
             cue: ROT_CUE,
@@ -303,8 +306,8 @@ impl Brain for Rot {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.gravel.break",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: EMERALD,
+            glow: 0x50A060,
         };
         let lurch = Style {
             cue: LURCH_CUE,
@@ -323,8 +326,8 @@ impl Brain for Rot {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.dirt.break",
             kind: Kind::Physical,
-            icon: "",
-            glow: 0,
+            icon: DIRT,
+            glow: 0x8B6B4A,
         };
         let call = Style {
             cue: CALL_CUE,
@@ -356,25 +359,24 @@ impl Brain for Rot {
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
-        } else if roll < 0.22 {
-            Burst::start(cx, NAME, "plague", &PLAGUE, plague)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.44 {
+        } else if roll < 0.38 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;
             Ring::start(cx, rng, aim, NAME, "rot", &ROT, rot)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.64 {
-            Charge::start(cx, rng, target.id(), NAME, "lurch", &LURCH, lurch)
+        } else if roll < 0.58 {
+            let aim = cx.aim_at(Some(target.id()), REACH)?;
+            Zone::start(cx, rng, aim, NAME, "plague_cloud", &PLAGUE, plague)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.83 {
-            Sweep::start(cx, NAME, "grave", &GRAVE, grave)
+        } else if roll < 0.78 {
+            Steps::start(cx, rng, target.id(), NAME, "grave_dirt", &GRAVE, grave)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
             self.adds.retain(|id| Self::alive(cx, *id));
             if self.adds.is_empty() {
                 self.call(cx, call)
             } else {
-                Burst::start(cx, NAME, "plague", &PLAGUE, plague)
+                let aim = cx.aim_at(Some(target.id()), REACH)?;
+                Zone::start(cx, rng, aim, NAME, "plague_cloud", &PLAGUE, plague)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         }

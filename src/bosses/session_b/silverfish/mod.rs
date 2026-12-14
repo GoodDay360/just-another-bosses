@@ -1,5 +1,6 @@
 //! The Quiet Swarm: a silverfish that is not one insect but a nest pretending to be. One phase.
-//! It burrows, calls its brood, and bites faster than anything its size should.
+//! It burrows, calls its brood, drops the ceiling on its prey, and bites faster than anything its
+//! size should.
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,7 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Charge, ChargeDefaults, Style, Sweep, SweepDefaults};
+use super::moves::{self, Charge, ChargeDefaults, Style, Sweep, SweepDefaults};
+use super::specials::{self, Steps, StepsDefaults};
 
 mod burrow;
 
@@ -93,13 +95,16 @@ const CRAWL: ChargeDefaults = ChargeDefaults {
     range: 28.0,
 };
 
-const SHATTER: BurstDefaults = BurstDefaults {
-    charge: 0.9,
-    radius: 7.0,
-    speed: 0.8,
-    band: 0.7,
-    height: 1.2,
-    damage: 6.0,
+const STONEFALL: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.45,
+    wind_up: 0.75,
+    jitter: 0.25,
+    warn: 0.3,
+    radius: 2.2,
+    damage: 8.0,
+    drop_height: 12.0,
+    scale: 1.0,
 };
 
 const GNAW: SweepDefaults = SweepDefaults {
@@ -122,10 +127,10 @@ const CRAWL_CUE: Cue = &[
     cue::layer(0, "entity.silverfish.step", 0.7, 1.5),
     cue::layer(3, "block.stone.break", 0.6, 1.5),
 ];
-const SHATTER_CUE: Cue = &[
-    cue::layer(0, "block.stone.break", 0.4, 2.5),
-    cue::layer(0, "block.gravel.break", 0.5, 2.0),
-    cue::layer(5, "entity.generic.explode", 0.7, 1.5),
+const STONEFALL_CUE: Cue = &[
+    cue::layer(0, "block.stone.hit", 0.7, 1.8),
+    cue::layer(0, "entity.silverfish.step", 0.8, 2.0),
+    cue::layer(4, "block.stone.place", 0.9, 1.4),
 ];
 const GNAW_CUE: Cue = &[
     cue::layer(0, "entity.silverfish.ambient", 1.1, 1.8),
@@ -190,8 +195,8 @@ pub fn config_text() -> String {
          ground_height = 1.5\n",
     );
     text.push_str(&moves::charge_config("crawl", &CRAWL));
-    text.push_str(&moves::burst_config("shatter", &SHATTER));
     text.push_str(&moves::sweep_config("gnaw", &GNAW));
+    text.push_str(&specials::steps_config("stonefall", &STONEFALL));
     text.push_str(
         "\n[swarm]\n\
          # How many of the brood answer.\n\
@@ -281,15 +286,15 @@ impl Brain for Swarm {
             icon: "",
             glow: 0,
         };
-        let shatter = Style {
-            cue: SHATTER_CUE,
-            ground: particles.large_smoke,
+        let stonefall = Style {
+            cue: STONEFALL_CUE,
+            ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:block.stone.break",
             kind,
-            icon: "",
-            glow: 0,
+            icon: STONE_BRICKS,
+            glow: 0x8A8F8A,
         };
         let gnaw = Style {
             cue: GNAW_CUE,
@@ -328,11 +333,11 @@ impl Brain for Swarm {
         } else if roll < 0.46 {
             Charge::start(cx, rng, target.id(), NAME, "crawl", &CRAWL, crawl)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.66 {
-            Burst::start(cx, NAME, "shatter", &SHATTER, shatter)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.84 {
+        } else if roll < 0.62 {
             Sweep::start(cx, NAME, "gnaw", &GNAW, gnaw)
+                .map(|move_| Box::new(move_) as Box<dyn Attack>)
+        } else if roll < 0.82 {
+            Steps::start(cx, rng, target.id(), NAME, "stonefall", &STONEFALL, stonefall)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
             self.adds.retain(|id| Self::alive(cx, *id));

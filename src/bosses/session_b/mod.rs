@@ -2,6 +2,7 @@
 //! `bosses/mod.rs` only gains a handful of append-only lines. Each boss is a marker-tagged
 //! summoned variant with its own rite; natural mobs of the same kind are left alone.
 pub mod moves;
+pub mod specials;
 pub mod piglin_brute;
 pub mod pillager;
 pub mod ravager;

@@ -765,6 +765,8 @@ pub struct Burst {
     style: Style,
     cue: Playing,
     hit: Vec<u32>,
+    /// Its hovering display prop (the boss's icon), if the style carries one.
+    prop: Option<u32>,
 }
 
 const BURST_LOCK: i32 = 10;
@@ -778,6 +780,18 @@ impl Burst {
         style: Style,
     ) -> Option<Self> {
         let at = cx.position()?;
+        let prop = if style.icon.is_empty() {
+            None
+        } else {
+            let nbt = fx::item_display(style.icon, 1.8, style.glow, 1);
+            fx::summon_helper(
+                cx.host,
+                cx.dimension,
+                "minecraft:item_display",
+                [at[0], at[1] + 2.4, at[2]],
+                nbt,
+            )
+        };
         if let Some(eyes) = cx.eyes() {
             fx::sound(cx.host, cx.level, style.impact_sound, eyes, 3.0, 0.6);
         }
@@ -788,6 +802,7 @@ impl Burst {
             style,
             cue: Playing::new(style.cue),
             hit: Vec::new(),
+            prop,
         })
     }
 
@@ -889,9 +904,20 @@ impl Attack for Burst {
         }
         if self.tick < self.settings.charge {
             self.charge(cx);
+            if let Some(id) = self.prop {
+                let lift = (self.tick as f64 / self.settings.charge.max(1) as f64).min(1.0) * 1.2;
+                let at = [self.at[0], self.at[1] + 2.4 + lift, self.at[2]];
+                if let Some(display) = cx.host.entity(id) {
+                    display.teleport_to(cx.host, at, Some([self.tick as f32 * 36.0, 0.0]));
+                }
+            }
             return Progress::Running;
         }
         if self.tick == self.settings.charge {
+            if let Some(id) = self.prop.take() {
+                fx::discard_helper(cx.host, id);
+                fx::burst(cx.host, cx.level, self.style.air, self.at, [1.2; 3], 0.1, 30);
+            }
             if let Some(eyes) = cx.eyes() {
                 fx::sound(cx.host, cx.level, self.style.impact_sound, eyes, 4.0, 0.6);
             }
@@ -899,7 +925,11 @@ impl Attack for Burst {
         self.edge(cx)
     }
 
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let Some(id) = self.prop.take() {
+            fx::discard_helper(host, id);
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------

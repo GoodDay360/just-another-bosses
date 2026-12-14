@@ -1,5 +1,6 @@
 //! The Unbound Hex: a witch whose brews kept working after the brewer was gone. One phase.
-//! It keeps its distance, throws what it has left, and calls the coven when pressed.
+//! Its flasks circle it before flying, the ground boils where it decides, and it calls the coven
+//! when pressed.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,7 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Rain, RainDefaults, Ring, RingDefaults, Style};
+use super::moves::{self, Ring, RingDefaults, Style};
+use super::specials::{self, Orbit, OrbitDefaults, Zone, ZoneDefaults};
 
 mod vanish;
 
@@ -80,18 +82,17 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.witch.ambient",
 };
 
-const VOLLEY: RainDefaults = RainDefaults {
-    waves: 4.0,
-    per_wave: 4.0,
-    spread: 6.0,
-    interval: 0.6,
+const FLASKS: OrbitDefaults = OrbitDefaults {
+    shots: 4.0,
+    wind_up: 0.5,
+    interval: 0.5,
     fall: 0.7,
-    warn: 0.6,
-    radius: 2.2,
+    warn: 0.4,
+    radius: 2.4,
     damage: 5.0,
-    height: 8.0,
-    scale: 1.2,
+    scale: 1.1,
     range: 34.0,
+    blocks: false,
 };
 
 const HEX: RingDefaults = RingDefaults {
@@ -105,29 +106,31 @@ const HEX: RingDefaults = RingDefaults {
     scale: 1.0,
 };
 
-const BREW: BurstDefaults = BurstDefaults {
-    charge: 1.0,
-    radius: 7.0,
-    speed: 0.8,
-    band: 0.8,
-    height: 1.4,
-    damage: 6.0,
+const OVERBOIL: ZoneDefaults = ZoneDefaults {
+    wind_up: 1.2,
+    jitter: 0.4,
+    warn: 0.5,
+    radius: 4.0,
+    duration: 4.5,
+    pulse: 0.8,
+    damage: 4.0,
+    scale: 1.0,
 };
 
-const VOLLEY_CUE: Cue = &[
-    cue::layer(0, "entity.witch.throw", 1.0, 1.8),
-    cue::layer(0, "entity.witch.ambient", 0.7, 1.8),
-    cue::layer(4, "entity.splash_potion.break", 0.8, 1.5),
+const FLASKS_CUE: Cue = &[
+    cue::layer(0, "entity.witch.throw", 1.0, 1.7),
+    cue::layer(0, "entity.witch.ambient", 0.7, 1.9),
+    cue::layer(6, "entity.splash_potion.break", 0.8, 1.5),
 ];
 const HEX_CUE: Cue = &[
     cue::layer(0, "entity.witch.ambient", 1.0, 2.0),
     cue::layer(0, "block.brewing_stand.brew", 0.7, 1.8),
     cue::layer(4, "entity.witch.throw", 0.7, 1.5),
 ];
-const BREW_CUE: Cue = &[
-    cue::layer(0, "entity.witch.ambient", 1.1, 2.0),
-    cue::layer(0, "block.brewing_stand.brew", 0.8, 1.8),
-    cue::layer(5, "entity.generic.explode", 0.6, 1.5),
+const OVERBOIL_CUE: Cue = &[
+    cue::layer(0, "block.brewing_stand.brew", 0.9, 1.3),
+    cue::layer(0, "entity.witch.ambient", 0.8, 1.5),
+    cue::layer(5, "entity.generic.extinguish_fire", 0.6, 1.2),
 ];
 const COVEN_CUE: Cue = &[
     cue::layer(0, "entity.witch.ambient", 1.2, 2.0),
@@ -180,9 +183,9 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::rain_config("volley", &VOLLEY));
+    text.push_str(&specials::orbit_config("flasks", &FLASKS));
     text.push_str(&moves::ring_config("hex", &HEX));
-    text.push_str(&moves::burst_config("brew", &BREW));
+    text.push_str(&specials::zone_config("overboil", &OVERBOIL));
     text.push_str(
         "\n[vanish]\n\
          # How far it slips away, and how long the puff hangs.\n\
@@ -279,8 +282,8 @@ impl Brain for Hex {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
 
-        let volley = Style {
-            cue: VOLLEY_CUE,
+        let flasks = Style {
+            cue: FLASKS_CUE,
             ground: particles.reverse_portal,
             warn: particles.flame,
             air: particles.large_smoke,
@@ -296,18 +299,18 @@ impl Brain for Hex {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.brewing_stand.brew",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:nether_wart",
+            glow: 0xA050B0,
         };
-        let brew = Style {
-            cue: BREW_CUE,
+        let overboil = Style {
+            cue: OVERBOIL_CUE,
             ground: particles.reverse_portal,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:block.brewing_stand.brew",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:cauldron",
+            glow: 0xA050B0,
         };
         let coven = Style {
             cue: COVEN_CUE,
@@ -324,7 +327,7 @@ impl Brain for Hex {
         let roll = rng.unit();
         if !low {
             if roll < 0.45 {
-                Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+                Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else if roll < 0.75 {
                 vanish::Vanish::start(cx, rng, target.id())
@@ -334,21 +337,22 @@ impl Brain for Hex {
                 if self.adds.is_empty() {
                     self.call(cx, coven)
                 } else {
-                    Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+                    Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
-        } else if roll < 0.24 {
-            Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+        } else if roll < 0.22 {
+            Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.46 {
+        } else if roll < 0.42 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;
             Ring::start(cx, rng, aim, NAME, "hex", &HEX, hex)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.66 {
-            Burst::start(cx, NAME, "brew", &BREW, brew)
+        } else if roll < 0.62 {
+            let aim = cx.aim_at(Some(target.id()), REACH)?;
+            Zone::start(cx, rng, aim, NAME, "overboil", &OVERBOIL, overboil)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.82 {
+        } else if roll < 0.80 {
             vanish::Vanish::start(cx, rng, target.id())
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
@@ -356,7 +360,8 @@ impl Brain for Hex {
             if self.adds.is_empty() {
                 self.call(cx, coven)
             } else {
-                Burst::start(cx, NAME, "brew", &BREW, brew)
+                let aim = cx.aim_at(Some(target.id()), REACH)?;
+                Zone::start(cx, rng, aim, NAME, "overboil", &OVERBOIL, overboil)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         }
