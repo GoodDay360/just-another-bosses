@@ -155,6 +155,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:magma_cream"),
             display_scale: 1.4,
             glow: 0xff6600,
+            blockable: false,
         }),
     },
 ];

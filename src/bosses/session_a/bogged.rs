@@ -93,6 +93,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:arrow"),
             display_scale: 1.2,
             glow: 0x6b8f3a,
+            blockable: true,
         }),
     },
     Ability {
@@ -137,6 +138,7 @@ const ABILITIES: [Ability; 5] = [
             display: Some("minecraft:arrow"),
             display_scale: 1.2,
             glow: 0x6b8f3a,
+            blockable: true,
         }),
     },
     Ability {

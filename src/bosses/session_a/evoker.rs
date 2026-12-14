@@ -122,6 +122,7 @@ const ABILITIES: [Ability; 6] = [
             dash_speed: 1.0,
             crash_damage: 0.0,
             crash_radius: 1.5,
+            blockable: false,
         }),
     },
     Ability {
@@ -167,6 +168,7 @@ const ABILITIES: [Ability; 6] = [
             display: Some("minecraft:ender_eye"),
             display_scale: 1.2,
             glow: 0xaa55ff,
+            blockable: false,
         }),
     },
     Ability {

@@ -115,6 +115,7 @@ const ABILITIES: [Ability; 5] = [
             dash_speed: 1.5,
             crash_damage: 9.0,
             crash_radius: 2.5,
+            blockable: true,
         }),
     },
     Ability {
