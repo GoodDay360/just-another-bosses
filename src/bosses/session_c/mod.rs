@@ -9,6 +9,7 @@ mod boss;
 mod death;
 mod profile;
 mod rite;
+mod shows;
 mod sustain;
 
 pub mod cave_spider;
@@ -170,11 +171,13 @@ mod tests {
         use crate::common::damage::Kind;
         use crate::bosses::session_c::profile::Shape;
 
+        let mut total = 0;
         for profile in PROFILES {
             let mut blockable = 0;
             for ability in profile.abilities {
                 if ability.blockable {
                     blockable += 1;
+                    total += 1;
                     assert!(
                         matches!(ability.kind, Kind::Physical),
                         "{}/{}: a Soul blow can't be shielded",
@@ -184,7 +187,7 @@ mod tests {
                     assert!(
                         matches!(
                             ability.shape,
-                            Shape::Cleave | Shape::Dash | Shape::Volley
+                            Shape::Cleave | Shape::Dash | Shape::Volley | Shape::Cross | Shape::Blink
                         ),
                         "{}/{}: only direct blows take a shield facing",
                         profile.name,
@@ -193,14 +196,54 @@ mod tests {
                 }
             }
             assert!(
-                (1..=2).contains(&blockable),
-                "{}: {blockable} blockable abilities (want 1-2, not most of the kit)",
+                blockable <= 2,
+                "{}: {blockable} blockable abilities (most of the kit shouldn't block)",
                 profile.name
             );
             assert!(
                 profile.abilities.iter().any(|ability| !ability.blockable),
                 "{}: every ability is blockable",
                 profile.name
+            );
+        }
+        assert!(total >= 4, "too few blockable blows across the roster");
+    }
+
+    #[test]
+    fn every_boss_has_its_own_shapes_and_cues() {
+        use std::collections::HashSet;
+
+        let mut cues: HashSet<Vec<(i32, &'static str, u32, u32)>> = HashSet::new();
+        let mut used_shapes: std::collections::HashMap<crate::bosses::session_c::profile::Shape, usize> =
+            Default::default();
+        for profile in PROFILES {
+            let mut own: HashSet<crate::bosses::session_c::profile::Shape> = HashSet::new();
+            for ability in profile.abilities {
+                assert!(
+                    own.insert(ability.shape),
+                    "{}: {} repeats a shape inside one kit",
+                    profile.name,
+                    ability.section
+                );
+                *used_shapes.entry(ability.shape).or_default() += 1;
+                let cue: Vec<(i32, &'static str, u32, u32)> = ability
+                    .cue
+                    .iter()
+                    .map(|layer| (layer.at, layer.sound, layer.pitch.to_bits(), layer.volume.to_bits()))
+                    .collect();
+                assert!(!cue.is_empty(), "{}: {} has no cue", profile.name, ability.section);
+                assert!(
+                    cues.insert(cue),
+                    "{}: {} shares its cue with another ability",
+                    profile.name,
+                    ability.section
+                );
+            }
+        }
+        for (shape, count) in used_shapes {
+            assert!(
+                count <= 3,
+                "{shape:?} is reused by {count} bosses; each kit should be recognisable"
             );
         }
     }

@@ -1,7 +1,8 @@
 //! The Grey Hunt, a wolf who found the Rift's leak and brought its pack with it.
 //!
-//! A normal boss: bites and the pounce above half health; the howl, the rush and the shockwave
-//! below it. Fast, low health, and never alone.
+//! A normal boss whose identity is the hunt: bites, pounce and the pack howl above half health;
+//! below it a bounding pursuit that chases a fighter across the ground and a blood ring. Fast,
+//! low health, and never alone.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -51,24 +52,29 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
 }];
 
 const BITE_CUE: Cue = &[
-    cue::layer(0, "entity.wolf.growl", 0.9, 2.2),
+    cue::layer(0, "entity.wolf.growl", 0.9, 2.4),
     cue::layer(3, "entity.wolf.growl", 1.0, 1.8),
+    cue::layer(7, "entity.player.attack.strong", 1.4, 1.5),
 ];
 const POUNCE_CUE: Cue = &[
     cue::layer(0, "entity.wolf.growl", 0.7, 2.2),
     cue::layer(5, "entity.wolf.step", 0.6, 1.8),
+    cue::layer(9, "entity.wolf.pant", 1.2, 1.6),
 ];
 const HOWL_CUE: Cue = &[
     cue::layer(0, "entity.wolf.howl", 0.8, 3.0),
-    cue::layer(8, "entity.wolf.growl", 0.6, 2.0),
+    cue::layer(6, "entity.wolf.whine", 0.9, 1.8),
+    cue::layer(12, "entity.wolf.growl", 0.6, 2.0),
 ];
-const RUSH_CUE: Cue = &[
-    cue::layer(0, "entity.wolf.growl", 1.1, 2.2),
-    cue::layer(4, "entity.wolf.growl", 1.2, 1.8),
+const PURSUIT_CUE: Cue = &[
+    cue::layer(0, "entity.wolf.growl", 1.1, 2.4),
+    cue::layer(4, "entity.wolf.step", 0.6, 2.0),
+    cue::layer(8, "entity.wolf.growl", 1.2, 2.0),
 ];
 const NOVA_CUE: Cue = &[
-    cue::layer(0, "entity.wolf.howl", 0.6, 2.6),
-    cue::layer(6, "entity.wolf.growl", 0.8, 2.2),
+    cue::layer(0, "entity.wolf.howl", 0.6, 2.8),
+    cue::layer(5, "entity.wolf.shake", 0.8, 2.0),
+    cue::layer(12, "entity.wolf.growl", 0.8, 2.2),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -131,13 +137,13 @@ const ABILITIES: [Ability; 5] = [
     },
     Ability {
         section: "frenzy",
-        shape: Shape::Dash,
-        cue: RUSH_CUE,
+        shape: Shape::Pursuit,
+        cue: PURSUIT_CUE,
         item: "minecraft:bone",
         color: [0.78, 0.75, 0.66],
         damage: 9.0,
         kind: Kind::Physical,
-        blockable: true,
+        blockable: false,
         radius: 2.2,
         count: 1,
         windup: 18,

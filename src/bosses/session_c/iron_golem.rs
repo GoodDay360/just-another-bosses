@@ -1,7 +1,8 @@
 //! The Iron Oath, a village guardian that took Rift power without knowing what it was.
 //!
 //! A mini-boss: its first phase is a shell (25% of the fight), its second the real one (75%).
-//! Phase 1 teases one wide sweep; phase 2 brings the ground, the iron and the pull.
+//! Identity: iron constructs and gravity. Phase 1 teases one wide sweep; phase 2 brings the
+//! falling iron hammer, the closing cage of bars and the magnetic pull, then the charge.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -68,24 +69,30 @@ const PHASES: [PhaseSpec; 2] = [
 ];
 
 const SWEEP_CUE: Cue = &[
-    cue::layer(0, "entity.iron_golem.attack", 0.6, 2.4),
-    cue::layer(2, "block.metal.place", 0.7, 1.6),
+    cue::layer(0, "entity.iron_golem.attack", 0.6, 2.6),
+    cue::layer(3, "block.metal.place", 0.8, 1.8),
+    cue::layer(6, "entity.player.attack.sweep", 1.2, 1.5),
 ];
-const SLAM_CUE: Cue = &[
-    cue::layer(0, "block.anvil.land", 0.8, 2.4),
-    cue::layer(3, "entity.iron_golem.step", 0.5, 2.0),
+const VERDICT_CUE: Cue = &[
+    cue::layer(0, "block.anvil.place", 1.0, 2.4),
+    cue::layer(4, "block.beacon.activate", 0.7, 2.0),
+    cue::layer(10, "entity.iron_golem.step", 0.5, 2.2),
+    cue::layer(20, "block.beacon.power_select", 0.8, 1.8),
 ];
-const VOLLEY_CUE: Cue = &[
-    cue::layer(0, "block.metal.place", 1.2, 1.8),
-    cue::layer(4, "entity.iron_golem.attack", 0.9, 1.6),
+const CAGE_CUE: Cue = &[
+    cue::layer(0, "block.chain.place", 1.0, 2.4),
+    cue::layer(5, "block.chain.place", 1.0, 1.8),
+    cue::layer(9, "block.metal.place", 0.6, 2.2),
 ];
 const CHARGE_CUE: Cue = &[
-    cue::layer(0, "entity.iron_golem.step", 0.5, 2.4),
-    cue::layer(4, "block.metal.place", 1.0, 1.6),
+    cue::layer(0, "entity.iron_golem.step", 0.5, 2.6),
+    cue::layer(4, "block.metal.place", 0.9, 1.8),
+    cue::layer(8, "entity.iron_golem.attack", 0.8, 2.0),
 ];
 const PULL_CUE: Cue = &[
-    cue::layer(0, "block.beacon.activate", 0.6, 1.8),
-    cue::layer(5, "entity.warden.sonic_charge", 0.8, 2.0),
+    cue::layer(0, "block.beacon.activate", 0.6, 2.0),
+    cue::layer(5, "entity.warden.sonic_charge", 0.8, 2.2),
+    cue::layer(12, "block.beacon.power_select", 0.7, 1.8),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -109,11 +116,11 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
-        section: "seismic_slam",
-        shape: Shape::Slam,
-        cue: SLAM_CUE,
-        item: "minecraft:iron_block",
-        color: [0.72, 0.73, 0.78],
+        section: "iron_verdict",
+        shape: Shape::Verdict,
+        cue: VERDICT_CUE,
+        item: "minecraft:anvil",
+        color: [0.85, 0.72, 0.42],
         damage: 20.0,
         kind: Kind::Physical,
         blockable: false,
@@ -128,21 +135,21 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
-        section: "iron_volley",
-        shape: Shape::Volley,
-        cue: VOLLEY_CUE,
-        item: "minecraft:iron_ingot",
-        color: [0.72, 0.73, 0.78],
-        damage: 8.0,
+        section: "iron_cage",
+        shape: Shape::Cage,
+        cue: CAGE_CUE,
+        item: "minecraft:iron_bars",
+        color: [0.85, 0.66, 0.30],
+        damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 2.6,
-        count: 4,
+        radius: 4.5,
+        count: 1,
         windup: 34,
         weight: 1.0,
         tease: false,
         early: true,
-        sound: "minecraft:block.metal.place",
+        sound: "minecraft:block.chain.place",
         summon: None,
         effect: None,
     },

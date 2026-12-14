@@ -13,6 +13,7 @@ use crate::common::fx;
 use crate::common::rng::Rng;
 
 use super::profile::{Ability, Shape, Tuning};
+use super::shows;
 use super::sustain;
 
 /// Starts `ability` for the boss of `profile`, or None when there's nobody to aim at.
@@ -30,11 +31,9 @@ pub fn start(
         .max(8.0) as i32;
     let (attack, sigil): (Option<Box<dyn Attack>>, bool) = match ability.shape {
         Shape::Cleave => (Some(Box::new(Cleave::start(cx, ability, tuning))), true),
-        Shape::Slam => (Some(Box::new(Slam::start(cx, rng, ability, tuning, last)?)), false),
         Shape::Volley => (Some(Box::new(Volley::start(cx, rng, ability, tuning, last)?)), false),
         Shape::Dash => (Some(Box::new(Dash::start(cx, rng, ability, tuning, last)?)), true),
         Shape::Nova => (Some(Box::new(Nova::start(cx, ability, tuning))), true),
-        Shape::Summon => (Some(Box::new(Summon::start(cx, ability, tuning))), true),
         Shape::Hex => (Some(Box::new(Hex::start(cx, rng, ability, tuning, last)?)), false),
         Shape::Pull => (Some(Box::new(Pull::start(cx, ability, tuning))), true),
         Shape::Leap => (
@@ -50,6 +49,23 @@ pub fn start(
             false,
         ),
         Shape::Howl => (Some(Box::new(Howl::start(cx, ability, tuning))), true),
+        Shape::Verdict
+        | Shape::Cage
+        | Shape::Cross
+        | Shape::Blink
+        | Shape::Gaze
+        | Shape::Bloom
+        | Shape::Patch
+        | Shape::Swarm
+        | Shape::Spokes
+        | Shape::Cone
+        | Shape::Collapse
+        | Shape::Drop
+        | Shape::Anchor
+        | Shape::Wave
+        | Shape::Geysers
+        | Shape::Whirlpool
+        | Shape::Pursuit => (shows::start(cx, rng, ability, tuning, last), false),
     };
     let attack = attack?;
     if sigil {
@@ -61,13 +77,13 @@ pub fn start(
 
 // Shared pieces.
 
-fn glow(rgb: [f32; 3]) -> i32 {
+pub(super) fn glow(rgb: [f32; 3]) -> i32 {
     let channel = |c: f32| (c.clamp(0.0, 1.0) * 255.0).round() as i32;
     (channel(rgb[0]) << 16) | (channel(rgb[1]) << 8) | channel(rgb[2])
 }
 
 /// A ground mark standing at `at`: its item, glowing in `rgb`.
-fn mark(cx: &mut Ctx<'_>, at: [f64; 3], item: &str, rgb: [f32; 3], scale: f32) -> Option<u32> {
+pub(super) fn mark(cx: &mut Ctx<'_>, at: [f64; 3], item: &str, rgb: [f32; 3], scale: f32) -> Option<u32> {
     let nbt = fx::item_display(item, scale, glow(rgb), 2);
     fx::summon_helper(
         cx.host,
@@ -79,47 +95,30 @@ fn mark(cx: &mut Ctx<'_>, at: [f64; 3], item: &str, rgb: [f32; 3], scale: f32) -
 }
 
 /// Moves a display with a glide, so its marks don't stutter.
-fn glide(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], ticks: f32) {
+pub(super) fn glide(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], ticks: f32) {
     if let Some(entity) = cx.host.entity(id) {
         entity.teleport_to(cx.host, at, Some([ticks, 0.0]));
     }
 }
 
-/// Hurts everything the boss may hit inside `radius` of `center`, within `vertical` blocks of
-/// it. This is an area blow with no single facing direction (a slam, a ring, an eruption, a
-/// landing), so a raised shield does not stop it: dodge by position.
-fn hurt_zone(
-    cx: &mut Ctx<'_>,
+/// Everything the boss may hit whose flat distance from `center` is over `inner` and at most
+/// `outer`, within `vertical` blocks of it.
+pub(super) fn zone_caught(
+    cx: &Ctx<'_>,
     center: [f64; 3],
-    radius: f64,
+    inner: f64,
+    outer: f64,
     vertical: f64,
-    kind: Kind,
-    damage: f32,
-) -> Vec<[f64; 3]> {
-    hurt_zone_from(cx, center, radius, vertical, kind, damage, None)
-}
-
-/// [`hurt_zone`], and when `shield_from` is the launch point of a physical projectile, a raised
-/// shield facing it stops the hit (`block`: the clang and the shield's wear). Soul damage is
-/// never stopped.
-fn hurt_zone_from(
-    cx: &mut Ctx<'_>,
-    center: [f64; 3],
-    radius: f64,
-    vertical: f64,
-    kind: Kind,
-    damage: f32,
-    shield_from: Option<[f64; 3]>,
-) -> Vec<[f64; 3]> {
+) -> Vec<(mod_api::EntityRef, [f64; 3])> {
     let min = [
-        center[0] - radius,
+        center[0] - outer,
         center[1] - vertical,
-        center[2] - radius,
+        center[2] - outer,
     ];
     let max = [
-        center[0] + radius,
+        center[0] + outer,
         center[1] + vertical,
-        center[2] + radius,
+        center[2] + outer,
     ];
     let mut caught = Vec::new();
     for entity in cx
@@ -136,7 +135,7 @@ fn hurt_zone_from(
             continue;
         }
         let flat = ((at[0] - center[0]).powi(2) + (at[2] - center[2]).powi(2)).sqrt();
-        if flat > radius {
+        if flat > outer || flat <= inner {
             continue;
         }
         if !cx.hits(entity) {
@@ -144,6 +143,76 @@ fn hurt_zone_from(
         }
         caught.push((entity, at));
     }
+    caught
+}
+
+/// Hurts everything the boss may hit inside `radius` of `center`, within `vertical` blocks of
+/// it. This is an area blow with no single facing direction (a slam, a ring, an eruption, a
+/// landing), so a raised shield does not stop it: dodge by position.
+pub(super) fn hurt_zone(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    radius: f64,
+    vertical: f64,
+    kind: Kind,
+    damage: f32,
+) -> Vec<[f64; 3]> {
+    hurt_zone_fx(cx, center, radius, vertical, kind, damage, None)
+}
+
+/// [`hurt_zone`], and lays `effect` on each one it hurts (never on a bystander).
+pub(super) fn hurt_zone_fx(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    radius: f64,
+    vertical: f64,
+    kind: Kind,
+    damage: f32,
+    effect: Option<&str>,
+) -> Vec<[f64; 3]> {
+    let caught = zone_caught(cx, center, 0.0, radius, vertical);
+    for (entity, _) in &caught {
+        let entity = *entity;
+        if kind.hurt(cx.host, entity, damage, Some(cx.entity), Some(cx.entity))
+            && let Some(effect) = effect
+        {
+            lay_effect(cx, entity, effect, 5, 0);
+        }
+    }
+    caught.into_iter().map(|(_, at)| at).collect()
+}
+
+/// Hurts everything in the annulus between `inner` (safe) and `outer` around `center`.
+pub(super) fn hurt_annulus(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    inner: f64,
+    outer: f64,
+    vertical: f64,
+    kind: Kind,
+    damage: f32,
+) -> Vec<[f64; 3]> {
+    let caught = zone_caught(cx, center, inner, outer, vertical);
+    for (entity, _) in &caught {
+        let entity = *entity;
+        kind.hurt(cx.host, entity, damage, Some(cx.entity), Some(cx.entity));
+    }
+    caught.into_iter().map(|(_, at)| at).collect()
+}
+
+/// [`hurt_zone`], and when `shield_from` is the launch point of a physical projectile, a raised
+/// shield facing it stops the hit (`block`: the clang and the shield's wear). Soul damage is
+/// never stopped.
+pub(super) fn hurt_zone_from(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    radius: f64,
+    vertical: f64,
+    kind: Kind,
+    damage: f32,
+    shield_from: Option<[f64; 3]>,
+) -> Vec<[f64; 3]> {
+    let caught = zone_caught(cx, center, 0.0, radius, vertical);
     for (entity, _) in &caught {
         let entity = *entity;
         if let Some(from) = shield_from
@@ -158,7 +227,7 @@ fn hurt_zone_from(
 }
 
 /// Pushes `entity` away from `from` (`strength` blocks a tick) and a little upward.
-fn push(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, from: [f64; 3], strength: f64) {
+pub(super) fn push(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, from: [f64; 3], strength: f64) {
     let Some(at) = entity.position(&*cx.host) else {
         return;
     };
@@ -169,7 +238,7 @@ fn push(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, from: [f64; 3], strength: 
 }
 
 /// Lays `effect` on `entity`: short, never a doom, always escapable.
-fn lay_effect(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, effect: &str, seconds: i32, level: i32) {
+pub(super) fn lay_effect(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, effect: &str, seconds: i32, level: i32) {
     let Some(key) = cx.host.effect_key(effect) else {
         return;
     };
@@ -180,7 +249,7 @@ fn lay_effect(cx: &mut Ctx<'_>, entity: mod_api::EntityRef, effect: &str, second
 }
 
 /// Everything the boss may hit within `radius` of `at`, vertical included.
-fn victims_near(cx: &Ctx<'_>, at: [f64; 3], radius: f64) -> Vec<(mod_api::EntityRef, [f64; 3])> {
+pub(super) fn victims_near(cx: &Ctx<'_>, at: [f64; 3], radius: f64) -> Vec<(mod_api::EntityRef, [f64; 3])> {
     let min = [at[0] - radius, at[1] - 4.0, at[2] - radius];
     let max = [at[0] + radius, at[1] + 4.0, at[2] + radius];
     let mut victims = Vec::new();
@@ -201,19 +270,19 @@ fn victims_near(cx: &Ctx<'_>, at: [f64; 3], radius: f64) -> Vec<(mod_api::Entity
 }
 
 /// The ground point under `at` (or `at` itself when the ground is far below).
-fn ground(cx: &Ctx<'_>, at: [f64; 3]) -> [f64; 3] {
+pub(super) fn ground(cx: &Ctx<'_>, at: [f64; 3]) -> [f64; 3] {
     cx.ground_below(at, 2.0, 5.0).unwrap_or(at)
 }
 
 /// Where an attack aims: the target's spot, snapped to the ground.
-fn aim(cx: &mut Ctx<'_>, rng: &mut Rng, reach: f64, last: Option<u32>) -> Option<([f64; 3], u32)> {
+pub(super) fn aim(cx: &mut Ctx<'_>, rng: &mut Rng, reach: f64, last: Option<u32>) -> Option<([f64; 3], u32)> {
     let target = cx.pick_target(rng, reach, last)?;
     let at = target.position(&*cx.host)?;
     Some((ground(cx, at), target.id()))
 }
 
 /// One spot around `center` for a mark: on the ground, within `spread` blocks.
-fn spot(cx: &Ctx<'_>, rng: &mut Rng, center: [f64; 3], spread: f64) -> [f64; 3] {
+pub(super) fn spot(cx: &Ctx<'_>, rng: &mut Rng, center: [f64; 3], spread: f64) -> [f64; 3] {
     let at = [
         center[0] + rng.range(-spread, spread),
         center[1],
@@ -223,7 +292,7 @@ fn spot(cx: &Ctx<'_>, rng: &mut Rng, center: [f64; 3], spread: f64) -> [f64; 3] 
 }
 
 /// Draws one ring of the tell: the full danger radius, and a closing inner ring.
-fn ring_tell(cx: &mut Ctx<'_>, center: [f64; 3], radius: f64, close: f64, rgb: [f32; 3], tick: i32) {
+pub(super) fn ring_tell(cx: &mut Ctx<'_>, center: [f64; 3], radius: f64, close: f64, rgb: [f32; 3], tick: i32) {
     // Every other tick: the ring still reads as a ring, at half the particle cost.
     if tick.rem_euclid(2) != 0 {
         return;
@@ -243,13 +312,13 @@ fn ring_tell(cx: &mut Ctx<'_>, center: [f64; 3], radius: f64, close: f64, rgb: [
 }
 
 /// The line from `from` to `to`, as dust, `n` points.
-fn line_tell(cx: &mut Ctx<'_>, from: [f64; 3], to: [f64; 3], rgb: [f32; 3], n: usize) {
+pub(super) fn line_tell(cx: &mut Ctx<'_>, from: [f64; 3], to: [f64; 3], rgb: [f32; 3], n: usize) {
     let points = fx::line(lift(from, 0.1), lift(to, 0.1), n);
     fx::dust_points(cx.host, cx.level, rgb, 1.1, &points);
 }
 
 /// The impact burst shared by the ground shapes.
-fn impact(cx: &mut Ctx<'_>, at: [f64; 3], radius: f64, rgb: [f32; 3], sound: &str) {
+pub(super) fn impact(cx: &mut Ctx<'_>, at: [f64; 3], radius: f64, rgb: [f32; 3], sound: &str) {
     if let Some(particles) = fx::particles() {
         fx::burst(
             cx.host,
@@ -292,20 +361,20 @@ fn impact(cx: &mut Ctx<'_>, at: [f64; 3], radius: f64, rgb: [f32; 3], sound: &st
     );
 }
 
-fn discard(cx: &mut Ctx<'_>, helpers: &mut Vec<u32>) {
+pub(super) fn discard(cx: &mut Ctx<'_>, helpers: &mut Vec<u32>) {
     for id in helpers.drain(..) {
         fx::discard_helper(cx.host, id);
     }
 }
 
-fn discard_on(host: &mut dyn ServerHost, helpers: &mut Vec<u32>) {
+pub(super) fn discard_on(host: &mut dyn ServerHost, helpers: &mut Vec<u32>) {
     for id in helpers.drain(..) {
         fx::discard_helper(host, id);
     }
 }
 
 /// The yaw that faces `to` from `from`, in degrees (Minecraft's convention).
-fn yaw(from: [f64; 3], to: [f64; 3]) -> f32 {
+pub(super) fn yaw(from: [f64; 3], to: [f64; 3]) -> f32 {
     (-(to[0] - from[0])).atan2(to[2] - from[2]).to_degrees() as f32
 }
 
@@ -363,7 +432,7 @@ impl Attack for Sigil {
 
 /// The length of a blow: the first is the full wind-up, the rest of a combo are quicker, and a
 /// held one gets a beat more.
-fn window_of(tuning: Tuning, left: i32, hold: i32) -> i32 {
+pub(super) fn window_of(tuning: Tuning, left: i32, hold: i32) -> i32 {
     let base = if left == tuning.count.max(1) {
         tuning.windup
     } else {
@@ -599,92 +668,6 @@ impl Attack for Cleave {
     }
 }
 
-// Slam: a locked circle on the ground, hit once.
-
-pub struct Slam {
-    cue: Playing,
-    tuning: Tuning,
-    rgb: [f32; 3],
-    ability: &'static Ability,
-    center: [f64; 3],
-    tick: i32,
-    helpers: Vec<u32>,
-}
-
-impl Slam {
-    fn start(
-        cx: &mut Ctx<'_>,
-        rng: &mut Rng,
-        ability: &'static Ability,
-        tuning: Tuning,
-        last: Option<u32>,
-    ) -> Option<Self> {
-        let (center, _) = aim(cx, rng, super::REACH, last)?;
-        let mut slam = Self {
-            cue: Playing::new(ability.cue),
-            tuning,
-            rgb: ability.color,
-            ability,
-            center,
-            tick: 0,
-            helpers: Vec::new(),
-        };
-        if let Some(id) = mark(cx, center, ability.item, ability.color, 1.4) {
-            slam.helpers.push(id);
-        }
-        Some(slam)
-    }
-}
-
-impl Attack for Slam {
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
-        self.tick += 1;
-        if let Some(eyes) = cx.eyes() {
-            self.cue.tick(cx.host, cx.level, eyes);
-        }
-        let close = 1.0 - (self.tick as f64 / self.tuning.windup.max(1) as f64).min(1.0);
-        ring_tell(cx, self.center, self.tuning.radius, close, self.rgb, self.tick);
-        if self.tick % 3 == 0 {
-            let Some(particles) = fx::particles() else {
-                return Progress::Running;
-            };
-            fx::burst(
-                cx.host,
-                cx.level,
-                particles.smoke,
-                lift(self.center, 0.3),
-                [0.8; 3],
-                0.02,
-                3,
-            );
-        }
-        if self.tick >= self.tuning.windup {
-            hurt_zone(
-                cx,
-                self.center,
-                self.tuning.radius,
-                2.5,
-                self.tuning.kind,
-                self.tuning.damage,
-            );
-            impact(
-                cx,
-                self.center,
-                self.tuning.radius,
-                self.rgb,
-                self.ability.sound,
-            );
-            discard(cx, &mut self.helpers);
-            return Progress::Done;
-        }
-        Progress::Running
-    }
-
-    fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        discard_on(host, &mut self.helpers);
-    }
-}
-
 // Volley: projectile displays thrown at marked spots, landing one after another.
 
 struct Dart {
@@ -778,10 +761,27 @@ impl Attack for Volley {
                 continue;
             }
             flying = true;
-            let remaining = (dart.land - self.tick).max(0) as f64;
-            let height = 11.0 * (remaining / 14.0).min(1.0).max(0.0);
             if let Some(id) = dart.display {
-                glide(cx, id, lift(dart.spot, height + 0.4), 2.0);
+                // The trident hovers by the caster, then flies an arc to its mark.
+                const FLIGHT: i32 = 10;
+                let at = if self.tick <= dart.land - FLIGHT {
+                    lift(
+                        self.origin,
+                        1.2 + ((self.tick as f64) * 0.25 + dart.spot[0]).sin() * 0.15,
+                    )
+                } else {
+                    let p = ((self.tick - (dart.land - FLIGHT)) as f64 / FLIGHT as f64)
+                        .clamp(0.0, 1.0);
+                    let arc = (p * std::f64::consts::PI).sin() * 3.0;
+                    [
+                        self.origin[0] + (dart.spot[0] - self.origin[0]) * p,
+                        self.origin[1]
+                            + (dart.spot[1] + 0.4 - self.origin[1]) * p
+                            + arc,
+                        self.origin[2] + (dart.spot[2] - self.origin[2]) * p,
+                    ]
+                };
+                glide(cx, id, at, 1.5);
             }
             if self.tick < dart.land {
                 continue;
@@ -1076,71 +1076,6 @@ impl Attack for Nova {
     fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
 }
 
-// Summon: adds called out of the ground, short-lived.
-
-pub struct Summon {
-    cue: Playing,
-    tuning: Tuning,
-    rgb: [f32; 3],
-    summon: &'static str,
-    tick: i32,
-    called: bool,
-}
-
-impl Summon {
-    fn start(cx: &mut Ctx<'_>, ability: &Ability, tuning: Tuning) -> Self {
-        let _ = cx;
-        Self {
-            cue: Playing::new(ability.cue),
-            tuning,
-            rgb: ability.color,
-            summon: ability.summon.unwrap_or("minecraft:zombie"),
-            tick: 0,
-            called: false,
-        }
-    }
-}
-
-impl Attack for Summon {
-    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
-        self.tick += 1;
-        if let Some(eyes) = cx.eyes() {
-            self.cue.tick(cx.host, cx.level, eyes);
-        }
-        if !self.called && self.tick >= self.tuning.windup.min(20) {
-            self.called = true;
-            if let Some(from) = cx.position() {
-                let mut where_to = Vec::new();
-                for index in 0..self.tuning.count.max(1) {
-                    let angle = index as f64 / self.tuning.count.max(1) as f64
-                        * std::f64::consts::TAU
-                        + rng.unit() * 0.8;
-                    let at = [
-                        from[0] + angle.cos() * 3.2,
-                        from[1],
-                        from[2] + angle.sin() * 3.2,
-                    ];
-                    where_to.push(ground(cx, at));
-                }
-                sustain::summon(
-                    cx.host,
-                    cx.dimension,
-                    self.summon,
-                    &where_to,
-                    super::profile::SUMMONED_LIFETIME,
-                    self.rgb,
-                );
-            }
-        }
-        if self.tick > self.tuning.windup.min(20) + 20 {
-            return Progress::Done;
-        }
-        Progress::Running
-    }
-
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
-}
-
 // Hex: marks struck from above, each laying its effect.
 
 pub struct Hex {
@@ -1216,33 +1151,41 @@ impl Attack for Hex {
             if self.tick != land {
                 continue;
             }
-            let beam = fx::line(lift(at, 14.0), lift(at, 0.1), 32);
-            fx::dust_points(cx.host, cx.level, self.rgb, 1.6, &beam);
+            // A spore column rises and bursts at the mark (distinct from any other ability).
+            let column = fx::line(lift(at, 12.0), lift(at, 0.1), 26);
+            fx::dust_points(cx.host, cx.level, self.rgb, 1.4, &column);
+            let base = fx::ring(lift(at, 0.3), self.tuning.radius * 0.85, 28, self.tick as f64 * 0.1);
+            fx::dust_points(cx.host, cx.level, self.rgb, 1.1, &base);
             if let Some(particles) = fx::particles() {
                 fx::burst(
                     cx.host,
                     cx.level,
                     particles.witch,
                     lift(at, 0.6),
-                    [0.7, 0.5, 0.7],
-                    0.3,
-                    26,
+                    [0.6, 0.4, 0.6],
+                    0.28,
+                    24,
+                );
+                fx::burst(
+                    cx.host,
+                    cx.level,
+                    particles.smoke,
+                    lift(at, 0.3),
+                    [self.tuning.radius * 0.35; 3],
+                    0.05,
+                    16,
                 );
             }
-            hurt_zone(
+            hurt_zone_fx(
                 cx,
                 at,
                 self.tuning.radius,
                 3.0,
                 self.tuning.kind,
                 self.tuning.damage,
+                self.ability.effect,
             );
-            if let Some(effect) = self.ability.effect {
-                for (entity, _) in victims_near(cx, at, self.tuning.radius) {
-                    lay_effect(cx, entity, effect, 5, 0);
-                }
-            }
-            impact(cx, at, self.tuning.radius, self.rgb, self.ability.sound);
+            fx::sound(cx.host, cx.level, self.ability.sound, lift(at, 0.5), 2.2, 0.85);
             if let Some(id) = mark {
                 fx::discard_helper(cx.host, id);
             }
@@ -1270,11 +1213,36 @@ pub struct Pull {
     tick: i32,
     pulled: bool,
     helpers: Vec<u32>,
+    /// The pieces of its construct orbiting the boss, drawn inward as the pull charges.
+    orbit: Vec<u32>,
 }
 
 impl Pull {
     fn start(cx: &mut Ctx<'_>, ability: &'static Ability, tuning: Tuning) -> Self {
-        let _ = cx;
+        let mut orbit = Vec::new();
+        if let Some(from) = cx.position() {
+            let at = ground(cx, from);
+            for index in 0..4 {
+                let angle = index as f64 / 4.0 * std::f64::consts::TAU;
+                let spot = [
+                    at[0] + angle.cos() * 2.2,
+                    at[1] + 1.4,
+                    at[2] + angle.sin() * 2.2,
+                ];
+                let nbt = fx::item_display(ability.item, 1.1, glow(ability.color), 2);
+                if let Some(id) = fx::summon_helper(
+                    cx.host,
+                    cx.dimension,
+                    "minecraft:item_display",
+                    spot,
+                    nbt,
+                ) {
+                    orbit.push(id);
+                }
+            }
+        }
+        let mut helpers = Vec::new();
+        helpers.extend(orbit.iter().copied());
         Self {
             cue: Playing::new(ability.cue),
             tuning,
@@ -1282,7 +1250,8 @@ impl Pull {
             ability,
             tick: 0,
             pulled: false,
-            helpers: Vec::new(),
+            helpers,
+            orbit,
         }
     }
 }
@@ -1297,6 +1266,24 @@ impl Attack for Pull {
             discard(cx, &mut self.helpers);
             return Progress::Done;
         };
+        if self.tick.rem_euclid(2) == 0 && !self.orbit.is_empty() {
+            let t = self.tick as f64;
+            let radius = if self.pulled {
+                0.4
+            } else {
+                2.2 * (1.0 - (t / self.tuning.windup.max(1) as f64).min(1.0) * 0.55)
+            };
+            for (index, id) in self.orbit.iter().enumerate() {
+                let angle = index as f64 / self.orbit.len() as f64 * std::f64::consts::TAU
+                    - t * 0.18;
+                let spot = [
+                    from[0] + angle.cos() * radius,
+                    from[1] + 1.4 + (t * 0.2 + index as f64).sin() * 0.25,
+                    from[2] + angle.sin() * radius,
+                ];
+                glide(cx, *id, spot, 2.0);
+            }
+        }
         if !self.pulled {
             let close = 1.0 - (self.tick as f64 / self.tuning.windup.max(1) as f64).min(1.0);
             ring_tell(cx, from, self.tuning.radius, close, self.rgb, self.tick);
@@ -1535,11 +1522,36 @@ pub struct Howl {
     summon: &'static str,
     tick: i32,
     called: bool,
+    helpers: Vec<u32>,
+    orbit: Vec<u32>,
 }
 
 impl Howl {
     fn start(cx: &mut Ctx<'_>, ability: &Ability, tuning: Tuning) -> Self {
-        let _ = cx;
+        let mut orbit = Vec::new();
+        if let Some(from) = cx.position() {
+            let at = ground(cx, from);
+            for index in 0..3 {
+                let angle = index as f64 / 3.0 * std::f64::consts::TAU;
+                let spot = [
+                    at[0] + angle.cos() * 1.8,
+                    at[1] + 2.6,
+                    at[2] + angle.sin() * 1.8,
+                ];
+                let nbt = fx::item_display(ability.item, 1.0, glow(ability.color), 2);
+                if let Some(id) = fx::summon_helper(
+                    cx.host,
+                    cx.dimension,
+                    "minecraft:item_display",
+                    spot,
+                    nbt,
+                ) {
+                    orbit.push(id);
+                }
+            }
+        }
+        let mut helpers = Vec::new();
+        helpers.extend(orbit.iter().copied());
         Self {
             cue: Playing::new(ability.cue),
             tuning,
@@ -1547,6 +1559,8 @@ impl Howl {
             summon: ability.summon.unwrap_or("minecraft:wolf"),
             tick: 0,
             called: false,
+            helpers,
+            orbit,
         }
     }
 }
@@ -1558,8 +1572,21 @@ impl Attack for Howl {
             self.cue.tick(cx.host, cx.level, eyes);
         }
         let Some(from) = cx.position() else {
+            discard(cx, &mut self.helpers);
             return Progress::Done;
         };
+        if self.tick.rem_euclid(2) == 0 {
+            for (index, id) in self.orbit.iter().enumerate() {
+                let angle = index as f64 / self.orbit.len() as f64 * std::f64::consts::TAU
+                    + self.tick as f64 * 0.16;
+                let spot = [
+                    from[0] + angle.cos() * 1.8,
+                    from[1] + 2.6 + (self.tick as f64 * 0.25 + index as f64).sin() * 0.3,
+                    from[2] + angle.sin() * 1.8,
+                ];
+                glide(cx, *id, spot, 2.0);
+            }
+        }
         if let Some(particles) = fx::particles() {
             let halo = fx::ring(lift(from, 0.4), 2.6, 30, self.tick as f64 * 0.12);
             fx::dust_points(cx.host, cx.level, self.rgb, 1.2, &halo);
@@ -1609,10 +1636,13 @@ impl Attack for Howl {
             );
         }
         if self.tick > 40 {
+            discard(cx, &mut self.helpers);
             return Progress::Done;
         }
         Progress::Running
     }
 
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        discard_on(host, &mut self.helpers);
+    }
 }

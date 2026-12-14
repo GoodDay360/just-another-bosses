@@ -89,11 +89,18 @@ Numbers are the defaults. Server owners can change all of them in
   1.15×. **Gear:** none.
 - **Rite:** cobweb at the corners, deepslate tiles at the edges; offering 3 fermented
   spider eyes.
-- Kept near vanilla size by choice; it wins with numbers and venom, not size.
-- **Above half health:** Venom Spit (three soul marks, poison), Ceiling Drop (it vanishes,
-  hangs above the mark, and drops), Toxic Veil (three poison marks).
-- **Below half health:** adds Frenzy (a quick lane dash; a raised shield facing it blocks
-  it) and Brood Call (four temporary cave spiders).
+- Kept near vanilla size by choice; it wins with venom, the ceiling and the dark, not size.
+- **Venom Spray:** a 5-block cone in front of it (about 55° wide), aim locked 8 ticks before
+  the hit; 7 soul, poison.
+- **Ceiling Drop:** it vanishes, hangs above the marked 3.2-block circle, and drops; 12
+  physical.
+- **Toxic Veil:** 3 marked spore eruptions in turn, 6 ticks apart; 7 soul each, poison.
+- **Tunnel Collapse:** a 4.8-block ring: the outer ring bursts first (9 physical) while the
+  1.6-block centre is safe; 12 ticks later the centre core bursts too (9 physical).
+- **Stalactites:** 3 pointed dripstone stalactites fall from the roof onto their marks, 5
+  ticks apart; 8 physical each.
+- Above half health: Venom Spray, Ceiling Drop and Toxic Veil. Below half health: adds
+  Tunnel Collapse and Stalactites.
 
 ### Copper Golem: The Hourkeeper
 - **Health:** 12 × 35 = 420 effective HP. **Armor:** 6 (12 below half health). **Size:**
@@ -127,20 +134,35 @@ Clockwork and charge. Its copper never oxidizes during the fight.
 - **Gear:** a trident (Impaling III, Unbreaking II).
 - **Rite:** prismarine bricks at the corners, dark prismarine at the edges; offering 4
   prismarine shards.
-- **Above half health:** Trident Volley (three physical marks; a raised shield facing the
-  admiral stops them), Anchor Slam (a wide marked slam).
-- **Below half health:** adds Undertow (a wide pull, then a slam), Brine Geyser (three soul
-  marks, weakness) and Drowned Crew (three temporary drowned).
+- **Trident Volley:** 3 tridents arc from the admiral to their 2.5-block marks, landing 6
+  ticks apart; 10 physical each — a raised shield facing the admiral blocks them.
+- **Anchor Chain:** the anchor falls on the marked 5.5-block circle (16 physical), then is
+  dragged back to the admiral down a 1.3-block-wide lane: 18 ticks to clear the lane from
+  the circle back to him, 10 physical if caught.
+- **Below half health:** adds **Tide Wave** (a 4.5-block-wide wall of water rolls up to 20
+  blocks out from the admiral and across the target; 12 physical and a shove — step aside),
+  **Brine Geysers** (3 geysers erupt in a line from him toward the target, 6 ticks apart; 9
+  soul each, weakness) and **Whirlpool** (at the target's spot: a 4-block core bursts after
+  38 ticks for 11 physical; the last 24 ticks drag everything within 6.6 blocks toward it).
+- Above half health: Trident Volley and Anchor Chain only.
 
 ### Enderman: Long Look, Unblinking Enderman
 - **Health:** 12× an Enderman (480 effective HP). **Armor:** 6, toughness 2. **Size:** 1.45×.
   **Gear:** none.
 - **Rite:** obsidian at the corners, crying obsidian at the edges; offering 4 ender pearls.
-- **Above half health:** Void Cleave (two quick arcs; a raised shield facing it blocks it),
-  Rift Step (a lane dash; a raised shield facing it blocks it), Ender Volley (four soul
-  marks).
-- **Below half health:** adds Gravity Well (a wide soul pull) and Void Nova (a ring of soul
-  damage).
+- **Void Cleave:** two crossing 10-block rift slashes centred on the mark (1.8 blocks wide,
+  aim locked 8 ticks before each hit), the second quicker; 13 physical each — a raised
+  shield facing it blocks it.
+- **Rift Step:** a 2.6-block circle tracks until 8 ticks before the lock; the enderman
+  blinks to its rim and slashes across it; 14 physical — a raised shield facing it blocks
+  it.
+- **The Long Look:** a giant floating eye tethers the mark, tracking until 8 ticks before
+  the lock; 9 soul in a 2.8-block burst.
+- **Gravity Well:** drags everything within 9 blocks in, then slams; 12 soul.
+- **Void Bloom:** 5 eye-petals in a ring around it, each a 2.1-block burst at once; the
+  gaps between the petals and the centre are safe; 10 soul each.
+- Above half health: Void Cleave, Rift Step and The Long Look. Below half health: adds
+  Gravity Well and Void Bloom.
 
 ### Endermite: The Pearl's Debt
 - **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
@@ -347,10 +369,18 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Health:** 30× a Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:** 1.8×.
   **Gear:** none.
 - **Rite:** cobweb at the corners, mossy cobblestone at the edges; offering 3 spider eyes.
-- **Above half health:** Venom Fang (two bites, poison; a raised shield facing it blocks it),
-  Pounce (a leap onto the mark).
-- **Below half health:** adds Web Storm (three slow marks), Brood Call (three temporary
-  spiders) and Skitter (a lane dash; a raised shield facing it blocks it).
+- **Venom Fang:** two quick bites; 11 physical each, poison — a raised shield facing her
+  blocks each bite.
+- **Pounce:** a leap onto the marked 3.5-block circle; 13 physical.
+- **Web Weave:** 2 cobwebs land on marked 3-block circles: the landing bites for 5 physical,
+  then the web lingers 4 s, slowing anyone standing in it (no damage over time).
+- **Brood Swarm:** 3 glowing spiderlings scurry after the fighters; one that reaches its
+  prey stops for 10 ticks, then bursts a 2.2-block circle for 8 physical and poison; they
+  fade after 3.5 s.
+- **Web Lattice:** 6 thin web strands radiate 6 blocks from her; the strands hurt for 9
+  physical, the wedges between them are safe.
+- Above half health: Venom Fang and Pounce. Below half health: adds Web Weave, Brood Swarm
+  and Web Lattice.
 
 ### Stray: The Rimebound
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
@@ -417,10 +447,15 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Health:** 60× a Wolf (480 effective HP). **Armor:** 2, toughness 0. **Size:** 1.45×.
   **Gear:** none.
 - **Rite:** bone blocks at the corners, white wool at the edges; offering 6 bones.
-- **Above half health:** Savage Bite (a three-blow combo; a raised shield facing it blocks
-  it), Pounce, Pack Howl (speed and strength for itself; three temporary wolves).
-- **Below half health:** adds Frenzy (a lane dash; a raised shield facing it blocks it) and
-  Blood Nova (a ring shockwave).
+- **Savage Bite:** a three-blow combo; 10 physical each — a raised shield facing it blocks
+  each blow.
+- **Pounce:** a leap onto the marked 3.2-block circle; 12 physical.
+- **Pack Howl:** speed and strength for itself, and three temporary wolves; 20-tick wind-up.
+- **Frenzy:** crouches 18 ticks, then bounds after the nearest fighter for up to 24 ticks;
+  its 2.2-block body hurts for 9 physical once. Slower than a sprint: turn off its path.
+- **Blood Nova:** a 6-block ring around it, 30-tick wind-up; 11 physical.
+- Above half health: Savage Bite, Pounce and Pack Howl. Below half health: adds Frenzy and
+  Blood Nova.
 
 ### Zombie Villager: The Quiet Plague
 - **Health:** 22× a Zombie Villager (440 effective HP). **Armor:** 4, toughness 1.
@@ -496,11 +531,13 @@ Rot and anger. It keeps the golden blade it died with.
   its vanilla walking and fists.
 - **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
   iron pulling back together; then phase 2 rises 1.55× with a title and a chat line.
-- **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (a marked circle), **Iron Volley**
-  (four marked impacts landing in turn).
+- **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (an iron construct assembles and
+  hovers over the marked 6.5-block circle, shaking, then crashes down; 20 physical),
+  **Iron Cage** (iron bars close around the mark: a 4.5-block ring with a safe 1.7-block
+  centre; only the ring hurts, 12 physical).
 - **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down; a raised shield
-  facing it blocks it) and
-  **Magnetic Nova** (a wide pull, then a close slam). Armor goes on below half.
+  facing it blocks it; 15 physical) and **Magnetic Nova** (a 9-block pull with orbiting
+  lodestones, then a 5-block slam; 14 physical). Armor goes on below half.
 
 ### Piglin Brute: The Gilded Brute (mini-boss)
 - **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.

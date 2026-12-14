@@ -1,7 +1,8 @@
 //! The Deep Brood, the cave spiders of an old mineshaft that grew fat on the Rift's leak.
 //!
 //! A normal boss, and deliberately smaller than the Widow: it stays near vanilla size and fights
-//! with venom, the ceiling and numbers, never with her size or her web of souls.
+//! from above and with venom. Its kit is a cone of venom, the ceiling drop, spore eruptions,
+//! a collapsing ring (the outer ring first, then the safe core) and falling stalactites.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -50,39 +51,44 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     size: 1.15,
 }];
 
-const SPIT_CUE: Cue = &[
-    cue::layer(0, "entity.spider.hiss", 1.1, 2.2),
-    cue::layer(4, "block.cobweb.place", 0.9, 1.6),
+const SPRAY_CUE: Cue = &[
+    cue::layer(0, "entity.spider.hiss", 1.1, 2.4),
+    cue::layer(4, "block.cobweb.break", 0.9, 1.8),
+    cue::layer(9, "entity.cave_spider.ambient", 0.8, 1.8),
 ];
 const DROP_CUE: Cue = &[
-    cue::layer(0, "entity.cave_spider.ambient", 1.2, 2.2),
-    cue::layer(5, "entity.spider.step", 0.6, 1.8),
+    cue::layer(0, "entity.cave_spider.ambient", 1.2, 2.4),
+    cue::layer(4, "entity.spider.step", 0.6, 1.8),
+    cue::layer(10, "block.cobweb.place", 1.3, 1.6),
 ];
 const VEIL_CUE: Cue = &[
     cue::layer(0, "entity.spider.hiss", 0.8, 2.0),
     cue::layer(6, "block.cobweb.break", 1.1, 1.7),
+    cue::layer(12, "entity.spider.ambient", 0.5, 2.0),
 ];
-const FRENZY_CUE: Cue = &[
-    cue::layer(0, "entity.cave_spider.ambient", 0.9, 2.2),
-    cue::layer(3, "entity.spider.step", 0.5, 2.0),
+const COLLAPSE_CUE: Cue = &[
+    cue::layer(0, "block.pointed_dripstone.land", 0.7, 2.4),
+    cue::layer(4, "block.dripstone_block.step", 0.5, 2.0),
+    cue::layer(9, "entity.cave_spider.ambient", 1.0, 2.0),
 ];
-const BROOD_CUE: Cue = &[
-    cue::layer(0, "entity.cave_spider.death", 0.9, 2.2),
-    cue::layer(6, "entity.cave_spider.ambient", 0.7, 2.0),
+const STALACTITE_CUE: Cue = &[
+    cue::layer(0, "block.pointed_dripstone.fall", 1.0, 2.2),
+    cue::layer(6, "block.dripstone_block.place", 0.6, 1.8),
+    cue::layer(12, "entity.cave_spider.ambient", 0.7, 1.9),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        section: "venom_spit",
-        shape: Shape::Volley,
-        cue: SPIT_CUE,
+        section: "venom_spray",
+        shape: Shape::Cone,
+        cue: SPRAY_CUE,
         item: "minecraft:spider_eye",
-        color: [0.42, 0.82, 0.3],
+        color: [0.42, 0.82, 0.30],
         damage: 7.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 2.2,
-        count: 3,
+        radius: 5.0,
+        count: 1,
         windup: 28,
         weight: 1.1,
         tease: false,
@@ -96,7 +102,7 @@ const ABILITIES: [Ability; 5] = [
         shape: Shape::Ambush,
         cue: DROP_CUE,
         item: "minecraft:cobweb",
-        color: [0.42, 0.82, 0.3],
+        color: [0.42, 0.82, 0.30],
         damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
@@ -115,7 +121,7 @@ const ABILITIES: [Ability; 5] = [
         shape: Shape::Hex,
         cue: VEIL_CUE,
         item: "minecraft:fermented_spider_eye",
-        color: [0.42, 0.82, 0.3],
+        color: [0.42, 0.82, 0.30],
         damage: 7.0,
         kind: Kind::Soul,
         blockable: false,
@@ -130,41 +136,41 @@ const ABILITIES: [Ability; 5] = [
         effect: Some("minecraft:poison"),
     },
     Ability {
-        section: "frenzy",
-        shape: Shape::Dash,
-        cue: FRENZY_CUE,
-        item: "minecraft:spider_eye",
-        color: [0.42, 0.82, 0.3],
+        section: "tunnel_collapse",
+        shape: Shape::Collapse,
+        cue: COLLAPSE_CUE,
+        item: "minecraft:pointed_dripstone",
+        color: [0.50, 0.70, 0.45],
         damage: 9.0,
         kind: Kind::Physical,
-        blockable: true,
-        radius: 2.0,
+        blockable: false,
+        radius: 4.8,
         count: 1,
-        windup: 20,
+        windup: 26,
         weight: 1.1,
         tease: false,
         early: false,
-        sound: "minecraft:entity.spider.hiss",
+        sound: "minecraft:block.pointed_dripstone.land",
         summon: None,
         effect: None,
     },
     Ability {
-        section: "brood_call",
-        shape: Shape::Summon,
-        cue: BROOD_CUE,
-        item: "minecraft:fermented_spider_eye",
-        color: [0.42, 0.82, 0.3],
-        damage: 0.0,
+        section: "stalactites",
+        shape: Shape::Drop,
+        cue: STALACTITE_CUE,
+        item: "minecraft:pointed_dripstone",
+        color: [0.42, 0.82, 0.30],
+        damage: 8.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 3.0,
-        count: 4,
-        windup: 18,
-        weight: 0.8,
+        radius: 2.4,
+        count: 3,
+        windup: 30,
+        weight: 0.9,
         tease: false,
         early: false,
-        sound: "minecraft:entity.cave_spider.ambient",
-        summon: Some("minecraft:cave_spider"),
+        sound: "minecraft:block.pointed_dripstone.land",
+        summon: None,
         effect: None,
     },
 ];

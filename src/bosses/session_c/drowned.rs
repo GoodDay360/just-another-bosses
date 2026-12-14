@@ -1,7 +1,8 @@
 //! The Drowned Admiral, a captain who went down with his ship and could not leave it.
 //!
-//! A normal boss: the trident and the anchor above half health; the undertow, the geysers and
-//! his crew below it.
+//! A normal boss whose identity is the tide: the arcing trident volley and the chained anchor
+//! above half health; below it the rolling wall of water, geysers erupting in a line and a
+//! placed whirlpool that drags you into its core.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -53,22 +54,27 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
 const TRIDENT_CUE: Cue = &[
     cue::layer(0, "item.trident.throw", 1.0, 2.4),
     cue::layer(4, "entity.drowned.shoot", 0.8, 1.8),
+    cue::layer(8, "item.trident.throw", 0.8, 1.8),
 ];
 const ANCHOR_CUE: Cue = &[
-    cue::layer(0, "block.anvil.land", 0.9, 2.4),
-    cue::layer(4, "entity.drowned.ambient", 0.7, 1.8),
+    cue::layer(0, "block.chain.place", 0.8, 2.6),
+    cue::layer(5, "entity.drowned.ambient", 0.7, 1.8),
+    cue::layer(11, "item.trident.riptide_2", 0.8, 1.9),
 ];
-const UNDERTOW_CUE: Cue = &[
+const WAVE_CUE: Cue = &[
     cue::layer(0, "entity.drowned.shoot", 0.9, 2.2),
-    cue::layer(6, "block.conduit.activate", 0.7, 1.8),
+    cue::layer(5, "block.conduit.ambient", 0.7, 2.0),
+    cue::layer(10, "entity.generic.splash", 0.7, 2.0),
 ];
 const GEYSER_CUE: Cue = &[
     cue::layer(0, "block.conduit.attack.target", 0.9, 2.0),
     cue::layer(5, "entity.drowned.ambient", 0.8, 1.8),
+    cue::layer(10, "block.conduit.activate", 0.8, 1.8),
 ];
-const CREW_CUE: Cue = &[
-    cue::layer(0, "entity.drowned.death", 0.8, 2.2),
-    cue::layer(6, "entity.drowned.shoot", 0.6, 2.0),
+const WHIRLPOOL_CUE: Cue = &[
+    cue::layer(0, "block.conduit.deactivate", 0.7, 2.4),
+    cue::layer(6, "item.trident.riptide_1", 0.8, 2.0),
+    cue::layer(14, "entity.drowned.ambient_water", 0.7, 2.0),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -92,10 +98,10 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
-        section: "anchor_slam",
-        shape: Shape::Slam,
+        section: "anchor_chain",
+        shape: Shape::Anchor,
         cue: ANCHOR_CUE,
-        item: "minecraft:nautilus_shell",
+        item: "minecraft:lodestone",
         color: [0.28, 0.68, 0.72],
         damage: 16.0,
         kind: Kind::Physical,
@@ -106,32 +112,32 @@ const ABILITIES: [Ability; 5] = [
         weight: 1.0,
         tease: false,
         early: true,
-        sound: "minecraft:block.anvil.land",
+        sound: "minecraft:block.chain.place",
         summon: None,
         effect: None,
     },
     Ability {
-        section: "undertow",
-        shape: Shape::Pull,
-        cue: UNDERTOW_CUE,
+        section: "tide_wave",
+        shape: Shape::Wave,
+        cue: WAVE_CUE,
         item: "minecraft:prismarine_shard",
         color: [0.28, 0.68, 0.72],
         damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 9.0,
-        count: 1,
+        radius: 4.5,
+        count: 5,
         windup: 36,
         weight: 0.9,
         tease: false,
         early: false,
-        sound: "minecraft:entity.drowned.shoot",
+        sound: "minecraft:entity.generic.splash",
         summon: None,
         effect: None,
     },
     Ability {
-        section: "brine_geyser",
-        shape: Shape::Hex,
+        section: "brine_geysers",
+        shape: Shape::Geysers,
         cue: GEYSER_CUE,
         item: "minecraft:prismarine_crystals",
         color: [0.28, 0.68, 0.72],
@@ -149,22 +155,22 @@ const ABILITIES: [Ability; 5] = [
         effect: Some("minecraft:weakness"),
     },
     Ability {
-        section: "drowned_crew",
-        shape: Shape::Summon,
-        cue: CREW_CUE,
-        item: "minecraft:prismarine_shard",
+        section: "whirlpool",
+        shape: Shape::Whirlpool,
+        cue: WHIRLPOOL_CUE,
+        item: "minecraft:nautilus_shell",
         color: [0.28, 0.68, 0.72],
-        damage: 0.0,
+        damage: 11.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 3.0,
-        count: 3,
-        windup: 22,
-        weight: 0.8,
+        radius: 4.0,
+        count: 1,
+        windup: 38,
+        weight: 0.9,
         tease: false,
         early: false,
-        sound: "minecraft:entity.drowned.ambient",
-        summon: Some("minecraft:drowned"),
+        sound: "minecraft:block.conduit.deactivate",
+        summon: None,
         effect: None,
     },
 ];
