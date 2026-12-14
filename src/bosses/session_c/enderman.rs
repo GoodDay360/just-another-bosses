@@ -1,4 +1,4 @@
-//! The Long Look, an enderman that carries part of the Rift in its stare.
+//! The Rift Seer, an enderman that carries part of the Rift in its stare.
 //!
 //! A normal boss whose identity is the stare and the rift: crossing slash wounds, a blink
 //! strike, a giant eye that locks a tether on you, and (below half) a gravity well and a bloom
@@ -24,8 +24,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "enderman",
-    title: "The Long Look",
-    description: "Hold the gaze until it breaks",
+    title: "Eyes of the Rift",
+    description: "Slay the seer that cannot look away",
     icon: "minecraft:ender_eye",
     head: None,
     tier: Tier::MobBoss,
@@ -41,14 +41,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
-    name: "The Long Look",
+    name: "The Rift Seer",
     bar_color: "purple",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Nothing is looking now.",
+    death_line: "Now I can finally look away.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You looked. It begins with a look.",
+    rise_line: "I saw what lies behind the Rift, and I cannot look away.",
     text_color: "dark_purple",
     size: 1.45,
 }];
@@ -180,7 +180,7 @@ const ABILITIES: [Ability; 5] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Long Look",
+    own_name: "The Rift Seer",
     marker: MARKER,
     reach: 46.0,
     first_cooldown: 60,

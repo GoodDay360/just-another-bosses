@@ -1,4 +1,4 @@
-//! The Widow, a spider grown huge on souls caught in its web.
+//! The Silk Widow, a spider grown huge on souls caught in her web.
 //!
 //! The dead cannot cross the Rift, and some of them end up in her threads. A normal boss whose
 //! identity is the web: the bite and the pounce above half health; below it a slowing web that
@@ -23,8 +23,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "spider",
-    title: "The Widow's Web",
-    description: "Cut the brood from its web",
+    title: "The Web of Souls",
+    description: "Free the souls caught in her web",
     icon: "minecraft:spider_eye",
     head: None,
     tier: Tier::MobBoss,
@@ -40,14 +40,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
-    name: "The Widow",
+    name: "The Silk Widow",
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The web is empty.",
+    death_line: "The dead can finally leave my web.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The dead come to my web. They stay.",
+    rise_line: "The dead cannot pass on here, so I keep them in my web.",
     text_color: "dark_red",
     size: 1.8,
 }];
@@ -179,7 +179,7 @@ const ABILITIES: [Ability; 5] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Widow",
+    own_name: "The Silk Widow",
     marker: MARKER,
     reach: 42.0,
     first_cooldown: 60,

@@ -1,4 +1,4 @@
-//! The Drowned Admiral, a captain who went down with his ship and could not leave it.
+//! The Drowned Captain, a captain who went down with his ship and could not leave it.
 //!
 //! A normal boss whose identity is the tide: the arcing trident volley and the chained anchor
 //! above half health; below it the rolling wall of water, geysers erupting in a line and a
@@ -22,8 +22,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "drowned",
-    title: "The Last Voyage",
-    description: "Sink the captain who cannot drown",
+    title: "Captain of the Wreck",
+    description: "Lay the captain of the wreck to rest",
     icon: "minecraft:trident",
     head: None,
     tier: Tier::MobBoss,
@@ -39,14 +39,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
-    name: "The Drowned Admiral",
+    name: "The Drowned Captain",
     bar_color: "blue",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The tide is still.",
+    death_line: "My ship and crew can finally rest.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The sea keeps what it takes. It kept me.",
+    rise_line: "I went down with my ship, and the sea would not let me rest.",
     text_color: "dark_aqua",
     size: 1.55,
 }];
@@ -183,7 +183,7 @@ const TRIDENT_ENCHANTMENTS: [(&str, i32); 2] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Drowned Admiral",
+    own_name: "The Drowned Captain",
     marker: MARKER,
     reach: 44.0,
     first_cooldown: 60,

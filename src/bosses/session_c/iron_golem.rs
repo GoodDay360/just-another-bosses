@@ -1,4 +1,4 @@
-//! The Iron Oath, a village guardian that took Rift power without knowing what it was.
+//! The Iron Warden, a village guardian that took Rift power without knowing what it was.
 //!
 //! A mini-boss: its first phase is a shell (25% of the fight), its second the real one (75%).
 //! Identity: iron constructs and gravity. Phase 1 teases one wide sweep; phase 2 brings the
@@ -24,7 +24,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "iron_golem",
-    title: "Warden of the Hearth",
+    title: "Warden of the Graves",
     description: "Release the guardian from its oath",
     icon: "minecraft:iron_block",
     head: None,
@@ -42,27 +42,27 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "The Iron Oath",
+        name: "The Iron Warden",
         bar_color: "yellow",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The oath does not end with a body.",
+        death_line: "The village is gone, but I cannot stop watching.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "The village is gone. The oath is not.",
+        rise_line: "I guard this village still, though only the graves are left.",
         text_color: "gold",
         size: 1.35,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Iron Oath Unbound",
+        name: "The Unbound Warden",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(4.0),
-        death_line: "At last... the watch is over.",
-        rise_title: "Reforged",
-        rise_subtitle: "It has nothing left to guard, so it keeps the graves.",
-        rise_line: "Nothing is left to guard. It guards the graves.",
+        death_line: "At last, my watch is over.",
+        rise_title: "Forged Anew",
+        rise_subtitle: "With nothing left to guard, it keeps the graves.",
+        rise_line: "There is nothing left to guard, so I guard the graves.",
         text_color: "gold",
         size: 1.55,
     },
@@ -196,7 +196,7 @@ const ABILITIES: [Ability; 5] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Iron Oath",
+    own_name: "The Iron Warden",
     marker: MARKER,
     reach: 44.0,
     first_cooldown: 60,

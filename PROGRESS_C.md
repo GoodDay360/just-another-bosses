@@ -45,12 +45,12 @@ All six are committed, merged into `main` for 0.2.0, registered in the advanceme
 
 | Boss | Effective health | Armor / toughness | Size | Summon offering | Gear |
 | --- | --- | --- | --- | --- | --- |
-| Iron Oath (Iron Golem) | 8×100 = 800 (phase 1 200 / phase 2 600) | 14 / 8 (+12 / +6 below half) | 1.35× → 1.55× | 8 iron ingots | none |
-| Long Look (Enderman) | 12×40 = 480 | 6 / 2 | 1.45× | 4 ender pearls | none |
-| Widow (Spider) | 30×16 = 480 | 4 / 1 | 1.8× | 3 spider eyes | none |
-| Deep Brood (Cave Spider) | 40×12 = 480 | 4 / 1 | 1.15× | 3 fermented spider eyes | none |
-| Drowned Admiral (Drowned) | 24×20 = 480 | 8 / 3 | 1.55× | 4 prismarine shards | trident (Impaling III, Unbreaking II) |
-| Grey Hunt (Wolf) | 60×8 = 480 | 2 / 0 | 1.45× | 6 bones | none |
+| The Iron Warden (Iron Golem) | 8×100 = 800 (phase 1 200 / phase 2 600) | 14 / 8 (+12 / +6 below half) | 1.35× → 1.55× | 8 iron ingots | none |
+| The Rift Seer (Enderman) | 12×40 = 480 | 6 / 2 | 1.45× | 4 ender pearls | none |
+| The Silk Widow (Spider) | 30×16 = 480 | 4 / 1 | 1.8× | 3 spider eyes | none |
+| The Deep Stalker (Cave Spider) | 40×12 = 480 | 4 / 1 | 1.15× | 3 fermented spider eyes | none |
+| The Drowned Captain (Drowned) | 24×20 = 480 | 8 / 3 | 1.55× | 4 prismarine shards | trident (Impaling III, Unbreaking II) |
+| The Grey Alpha (Wolf) | 60×8 = 480 | 2 / 0 | 1.45× | 6 bones | none |
 
 The normal bosses' 480 effective health matches the Zombie-based baseline (the Hollow is
 25×20 = 500). The mini-boss uses 800 rather than stacking a multiplier on the golem's 100 HP
@@ -63,14 +63,14 @@ normal survival play.
 
 | Boss | Altar (3×3, flat) | Offering | Pre-End? |
 | --- | --- | --- | --- |
-| Iron Oath | 2 iron blocks + 6 carved pumpkins | 8 iron ingots (26 ingots in all) | yes |
-| Long Look | 4 obsidian (corners) + 4 crying obsidian (sides) | 4 ender pearls | yes |
-| Widow | 4 cobweb (corners) + 4 mossy cobblestone (sides) | 3 spider eyes | yes |
-| Deep Brood | 4 cobweb (corners) + 4 deepslate tiles (sides) | 3 fermented spider eyes | yes |
-| Drowned Admiral | 4 prismarine bricks (corners) + 4 dark prismarine (sides) | 4 prismarine shards | yes |
-| Grey Hunt | 4 bone blocks (corners) + 4 white wool (sides) | 6 bones | yes |
+| The Iron Warden | 2 iron blocks + 6 carved pumpkins | 8 iron ingots (26 ingots in all) | yes |
+| The Rift Seer | 4 obsidian (corners) + 4 crying obsidian (sides) | 4 ender pearls | yes |
+| The Silk Widow | 4 cobweb (corners) + 4 mossy cobblestone (sides) | 3 spider eyes | yes |
+| The Deep Stalker | 4 cobweb (corners) + 4 deepslate tiles (sides) | 3 fermented spider eyes | yes |
+| The Drowned Captain | 4 prismarine bricks (corners) + 4 dark prismarine (sides) | 4 prismarine shards | yes |
+| The Grey Alpha | 4 bone blocks (corners) + 4 white wool (sides) | 6 bones | yes |
 
-The Long Look's altar deliberately uses obsidian and crying obsidian, never end stone: the End
+The Rift Seer's altar deliberately uses obsidian and crying obsidian, never end stone: the End
 is sealed behind this boss's own advancement, so an End-only rite could never be built.
 
 ## Code layout
@@ -112,7 +112,7 @@ Everything Session C owns is under `src/bosses/session_c/`:
 - The integrator added the six bosses to `README.md` (lore lines taken from their `LORE.md`
   entries) so every boss in the mod is listed.
 - Rites were reviewed by the integrator against the "medium, survival-obtainable" rule and
-  passed (including the pre-End fix for the Long Look).
+  passed (including the pre-End fix for The Rift Seer).
 - Integrated tests: **57/57**. Draft release **v0.2.0** built by the workflow, not published.
 - This progress file was updated on 2026-12-15 and pushed to `main` at the integrator's
   request; no version bump and no new build were made for it.
@@ -148,17 +148,18 @@ and no two abilities share a cue (registry tests lock both).
 
 | Boss | Identity | Kit |
 | --- | --- | --- |
-| Iron Oath | iron constructs and gravity | Sweep (Cleave), Seismic Slam (Verdict: a construct hovers and crashes), Iron Cage (Cage: annulus, safe centre), Iron Charge (Dash), Magnetic Nova (Pull, orbiting lodestones) |
-| Long Look | the stare and the rift | Void Cleave (Cross: twin crossing slashes), Rift Step (Blink), The Long Look (Gaze: giant eye tether), Gravity Well (Pull, portal vortex), Void Bloom (Bloom: 5 eye-petals with safe gaps) |
-| Widow | the web | Venom Fang (Cleave), Pounce (Leap), Web Weave (Patch: lingering slow web, no damage over time), Brood Swarm (Swarm: chasing display spiderlings), Web Lattice (Spokes: radial strands, safe wedges) |
-| Deep Brood | venom, ceiling, the dark | Venom Spray (Cone), Ceiling Drop (Ambush), Toxic Veil (Hex: spore eruptions), Tunnel Collapse (Collapse: annulus then core), Stalactites (Drop) |
-| Drowned Admiral | the tide | Trident Volley (Volley, arcing tridents), Anchor Chain (Anchor: circle then dragged back down a lane), Tide Wave (Wave: rolling wall), Brine Geysers (Geysers: line of eruptions), Whirlpool (Whirlpool: placed vortex) |
-| Grey Hunt | the hunt | Savage Bite (Cleave), Pounce (Leap), Pack Howl (Howl; the only temporary adds), Frenzy (Pursuit: bounding chase, slower than a sprint), Blood Nova (Nova) |
+| The Iron Warden | iron constructs and gravity | Sweep (Cleave), Seismic Slam (Verdict: a construct hovers and crashes), Iron Cage (Cage: annulus, safe centre), Iron Charge (Dash), Magnetic Nova (Pull, orbiting lodestones) |
+| The Rift Seer | the stare and the rift | Void Cleave (Cross: twin crossing slashes), Rift Step (Blink), The Long Look (Gaze: giant eye tether), Gravity Well (Pull, portal vortex), Void Bloom (Bloom: 5 eye-petals with safe gaps) |
+| The Silk Widow | the web | Venom Fang (Cleave), Pounce (Leap), Web Weave (Patch: lingering slow web, no damage over time), Brood Swarm (Swarm: chasing display spiderlings), Web Lattice (Spokes: radial strands, safe wedges) |
+| The Deep Stalker | venom, ceiling, the dark | Venom Spray (Cone), Ceiling Drop (Ambush), Toxic Veil (Hex: spore eruptions), Tunnel Collapse (Collapse: annulus then core), Stalactites (Drop) |
+| The Drowned Captain | the tide | Trident Volley (Volley, arcing tridents), Anchor Chain (Anchor: circle then dragged back down a lane), Tide Wave (Wave: rolling wall), Brine Geysers (Geysers: line of eruptions), Whirlpool (Whirlpool: placed vortex) |
+| The Grey Alpha | the hunt | Savage Bite (Cleave), Pounce (Leap), Pack Howl (Howl; the only temporary adds), Frenzy (Pursuit: bounding chase, slower than a sprint), Blood Nova (Nova) |
 
 Kept as tuned: health scaling, armor, cadence numbers and rates, phase shares/sizes/lines,
 rites, offerings, advancement keys/titles/seal; damage stays in the same band. Shield subset
-(physical, direct only): Iron Oath Sweep and Iron Charge; Long Look Void Cleave and Rift
-Step; Widow Venom Fang; Drowned Admiral Trident Volley; Grey Hunt Savage Bite. Everything
+(physical, direct only): The Iron Warden Sweep and Iron Charge; The Rift Seer Void Cleave and
+Rift Step; The Silk Widow Venom Fang; The Drowned Captain Trident Volley; The Grey Alpha
+Savage Bite. Everything
 else (all Soul, areas, pulls, cones, falling constructs, zones, waves, chases) is dodge-only
 by position. Clean-up: every new shape keeps its displays in `helpers` and removes them in
 `clean_up` and on `Done`; no `host.summon` outside `fx::summon_helper`; `sustain` still owns
@@ -168,11 +169,37 @@ Docs: `docs/BOSSES.md` entries rewritten for all six. Tests on the branch: `carg
 62/62 (including the shield matrix and the shape/cue uniqueness tests); `cargo horizon-mod
 build --wasm` succeeds. Not version-bumped; the integrator merges and builds 0.2.2.
 
+## Names and dialogue rewrite (0.2.3, branch `session-c-names`)
+
+Player feedback on 0.2.0–0.2.2: the mob bosses' names and lines read as cringe or made no
+sense (comma-caption titles, fragment poems, two-sentence "X. Y." turns of phrase). Names and
+all dialogue were rewritten; mechanics, stats, config keys, phase keys, advancement keys,
+rites and everything else stayed unchanged.
+
+| Old boss name | New boss name | Old advancement title | New advancement title |
+| --- | --- | --- | --- |
+| The Iron Oath / Warden of the Hearth | **The Iron Warden** | Warden of the Hearth | **Warden of the Graves** |
+| The Long Look | **The Rift Seer** | The Long Look | **Eyes of the Rift** |
+| The Widow | **The Silk Widow** | The Widow's Web | **The Web of Souls** |
+| The Deep Brood | **The Deep Stalker** | What Waits Below | **The Buried Nest** |
+| The Drowned Admiral | **The Drowned Captain** | The Last Voyage | **Captain of the Wreck** |
+| The Grey Hunt | **The Grey Alpha** | The Long Hunt | **The Tireless Pack** |
+
+- Phase names: The Iron Warden phase 1 → "The Unbound Warden" phase 2 (bar names in game);
+  the other five keep one phase named after the boss.
+- Dialogue: every rise/death line, the Iron Warden's rise title ("Forged Anew") and subtitle
+  rewritten to plain, complete sentences that state the creature's situation in the Rift
+  lore. `LORE.md` entries rewritten to match and their pull-quotes are the new greeting
+  lines; `README.md` lines and `docs/BOSSES.md` headings/advancement list updated.
+- Advancement keys (`iron_golem`, `enderman`, `spider`, `cave_spider`, `drowned`, `wolf`),
+  icons, tiers, seal and encounters are unchanged.
+- Tests: `cargo test --lib` 62/62; `cargo horizon-mod build --wasm` succeeds.
+
 ## Only remaining item
 
 - **In-game play-testing.** The ritual and every attack are verified by compilation and unit
   tests only, not yet by play. Worth checking first: rite alignment (`/boss` page vs the altar),
-  the Iron Oath's randomized phase-2 rise, and the Deep Brood's ceiling drop in a low tunnel
+  The Iron Warden's randomized phase-2 rise, and The Deep Stalker's ceiling drop in a low tunnel
   (it probes for a clear spot, but a 2-block tunnel makes it drop from just above).
 - Each boss's config header repeats its stats and summon item, and `docs/BOSSES.md` has the
   shared stats table.

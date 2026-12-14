@@ -84,7 +84,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Wind Shear:** a ray sweeps a 160° sector out to 10 blocks over 1.5 s; 6 physical once.
 - Above half health: Cyclone Arcs and Tempest Orbit.
 
-### Cave Spider: Deep Brood, what the mine buried
+### Cave Spider: The Deep Stalker
 - **Health:** 40× a Cave Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:**
   1.15×. **Gear:** none.
 - **Rite:** cobweb at the corners, deepslate tiles at the edges; offering 3 fermented
@@ -134,24 +134,24 @@ discharges and pulls; below half the clockwork joins in.
 - **Blast Field:** a 4-block TNT field lingers 4 s at the boss; every second inside: 4 physical.
 - Above half health: Chain Detonation and TNT Orbit.
 
-### Drowned: Drowned Admiral, captain of the last crew
+### Drowned: The Drowned Captain
 - **Health:** 24× a Drowned (480 effective HP). **Armor:** 8, toughness 3. **Size:** 1.55×.
 - **Gear:** a trident (Impaling III, Unbreaking II).
 - **Rite:** prismarine bricks at the corners, dark prismarine at the edges; offering 4
   prismarine shards.
-- **Trident Volley:** 3 tridents arc from the admiral to their 2.5-block marks, landing 6
-  ticks apart; 10 physical each — a raised shield facing the admiral blocks them.
+- **Trident Volley:** 3 tridents arc from the captain to their 2.5-block marks, landing 6
+  ticks apart; 10 physical each — a raised shield facing the captain blocks them.
 - **Anchor Chain:** the anchor falls on the marked 5.5-block circle (16 physical), then is
-  dragged back to the admiral down a 1.3-block-wide lane: 18 ticks to clear the lane from
+  dragged back to the captain down a 1.3-block-wide lane: 18 ticks to clear the lane from
   the circle back to him, 10 physical if caught.
 - **Below half health:** adds **Tide Wave** (a 4.5-block-wide wall of water rolls up to 20
-  blocks out from the admiral and across the target; 12 physical and a shove — step aside),
+  blocks out from the captain and across the target; 12 physical and a shove — step aside),
   **Brine Geysers** (3 geysers erupt in a line from him toward the target, 6 ticks apart; 9
   soul each, weakness) and **Whirlpool** (at the target's spot: a 4-block core bursts after
   38 ticks for 11 physical; the last 24 ticks drag everything within 6.6 blocks toward it).
 - Above half health: Trident Volley and Anchor Chain only.
 
-### Enderman: Long Look, Unblinking Enderman
+### Enderman: The Rift Seer
 - **Health:** 12× an Enderman (480 effective HP). **Armor:** 6, toughness 2. **Size:** 1.45×.
   **Gear:** none.
 - **Rite:** obsidian at the corners, crying obsidian at the edges; offering 4 ender pearls.
@@ -382,7 +382,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
   out before they burst.
 - **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
 
-### Spider: Widow, Weaver of Caught Souls
+### Spider: The Silk Widow
 - **Health:** 30× a Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:** 1.8×.
   **Gear:** none.
 - **Rite:** cobweb at the corners, mossy cobblestone at the edges; offering 3 spider eyes.
@@ -460,7 +460,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **The burned watch:** calls 2 wither skeletons.
 - Above half health: Cleave, Cinder Wave and the watch.
 
-### Wolf: Grey Hunt, the pack that does not tire
+### Wolf: The Grey Alpha
 - **Health:** 60× a Wolf (480 effective HP). **Armor:** 2, toughness 0. **Size:** 1.45×.
   **Gear:** none.
 - **Rite:** bone blocks at the corners, white wool at the edges; offering 6 bones.
@@ -542,7 +542,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Phase 2:** above half health it uses Fang Cascade and Totem Orbit (the totem circles at 4.5 blocks for 1.3 s, then spins; 8 soul band); below half it adds Fang Pillars (3 bone pillars rise and burst, 10 physical), Vex Swarm (3 vexes), Rift Bolt (3 soul shots, 9) and Wololo Sweep (a ray sweeps 180° out to 10 blocks over 1.6 s; 8 soul).
 - **Death:** the words are spent.
 
-### Iron Golem: Iron Oath, Warden of the Hearth (mini-boss)
+### Iron Golem: The Iron Warden (mini-boss)
 - **Health:** 8× an Iron Golem (800 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 14, toughness 8, and +12 armor / +6 toughness below half health in either phase.
   **Size:** 1.35× then 1.55×. **Gear:** none.
@@ -918,11 +918,11 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Blaze: **Heart of the Furnace**.
   - Bogged: **The Drowned Wood**.
   - Breeze: **What the Wind Left**.
-  - Cave Spider: **What Waits Below**.
+  - Cave Spider: **The Buried Nest**.
   - Copper Golem: **The Last Stroke**.
   - Creeper: **The Last Spark**.
-  - Drowned: **The Last Voyage**.
-  - Enderman: **The Long Look**.
+  - Drowned: **Captain of the Wreck**.
+  - Enderman: **Eyes of the Rift**.
   - Endermite: **The Unwelcome Guest**.
   - Ghast: **The Weeping Sky**.
   - Guardian: **The Drowned Watch**.
@@ -938,20 +938,20 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Slime: **The Swallowing Mire**.
   - Sniffer: **The First Root**.
   - Snow Golem: **The Buried Crown**.
-  - Spider: **The Widow's Web**.
+  - Spider: **The Web of Souls**.
   - Stray: **The Rimebound**.
   - Vex: **The Uninvited**.
   - Vindicator: **The Last Order**.
   - Witch: **The Unbound Hex**.
   - Wither Skeleton: **The Cinder Oath**.
-  - Wolf: **The Long Hunt**.
+  - Wolf: **The Tireless Pack**.
   - Zombie Villager: **The Quiet Plague**.
   - Zombified Piglin: **What Wrath Leaves**.
 - **Mini-bosses:**
   - Creaking: **The Wood Remembers**.
   - Elder Guardian: **Tyrant of the Deep**.
   - Evoker: **The Rite Unspoken**.
-  - Iron Golem: **Warden of the Hearth**.
+  - Iron Golem: **Warden of the Graves**.
   - Piglin Brute: **The Gilded Brute**.
   - Polar Bear: **The Long Cold**.
   - Ravager: **The Unyoked**.
