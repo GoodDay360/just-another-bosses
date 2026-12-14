@@ -1,4 +1,4 @@
-//! The Swallowing Mire: a slime that has eaten too much and kept all of it. One phase.
+//! The Devouring Slime: a slime that has eaten too much and kept all of it. One phase.
 //! It leaps, splits off brood, looses globs that circle before they drop, and leaves the ground
 //! soft and burning wherever it pools.
 use mod_api::{Compound, Host, ServerHost, Tag};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:slime";
 pub const NAME: &str = "slime";
 pub const MARKER_TAG: &str = "just_another_bosses.slime";
 
-const OWN_NAME: &str = "The Swallowing Mire";
+const OWN_NAME: &str = "The Devouring Slime";
 const REACH: f64 = 32.0;
 /// 20 x a zombie's 20 HP = 400 effective HP. Its max health is set by `[slime] max_health`.
 const FIGHT_SCALE: f64 = 20.0;
@@ -43,18 +43,18 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "What it swallowed is free.",
+    death_line: "What it swallowed is finally free.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The floor gives way.",
+    rise_line: "Everything that touches the ground is mine to keep.",
     text_color: "green",
     size: 3.4,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "slime",
-    title: "The Swallowing Mire",
-    description: "Leave nothing of the mire behind",
+    title: "The Devouring Slime",
+    description: "Leave nothing of the slime behind",
     icon: SLIME_BALL,
     head: None,
     tier: Tier::MobBoss,
@@ -187,7 +187,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Swallowing Mire, a slime that kept everything it ate. Saved changes apply within\n\
+        "# The Devouring Slime, a slime that kept everything it ate. Saved changes apply within\n\
          # a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

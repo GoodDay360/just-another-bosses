@@ -1,4 +1,4 @@
-//! The Unbound Hex: a witch whose brews kept working after the brewer was gone. One phase.
+//! The Coven Matriarch: a witch whose brews kept working after the brewer was gone. One phase.
 //! Its flasks circle it before flying, the ground boils where it decides, and it calls the coven
 //! when pressed.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -23,7 +23,7 @@ pub const KIND: &str = "minecraft:witch";
 pub const NAME: &str = "witch";
 pub const MARKER_TAG: &str = "just_another_bosses.witch";
 
-const OWN_NAME: &str = "The Unbound Hex";
+const OWN_NAME: &str = "The Coven Matriarch";
 const REACH: f64 = 36.0;
 /// 16 x a witch's 26 HP = 416 effective HP: magic does the work, her body does not.
 const FIGHT_SCALE: f64 = 16.0;
@@ -45,17 +45,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "purple",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The hex breaks.",
+    death_line: "The cauldron is cold, and her brews are finally still.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You should not have come near the cauldron.",
+    rise_line: "I brewed these potions with power from the Rift, and they are mine.",
     text_color: "light_purple",
     size: 1.2,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "witch",
-    title: "The Unbound Hex",
+    title: "The Coven Matriarch",
     description: "Break the hex that outlived its maker",
     icon: STAND,
     head: None,
@@ -175,7 +175,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Unbound Hex, a witch whose brews kept working after the brewer was gone. Saved\n\
+        "# The Coven Matriarch, a witch whose brews kept working after the brewer was gone. Saved\n\
          # changes apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

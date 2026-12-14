@@ -1,4 +1,4 @@
-//! Smoke Step: the Red Hand vanishes in powder and reappears behind its mark, crossbow
+//! Smoke Step: the Raid Captain vanishes in powder and reappears behind its mark, crossbow
 //! already coming up. A utility move, no damage: it resets the range and the rhythm.
 use mod_api::ServerHost;
 

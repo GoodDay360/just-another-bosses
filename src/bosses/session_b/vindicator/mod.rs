@@ -1,4 +1,4 @@
-//! The Last Order: a vindicator whose orders outlived the one who gave them. One phase.
+//! The Last Vindicator: a vindicator whose orders outlived the one who gave them. One phase.
 //! It carves a lane with its thrown axe, sweeps its blade, drops sentence on marked spots,
 //! splits the ground, and brings the household guard.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:vindicator";
 pub const NAME: &str = "vindicator";
 pub const MARKER_TAG: &str = "just_another_bosses.vindicator";
 
-const OWN_NAME: &str = "The Last Order";
+const OWN_NAME: &str = "The Last Vindicator";
 const REACH: f64 = 30.0;
 /// 25 x a vindicator's 24 HP = 600 effective HP: a heavy hitter with a heavy body.
 const FIGHT_SCALE: f64 = 25.0;
@@ -42,18 +42,18 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The order is carried out.",
+    death_line: "The order is finished, and the last vindicator falls.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The work is not finished.",
+    rise_line: "The house gave me an order before it fell. I am still carrying it out.",
     text_color: "dark_red",
     size: 1.35,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "vindicator",
-    title: "The Last Order",
-    description: "Silence the order that never ended",
+    title: "The Last Vindicator",
+    description: "End the order that outlived its house",
     icon: AXE,
     head: None,
     tier: Tier::MobBoss,
@@ -182,7 +182,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Last Order, a vindicator still carrying out an order nobody survives to recall.\n\
+        "# The Last Vindicator, a vindicator still carrying out an order nobody survives to recall.\n\
          # Saved changes apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

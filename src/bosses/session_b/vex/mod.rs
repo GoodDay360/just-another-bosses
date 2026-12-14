@@ -1,4 +1,4 @@
-//! The Uninvited: a vex that was called once and never sent back. One phase.
+//! The Unbidden Vex: a vex that was called once and never sent back. One phase.
 //! Its blades circle it before diving, it flickers in to slash, screams, and brings the rest of
 //! the summons with it.
 use mod_api::{EquipmentSlot, Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:vex";
 pub const NAME: &str = "vex";
 pub const MARKER_TAG: &str = "just_another_bosses.vex";
 
-const OWN_NAME: &str = "The Uninvited";
+const OWN_NAME: &str = "The Unbidden Vex";
 const REACH: f64 = 32.0;
 /// 26 x a vex's 14 HP = 364 effective HP: fast and small, but not a wall.
 const FIGHT_SCALE: f64 = 26.0;
@@ -43,17 +43,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "It goes, at last.",
+    death_line: "The summons is broken, and the vex is finally gone.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You called. I came.",
+    rise_line: "An evoker summoned me and never dismissed me. I will not be sent back now.",
     text_color: "gray",
     size: 2.0,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "vex",
-    title: "The Uninvited",
+    title: "The Unbidden Vex",
     description: "Send it back where it came from",
     icon: SWORD,
     head: None,
@@ -176,7 +176,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Uninvited, a vex that was called once and never dismissed. Saved changes apply\n\
+        "# The Unbidden Vex, a vex that was called once and never dismissed. Saved changes apply\n\
          # within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

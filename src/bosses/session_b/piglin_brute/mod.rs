@@ -1,4 +1,4 @@
-//! The Gilded Brute, warden of a golden hall that outlived its lord: a piglin brute made a
+//! The Gilded Warden, keeper of a golden hall that outlived its lord: a piglin brute made a
 //! mini-boss. Phase 1 is the vanilla brute with one gore charge; phase 2 is the full warband.
 use mod_api::{ActiveEffect, EquipmentSlot, Host, ServerHost};
 
@@ -20,7 +20,7 @@ pub const KIND: &str = "minecraft:piglin_brute";
 pub const NAME: &str = "piglin_brute";
 pub const MARKER_TAG: &str = "just_another_bosses.piglin_brute";
 
-const OWN_NAME: &str = "The Gilded Brute";
+const OWN_NAME: &str = "The Gilded Warden";
 const REACH: f64 = 40.0;
 /// The fight's health, in times a vanilla brute's 50 HP: 800 effective HP for one player.
 const FIGHT_SCALE: f64 = 16.0;
@@ -43,23 +43,23 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "yellow",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The hall grows cold.",
+        death_line: "The hall has lost its last warden.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "You wear the gold of a dead lord.",
+        rise_line: "This hall still has a warden. Its gold stays where it is.",
         text_color: "gold",
         size: 1.3,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Gilded Brute, Lord of the Hall",
+        name: "The Gilded Warden",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(5.0),
-        death_line: "The hall falls with me.",
+        death_line: "The hall's gold is unguarded at last.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "The gold remembers|Gold outlives every hand that holds it.",
+        rise_line: "I will not yield|The gold in this hall is my charge, and I will not leave it.",
         text_color: "gold",
         size: 1.7,
     },
@@ -67,7 +67,7 @@ const PHASES: [PhaseSpec; 2] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "piglin_brute",
-    title: "The Gilded Brute",
+    title: "The Gilded Warden",
     description: "Take the golden hall from its warden",
     icon: GOLDEN_AXE,
     head: None,
@@ -206,7 +206,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Gilded Brute, warden of the golden hall. Saved changes apply within a second.\n",
+        "# The Gilded Warden, keeper of the golden hall. Saved changes apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));
     for phase in &PHASES {

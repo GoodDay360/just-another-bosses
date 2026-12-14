@@ -1,4 +1,4 @@
-//! The Quiet Swarm: a silverfish that is not one insect but a nest pretending to be. One phase.
+//! The Infested Nest: a silverfish that is not one insect but a nest pretending to be. One phase.
 //! It burrows, calls its brood, drops the ceiling on its prey, and bites faster than anything its
 //! size should.
 use mod_api::{Host, ServerHost};
@@ -23,7 +23,7 @@ pub const KIND: &str = "minecraft:silverfish";
 pub const NAME: &str = "silverfish";
 pub const MARKER_TAG: &str = "just_another_bosses.silverfish";
 
-const OWN_NAME: &str = "The Quiet Swarm";
+const OWN_NAME: &str = "The Infested Nest";
 const REACH: f64 = 32.0;
 /// 50 x a silverfish's 8 HP = 400 effective HP: a small, quick boss, slightly lighter.
 const FIGHT_SCALE: f64 = 50.0;
@@ -44,17 +44,17 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The stone is quiet again.",
+    death_line: "The nest is broken, and the stone is quiet again.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You broke the wrong wall.",
+    rise_line: "This stone is full of silverfish, and they are all awake.",
     text_color: "dark_gray",
     size: 1.8,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "silverfish",
-    title: "The Quiet Swarm",
+    title: "The Infested Nest",
     description: "Wake what the stone was hiding",
     icon: INFESTED,
     head: None,
@@ -175,7 +175,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Quiet Swarm, a silverfish nest pretending to be one insect. Saved changes apply\n\
+        "# The Infested Nest, a silverfish nest pretending to be one insect. Saved changes apply\n\
          # within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

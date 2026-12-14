@@ -49,32 +49,32 @@ its center.*
   It hunts the sleepless, and it never sleeps.
 - [x] **Tyrant of the Deep** (Elder Guardian), *Tyrant of the Deep*.
   The drowned halls' oldest sentinel.
-- [x] **The Gilded Brute** (Piglin Brute), *The Gilded Brute*.
-  A warden of a hall whose lord never came back, still counting the gold.
-- [x] **The Red Hand** (Pillager), *The Red Hand*.
-  The raid lost its leader; the banner did not fall.
-- [x] **The Unyoked** (Ravager), *The Unyoked*.
-  It broke its harness, and then it broke the road.
-- [x] **The Sealed Choir** (Shulker), *The Sealed Choir*.
-  Something in the End learned to sing from inside a shell.
-- [x] **The Quiet Swarm** (Silverfish), *The Quiet Swarm*.
-  The stone was never empty. It was waiting.
-- [x] **The Swallowing Mire** (Slime), *The Swallowing Mire*.
-  Every step it takes, it keeps what it lands on.
-- [x] **The Rimebound** (Stray), *The Rimebound*.
-  A sentry the cold finished, still watching a door that rotted away.
-- [x] **The Uninvited** (Vex), *The Uninvited*.
-  Someone called it once. No one ever sent it back.
-- [x] **The Last Order** (Vindicator), *The Last Order*.
-  The house is ash; the order is not.
-- [x] **The Unbound Hex** (Witch), *The Unbound Hex*.
-  Her brews outlasted her, and they are still working.
-- [x] **The Cinder Oath** (Wither Skeleton), *The Cinder Oath*.
+- [x] **The Gilded Warden** (Piglin Brute), *The Gilded Warden*.
+  A warden of a hall whose lord never came back, still guarding its gold.
+- [x] **The Raid Captain** (Pillager), *The Raid Captain*.
+  The raid lost its raiders; its captain never stopped marching.
+- [x] **The Unyoked Ravager** (Ravager), *The Unyoked Ravager*.
+  It broke its harness, and now it breaks every road.
+- [x] **The Shulker Choir** (Shulker), *The Shulker Choir*.
+  Many voices sealed in one shell, keeping the End quiet.
+- [x] **The Infested Nest** (Silverfish), *The Infested Nest*.
+  The stone was never empty. The nest is awake.
+- [x] **The Devouring Slime** (Slime), *The Devouring Slime*.
+  It swallowed a corpse, and it has not let go since.
+- [x] **The Rimebound Archer** (Stray), *The Rimebound Archer*.
+  It still guards a door the snow took long ago.
+- [x] **The Unbidden Vex** (Vex), *The Unbidden Vex*.
+  Someone called it once, and it refused to be sent back.
+- [x] **The Last Vindicator** (Vindicator), *The Last Vindicator*.
+  The house is ash; the last order is still being carried out.
+- [x] **The Coven Matriarch** (Witch), *The Coven Matriarch*.
+  Her brews outlasted her, and she still guards them.
+- [x] **The Cinder Knight** (Wither Skeleton), *The Cinder Knight*.
   It swore to hold a gate after the gate had burned.
-- [x] **The Fearless** (Zoglin), *The Fearless*.
+- [x] **The Fearless Zoglin** (Zoglin), *The Fearless Zoglin*.
   It came back from the Rift without the sense to be afraid.
-- [x] **The Quiet Plague** (Zombie Villager), *The Quiet Plague*.
-  The rot kept the body standing, and the body kept its trade.
+- [x] **The Rotting Villager** (Zombie Villager), *The Rotting Villager*.
+  The rot kept the body standing, and it still waits to trade.
 - [x] **The Iron Oath** (Iron Golem), *Warden of the Hearth*.
   The village is gone. The oath is not.
 - [x] **The Long Look** (Enderman), *The Long Look*.

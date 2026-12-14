@@ -1,4 +1,4 @@
-//! The Fearless: a zoglin that came back from the Rift without the sense to be afraid.
+//! The Fearless Zoglin: a zoglin that came back from the Rift without the sense to be afraid.
 //! Mini-boss, two phases: the first is a beast, the second is what the beast becomes.
 use mod_api::{Host, ServerHost};
 
@@ -22,7 +22,7 @@ pub const KIND: &str = "minecraft:zoglin";
 pub const NAME: &str = "zoglin";
 pub const MARKER_TAG: &str = "just_another_bosses.zoglin";
 
-const OWN_NAME: &str = "The Fearless";
+const OWN_NAME: &str = "The Fearless Zoglin";
 const REACH: f64 = 30.0;
 /// 18 x a zoglin's 40 HP = 720 effective HP across both phases: a mini-boss wall.
 const FIGHT_SCALE: f64 = 18.0;
@@ -45,23 +45,23 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "red",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "It should have stayed down.",
+        death_line: "It fell, but the Rift did not let it stay down.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "Nothing here is afraid of you.",
+        rise_line: "I do not fear you, and I will not stop fighting.",
         text_color: "red",
         size: 1.2,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Fearless, Roused",
+        name: "The Fearless Zoglin",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(2.0),
-        death_line: "It learns fear too late.",
+        death_line: "It is dead for good, and it will not rise again.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "It has not finished.",
+        rise_line: "Still not afraid|The Rift brought me back once, and I am not done yet.",
         text_color: "red",
         size: 1.45,
     },
@@ -69,7 +69,7 @@ const PHASES: [PhaseSpec; 2] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zoglin",
-    title: "The Fearless",
+    title: "The Fearless Zoglin",
     description: "Put down what the Rift left unafraid",
     icon: FUNGUS,
     head: None,
@@ -215,7 +215,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Fearless, a zoglin that came back without the sense to be afraid. Saved changes\n\
+        "# The Fearless Zoglin, a zoglin that came back without the sense to be afraid. Saved changes\n\
          # apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

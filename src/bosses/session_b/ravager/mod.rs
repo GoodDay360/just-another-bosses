@@ -1,4 +1,4 @@
-//! The Unyoked, a ravager that tore its own reins and kept the raid: a two-phase mini-boss.
+//! The Unyoked Ravager, a ravager that tore its own reins and kept the raid: a two-phase mini-boss.
 //! Phase 1 is the beast with one gore charge; phase 2 adds a bellow, an earth-breaking stampede
 //! and its pillager escort.
 use mod_api::{Host, ServerHost};
@@ -21,7 +21,7 @@ pub const KIND: &str = "minecraft:ravager";
 pub const NAME: &str = "ravager";
 pub const MARKER_TAG: &str = "just_another_bosses.ravager";
 
-const OWN_NAME: &str = "The Unyoked";
+const OWN_NAME: &str = "The Unyoked Ravager";
 const REACH: f64 = 44.0;
 /// 8.5 x a ravager's 100 HP = 850 effective HP for one player: a mini-boss, not a wall.
 const FIGHT_SCALE: f64 = 8.5;
@@ -43,23 +43,23 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "red",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The yoke was all it knew.",
+        death_line: "The beast falls, but the road is not safe yet.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "You smell of the road it broke.",
+        rise_line: "The rider is dead, and I answer to no one now.",
         text_color: "dark_red",
         size: 1.15,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Unyoked, Sire of the Raid",
+        name: "The Unyoked Ravager",
         bar_color: "purple",
         health_percent: 75.0,
         delay_seconds: Some(6.0),
-        death_line: "The road is quiet now.",
+        death_line: "The ravager is dead. The road is safe now.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "The road is mine|It has trampled every hand that held the reins.",
+        rise_line: "The road is mine|The riders are dead, and this road belongs to the ravager.",
         text_color: "dark_red",
         size: 1.35,
     },
@@ -67,7 +67,7 @@ const PHASES: [PhaseSpec; 2] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "ravager",
-    title: "The Unyoked",
+    title: "The Unyoked Ravager",
     description: "Break the beast that broke its chains",
     icon: SADDLE,
     head: None,
@@ -202,7 +202,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Unyoked, a ravager that kept the raid. Saved changes apply within a second.\n",
+        "# The Unyoked Ravager, a ravager that kept the raid. Saved changes apply within a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));
     for phase in &PHASES {
