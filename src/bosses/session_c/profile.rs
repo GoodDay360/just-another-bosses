@@ -18,31 +18,63 @@ use crate::common::damage::Kind;
 use crate::common::health;
 use crate::common::phases::PhaseSpec;
 
-/// The movement an ability makes. [`super::attacks`] has one implementation per shape.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The movement an ability makes. [`super::attacks`] has one implementation per shape, and
+/// [`super::shows`] holds the boss-specific showpieces (constructs, tethers, arena effects).
+/// Every boss's kit uses a different shape per ability, so no two of its moves look alike.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Shape {
-    /// A wide blow in front of the boss.
+    /// A wide blow (or a short combo) in front of the boss.
     Cleave,
-    /// A marked circle on the ground, hit once when the wind-up ends.
-    Slam,
     /// Projectiles thrown at marked spots, each landing in turn.
     Volley,
     /// A locked lane the boss rushes down.
     Dash,
-    /// A ring around the boss, expanding to its radius, then a shockwave.
-    Nova,
-    /// Adds called from the ground around the boss, alive for a short while.
-    Summon,
-    /// Marks away from the boss, struck from above one after another (a hex).
-    Hex,
     /// Everything around the boss is dragged in, then slammed.
     Pull,
     /// A leap onto a target's spot, landing on the marked circle.
     Leap,
-    /// A teleport above a target, then a drop onto its marked spot (an ambusher).
-    Ambush,
-    /// A self-buffing cry that calls the pack (no damage of its own; see `Summon` for the adds).
+    /// Marks struck from above, one after another, laying an effect.
+    Hex,
+    /// A ring around the boss, expanding to its radius, then a shockwave.
+    Nova,
+    /// A self-buffing cry that calls the pack.
     Howl,
+    /// A teleport above a target, then a drop onto its marked spot.
+    Ambush,
+    /// A heavy iron construct assembles above the mark and crashes down.
+    Verdict,
+    /// A ring of iron bars slams down around the mark: an annulus, safe in the centre.
+    Cage,
+    /// Two crossing slashes (or a short series of them) centred on the mark.
+    Cross,
+    /// A blink to the edge of a locked circle, then a slash across it.
+    Blink,
+    /// A giant floating eye locks a tether onto the mark, then bursts it.
+    Gaze,
+    /// A ring of eye-petals around the boss, each bursting at once with gaps between.
+    Bloom,
+    /// A cobweb patch that bursts, then lingers as a slowing web on the ground.
+    Patch,
+    /// Glowing spiderlings of light that scurry at the fighters and burst.
+    Swarm,
+    /// Thin web strands radiating from the boss; the wedges between them are safe.
+    Spokes,
+    /// A cone of venom thrown in front of the boss.
+    Cone,
+    /// A collapsing ring: the annulus bursts, then the centre core follows.
+    Collapse,
+    /// Pointed stalactites drop from the roof onto marked spots in turn.
+    Drop,
+    /// An anchor falls on the mark, then is dragged back down a locked lane.
+    Anchor,
+    /// A wide wall of tide rolls out from the boss, knocking down what it crosses.
+    Wave,
+    /// Geysers erupt in a line from the boss toward the target, one after another.
+    Geysers,
+    /// A placed vortex drags everything toward its centre, then bursts.
+    Whirlpool,
+    /// The boss bounds after a target across the ground, its body the danger.
+    Pursuit,
 }
 
 /// One ability of a boss, as written in code; its numbers can be tuned in the config.
@@ -76,9 +108,9 @@ pub struct Ability {
     pub early: bool,
     /// The impact sound.
     pub sound: &'static str,
-    /// For [`Shape::Summon`]: the vanilla mob called.
+    /// For [`Shape::Howl`]: the vanilla mob the pack calls.
     pub summon: Option<&'static str>,
-    /// For [`Shape::Hex`]: the effect laid on those caught in the strike.
+    /// An effect laid on those the strike actually hurts (poison, slowness, weakness).
     pub effect: Option<&'static str>,
 }
 
@@ -225,9 +257,9 @@ impl Profile {
                 "[{}]\n\
                  # Damage of a hit.\n\
                  damage = {}\n\
-                 # Blocks: the radius of the zone that hurts.\n\
+                 # The reach or radius of the danger zone (its exact meaning per ability).\n\
                  radius = {}\n\
-                 # Marks, projectiles or adds.\n\
+                 # Marks, projectiles, pieces or pulses (per ability).\n\
                  count = {}\n\
                  # The readable wind-up, in seconds.\n\
                  windup_seconds = {:.1}\n\

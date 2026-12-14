@@ -80,8 +80,11 @@ Everything Session C owns is under `src/bosses/session_c/`:
   pool, rite, advancement, voice, death burst) and writes its whole default config.
 - `boss.rs` — `MobBoss`, the shared brain for normal and mini bosses; `Transition`, the
   mini-boss phase-2 prelude.
-- `attacks.rs` — one implementation per `Shape` (Cleave, Slam, Volley, Dash, Nova, Summon, Hex,
-  Pull, Leap, Ambush, Howl).
+- `attacks.rs` — the shared shapes (Cleave, Volley, Dash, Pull, Leap, Hex, Nova, Howl, Ambush)
+  and their helpers.
+- `shows.rs` — the boss-specific showpieces (one per `Shape`: Verdict, Cage, Cross, Blink,
+  Gaze, Bloom, Patch, Swarm, Spokes, Cone, Collapse, Drop, Anchor, Wave, Geysers, Whirlpool,
+  Pursuit).
 - `rite.rs` — altar check, offering count, ritual animation and the marked summon.
 - `death.rs` — the final death burst.
 - `sustain.rs` — temporary adds with their own lifetime.
@@ -135,6 +138,35 @@ Everything Session C owns is under `src/bosses/session_c/`:
 - `cargo horizon-mod build --wasm` on the branch: builds `just_another_bosses.hmod` with no
   warnings.
 - Integrated 0.2.0 tree: **57/57 tests**; the workflow built the draft `.hmod`.
+
+## Moveset rework (0.2.2, branch `session-c-movesets`)
+
+Player feedback on 0.2.0/0.2.1: the mob bosses' abilities felt same-y (the same sweep,
+slam, lane dash, volley and ring with different numbers). Every boss now has its own
+mechanical identity, every ability in a kit has a different shape and its own layered cue,
+and no two abilities share a cue (registry tests lock both).
+
+| Boss | Identity | Kit |
+| --- | --- | --- |
+| Iron Oath | iron constructs and gravity | Sweep (Cleave), Seismic Slam (Verdict: a construct hovers and crashes), Iron Cage (Cage: annulus, safe centre), Iron Charge (Dash), Magnetic Nova (Pull, orbiting lodestones) |
+| Long Look | the stare and the rift | Void Cleave (Cross: twin crossing slashes), Rift Step (Blink), The Long Look (Gaze: giant eye tether), Gravity Well (Pull, portal vortex), Void Bloom (Bloom: 5 eye-petals with safe gaps) |
+| Widow | the web | Venom Fang (Cleave), Pounce (Leap), Web Weave (Patch: lingering slow web, no damage over time), Brood Swarm (Swarm: chasing display spiderlings), Web Lattice (Spokes: radial strands, safe wedges) |
+| Deep Brood | venom, ceiling, the dark | Venom Spray (Cone), Ceiling Drop (Ambush), Toxic Veil (Hex: spore eruptions), Tunnel Collapse (Collapse: annulus then core), Stalactites (Drop) |
+| Drowned Admiral | the tide | Trident Volley (Volley, arcing tridents), Anchor Chain (Anchor: circle then dragged back down a lane), Tide Wave (Wave: rolling wall), Brine Geysers (Geysers: line of eruptions), Whirlpool (Whirlpool: placed vortex) |
+| Grey Hunt | the hunt | Savage Bite (Cleave), Pounce (Leap), Pack Howl (Howl; the only temporary adds), Frenzy (Pursuit: bounding chase, slower than a sprint), Blood Nova (Nova) |
+
+Kept as tuned: health scaling, armor, cadence numbers and rates, phase shares/sizes/lines,
+rites, offerings, advancement keys/titles/seal; damage stays in the same band. Shield subset
+(physical, direct only): Iron Oath Sweep and Iron Charge; Long Look Void Cleave and Rift
+Step; Widow Venom Fang; Drowned Admiral Trident Volley; Grey Hunt Savage Bite. Everything
+else (all Soul, areas, pulls, cones, falling constructs, zones, waves, chases) is dodge-only
+by position. Clean-up: every new shape keeps its displays in `helpers` and removes them in
+`clean_up` and on `Done`; no `host.summon` outside `fx::summon_helper`; `sustain` still owns
+the wolf pack.
+
+Docs: `docs/BOSSES.md` entries rewritten for all six. Tests on the branch: `cargo test --lib`
+62/62 (including the shield matrix and the shape/cue uniqueness tests); `cargo horizon-mod
+build --wasm` succeeds. Not version-bumped; the integrator merges and builds 0.2.2.
 
 ## Only remaining item
 

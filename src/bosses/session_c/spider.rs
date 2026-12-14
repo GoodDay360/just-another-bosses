@@ -1,7 +1,9 @@
 //! The Widow, a spider grown huge on souls caught in its web.
 //!
-//! The dead cannot cross the Rift, and some of them end up in her threads. A normal boss: the
-//! bite and the pounce above half health; the web, the brood and the skittering rush below it.
+//! The dead cannot cross the Rift, and some of them end up in her threads. A normal boss whose
+//! identity is the web: the bite and the pounce above half health; below it a slowing web that
+//! lingers on the floor, a swarm of glowing spiderlings of light that chase the fighters, and a
+//! lattice of web strands with safe wedges between them.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -53,22 +55,27 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
 const BITE_CUE: Cue = &[
     cue::layer(0, "entity.spider.ambient", 0.6, 2.2),
     cue::layer(4, "entity.spider.hiss", 0.8, 1.8),
+    cue::layer(7, "entity.player.attack.strong", 1.3, 1.4),
 ];
 const POUNCE_CUE: Cue = &[
-    cue::layer(0, "entity.spider.step", 0.5, 2.2),
-    cue::layer(4, "entity.spider.ambient", 0.7, 1.8),
+    cue::layer(0, "entity.spider.step", 0.5, 2.4),
+    cue::layer(4, "block.cobweb.place", 1.0, 1.8),
+    cue::layer(8, "entity.spider.ambient", 0.7, 1.8),
 ];
-const WEB_CUE: Cue = &[
-    cue::layer(0, "block.cobweb.break", 0.7, 2.0),
-    cue::layer(5, "entity.spider.hiss", 1.0, 1.6),
+const WEAVE_CUE: Cue = &[
+    cue::layer(0, "block.cobweb.place", 0.9, 2.2),
+    cue::layer(5, "entity.spider.step", 0.5, 1.8),
+    cue::layer(10, "block.cobweb.break", 1.2, 1.6),
 ];
-const BROOD_CUE: Cue = &[
-    cue::layer(0, "entity.spider.death", 0.8, 2.2),
-    cue::layer(6, "entity.spider.ambient", 0.6, 2.0),
+const SWARM_CUE: Cue = &[
+    cue::layer(0, "entity.spider.death", 0.9, 2.2),
+    cue::layer(4, "block.cobweb.place", 0.7, 2.0),
+    cue::layer(8, "entity.spider.hiss", 1.2, 1.7),
 ];
-const SKITTER_CUE: Cue = &[
-    cue::layer(0, "entity.spider.step", 0.5, 2.2),
-    cue::layer(3, "entity.spider.hiss", 1.1, 1.7),
+const LATTICE_CUE: Cue = &[
+    cue::layer(0, "entity.spider.hiss", 1.1, 2.2),
+    cue::layer(5, "block.cobweb.place", 0.8, 1.8),
+    cue::layer(10, "entity.spider.step", 0.4, 2.0),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -111,59 +118,59 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
-        section: "web_storm",
-        shape: Shape::Hex,
-        cue: WEB_CUE,
+        section: "web_weave",
+        shape: Shape::Patch,
+        cue: WEAVE_CUE,
         item: "minecraft:cobweb",
         color: [0.78, 0.78, 0.76],
-        damage: 6.0,
+        damage: 5.0,
         kind: Kind::Physical,
         blockable: false,
         radius: 3.0,
-        count: 3,
-        windup: 34,
+        count: 2,
+        windup: 30,
         weight: 1.0,
         tease: false,
         early: false,
-        sound: "minecraft:block.cobweb.break",
+        sound: "minecraft:block.cobweb.place",
         summon: None,
         effect: Some("minecraft:slowness"),
     },
     Ability {
-        section: "brood_call",
-        shape: Shape::Summon,
-        cue: BROOD_CUE,
-        item: "minecraft:spider_eye",
+        section: "brood_swarm",
+        shape: Shape::Swarm,
+        cue: SWARM_CUE,
+        item: "minecraft:spider_spawn_egg",
         color: [0.36, 0.55, 0.24],
-        damage: 0.0,
+        damage: 8.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 3.0,
+        radius: 2.2,
         count: 3,
-        windup: 20,
+        windup: 22,
         weight: 0.9,
         tease: false,
         early: false,
         sound: "minecraft:entity.spider.ambient",
-        summon: Some("minecraft:spider"),
-        effect: None,
+        summon: None,
+        effect: Some("minecraft:poison"),
     },
     Ability {
-        section: "skitter",
-        shape: Shape::Dash,
-        cue: SKITTER_CUE,
+        section: "web_lattice",
+        shape: Shape::Spokes,
+        cue: LATTICE_CUE,
         item: "minecraft:string",
-        color: [0.72, 0.72, 0.68],
-        damage: 10.0,
+        color: [0.78, 0.78, 0.76],
+        damage: 9.0,
         kind: Kind::Physical,
-        blockable: true,
-        radius: 2.2,
-        count: 1,
-        windup: 22,
+        blockable: false,
+        radius: 6.0,
+        count: 6,
+        windup: 24,
         weight: 1.0,
         tease: false,
         early: false,
-        sound: "minecraft:entity.spider.hiss",
+        sound: "minecraft:block.cobweb.break",
         summon: None,
         effect: None,
     },
