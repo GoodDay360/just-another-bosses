@@ -59,6 +59,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     // Session A (Session B appends below).
     session_a::blaze::ADVANCEMENT,
     session_a::bogged::ADVANCEMENT,
+    session_a::breeze::ADVANCEMENT,
     wither::ADVANCEMENT,
     zombie::ADVANCEMENT,
     skeleton::ADVANCEMENT,

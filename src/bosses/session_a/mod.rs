@@ -14,11 +14,12 @@ pub mod promote;
 
 pub mod blaze;
 pub mod bogged;
+pub mod breeze;
 
 use profile::Profile;
 
 /// Every Session A boss, in the order the tab lists them.
-pub static PROFILES: &[&Profile] = &[&blaze::PROFILE, &bogged::PROFILE];
+pub static PROFILES: &[&Profile] = &[&blaze::PROFILE, &bogged::PROFILE, &breeze::PROFILE];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
