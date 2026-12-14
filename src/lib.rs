@@ -29,7 +29,7 @@ use mod_api::{
     EntityTravelToDimensionEvent, Flow, Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent,
     LivingDamagePreEvent, LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent,
     LivingHealEvent, LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext,
-    MenuClickedEvent, MenuClosedEvent, PlayerLoggedInEvent, RegisterCommandsEvent,
+    MenuClickedEvent, MenuClosedEvent, MobSpawnedEvent, PlayerLoggedInEvent, RegisterCommandsEvent,
     RegisterConfigsEvent, Registrar, RegistrationContext, RunModCommandEvent, ServerHost,
     ServerStoppingEvent, ServerTickEvent, ServerTickPhase,
 };
@@ -255,6 +255,8 @@ impl Hooks for Mod {
         common::compendium::forget_all();
         // A rite still waiting to summon belongs to the world being closed.
         bosses::zombie::forget_rites(host);
+        // Session A's death bursts still playing.
+        bosses::session_a::forget(host);
         bosses::session_d::forget(host);
     }
 
@@ -485,6 +487,8 @@ impl Hooks for Mod {
         bosses::session_d::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
+        // Session A: a world-spawned mob's boss death burst.
+        bosses::session_a::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.
         common::phases::tick_pending(host);
 
@@ -521,6 +525,13 @@ impl Hooks for Mod {
         }
         for mut boss in gone {
             boss.clean_up(host);
+        }
+    }
+
+    /// A new mob spawned: a world-spawned Session A mob may be its boss (configurable chance).
+    fn mob_spawned(&self, host: &mut dyn ServerHost, event: &mut MobSpawnedEvent<'_>) {
+        if let Some((dimension, id, boss)) = bosses::session_a::on_spawned(host, event) {
+            self.tracker().bosses.insert((dimension, id), boss);
         }
     }
 }

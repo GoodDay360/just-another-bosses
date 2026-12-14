@@ -21,6 +21,13 @@ use crate::common::advancements::{BossAdvancement, Encounter};
 /// The menu is the biggest vanilla chest: 6 rows of 9.
 const ROWS: u8 = 6;
 const SLOTS: usize = 54;
+/// How many bosses one list page shows (the inner 4 rows of 7).
+const PER_PAGE: usize = 28;
+/// The list page's arrows, in the bottom row.
+const PREV_ICON: &str = "minecraft:arrow";
+const NEXT_ICON: &str = "minecraft:arrow";
+const PREV_SLOT: usize = 45;
+const NEXT_SLOT: usize = 53;
 /// The item that frames a menu.
 const FRAME_ITEM: &str = "minecraft:black_stained_glass_pane";
 /// A fallback, should a boss's icon ever be unavailable.
@@ -39,8 +46,8 @@ const COMMAND: &str = "boss";
 /// Which page a player's open compendium shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Page {
-    /// Every boss, as a list.
-    List,
+    /// Every boss, as a list, page `usize` (0-based).
+    List(usize),
     /// How `bosses::ADVANCEMENTS[index]` is summoned.
     Rite(usize),
 }
@@ -76,7 +83,7 @@ pub fn run(host: &mut dyn ServerHost, source: &CommandSource, bosses: &[BossAdva
             open(
                 host,
                 player.uuid(),
-                Page::List,
+                Page::List(0),
                 bosses,
                 MenuReplace::CloseFirst,
             );
@@ -113,26 +120,53 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[Bo
         return;
     }
     match current.page {
-        Page::List => {
-            let slots = entry_slots(bosses.len());
+        Page::List(page) => {
+            let (start, shown) = page_bounds(bosses.len(), page);
+            let slots = entry_slots(shown);
+            if slot == PREV_SLOT && page > 0 {
+                open(
+                    host,
+                    event.uuid,
+                    Page::List(page - 1),
+                    bosses,
+                    MenuReplace::InPlace,
+                );
+                return;
+            }
+            if slot == NEXT_SLOT && start + PER_PAGE < bosses.len() {
+                open(
+                    host,
+                    event.uuid,
+                    Page::List(page + 1),
+                    bosses,
+                    MenuReplace::InPlace,
+                );
+                return;
+            }
             let Some(index) = slots.iter().position(|entry| *entry == slot) else {
                 return;
             };
-            let Some(boss) = bosses.get(index) else {
+            let Some(boss) = bosses.get(start + index) else {
                 return;
             };
             if matches!(boss.encounter, Encounter::Rite { .. }) {
                 open(
                     host,
                     event.uuid,
-                    Page::Rite(index),
+                    Page::Rite(start + index),
                     bosses,
                     MenuReplace::InPlace,
                 );
             }
         }
-        Page::Rite(_) if slot == BACK_SLOT => {
-            open(host, event.uuid, Page::List, bosses, MenuReplace::InPlace);
+        Page::Rite(index) if slot == BACK_SLOT => {
+            open(
+                host,
+                event.uuid,
+                Page::List(index / PER_PAGE),
+                bosses,
+                MenuReplace::InPlace,
+            );
         }
         Page::Rite(_) => {}
     }
@@ -176,20 +210,37 @@ fn build(
     bosses: &[BossAdvancement],
 ) -> (Text, Vec<Option<ItemStack>>) {
     match page {
-        Page::List => list(host, bosses),
+        Page::List(page) => list(host, bosses, page),
         Page::Rite(index) => match bosses.get(index) {
             Some(boss) => rite(host, boss),
-            None => list(host, bosses),
+            None => list(host, bosses, 0),
         },
     }
 }
 
-/// The bosses, each in its own slot, inside a frame.
-fn list(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) -> (Text, Vec<Option<ItemStack>>) {
+/// The first boss and how many bosses page `page` shows.
+fn page_bounds(count: usize, page: usize) -> (usize, usize) {
+    let start = page * PER_PAGE;
+    (start, count.saturating_sub(start).min(PER_PAGE))
+}
+
+/// How many list pages `count` bosses make (at least one).
+fn page_count(count: usize) -> usize {
+    count.div_ceil(PER_PAGE).max(1)
+}
+
+/// The bosses of one page, each in its own slot, inside a frame, with arrows when there are
+/// more pages.
+fn list(
+    host: &mut dyn ServerHost,
+    bosses: &[BossAdvancement],
+    page: usize,
+) -> (Text, Vec<Option<ItemStack>>) {
     let host: &dyn Host = &*host;
     let mut slots = blank(host);
-    let entries = entry_slots(bosses.len());
-    for (slot, boss) in entries.into_iter().zip(bosses) {
+    let (start, shown) = page_bounds(bosses.len(), page);
+    let entries = entry_slots(shown);
+    for (slot, boss) in entries.into_iter().zip(&bosses[start..start + shown]) {
         let Some(mut item) =
             stack(host, boss.head.unwrap_or(boss.icon)).or_else(|| stack(host, FALLBACK_ICON))
         else {
@@ -214,7 +265,39 @@ fn list(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) -> (Text, Vec<Opt
         let _ = item.set_display(host, Some(&name), &lore);
         slots[slot] = Some(item);
     }
-    (styled("The Corrupted", "dark_red", true), slots)
+    let pages = page_count(bosses.len());
+    if page > 0 {
+        arrow(host, &mut slots, PREV_SLOT, PREV_ICON, "Previous", page, pages);
+    }
+    if start + PER_PAGE < bosses.len() {
+        arrow(host, &mut slots, NEXT_SLOT, NEXT_ICON, "Next", page + 2, pages);
+    }
+    let title = if pages > 1 {
+        format!("The Corrupted ({}/{})", page + 1, pages)
+    } else {
+        "The Corrupted".to_owned()
+    };
+    (styled(&title, "dark_red", true), slots)
+}
+
+/// One page arrow, with its page in the lore.
+fn arrow(
+    host: &dyn Host,
+    slots: &mut [Option<ItemStack>],
+    slot: usize,
+    icon: &str,
+    name: &str,
+    page: usize,
+    pages: usize,
+) {
+    let Some(mut item) = stack(host, icon) else {
+        return;
+    };
+    hide_equipment_tooltip(&mut item);
+    let name = styled(name, "white", true);
+    let lore = [styled(&format!("Page {page} of {pages}"), "gray", false)];
+    let _ = item.set_display(host, Some(&name), &lore);
+    slots[slot] = Some(item);
 }
 
 /// How a rite summons `boss`: its 3x3 wall, laid out in the middle of a frame, and a way back.
@@ -354,5 +437,19 @@ mod tests {
         assert_eq!(rite_slot(1, 0), 21);
         assert_eq!(rite_slot(2, 1), 31);
         assert_eq!(rite_slot(2, 2), 32);
+    }
+
+    #[test]
+    fn every_boss_gets_a_page() {
+        assert_eq!(page_count(0), 1);
+        assert_eq!(page_count(1), 1);
+        assert_eq!(page_count(28), 1);
+        assert_eq!(page_count(29), 2);
+        assert_eq!(page_count(56), 2);
+        assert_eq!(page_count(57), 3);
+        assert_eq!(page_bounds(29, 0), (0, 28));
+        assert_eq!(page_bounds(29, 1), (28, 1));
+        assert_eq!(page_bounds(57, 2), (56, 1));
+        assert_eq!(entry_slots(28).len(), 28);
     }
 }

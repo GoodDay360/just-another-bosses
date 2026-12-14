@@ -1,0 +1,205 @@
+//! Session A's registry: every hostile mob's boss version, its config file, and its entry in
+//! the shared advancement tab. The one generic brain is [`boss::MobBoss`]; each mob module only
+//! describes itself.
+use mod_api::{Host, MobSpawnedEvent, ServerHost};
+
+use crate::common::advancements::BossAdvancement;
+use crate::common::boss::Boss;
+
+pub mod attacks;
+pub mod boss;
+pub mod effects;
+pub mod profile;
+pub mod promote;
+
+pub mod blaze;
+pub mod bogged;
+pub mod breeze;
+pub mod creaking;
+pub mod creeper;
+pub mod elder_guardian;
+pub mod endermite;
+pub mod evoker;
+pub mod ghast;
+pub mod guardian;
+pub mod hoglin;
+pub mod husk;
+pub mod magma_cube;
+pub mod parched;
+pub mod phantom;
+
+use profile::Profile;
+
+/// Every Session A boss, in the order the tab lists them.
+pub static PROFILES: &[&Profile] = &[
+    &blaze::PROFILE,
+    &bogged::PROFILE,
+    &breeze::PROFILE,
+    &creaking::PROFILE,
+    &creeper::PROFILE,
+    &elder_guardian::PROFILE,
+    &endermite::PROFILE,
+    &evoker::PROFILE,
+    &ghast::PROFILE,
+    &guardian::PROFILE,
+    &hoglin::PROFILE,
+    &husk::PROFILE,
+    &magma_cube::PROFILE,
+    &parched::PROFILE,
+    &phantom::PROFILE,
+];
+
+/// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
+pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
+    let profile = PROFILES.iter().copied().find(|profile| profile.kind == kind)?;
+    if !is_marked(host, id, profile.marker) {
+        return None;
+    }
+    Some(Box::new(boss::MobBoss::new(profile, id)))
+}
+
+/// The advancement of the boss for entity `kind`, when Session A owns that kind.
+pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
+    PROFILES
+        .iter()
+        .find(|profile| profile.kind == kind)
+        .map(|profile| &profile.advancement)
+}
+
+/// Every Session A boss's config file and default text.
+pub fn configs() -> Vec<(&'static str, String)> {
+    PROFILES
+        .iter()
+        .map(|profile| (profile.name, config_text(profile)))
+        .collect()
+}
+
+/// A world-spawned mob may become its boss. Returns it for the tracker (the Creaking case is
+/// summoned fresh, so `entity_join_level` makes that one).
+pub fn on_spawned(
+    host: &mut dyn ServerHost,
+    event: &MobSpawnedEvent<'_>,
+) -> Option<(String, u32, Box<dyn Boss>)> {
+    let (_, id, boss) = promote::on_spawned(host, event, PROFILES)?;
+    Some((event.dimension.to_owned(), id, boss))
+}
+
+/// Ticks Session A's fight effects (the death bursts). Called once per server tick.
+pub fn tick(host: &mut dyn ServerHost) {
+    effects::tick(host);
+}
+
+/// The server is stopping: remove what a fight still has out.
+pub fn forget(host: &mut dyn ServerHost) {
+    effects::forget(host);
+}
+
+/// Whether entity `id` carries `marker`.
+pub fn is_marked(host: &dyn Host, id: u32, marker: &str) -> bool {
+    host.entity(id)
+        .and_then(|entity| entity.tags(host))
+        .is_some_and(|tags| tags.iter().any(|tag| tag == marker))
+}
+
+/// One boss's whole config file, generated from its profile and ability defaults.
+pub fn config_text(profile: &Profile) -> String {
+    let mut text = format!(
+        "# {}, a Session A boss. Saved changes apply within a second.\n\n[boss]\n",
+        profile.title
+    );
+    text.push_str(&crate::common::health::config(profile.health_scale));
+    text.push_str(crate::common::cadence::CONFIG);
+    text.push_str(
+        "# Extra armor below a share of health (0 for none: the body's base_armor is the stat).\n\
+         armor_below_health = 0\n\
+         armor = 0\n\
+         armor_toughness = 0\n",
+    );
+    text.push_str(
+        "# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.\n\
+         phase1_rate = 0.75\n\
+         # Below half health: faster (higher is faster).\n\
+         enraged_rate = 1.25\n",
+    );
+    text.push_str(&format!(
+        "\n[body]\n\
+         # Its hide beneath any gear, and its own blow between signature attacks.\n\
+         base_armor = {}\n\
+         base_toughness = {}\n\
+         knockback_resistance = {}\n\
+         melee_damage = {}\n",
+        profile.base_armor, profile.base_toughness, profile.knockback, profile.melee_damage
+    ));
+    text.push_str(&format!(
+        "\n[spawn]\n\
+         # Chance a world-spawned mob of this kind becomes the boss (0 to 1).\n\
+         chance = {}\n\
+         # true: only world spawning counts; false: pearls and the like too.\n\
+         natural_only = {}\n",
+        profile.spawn_chance, profile.natural_only
+    ));
+    text.push_str(
+        "\n[transition]\n\
+         # Extra random ticks added to a mini-boss phase's delay_seconds.\n\
+         jitter_seconds = 2\n",
+    );
+    for phase in profile.phases {
+        text.push('\n');
+        text.push_str(&phase.config());
+    }
+    for ability in profile.abilities {
+        text.push('\n');
+        text.push_str(&ability.pattern.config(ability.name));
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_profile_is_unique_and_has_four_to_six_abilities() {
+        assert_eq!(PROFILES.len(), 15);
+        for (index, profile) in PROFILES.iter().enumerate() {
+            assert!(
+                (4..=6).contains(&profile.abilities.len()),
+                "{}: {} abilities",
+                profile.name,
+                profile.abilities.len()
+            );
+            assert!(profile.phases.len() <= 2, "{}", profile.name);
+            assert!(
+                profile.half_pool.iter().all(|i| *i < profile.abilities.len()),
+                "{}",
+                profile.name
+            );
+            assert!(
+                profile
+                    .phase1_pool
+                    .iter()
+                    .all(|i| *i < profile.abilities.len()),
+                "{}",
+                profile.name
+            );
+            for other in PROFILES.iter().skip(index + 1) {
+                assert_ne!(profile.kind, other.kind);
+                assert_ne!(profile.name, other.name);
+                assert_ne!(profile.advancement.key, other.advancement.key);
+            }
+        }
+    }
+
+    #[test]
+    fn every_config_parses_and_reads_back_its_ability_sections() {
+        for profile in PROFILES {
+            let text = config_text(profile);
+            let (values, warnings) = crate::common::config::parse(&text);
+            assert!(warnings.is_empty(), "{}: {warnings:?}", profile.name);
+            assert!(values.number("spawn.chance", -1.0) >= 0.0, "{}", profile.name);
+            for ability in profile.abilities {
+                let _ = ability.pattern.load(&values, ability.name);
+            }
+        }
+    }
+}

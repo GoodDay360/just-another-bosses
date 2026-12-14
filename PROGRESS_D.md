@@ -27,7 +27,7 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 | Advancements + `/boss` registrations | done (rites open their page) |
 | Config files (default text, every number configurable) | done |
 | `docs/BOSSES.md` + README + LORE entries | done |
-| `cargo horizon-mod check` / `cargo test --lib` / wasm build | passing (49 tests) |
+| `cargo horizon-mod check` / `cargo test --lib` / wasm build | passing (52 tests after merging `main`) |
 | In-game play-test | not run in this session (do not touch the shared dev instance while A/B/C/E build) |
 
 ## Design decisions
@@ -67,11 +67,13 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
   "drank" wording was changed to "took" at the user's request.
 - `common/`: no edits.
 
-## Known issues / follow-ups
+## Merge with `main`
 
-- `common::compendium` shows at most 28 entries. All sessions together exceed it; Session D is
-  appended last, so its six will be off the visible page until someone adds pagination. Flagged
-  in `AGENT_COMMS.md`.
+`main` now holds Session A's fifteen hostile-mob bosses and the paginated `/boss` compendium
+(28 per page). `session-d` was merged with it: both registries coexist, and the compendium's
+28-entry truncation is fixed. The merge was build- and test-checked (52/52).
+
+## Known issues / follow-ups
 - No in-game play-test yet. Suggested checks: rite completion for each altar; phase 2 rise keeps
   the marker (Session D accepts the phase tag on a raised entity); gear stays on death; ripening
   ritual across a server stop (`rite::forget` flushes it); no leftover `just_another_bosses.fx`
