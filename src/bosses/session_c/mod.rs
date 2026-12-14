@@ -1,0 +1,167 @@
+//! Session C's registry: every mob boss this session adds, its config file, its advancement,
+//! its rite and its per-tick upkeep.
+//!
+//! One line per mob in [`PROFILES`]; everything else is shared (`profile`, `boss`, `attacks`,
+//! `rite`, `death`, `sustain`). `bosses::create` only makes a boss out of a *marked* entity: a
+//! rite summons it with the marker tag, so natural mobs of the same kind are left alone.
+mod attacks;
+mod boss;
+mod death;
+mod profile;
+mod rite;
+mod sustain;
+
+pub mod cave_spider;
+pub mod drowned;
+pub mod enderman;
+pub mod iron_golem;
+pub mod spider;
+pub mod wolf;
+
+use mod_api::Host;
+
+use crate::common::advancements::BossAdvancement;
+use crate::common::boss::Boss;
+
+use profile::Profile;
+
+/// The reach most of these bosses aim and count fighters within (a profile may set its own).
+pub const REACH: f64 = 46.0;
+
+/// Every Session C boss, in the order its advancements are shown.
+static PROFILES: &[&Profile] = &[
+    &iron_golem::PROFILE,
+    &enderman::PROFILE,
+    &spider::PROFILE,
+    &cave_spider::PROFILE,
+    &drowned::PROFILE,
+    &wolf::PROFILE,
+];
+
+/// The boss logic for entity `id` of `kind`, when it's a rite's (marked) boss.
+pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
+    let profile = PROFILES.iter().copied().find(|profile| profile.kind == kind)?;
+    if !is_marked(host, id, profile) {
+        return None;
+    }
+    Some(Box::new(boss::MobBoss::new(profile, id)))
+}
+
+/// Whether `id` is this profile's boss: a rite put its marker on it, or it rose as a later phase
+/// (the phase tag is its identity across a reload).
+fn is_marked(host: &dyn Host, id: u32, profile: &Profile) -> bool {
+    if let Some(entity) = host.entity(id) {
+        // A later phase rose from `common::phases` with its phase tag (its identity), which a
+        // plain host can read even though `phases::saved_phase` needs the server host.
+        let tagged = entity
+            .tags(host)
+            .is_some_and(|tags| tags.iter().any(|tag| tag.starts_with("just_another_bosses.phase_")));
+        if tagged {
+            return true;
+        }
+        return entity
+            .tags(host)
+            .is_some_and(|tags| tags.iter().any(|tag| tag == profile.marker));
+    }
+    false
+}
+
+/// The advancement of the Session C boss of entity `kind`, when there is one.
+pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
+    PROFILES
+        .iter()
+        .find(|profile| profile.kind == kind)
+        .map(|profile| profile.advancement)
+}
+
+/// Every Session C config file: its name and default text.
+pub fn configs() -> Vec<(&'static str, String)> {
+    PROFILES
+        .iter()
+        .map(|profile| (profile.name, profile.config_text()))
+        .collect()
+}
+
+/// A dropped item joined a level: watch it if it may be a rite's offering.
+pub fn on_item(host: &mut dyn mod_api::ServerHost, entity: mod_api::EntityRef, dimension: &str) {
+    rite::on_item(host, entity, dimension);
+}
+
+/// Once per server tick: offerings looking for altars, rites playing, temporary adds, and death
+/// bursts.
+pub fn tick(host: &mut dyn mod_api::ServerHost) {
+    rite::tick_offerings(host);
+    rite::tick_pending(host);
+    rite::tick_rituals(host);
+    sustain::tick(host);
+    death::tick(host);
+}
+
+/// The server is stopping: a rite not yet summoned, its pieces, the adds and the death bursts go
+/// with the world.
+pub fn forget(host: &mut dyn mod_api::ServerHost) {
+    rite::forget(host);
+    sustain::forget(host);
+    death::forget(host);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_profile_is_in_the_tab_and_has_a_rite() {
+        for profile in PROFILES {
+            assert!(
+                crate::bosses::ADVANCEMENTS
+                    .iter()
+                    .any(|advancement| advancement.key == profile.advancement.key),
+                "{} is missing from the tab",
+                profile.name
+            );
+            assert!(profile.rite().is_some(), "{} has no rite", profile.name);
+        }
+        let mut names: Vec<&str> = PROFILES.iter().map(|p| p.name).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), PROFILES.len(), "duplicate config files");
+    }
+
+    #[test]
+    fn no_rite_needs_the_end_it_helps_seal() {
+        // The End is closed until every earnable boss advancement is held, so a rite built
+        // from End-only materials could never be completed.
+        const END_ONLY: &[&str] = &[
+            "minecraft:end_stone",
+            "minecraft:end_stone_bricks",
+            "minecraft:purpur_block",
+            "minecraft:purpur_pillar",
+            "minecraft:chorus_flower",
+            "minecraft:chorus_plant",
+            "minecraft:dragon_egg",
+            "minecraft:dragon_head",
+            "minecraft:elytra",
+            "minecraft:shulker_shell",
+            "minecraft:end_crystal",
+        ];
+        for profile in PROFILES {
+            let (grid, offering, _) = profile.rite().expect("every boss has a rite");
+            for row in grid {
+                for cell in row {
+                    if let Some(id) = cell {
+                        assert!(
+                            !END_ONLY.contains(id),
+                            "{}'s rite uses End-only {id}",
+                            profile.name
+                        );
+                    }
+                }
+            }
+            assert!(
+                !END_ONLY.contains(&offering),
+                "{}'s offering is End-only {offering}",
+                profile.name
+            );
+        }
+    }
+}

@@ -149,6 +149,8 @@ impl Hooks for Mod {
         {
             bosses::zombie::on_item(host, entity, event.dimension);
             bosses::session_a::on_item(host, entity, event.dimension);
+            // Session C's rites watch their own offerings the same way.
+            bosses::session_c::on_item(host, entity, event.dimension);
         }
         if event.kind == "minecraft:item" {
             bosses::session_b::on_item(host, event.entity, event.dimension);
@@ -258,6 +260,8 @@ impl Hooks for Mod {
         // A rite still waiting to summon belongs to the world being closed.
         bosses::zombie::forget_rites(host);
         bosses::session_b::forget_rites(host);
+        // Session C: its rites, adds and death bursts go with the world too.
+        bosses::session_c::forget(host);
         // Session A's death bursts still playing.
         bosses::session_a::forget(host);
     }
@@ -497,6 +501,8 @@ impl Hooks for Mod {
         bosses::zombie::tick_deaths(host);
         // Session B's rites and death bursts.
         bosses::session_b::tick_rites(host);
+        // Session C: its rites, temporary adds and death bursts.
+        bosses::session_c::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // Session A: a world-spawned mob's boss death burst.

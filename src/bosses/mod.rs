@@ -18,6 +18,7 @@ use crate::common::boss::Boss;
 pub(crate) mod ender_dragon;
 mod skeleton;
 pub(crate) mod session_a;
+pub(crate) mod session_c;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
@@ -28,6 +29,10 @@ pub(crate) mod session_b;
 /// marker tag says so.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     if let Some(boss) = session_a::create(host, kind, id) {
+        return Some(boss);
+    }
+    // Session C's mob bosses (marked by their rites).
+    if let Some(boss) = session_c::create(host, kind, id) {
         return Some(boss);
     }
     let boss: Box<dyn Boss> = match kind {
@@ -44,6 +49,9 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 /// The advancement of the boss of entity `kind`, when the mod awards one for that kind.
 pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
     if let Some(advancement) = session_a::advancement_for_kind(kind) {
+        return Some(advancement);
+    }
+    if let Some(advancement) = session_c::advancement_for_kind(kind) {
         return Some(advancement);
     }
     match kind {
@@ -93,6 +101,13 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_b::wither_skeleton::ADVANCEMENT,
     session_b::zoglin::ADVANCEMENT,
     session_b::zombie_villager::ADVANCEMENT,
+    // Session C (appended: mob bosses, each with its own rite).
+    session_c::iron_golem::ADVANCEMENT,
+    session_c::enderman::ADVANCEMENT,
+    session_c::spider::ADVANCEMENT,
+    session_c::cave_spider::ADVANCEMENT,
+    session_c::drowned::ADVANCEMENT,
+    session_c::wolf::ADVANCEMENT,
     ender_dragon::ADVANCEMENT,
 ];
 
@@ -109,6 +124,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (ender_dragon::NAME, ender_dragon::config_text()),
     ]);
     configs.extend(session_b::configs());
+    configs.extend(session_c::configs());
     configs
 }
 

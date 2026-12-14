@@ -21,6 +21,10 @@ pub struct Particles {
     pub reverse_portal: ParticleKey,
     pub sonic_boom: ParticleKey,
     pub electric_spark: ParticleKey,
+    // Session C's sets: coloured dust, venom, ender light and water.
+    pub dust: ParticleKey,
+    pub witch: ParticleKey,
+    pub crit: ParticleKey,
 }
 
 static PARTICLES: OnceLock<Particles> = OnceLock::new();
@@ -37,6 +41,9 @@ pub fn register(r: &mut dyn Registrar) {
         reverse_portal: r.particle_key("minecraft:reverse_portal"),
         sonic_boom: r.particle_key("minecraft:sonic_boom"),
         electric_spark: r.particle_key("minecraft:electric_spark"),
+        dust: r.particle_key("minecraft:dust"),
+        witch: r.particle_key("minecraft:witch"),
+        crit: r.particle_key("minecraft:crit"),
     });
 }
 
@@ -408,6 +415,65 @@ pub fn item_display_of(stack: Tag, scale: f32, glow: i32, teleport_ticks: i32) -
         ("Glowing", Tag::Byte(1)),
         ("glow_color_override", Tag::Int(glow)),
         ("view_range", float(2.0)),
+        ("Tags", Tag::List(vec![string(FX_TAG)])),
+    ]) else {
+        unreachable!()
+    };
+    nbt
+}
+
+// Session C's additions: coloured dust (a fly's trail, a rune), and the NBT of a helper mob.
+
+/// `count` dust particles of `rgb` (0 to 1 per channel), each offset by a Gaussian times
+/// `spread`: a boss's colour, at `scale` (1 is a normal dust mote; 2 a big one).
+#[allow(clippy::too_many_arguments)]
+pub fn dust(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    rgb: [f32; 3],
+    scale: f32,
+    at: [f64; 3],
+    spread: [f64; 3],
+    speed: f64,
+    count: i32,
+) {
+    let Some(particles) = particles() else {
+        return;
+    };
+    let options = ParticleOptions {
+        color: [rgb[0], rgb[1], rgb[2], 1.0],
+        scale,
+        ..ParticleOptions::simple(particles.dust)
+    };
+    level.send_particles(host, &options, None, at, spread, speed, count);
+}
+
+/// One dust mote of `rgb` at each of `points`.
+pub fn dust_points(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    rgb: [f32; 3],
+    scale: f32,
+    points: &[[f64; 3]],
+) {
+    let Some(particles) = particles() else {
+        return;
+    };
+    let options = ParticleOptions {
+        color: [rgb[0], rgb[1], rgb[2], 1.0],
+        scale,
+        ..ParticleOptions::simple(particles.dust)
+    };
+    for at in points {
+        level.send_particles(host, &options, None, *at, [0.0; 3], 0.0, 1);
+    }
+}
+
+/// The NBT of a helper mob an ability calls: persistent (it must not despawn mid-move) and
+/// tagged as the mod's, so it is swept if a crash saves it.
+pub fn helper_mob() -> Compound {
+    let Tag::Compound(nbt) = compound(vec![
+        ("PersistenceRequired", Tag::Byte(1)),
         ("Tags", Tag::List(vec![string(FX_TAG)])),
     ]) else {
         unreachable!()
