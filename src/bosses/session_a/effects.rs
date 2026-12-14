@@ -11,6 +11,9 @@ use super::profile::Profile;
 
 const IMPLODE: i32 = 15;
 const SCATTER: i32 = 35;
+/// The most death bursts with animated pieces at once: a sudden pile-up of deaths plays its
+/// sound and particles, but does not keep spawning helpers.
+const MAX_BURSTS: usize = 3;
 
 struct Burst {
     dimension: String,
@@ -30,34 +33,45 @@ pub fn start_death(cx: &mut Ctx<'_>, profile: &'static Profile) {
         return;
     };
     let center = lift(at, 1.4);
+    let animate = BURSTS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .len()
+        < MAX_BURSTS;
     let display = profile.death.display.unwrap_or(profile.advancement.icon);
     let mut pieces = Vec::new();
-    for index in 0..profile.death.pieces.max(1) {
-        let angle = index as f64 / profile.death.pieces.max(1) as f64 * std::f64::consts::TAU;
-        let here = [
-            center[0] + angle.cos() * 2.8,
-            center[1] + (index % 5) as f64 * 0.8,
-            center[2] + angle.sin() * 2.8,
-        ];
-        let mut nbt = if let Some(block) = display.strip_prefix("block:") {
-            fx::block_display(block, profile.death.glow, 2)
-        } else {
-            fx::item_display(display, 0.8, profile.death.glow, 2)
-        };
-        nbt.insert("Glowing".into(), Tag::Byte(1));
-        let kind = if display.starts_with("block:") {
-            "minecraft:block_display"
-        } else {
-            "minecraft:item_display"
-        };
-        if let Some(id) = fx::summon_helper(cx.host, cx.dimension, kind, here, nbt) {
-            pieces.push(id);
+    if animate {
+        for index in 0..profile.death.pieces.max(1) {
+            let angle = index as f64 / profile.death.pieces.max(1) as f64
+                * std::f64::consts::TAU;
+            let here = [
+                center[0] + angle.cos() * 2.8,
+                center[1] + (index % 5) as f64 * 0.8,
+                center[2] + angle.sin() * 2.8,
+            ];
+            let mut nbt = if let Some(block) = display.strip_prefix("block:") {
+                fx::block_display(block, profile.death.glow, 2)
+            } else {
+                fx::item_display(display, 0.8, profile.death.glow, 2)
+            };
+            nbt.insert("Glowing".into(), Tag::Byte(1));
+            let kind = if display.starts_with("block:") {
+                "minecraft:block_display"
+            } else {
+                "minecraft:item_display"
+            };
+            if let Some(id) = fx::summon_helper(cx.host, cx.dimension, kind, here, nbt) {
+                pieces.push(id);
+            }
         }
     }
     if let Some(key) = profile.death.particle.key() {
         fx::burst(cx.host, cx.level, key, center, [2.0; 3], 0.1, 60);
     }
     fx::sound(cx.host, cx.level, profile.death.sound, center, 4.0, 0.6);
+    if !animate {
+        return;
+    }
     BURSTS
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())

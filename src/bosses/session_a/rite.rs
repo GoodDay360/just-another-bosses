@@ -14,11 +14,22 @@ const OFFERING_LIFETIME: i32 = 600;
 const RITUAL_TICKS: i32 = 80;
 /// The ring of pieces the arrival builds from.
 const PIECES: usize = 12;
+/// The most dropped offerings watched at once: a player emptying a stack as loose items
+/// cannot make every tick scan an unbounded list.
+const MAX_OFFERINGS: usize = 32;
+/// How often an offering's altar is checked, in ticks.
+const CHECK_EVERY: i32 = 5;
+/// The most arrivals playing at once; further completed altars keep their offering waiting.
+const MAX_RITUALS: usize = 4;
+/// The most item entities scanned in a matched altar's center.
+const MAX_OFFERING_SCAN: usize = 32;
 
 struct Offering {
     entity: u32,
     dimension: String,
     ticks: i32,
+    /// The offering item, so only profiles that share it are checked.
+    offering: &'static str,
 }
 
 static OFFERINGS: Mutex<Vec<Offering>> = Mutex::new(Vec::new());
@@ -42,20 +53,34 @@ pub fn on_item(host: &mut dyn ServerHost, entity: EntityRef, dimension: &str) {
         return;
     };
     let id = stack.item().id(&*host);
-    if !super::PROFILES
+    let Some(offering) = super::PROFILES
         .iter()
-        .any(|profile| profile.rite.offering == id)
+        .find(|profile| profile.rite.offering == id)
+        .map(|profile| profile.rite.offering)
+    else {
+        return;
+    };
+    let mut offerings = OFFERINGS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if offerings.len() >= MAX_OFFERINGS
+        || offerings.iter().any(|other| other.entity == entity.id())
     {
         return;
     }
-    OFFERINGS
+    offerings.push(Offering {
+        entity: entity.id(),
+        dimension: dimension.to_owned(),
+        ticks: OFFERING_LIFETIME,
+        offering,
+    });
+}
+
+fn active_rituals() -> usize {
+    RITUALS
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .push(Offering {
-            entity: entity.id(),
-            dimension: dimension.to_owned(),
-            ticks: OFFERING_LIFETIME,
-        });
+        .len()
 }
 
 /// Ticks the offerings and the arrivals. Called once per server tick.
@@ -70,6 +95,14 @@ pub fn tick(host: &mut dyn ServerHost) {
     for mut offering in offerings {
         offering.ticks -= 1;
         if offering.ticks <= 0 {
+            continue;
+        }
+        if offering.ticks % CHECK_EVERY != 0 {
+            keep.push(offering);
+            continue;
+        }
+        if active_rituals() >= MAX_RITUALS {
+            keep.push(offering);
             continue;
         }
         let Some(entity) = host.entity(offering.entity) else {
@@ -88,10 +121,14 @@ pub fn tick(host: &mut dyn ServerHost) {
         };
         let mut began = false;
         for profile in super::PROFILES {
+            if profile.rite.offering != offering.offering {
+                continue;
+            }
             if !altar_at(&*host, level, at, profile.rite) {
                 continue;
             }
-            let (count, items) = offerings_at(host, level, at, profile.rite.offering);
+            let (count, items) =
+                offerings_at(host, level, at, profile.rite.offering, profile.rite.count);
             if count < profile.rite.count {
                 continue;
             }
@@ -138,6 +175,7 @@ fn offerings_at(
     level: LevelRef,
     at: [i32; 3],
     offering: &str,
+    needed: u32,
 ) -> (u32, Vec<EntityRef>) {
     let min = [
         f64::from(at[0]) - 0.5,
@@ -151,7 +189,15 @@ fn offerings_at(
     ];
     let mut total = 0;
     let mut items = Vec::new();
-    for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
+    for (scanned, entity) in level
+        .entities_in(&*host, min, max)
+        .unwrap_or_default()
+        .into_iter()
+        .enumerate()
+    {
+        if scanned >= MAX_OFFERING_SCAN {
+            break;
+        }
         let Some(item) = host.item_entity(entity) else {
             continue;
         };
@@ -161,6 +207,9 @@ fn offerings_at(
         if stack.item().id(&*host) == offering {
             total += stack.count();
             items.push(entity);
+            if total >= needed {
+                break;
+            }
         }
     }
     (total, items)

@@ -42,7 +42,6 @@ pub struct MobBoss {
     last_ability: Option<usize>,
     enraged: bool,
     aura_in: i32,
-    aura_phase: f64,
     last_health: f32,
     fraction: f32,
     refresh_in: i32,
@@ -62,6 +61,7 @@ enum State {
 struct Settings {
     cadence: cadence::Settings,
     armor: armor::Settings,
+    armor_below: bool,
     base_armor: f64,
     base_toughness: f64,
     melee: f64,
@@ -81,6 +81,7 @@ impl Settings {
         Self {
             cadence: cadence::Settings::load(&values),
             armor: armor::Settings::load(&values),
+            armor_below: values.ranged("boss.armor_below_health", 0.5, 0.0, 1.0) > 0.0,
             base_armor: values.ranged("body.base_armor", profile.base_armor, 0.0, 30.0),
             base_toughness: values.ranged(
                 "body.base_toughness",
@@ -122,7 +123,6 @@ impl MobBoss {
             last_ability: None,
             enraged: false,
             aura_in: 0,
-            aura_phase: 0.0,
             last_health: 0.0,
             fraction: 1.0,
             refresh_in: 0,
@@ -361,12 +361,18 @@ impl MobBoss {
             return;
         }
         self.aura_in = aura.every.max(1);
-        self.aura_phase += 0.28;
         let Some(feet) = cx.position() else { return };
         let center = [feet[0], feet[1] + aura.height, feet[2]];
-        let at = fx::ring(center, aura.radius, 28, self.aura_phase);
         if let Some(key) = aura.particle.key() {
-            fx::points(cx.host, cx.level, key, &at);
+            fx::burst(
+                cx.host,
+                cx.level,
+                key,
+                center,
+                [aura.radius * 0.6, 0.2, aura.radius * 0.6],
+                0.02,
+                12,
+            );
         }
     }
 
@@ -483,7 +489,9 @@ impl Boss for MobBoss {
             phases::apply_name(cx.host, cx.entity, &phase);
             phases::apply_size(cx.host, cx.living, &phase);
         }
-        self.armor.tick(cx, &self.settings.armor);
+        if self.settings.armor_below {
+            self.armor.tick(cx, &self.settings.armor);
+        }
         self.aura(cx);
 
         // Below half of the last phase: the full kit and a short roar.
