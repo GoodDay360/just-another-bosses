@@ -9,6 +9,7 @@ pub mod shulker;
 pub mod silverfish;
 pub mod slime;
 pub mod stray;
+pub mod vex;
 
 use mod_api::{Host, ServerHost};
 
@@ -27,6 +28,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         silverfish::KIND if silverfish::is_marked(host, id) => Some(silverfish::new(id)),
         slime::KIND if slime::is_marked(host, id) => Some(slime::new(id)),
         stray::KIND if stray::is_marked(host, id) => Some(stray::new(id)),
+        vex::KIND if vex::is_marked(host, id) => Some(vex::new(id)),
         _ => None,
     }
 }
@@ -41,6 +43,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         silverfish::KIND => Some(&silverfish::ADVANCEMENT),
         slime::KIND => Some(&slime::ADVANCEMENT),
         stray::KIND => Some(&stray::ADVANCEMENT),
+        vex::KIND => Some(&vex::ADVANCEMENT),
         _ => None,
     }
 }
@@ -55,11 +58,12 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (silverfish::NAME, silverfish::config_text()),
         (slime::NAME, slime::config_text()),
         (stray::NAME, stray::config_text()),
+        (vex::NAME, vex::config_text()),
     ]
 }
 
 /// Every Session B rite.
-pub static RITES: [RiteSpec; 7] = [
+pub static RITES: [RiteSpec; 8] = [
     piglin_brute::RITE,
     pillager::RITE,
     ravager::RITE,
@@ -67,6 +71,7 @@ pub static RITES: [RiteSpec; 7] = [
     silverfish::RITE,
     slime::RITE,
     stray::RITE,
+    vex::RITE,
 ];
 
 /// A dropped offering joined a level: watch it for a rite.

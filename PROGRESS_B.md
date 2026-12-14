@@ -57,7 +57,7 @@ partial work to preserve.
 | 5 | Silverfish | done |
 | 6 | Slime | done |
 | 7 | Stray | done |
-| 8 | Vex | missing |
+| 8 | Vex | done |
 | 9 | Vindicator | missing |
 | 10 | Witch | missing |
 | 11 | Wither Skeleton | missing |
@@ -158,3 +158,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Slime: The Swallowing Mire, a one-phase slime boss (size-1 body, scaled model, max health
   set and restored). Also replaced "drank" with "fed"/"took" in `LORE.md`.
 - Stray: The Rimebound, a one-phase archer (leather gear + named bow, quiver display).
+- Vex: The Uninvited, a one-phase summoner (flicker strike, named iron sword).
