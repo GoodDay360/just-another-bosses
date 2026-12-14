@@ -1,9 +1,15 @@
 # Session D — Wither upgrade + neutral/passive mob bosses
 
-Branch `session-d`, worktree `D:\Code\just-another-bosses-session-d` (based on `main` @ 02bb974).
-Shared-file edits are append/bottom only and listed below.
+**Final state: complete.** Six new bosses and the Wither upgrade are built, their rites are
+final (the Sniffer's is 8 rooted dirt), and the whole session is merged into `main` as part of
+release **0.2.0**. The inventory table below is the **historical start-of-session state**, not
+the current state.
 
-## Inventory at start
+Branch `session-d`, worktree `D:\Code\just-another-bosses-session-d` (started from
+`main` @ 02bb974; since merged into `main`). Shared-file edits were append/bottom only and are
+listed below.
+
+## Inventory at start (historical)
 
 | Mob | Existing state | Session D result |
 | --- | --- | --- |
@@ -27,8 +33,8 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 | Advancements + `/boss` registrations | done (rites open their page) |
 | Config files (default text, every number configurable) | done |
 | `docs/BOSSES.md` + README + LORE entries | done |
-| `cargo horizon-mod check` / `cargo test --lib` / wasm build | passing (52 tests after merging `main`) |
-| In-game play-test | not run in this session (do not touch the shared dev instance while A/B/C/E build) |
+| `cargo horizon-mod check` / `cargo test --lib` / wasm build | passing (53 tests on the merged tree; release 0.2.0 built 57/57 across all sessions) |
+| In-game play-test | not run by Session D; the release build is in the integrator’s draft 0.2.0 |
 
 ## Design decisions
 
@@ -74,6 +80,10 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 28-entry truncation is fixed. The merge was build- and test-checked (52/52).
 
 ## Known issues / follow-ups
+- Eight **non-blocking dead-code warnings** remain in `src/bosses/session_d/` (unused
+  adapted-framework helpers/variants: `discard`, `cue_of`, `size_in`, `advancement`,
+  `RiteDef::note`, some `Pattern`/`P` variants and `Pattern::defaults`). They were left as-is
+  in 0.2.0; a small cleanup commit can remove them later.
 - No in-game play-test yet. Suggested checks: rite completion for each altar; phase 2 rise keeps
   the marker (Session D accepts the phase tag on a raised entity); gear stays on death; ripening
   ritual across a server stop (`rite::forget` flushes it); no leftover `just_another_bosses.fx`
@@ -95,6 +105,10 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 - `8e95735` charges break breakable walls
 - `3f6309c` graph refresh
 - `46ce17f` merge main again (Session A's recovery and balance pass)
+- `a85f519` sync with main's final balance pass and graph
+- `f4a24b6` Sniffer rite: 8 rooted dirt instead of a sniffer egg
+- `f5a65bb` graph refresh after the rite change
+- Integrated into `main` in release `0.2.0` (merge `3cc8f57`, integration `78da9ab`)
 
 Final checks on the merged tree: `cargo horizon-mod check` passes, `cargo test --lib` 53/53,
 `cargo horizon-mod build --wasm` succeeds.
