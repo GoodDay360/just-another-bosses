@@ -1,31 +1,34 @@
 # Session A — Hostile Mob Bosses: progress
 
-Branch: `session-a`. Session B works in parallel; shared-file edits here are append-only and
-listed at the bottom. This file is the running ledger: update it as each mob is committed.
+> **Status: complete.** Session A is finished and merged into `main`; the integrator included it
+> in the draft 0.2.0 release (not published yet). All 15 possible bosses are built, registered,
+> documented and integrated. **Frostbite is skipped** because game 26.3 has no such entity. The
+> tables below are the finished state; the inventory note records where the work started.
 
-## Inventory (start of Session A)
+## Inventory and final state
 
-Existing bosses in the repo: Wither, Warden, the Hollow (zombie), the Bonewright (skeleton).
-**None of the 16 Session A mobs has boss code.**
+The table began as the inventory before the work started; its **State** column has been updated
+to the final result. Existing bosses in the repo at the start: Wither, Warden, the Hollow
+(zombie), the Bonewright (skeleton).
 
-| Mob | State | Tier | In advancement tab | In `/boss` GUI |
+| Mob | Final state | Tier | In advancement tab | In `/boss` GUI |
 | --- | --- | --- | --- | --- |
-| Blaze | missing | normal | no | no |
-| Bogged | missing | normal | no | no |
-| Breeze | missing | normal | no | no |
-| Creaking | missing | **mini-boss** | no | no |
-| Creeper | missing | normal | no | no |
-| Elder Guardian | **partial** (planned `ELDER_GUARDIAN` const only) | **mini-boss** | listed, unearnable | listed, `Lingering` |
-| Endermite | missing | normal | no | no |
-| Evoker | missing | **mini-boss** | no | no |
-| Frostbite | blocked: no such entity in 26.3 | normal (planned) | no | no |
-| Ghast | missing | normal | no | no |
-| Guardian | missing | normal | no | no |
-| Hoglin | missing | **normal** (decision) | no | no |
-| Husk | missing | normal | no | no |
-| Magma Cube | missing | normal | no | no |
-| Parched | missing | normal | no | no |
-| Phantom | missing | normal | no | no |
+| Blaze | **built** | normal | yes | yes |
+| Bogged | **built** | normal | yes | yes |
+| Breeze | **built** | normal | yes | yes |
+| Creaking | **built** | **mini-boss** | yes | yes |
+| Creeper | **built** | normal | yes | yes |
+| Elder Guardian | **built** (was a planned entry) | **mini-boss** | yes | yes |
+| Endermite | **built** | normal | yes | yes |
+| Evoker | **built** | **mini-boss** | yes | yes |
+| Frostbite | **skipped** — no such entity in 26.3 | — | — | — |
+| Ghast | **built** | normal | yes | yes |
+| Guardian | **built** | normal | yes | yes |
+| Hoglin | **built** | **normal** (decision) | yes | yes |
+| Husk | **built** | normal | yes | yes |
+| Magma Cube | **built** | normal | yes | yes |
+| Parched | **built** | normal | yes | yes |
+| Phantom | **built** | normal | yes | yes |
 
 ### Tier decisions
 - **Elder Guardian, Evoker, Creaking: mini-boss** (2 phases, 25% / 75%, transition + dialog).
@@ -38,21 +41,23 @@ Existing bosses in the repo: Wither, Warden, the Hollow (zombie), the Bonewright
 
 ## Shared design decisions
 
-### Encounter: natural boss variants (no Session A rites)
-All 16 mobs are naturally findable, so Session A uses **natural promotion**, not rites:
-- The new `mob_spawned` hook tells us `kind`, `pos` and `natural` (world spawning; not spawner,
-  summon, breed, raid or conversion).
-- Each boss has its own configurable `spawn_chance` (0 disables it); on a successful roll the
-  world-spawned mob is tagged as that boss and becomes the tracked boss on its next tick.
-- Chunk loads never re-roll (`mob_spawned` is not called for them), so a promoted boss stays
+### Encounter: natural promotion plus a deterministic rite
+All 15 built mobs are naturally findable, and every one also has a rite, so a fight can be
+called on purpose (the End seal must not depend on RNG).
+- **Natural promotion:** the `mob_spawned` hook tells us `kind`, `pos` and `natural` (world
+  spawning; not spawner, summon, breed, raid or conversion). Each boss has a configurable
+  `spawn_chance`; a successful roll tags the mob as that boss and it becomes tracked on its next
+  tick. Chunk loads never re-roll (`mob_spawned` is not called for them), so a promoted boss stays
   promoted and a normal mob stays normal.
-- Creaking is re-summoned without a creaking-heart link at promotion (the vanilla Creaking is
-  invulnerable while its heart protects it; a fresh one without `home_pos` is damageable).
-- `Encounter::Lingering` lines tell players where each boss lingers, per the existing
-  compendium pattern. No `Rite` pages for Session A.
-- Endermite is only produced by throwing an ender pearl (`natural = false`); its boss uses
-  `natural_only = false` so pearl-spawned endermites can roll it.
-- If the user later wants a rite for a mob that is not findable, add it then.
+- **Rites:** every profile has an `Encounter::Rite` and a `RiteDef`: the same 3x3 shape, eight
+  themed blocks around the center, and a themed offering dropped in the middle. The rite
+  consumes the altar and offering, plays an 80-tick arrival, then summons the boss. The block
+  and offering are in the table below; `/boss` draws them.
+- Creaking is re-summoned without a creaking-heart link (the vanilla Creaking is invulnerable
+  while its heart protects it; a fresh one without `home_pos` is damageable).
+- Endermite is also produced by throwing an ender pearl (`natural = false`); its profile uses
+  `natural_only = false` so pearl-spawned endermites can roll it. The same applies to the other
+  mobs whose real entry path is a spawner, raid, insomnia or monument.
 
 ### Normal boss shape (1 phase)
 - Above 50%: a **subset** of abilities (2–3), slower cadence.
@@ -84,9 +89,10 @@ All 16 mobs are naturally findable, so Session A uses **natural promotion**, not
 
 ### Size
 - `size` is the phase's `minecraft:scale` multiplier (model **and** hitbox).
-- Planned: normal 1.2–2.5; mini-boss 1.8–2.5. Small-identity mobs stay modest (Endermite 1.2,
-  Phantom 1.4); already-large mobs get a modest bump (Ghast 1.4, Elder Guardian 2.4). Attack
-  reaches, particle heights and display offsets are written against the scaled body.
+- Final sizes: normal 1.2–2.5; mini-boss 1.9–2.4 (per boss in the stats table). Small-identity
+  mobs stay modest (Endermite 1.2, Phantom 1.4); already-large mobs get a modest bump (Ghast 1.4,
+  Elder Guardian 2.4). Attack reaches, particle heights and display offsets are written against
+  the scaled body.
 
 ### Gear (server-side only)
 - **No custom textures, models, resource packs, or custom model data.** Vanilla items only,
@@ -94,8 +100,8 @@ All 16 mobs are naturally findable, so Session A uses **natural promotion**, not
 - Gear only where the vanilla model renders it (humanoids): Bogged, Parched, Husk, Evoker.
   Non-humanoids get none.
 - Gear's armor is part of the documented armor stat, never added on top of it.
-- Gear never drops: the existing `living_drops` cancellation for phases/helpers stays; boss
-  gear is simply not in a drop table.
+- Gear never drops: the boss's armor and hand drop chances are held at zero on load, and phase
+  deaths cancel loot outright (`living_drops`).
 - A weapon is the source of the boss's attacks, with particles/sounds on wind-up and impact.
 
 ### Everything configurable
@@ -103,67 +109,74 @@ Every tuning number (`spawn_chance`, `health_scale`, size, cadence, armor, each 
 timing/damage/radius, phase delay and jitter, speech colours) is a config key with a code
 default. Particle counts/colours stay in code (look, not balance).
 
-## Planned stats (defaults; final values set per boss)
+## Final stats (defaults; tune per boss in its TOML)
 
 | Boss | Vanilla HP | `health_scale` | Effective HP (1P) | Base armor / tough | Size | Gear | Abilities (4–6) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Blaze | 20 | 25 | 500 | 2 / 0 | 2.0 | none | Cinder Nova, Ember Volley, Flame Column, Inferno Spin, Cinder Step |
-| Bogged | 16 | 30 | 480 | 4 / 2 + chain | 2.0 | Mirebound bow, chainmail | Mire Volley, Spore Bloom, Bog Grasp, Rot Fan, Fen Shroud |
+| Bogged | 16 | 30 | 480 | 1 + chain (6) / 1 | 2.0 | chainmail, Mirebound bow | Mire Volley, Spore Bloom, Bog Grasp, Rot Fan, Fen Shroud |
 | Breeze | 30 | 16 | 480 | 2 / 0 | 1.8 | none | Wind Burst, Gale Leap, Vortex, Cyclone Arcs, Tempest |
-| Creaking | 1 | 900 | 900 (mini) | 6 / 3 | 2.4 | none | Root Snare, Pale Stare / Heartless Charge, Root Eruption, Pale Wail, Splinter Storm, Dread Grasp |
-| Creeper | 20 | 25 | 500 | 0 / 0 | 2.0 | none | Blast Ring, Fuse Chase, Cluster Fuse, Shock Line, Charged Core |
-| Elder Guardian | 80 | 12 | 960 (mini) | 10 / 4 | 2.4 | none | Tide Pull, Laser / Prismarine Lance, Whirlpool, Guardian Call, Laser Sweep, Abyssal Wave |
+| Creaking | 1 | 900 | 900 (mini) | 6 / 3 | 2.2 / 2.4 | none | Root Snare, Pale Stare, Heartless Charge, Root Eruption, Pale Wail |
+| Creeper | 20 | 25 | 500 | 0 / 0 | 2.0 | none | Blast Ring, Fuse Charge, Cluster Fuse, Shock Line, Charged Core |
+| Elder Guardian | 80 | 12 | 960 (mini) | 10 / 4 | 2.2 / 2.4 | none | Tide Pull, Prismarine Lance, Whirlpool, Guardian Call, Laser Sweep, Abyssal Wave |
 | Endermite | 8 | 60 | 480 | 2 / 0 | 1.2 | none | Burrow, Blink Bite, Chitin Rush, Brood, Molt |
-| Evoker | 24 | 40 | 960 (mini) | 8 / 4 | 1.9 | runed totem (offhand) | Fang Line / Fang Cage, Vex Swarm, Rift Bolt, Wololo Pulse, Totem Ward |
-| Frostbite | TBD | TBD | TBD | TBD | TBD | TBD | TBD (blocked) |
+| Evoker | 24 | 40 | 960 (mini) | 8 / 4 | 1.9 / 2.0 | staff + totem (offhand) | Fang Line, Fang Cage, Vex Swarm, Rift Bolt, Wololo Pulse, Fang Storm |
 | Ghast | 10 | 50 | 500 | 0 / 0 | 1.4 | none | Fireball Barrage, Soul Scream, Tear Rain, Grasp, Nether Storm |
 | Guardian | 30 | 16 | 480 | 4 / 2 | 1.8 | none | Beam Sweep, Spike Ring, Tide Pull, Prismarine Shot, Laser Lock |
-| Hoglin | 40 | 12 | 480 | 8 / 4 | 2.2 | none | Tusk Charge, Stampede, Gore, Bellow, Frenzy, Earthshaker |
-| Husk | 20 | 25 | 500 | 6 / 3 (incl. gear) | 2.0 | dyed leather, sun-bleached blade | Sandstorm, Burrow Strike, Dry Grasp, Relentless Advance, Desiccation |
+| Hoglin | 40 | 12 | 480 | 8 / 4 | 2.2 | none | Tusk Charge, Stampede, Gore, Bellow, Earthshaker |
+| Husk | 20 | 25 | 500 | 2 + leather (9) / 1 | 2.0 | dyed leather, The Last Drought | Sandstorm, Burrow Strike, Dry Grasp, Relentless Advance, Desiccation |
 | Magma Cube | 16 | 30 | 480 | 4 / 2 | 2.5 | none | Lava Leap, Split, Molten Wave, Eruption, Core Meltdown |
-| Parched | 20 | 25 | 500 | 5 / 2 (incl. gear) | 2.0 | gilded helm, dry bow | Withering Volley, Sand Shroud, Bone Shards, Heat Haze, Dry Rain |
-| Phantom | 20 | 25 | 500 | 2 / 0 | 1.4 | none | Swoop, Screech, Nightmare, Talon Storm, Fade |
+| Parched | 20 | 25 | 500 | 2 + golden helm (4) / 1 | 2.0 | Crown of Dust, The Dry Answer | Withering Volley, Sand Shroud, Bone Shards, Heat Haze, Dry Rain, Desiccation |
+| Phantom | 20 | 25 | 500 | 2 / 0 | 1.4 | none | Swoop, Screech, Nightmare, Talon Storm, Fade, Midnight Hunt |
+
+Frostbite has no row because game 26.3 has no `minecraft:frostbite` or any frost-name hostile
+entity; Stray belongs to Session B.
 
 ## Advancements (unique text, one per boss)
 
 | Key | Title | Description | Icon | Head | Tier | Encounter |
 | --- | --- | --- | --- | --- | --- | --- |
-| blaze | Heart of the Furnace | Quench the fire that never dies | blaze_rod | — | MobBoss | Lingering |
-| bogged | The Drowned Wood | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Lingering |
-| breeze | What the Wind Left | Scatter the gale that will not settle | wind_charge | — | MobBoss | Lingering |
-| creaking | The Wood Remembers | Still the thing that will not sleep | creaking_heart | — | MiniBoss | Lingering |
-| creeper | The Last Spark | Snuff the fuse before it ends you | gunpowder | — | MobBoss | Lingering |
-| elder_guardian | Tyrant of the Deep | Break the ancient sentinel beneath the waves | heart_of_the_sea | — | MiniBoss | Lingering (existing) |
-| endermite | The Unwelcome Guest | Crush what the pearl let through | ender_pearl | — | MobBoss | Lingering |
-| evoker | The Rite Unspoken | Silence the voice that would not die | totem_of_undying | — | MiniBoss | Lingering |
-| frostbite | The Killing Frost | Break the winter that never thawed | blue_ice | — | MobBoss | Lingering |
-| ghast | The Weeping Sky | Bring down the grief that haunts the Nether | ghast_tear | — | MobBoss | Lingering |
-| guardian | The Drowned Watch | Break the watch beneath the tide | prismarine_shard | — | MobBoss | Lingering |
-| hoglin | The Blooded Herd | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Lingering |
-| husk | The Thirst That Remains | Lay the desert's debt to rest | dead_bush | — | MobBoss | Lingering |
-| magma_cube | The Molten Heart | Cool the fire beneath the world | magma_cream | — | MobBoss | Lingering |
-| parched | The Sun's Debt | Return what the sand refused | bone | — | MobBoss | Lingering |
-| phantom | The Wings in the Dark | Ground the thing that hunts the sleepless | phantom_membrane | — | MobBoss | Lingering |
+| blaze | Heart of the Furnace | Quench the fire that never dies | blaze_rod | — | MobBoss | Rite |
+| bogged | The Drowned Wood | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Rite |
+| breeze | What the Wind Left | Scatter the gale that will not settle | wind_charge | — | MobBoss | Rite |
+| creaking | The Wood Remembers | Still the thing that will not sleep | resin_brick | — | MiniBoss | Rite |
+| creeper | The Last Spark | Snuff the fuse before it ends you | gunpowder | — | MobBoss | Rite |
+| elder_guardian | Tyrant of the Deep | Break the ancient sentinel beneath the waves | heart_of_the_sea | — | MiniBoss | Rite |
+| endermite | The Unwelcome Guest | Crush what the pearl let through | ender_pearl | — | MobBoss | Rite |
+| evoker | The Rite Unspoken | Silence the voice that would not die | totem_of_undying | — | MiniBoss | Rite |
+| ghast | The Weeping Sky | Bring down the grief that haunts the Nether | ghast_tear | — | MobBoss | Rite |
+| guardian | The Drowned Watch | Break the watch beneath the tide | prismarine_shard | — | MobBoss | Rite |
+| hoglin | The Blooded Herd | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Rite |
+| husk | The Thirst That Remains | Lay the desert's debt to rest | dead_bush | — | MobBoss | Rite |
+| magma_cube | The Molten Heart | Cool the fire beneath the world | magma_cream | — | MobBoss | Rite |
+| parched | The Sun's Debt | Return what the sand refused | bone | — | MobBoss | Rite |
+| phantom | The Wings in the Dark | Ground the thing that hunts the sleepless | phantom_membrane | — | MobBoss | Rite |
 
-## Implementation order (one commit per mob)
-1. Shared Session A scaffolding: `src/bosses/session_a/` (registry, promotion, common attack
-   helpers), one-line hookups in `bosses/mod.rs`, `lib.rs`, `docs/BOSSES.md`, README table.
-2. Blaze, Bogged, Breeze, Creaking, Creeper, Elder Guardian, Endermite, Evoker, Frostbite (when
-   resolved), Ghast, Guardian, Hoglin, Husk, Magma Cube, Parched, Phantom.
-3. After each: `cargo horizon-mod check` + `cargo test --lib`; update this file and
-   `docs/BOSSES.md`; `graphify update .` at the end.
+Each entry is in `bosses::ADVANCEMENTS` and in the `/boss` compendium; each has its own rite (see
+below). Frostbite has no entry (no entity in 26.3).
 
-## Shared files I will touch (append-only, listed for Session B)
-- `src/bosses/mod.rs`: `mod session_a;`, one dispatch line in `create`, delegate in
-  `advancement_for_kind`, append 16 entries to `ADVANCEMENTS`, extend `configs()`.
-- `src/lib.rs`: `mob_spawned` hook (Session A promotion) and one `session_a::tick_promotions`
-  call in `server_tick`; possibly `entity_join_level` signature untouched.
+## Implementation order (done, one commit per mob)
+1. Shared Session A scaffolding: `src/bosses/session_a/` (registry, promotion, rites, common
+   attack helpers), one-line hookups in `bosses/mod.rs`, `lib.rs`, `docs/BOSSES.md`, README.
+2. Blaze, Bogged, Breeze, Creaking, Creeper, Elder Guardian, Endermite, Evoker, Ghast, Guardian,
+   Hoglin, Husk, Magma Cube, Parched, Phantom. Frostbite was skipped (no entity).
+3. After each: `cargo test --lib`; then `docs/BOSSES.md`, `README.md`, `LORE.md` and this file.
+
+## Shared files touched (final)
+- `src/bosses/mod.rs`: `mod session_a;`, one dispatch line in `create`, a delegate in
+  `advancement_for_kind`, 15 entries at the top of `ADVANCEMENTS`, and `configs()` starts with
+  `session_a::configs()`.
+- `src/lib.rs`: the `mob_spawned` hook (natural promotion), `session_a::on_item` beside the
+  zombie's item watcher (rites), `session_a::tick` between `gate` and `phases::tick_pending`,
+  and `session_a::forget` in `server_stopping`.
 - `docs/BOSSES.md`, `README.md`, `LORE.md`: one section/line per boss.
+- `src/common/compendium.rs`: list pagination (28 per page), so every boss is visible.
 
-## Open blocker
-- **Frostbite**: there is no `minecraft:frostbite` (or any frost-named hostile mob) in the
-  pinned 26.3 game or the SDK. Need the user's call: treat it as the **Stray**
-  (`minecraft:stray`) boss, skip it, or name a different mob.
+## Frostbite: not included
+- There is no `minecraft:frostbite` (or any frost-named hostile mob) in the pinned 26.3 game or
+  the SDK. The only frost-themed hostile mob is the Stray, which belongs to Session B. Frostbite
+  is therefore **skipped**, not pending; if a future game adds the entity, it can be copied from
+  a Session A profile.
 
 ## Completion — 2026-12-14
 
@@ -173,16 +186,18 @@ Blaze, Bogged, Breeze, Creaking (mini), Creeper, Elder Guardian (mini), Endermit
 pinned game 26.3 has no `minecraft:frostbite` or any frost-name hostile entity (verified against
 the full EntityTypeIds list); Stray belongs to Session B.
 
-- `cargo test --lib`: 49/49 pass.
+- `cargo test --lib`: 53/53 pass on the final Session A branch (the integrated 0.2.0 suite passes
+  57/57).
 - `cargo horizon-mod build --wasm`: exit 0 (all 15).
 - `docs/BOSSES.md`, `README.md` and `LORE.md` updated with every boss, its kit, stats, unique
   advancement and lore.
 - Every number is a per-boss TOML key with a code default; no custom textures, models, resource
   packs or custom model data.
 - Shared-file insertions are at the TOP of `bosses/mod.rs` / `ADVANCEMENTS` / `configs`, and
-  `lib.rs` owns `mob_spawned` + `session_a::tick`/`forget`.
+  `lib.rs` owns `mob_spawned`, `session_a::on_item`, `session_a::tick` and `session_a::forget`.
+- Merged into `main`; the integrator included it in the draft 0.2.0 release.
 
-## Follow-up: deterministic rites (integrator request)
+## Rites (final)
 
 Every Session A boss now has a rite as well as its natural chance, so the End seal is not gated
 behind RNG. The shape is the same 3x3 for all: eight themed blocks around the center, with the
