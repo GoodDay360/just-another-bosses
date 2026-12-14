@@ -14,6 +14,10 @@ struct Add {
 
 static ADDS: Mutex<Vec<Add>> = Mutex::new(Vec::new());
 
+/// The most adds alive at once across the whole world: pressure, never a flood, whatever
+/// several bosses call at the same moment.
+const MAX_ADDS: usize = 48;
+
 fn adds() -> std::sync::MutexGuard<'static, Vec<Add>> {
     ADDS.lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -28,8 +32,12 @@ pub fn summon(
     ticks: i32,
     rgb: [f32; 3],
 ) {
+    let room = MAX_ADDS.saturating_sub(adds().len());
+    if room == 0 {
+        return;
+    }
     let mut born = Vec::new();
-    for at in spots {
+    for at in spots.iter().take(room) {
         let id = fx::summon_helper(host, dimension, kind, *at, fx::helper_mob());
         if let Some(id) = id {
             born.push(id);

@@ -25,12 +25,20 @@ fn bursts() -> std::sync::MutexGuard<'static, Vec<Burst>> {
 
 /// The pieces the body breaks into.
 const PIECES: usize = 14;
+/// The most bursts playing at once: a mass kill of bosses must not summon hundreds of displays
+/// in one tick. Further deaths still play their sound and their bar goes away.
+const MAX_BURSTS: usize = 6;
 
 /// Starts the burst at the boss's feet. `roar` is the sound its kin make as it ends.
 pub fn start(cx: &mut Ctx<'_>, item: &str, rgb: [f32; 3], roar: &str, ticks: i32) {
     let Some(at) = cx.position() else {
         return;
     };
+    let allowed = bursts().len() < MAX_BURSTS;
+    if !allowed {
+        fx::sound(cx.host, cx.level, roar, at, 2.0, 0.7);
+        return;
+    }
     let mut pieces = Vec::new();
     for index in 0..PIECES {
         let angle = index as f64 / PIECES as f64 * std::f64::consts::TAU;
