@@ -2,7 +2,7 @@
 //! up. When the ring closes it tears out of the stone and bites everything inside.
 use mod_api::{ActiveEffect, ServerHost};
 
-use crate::common::boss::{Attack, Ctx, Progress, block, guarding_against};
+use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::config;
 use crate::common::cue::{self, Cue, Playing};
 use crate::common::damage::Kind;
@@ -133,10 +133,6 @@ impl Burrow {
                 || pos[1] > self.spot[1] + self.settings.ground
                 || pos[1] < self.spot[1] - 1.0
             {
-                continue;
-            }
-            if let Some(slot) = guarding_against(&*cx.host, entity, self.spot, Kind::Physical) {
-                block(cx.host, cx.level, entity, slot, self.settings.damage);
                 continue;
             }
             Kind::Physical.hurt(

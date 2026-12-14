@@ -326,7 +326,7 @@ impl Brain for Watch {
         let roll = rng.unit();
         if !low {
             if roll < 0.6 {
-                Rain::start(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+                Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else if roll < 0.85 {
                 let aim = cx.aim_at(Some(target.id()), REACH)?;
@@ -337,12 +337,12 @@ impl Brain for Watch {
                 if self.adds.is_empty() {
                     self.call(cx, guard)
                 } else {
-                    Rain::start(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+                    Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
         } else if roll < 0.34 {
-            Rain::start(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
+            Rain::start_shielded(cx, rng, target.id(), NAME, "hail", &HAIL, hail)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else if roll < 0.62 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;

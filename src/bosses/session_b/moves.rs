@@ -254,12 +254,6 @@ impl Ring {
             {
                 continue;
             }
-            if let Some(slot) =
-                guarding_against(&*cx.host, entity, self.spot, self.style.kind)
-            {
-                block(cx.host, cx.level, entity, slot, self.settings.damage);
-                continue;
-            }
             self.style.kind.hurt(
                 cx.host,
                 entity,
@@ -562,7 +556,7 @@ impl Charge {
             {
                 continue;
             }
-            if let Some(slot) = guarding_against(&*cx.host, entity, at, self.style.kind) {
+            if let Some(slot) = guarding_against(&*cx.host, entity, self.from, self.style.kind) {
                 block(cx.host, cx.level, entity, slot, self.settings.damage);
                 self.hit.push(id);
                 continue;
@@ -871,11 +865,6 @@ impl Burst {
             {
                 continue;
             }
-            if let Some(slot) = guarding_against(&*cx.host, entity, self.at, self.style.kind) {
-                block(cx.host, cx.level, entity, slot, self.settings.damage);
-                self.hit.push(id);
-                continue;
-            }
             if self.style.kind.hurt(
                 cx.host,
                 entity,
@@ -1033,6 +1022,9 @@ pub struct Rain {
     style: Style,
     cue: Playing,
     tick: i32,
+    /// Where a blockable volley was loosed from (the boss's position at the start); None for
+    /// falling or area rain, which a shield cannot stop.
+    shield: Option<[f64; 3]>,
 }
 
 impl Rain {
@@ -1059,8 +1051,26 @@ impl Rain {
             style,
             cue: Playing::new(style.cue),
             tick: 0,
+            shield: None,
         };
         rain.wave(cx, rng);
+        Some(rain)
+    }
+
+    /// A volley loosed from the boss's bow or crossbow: a raised shield facing the launch
+    /// point stops it.
+    pub fn start_shielded(
+        cx: &mut Ctx<'_>,
+        rng: &mut Rng,
+        target: u32,
+        name: &str,
+        section: &str,
+        defaults: &RainDefaults,
+        style: Style,
+    ) -> Option<Self> {
+        let launch = cx.position();
+        let mut rain = Self::start(cx, rng, target, name, section, defaults, style)?;
+        rain.shield = launch;
         Some(rain)
     }
 
@@ -1166,7 +1176,9 @@ impl Rain {
             {
                 continue;
             }
-            if let Some(slot) = guarding_against(&*cx.host, entity, spot, self.style.kind) {
+            if let Some(from) = self.shield
+                && let Some(slot) = guarding_against(&*cx.host, entity, from, self.style.kind)
+            {
                 block(cx.host, cx.level, entity, slot, self.settings.damage);
                 continue;
             }
@@ -1613,10 +1625,6 @@ impl Leap {
                 || pos[1] > self.spot[1] + self.settings.ground
                 || pos[1] < self.spot[1] - 1.0
             {
-                continue;
-            }
-            if let Some(slot) = guarding_against(&*cx.host, entity, self.spot, self.style.kind) {
-                block(cx.host, cx.level, entity, slot, self.settings.damage);
                 continue;
             }
             self.style.kind.hurt(

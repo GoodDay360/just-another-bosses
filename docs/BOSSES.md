@@ -219,8 +219,10 @@ bosses sit around 360–600 effective HP, mini-bosses 720–850. Every number is
 `config/just_another_bosses/<boss>.toml`. Above half health each normal boss keeps to a smaller,
 slower kit; below half it uses everything, faster. A mini-boss fights its first 25% of health with
 a near-vanilla moveset, then a jittered transition brings the second phase and the rest of its
-kit. Every attack is marked on the ground before it lands. Gear is for look and armour only: it
-never drops, and it is counted inside the boss's armour stat, never on top of it.
+kit. Every attack is marked on the ground before it lands. A raised shield facing the boss stops
+direct physical blows — melee cuts, bites and cleaves, charges along their lane, and the archers'
+aimed volleys; area bursts, falling strikes and soul damage are not blocked. Gear is for look and
+armour only: it never drops, and it is counted inside the boss's armour stat, never on top of it.
 
 ### Piglin Brute: The Gilded Brute (mini-boss)
 - **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
@@ -228,9 +230,10 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
 - **Rite:** 3 gold blocks across the top row, nether bricks elsewhere; offering 1 golden axe.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
-  the crash).
+  the crash; a raised shield facing it blocks it).
 - **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
-- **Phase 2:** above half, Gore Charge or Axe Combo (2 cuts, 12 each). Below half it adds Ground
+- **Phase 2:** above half, Gore Charge or Axe Combo (2 cuts, 12 each; a raised shield facing it
+  blocks it). Below half it adds Ground
   Slam (an 8-block ring around it, 16), War Cry (a 10-block burst, 8, and speed and strength for
   it), Gold Toss (2 golden axes fall from 24 blocks, 10 each) and calls 2 more brutes.
 
@@ -239,7 +242,8 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Gear:** leather hood, coat and boots over its own rags; the crossbow **The Long Toll**, and a
   quiver display.
 - **Rite:** cobblestone at the corners, dark oak logs at the edges; offering 1 crossbow.
-- **Volley:** 3 arrows, 6 each. **Arrow Storm:** 5 arrows, 4 each.
+- **Volley:** 3 arrows, 6 each; a raised shield facing the Pillager blocks it.
+  **Arrow Storm:** 5 arrows, 4 each.
 - **Raider's Mark:** a 2.5-block ring under its mark, 12.
 - **Firebolt:** 3 waves of 2 bolts, 5 each.
 - **Smoke Step:** vanishes 10 blocks back in powder; no damage, it resets the range.
@@ -250,11 +254,12 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 8.5× a Ravager (850 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 12, toughness 5. **Size:** 1.15× then 1.35×. **Gear:** none.
 - **Rite:** hay at the corners, dark oak logs at the edges; offering 1 saddle.
-- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the crash).
+- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the
+  crash; a raised shield facing it blocks it).
 - **Transition:** about 6 s, jittered; the road shakes and it rises larger.
 - **Phase 2:** above half, Gore Charge or Leap (a 6-block landing, 14). Below half it adds Quake
-  (a 9-block ring around it, 16), Bellow (a 12-block burst, 8) and Tusk Frenzy (3 hits, 12 each),
-  and 2 pillagers ride out with it.
+  (a 9-block ring around it, 16), Bellow (a 12-block burst, 8) and Tusk Frenzy (3 hits, 12 each;
+  a raised shield facing it blocks it), and 2 pillagers ride out with it.
 
 ### Shulker: The Sealed Choir
 - **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
@@ -263,7 +268,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
   pearls.
 - **Homing Barrage:** 4 waves of 2 bullets, 5 each.
 - **Shell Bloom:** a 10-block burst, 7.
-- **Shell Shards:** 2 rings of shards, 9 each.
+- **Shell Shards:** 2 rings of shards, 9 each; a raised shield facing it blocks it.
 - **Levitation Field:** a marked field, 6 soul damage, and it lifts what it catches.
 - **Shell Warp:** closes 7 blocks, no damage; it resets the range.
 - Above half health: Homing Barrage, Shell Bloom and Shell Warp.
@@ -274,9 +279,10 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Rite:** stone bricks at the corners, mossy stone bricks at the edges; offering 8 stone
   bricks.
 - **Burrow:** digs out of sight, marks a 3-block ring, bites for 12 where it comes up.
-- **Crawl:** a dash, 10 on the path, 10 at the crash, 5 at the edge.
+- **Crawl:** a dash, 10 on the path, 10 at the crash, 5 at the edge; a raised shield facing
+  the lane blocks it.
 - **Shatter:** a 7-block burst, 6.
-- **Gnaw:** 3 bites, 6 each.
+- **Gnaw:** 3 bites, 6 each; a raised shield facing it blocks it.
 - **Swarm:** calls 5 silverfish.
 - Above half health: Burrow and Crawl.
 
@@ -296,7 +302,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
 - **Gear:** leather hood, coat, wraps and boots; the bow **The Long Watch**, and a quiver display.
 - **Rite:** packed ice at the corners, snow blocks at the edges; offering 8 tipped arrows.
-- **Hail:** 4 waves of 4 arrows, 6 each.
+- **Hail:** 4 waves of 4 arrows, 6 each; a raised shield facing the Stray blocks it.
 - **Frost Mark:** a 3.5-block ring under its mark, 8.
 - **Cold Snap:** a 7-block soul burst, 7; armour does not help.
 - **The watch:** calls 2 strays.
@@ -306,8 +312,10 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 26× a Vex (364 effective HP). **Armor:** 4, toughness 1. **Size:** 2×.
 - **Gear:** the iron sword **The Grudge**.
 - **Rite:** crying obsidian at the corners, soul lanterns at the edges; offering 8 emeralds.
-- **Rush:** a dash, 12 on the path, 10 at the crash.
-- **Flicker:** marks a 2.5-block ring, vanishes, and slashes for 6 where it appears.
+- **Rush:** a dash, 12 on the path, 10 at the crash; a raised shield facing the lane blocks
+  it.
+- **Flicker:** marks a 2.5-block ring, vanishes, and slashes for 6 where it appears; a raised
+  shield facing it blocks it.
 - **Ire:** a 3.5-block soul ring, 7.
 - **Wail:** a 7-block soul burst, 7.
 - **Brood:** calls 3 vexes.
@@ -317,8 +325,8 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 25× a Vindicator (600 effective HP). **Armor:** 15, toughness 4. **Size:** 1.35×.
 - **Gear:** a full suit of iron plate and the axe **The Verdict**.
 - **Rite:** dark oak planks at the corners, cobblestone at the edges; offering 1 iron axe.
-- **Cleave:** 3 cuts, 10 each.
-- **Rush:** a dash, 14 on the path, 12 at the crash.
+- **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
+- **Rush:** a dash, 14 on the path, 12 at the crash; a raised shield facing the lane blocks it.
 - **Hurl:** throws the axe into a 3-block landing, 10.
 - **Quake:** a 7.5-block burst, 10.
 - **The household:** calls 2 vindicators.
@@ -341,8 +349,8 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Gear:** a chain coif, hauberk, greaves and boots; the stone sword **The Blight**.
 - **Rite:** soul sand at the corners, blackstone at the edges; offering a wither skeleton
   skull.
-- **Cleave:** 3 cuts, 10 each.
-- **Rush:** a dash, 13 on the path, 11 at the crash.
+- **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
+- **Rush:** a dash, 13 on the path, 11 at the crash; a raised shield facing the lane blocks it.
 - **Black Flame:** a 3.5-block soul ring, 8.
 - **Roar:** a 7-block soul burst, 8.
 - **The burned watch:** calls 2 wither skeletons.
@@ -352,21 +360,24 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 10, toughness 4. **Size:** 1.2× then 1.45x. **Gear:** none. Fireproof.
 - **Rite:** crimson stems at the corners, netherrack at the edges; offering 8 rotten flesh.
-- **Phase 1:** its vanilla attacks; 40% of picks are Gore Charge (14 on the path, 12 at the crash).
+- **Phase 1:** its vanilla attacks; 40% of picks are Gore Charge (14 on the path, 12 at the
+  crash; a raised shield facing it blocks it).
 - **Transition:** about 2 s, jittered; it snorts, shakes and rises larger.
-- **Phase 2:** Gore Charge, Leap Gore (a 4.5-block landing, 14), Slam (a 4-block ring, 12), Tusk
-  Frenzy (3 hits, 10 each) and Bellow (an 8-block burst, 10). It starts slower at full health and
-  presses harder as it falls.
+- **Phase 2:** Gore Charge (a raised shield facing it blocks it), Leap Gore (a 4.5-block landing,
+  14), Slam (a 4-block ring, 12), Tusk Frenzy (3 hits, 10 each; a raised shield facing it blocks
+  it) and Bellow (an 8-block burst, 10). It starts slower at full health and presses harder as it
+  falls.
 
 ### Zombie Villager: The Quiet Plague
 - **Health:** 22× a Zombie Villager (440 effective HP). **Armor:** 4, toughness 1.
   **Size:** 1.15×.
 - **Gear:** an emerald talisman in the off hand, display only.
 - **Rite:** dirt at the corners, gravel at the edges; offering 8 emeralds.
-- **Lurch:** a dash, 10 on the path, 9 at the crash.
+- **Lurch:** a dash, 10 on the path, 9 at the crash; a raised shield facing the lane blocks
+  it.
 - **Rot:** a 3.5-block soul ring, 6.
 - **Plague:** a 7.5-block soul burst, 6.
-- **Grave:** 3 hits, 8 each.
+- **Grave:** 3 hits, 8 each; a raised shield facing it blocks it.
 - **The taken:** calls 2 zombie villagers.
 - Above half health: Lurch, Rot and the taken.
 
