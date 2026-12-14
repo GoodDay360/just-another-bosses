@@ -235,3 +235,31 @@ phase 1) instead of `The Long Cold: Unending`.
 - `cargo horizon-mod build --wasm`: succeeded; the build's automatic `[wasm]` update was
   reverted.
 - `cargo horizon-mod check`: passed on the rebuilt wasm before reverting the `[wasm]` sha.
+
+
+## 0.2.4 one canonical name per boss (Session D, branch `session-d-single-name`)
+
+The boss's displayed name and its advancement (which `/boss` and the rite page show) are now the
+same string everywhere. Each Session D boss has one canonical name; its advancement `title` is
+now that name (key, icon, tier, description, encounter and rite unchanged):
+
+| Mob | Canonical name (TITLE, all phases, advancement title, docs) |
+| --- | --- |
+| Piglin | **The Hoardkeeper** |
+| Zombified Piglin | **The Wrathful Dead** |
+| Polar Bear | **The Glacier Bear** (both phases) |
+| Snow Golem | **The Snow Guardian** |
+| Copper Golem | **The Copper Timekeeper** |
+| Sniffer | **The Rootkeeper** |
+
+- Six profile files: advancement `title` now uses `TITLE`. Phase names already use the same
+  canonical name (`The Glacier Bear` for both phases); `phase.speaker(profile.title)` and
+  `phases::apply_name` use `phase.name`, which old config files now refresh through the shared
+  `common::phases::TEXT_REVISION` fix on main (`9c83968`, untouched here).
+- `README.md`: duplicate italic advancement titles removed where they matched the bold name.
+- `docs/BOSSES.md`: advancement list now shows the canonical names; headings were already
+  canonical.
+- `LORE.md`: headings were already canonical; no change.
+- `PROGRESS_D.md`: this section.
+
+Checks: `cargo test --lib` 63/63 passed; `cargo horizon-mod build --wasm` succeeded; `cargo horizon-mod check` passed on the rebuilt wasm (build `[wasm]` update reverted).

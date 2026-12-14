@@ -919,7 +919,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Bogged: **Fen Archer**.
   - Breeze: **The Restless Gale**.
   - Cave Spider: **The Buried Nest**.
-  - Copper Golem: **The Final Hour**.
+  - Copper Golem: **The Copper Timekeeper**.
   - Creeper: **The Unlit Fuse**.
   - Drowned: **Captain of the Wreck**.
   - Enderman: **Eyes of the Rift**.
@@ -931,13 +931,13 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Magma Cube: **Molten Core**.
   - Parched: **The Long Drought**.
   - Phantom: **Sleepless Hunter**.
-  - Piglin: **Master of the Vault**.
+  - Piglin: **The Hoardkeeper**.
   - Pillager: **The Raid Captain**.
   - Shulker: **The Shulker Choir**.
   - Silverfish: **The Infested Nest**.
   - Slime: **The Devouring Slime**.
-  - Sniffer: **The Long Sleep**.
-  - Snow Golem: **The Buried Watch**.
+  - Sniffer: **The Rootkeeper**.
+  - Snow Golem: **The Snow Guardian**.
   - Spider: **The Web of Souls**.
   - Stray: **The Rimebound Archer**.
   - Vex: **The Unbidden Vex**.
@@ -946,14 +946,14 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Wither Skeleton: **The Cinder Knight**.
   - Wolf: **The Tireless Pack**.
   - Zombie Villager: **The Rotting Villager**.
-  - Zombified Piglin: **Rest for the Wrathful**.
+  - Zombified Piglin: **The Wrathful Dead**.
 - **Mini-bosses:**
   - Creaking: **The Heartless Tree**.
   - Elder Guardian: **Deep Tyrant**.
   - Evoker: **The Rift's Voice**.
   - Iron Golem: **Warden of the Graves**.
   - Piglin Brute: **The Gilded Warden**.
-  - Polar Bear: **Winter's End**.
+  - Polar Bear: **The Glacier Bear**.
   - Ravager: **The Unyoked Ravager**.
   - Zoglin: **The Fearless Zoglin**.
 - **Major bosses:**

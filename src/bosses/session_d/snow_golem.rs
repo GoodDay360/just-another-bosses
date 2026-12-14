@@ -21,7 +21,7 @@ const PUMPKIN: &str = "minecraft:carved_pumpkin";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "snow_golem",
-    title: "The Buried Watch",
+    title: TITLE,
     description: "End the watch beneath the snow",
     icon: "minecraft:carved_pumpkin",
     head: None,
