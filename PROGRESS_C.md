@@ -50,8 +50,9 @@ without limit; the Wither's 900 is the reference, and the golem's base armor and
 resistance make up the rest.
 
 Rites: each altar is a 3×3 flat grid, offering dropped in the middle.
-- Iron Golem: iron blocks (corners) + carved pumpkins (sides), 8 iron ingots.
-- Enderman: obsidian (corners) + end stone (sides), 4 ender pearls.
+- Iron Golem: two iron blocks + carved pumpkins, 8 iron ingots (26 ingots in all).
+- Enderman: obsidian + crying obsidian (never end stone: the End is sealed behind this
+  boss's own advancement), 4 ender pearls.
 - Spider: cobweb (corners) + mossy cobblestone (sides), 3 spider eyes.
 - Cave Spider: cobweb (corners) + deepslate tiles (sides), 3 fermented spider eyes.
 - Drowned: prismarine bricks (corners) + dark prismarine (sides), 4 prismarine shards.

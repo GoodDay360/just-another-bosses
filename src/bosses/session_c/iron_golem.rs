@@ -13,10 +13,12 @@ pub const KIND: &str = "minecraft:iron_golem";
 pub const NAME: &str = "iron_golem";
 pub const MARKER: &str = "just_another_bosses.iron_oath";
 
+// Two iron blocks and six carved pumpkins around the offering: a village's recipe, without
+// asking for a full spare set of armor in ingots.
 const RITE: [[Option<&'static str>; 3]; 3] = [
     [Some("minecraft:iron_block"), Some("minecraft:carved_pumpkin"), Some("minecraft:iron_block")],
     [Some("minecraft:carved_pumpkin"), None, Some("minecraft:carved_pumpkin")],
-    [Some("minecraft:iron_block"), Some("minecraft:carved_pumpkin"), Some("minecraft:iron_block")],
+    [Some("minecraft:carved_pumpkin"), Some("minecraft:carved_pumpkin"), Some("minecraft:carved_pumpkin")],
 ];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {

@@ -13,10 +13,12 @@ pub const KIND: &str = "minecraft:enderman";
 pub const NAME: &str = "enderman";
 pub const MARKER: &str = "just_another_bosses.long_look";
 
+// Obsidian and crying obsidian: the End's own stone would be unreachable while the End is
+// sealed, and this boss's advancement is one of the seals.
 const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:obsidian"), Some("minecraft:end_stone"), Some("minecraft:obsidian")],
-    [Some("minecraft:end_stone"), None, Some("minecraft:end_stone")],
-    [Some("minecraft:obsidian"), Some("minecraft:end_stone"), Some("minecraft:obsidian")],
+    [Some("minecraft:obsidian"), Some("minecraft:crying_obsidian"), Some("minecraft:obsidian")],
+    [Some("minecraft:crying_obsidian"), None, Some("minecraft:crying_obsidian")],
+    [Some("minecraft:obsidian"), Some("minecraft:crying_obsidian"), Some("minecraft:obsidian")],
 ];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {

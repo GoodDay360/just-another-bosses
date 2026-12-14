@@ -502,7 +502,7 @@ abilities and a slower cadence above half, the full kit and a faster cadence bel
 | Drowned Admiral (Drowned) | normal | 24× vanilla = 480 | 8 / 3 | 1.55× | 4 prismarine shards | trident (Impaling III, Unbreaking II) |
 | Grey Hunt (Wolf) | normal | 60× vanilla = 480 | 2 / 0 | 1.45× | 6 bones | none |
 
-Every altar: iron blocks + carved pumpkins; obsidian + end stone; cobweb + mossy cobblestone;
+Every altar: two iron blocks + carved pumpkins; obsidian + crying obsidian; cobweb + mossy cobblestone;
 cobweb + deepslate tiles; prismarine bricks + dark prismarine; bone blocks + white wool. The
 `/boss` page shows the pattern and the offering.
 
