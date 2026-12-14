@@ -94,10 +94,10 @@ impl Finale {
             let ring = fx::ring(
                 [self.pivot[0], self.pivot[1] + 0.2, self.pivot[2]],
                 radius,
-                96,
+                48,
                 a * 0.3,
             );
-            effects::points(cx.host, cx.level, sparks.dragon_breath, &ring);
+            effects::dense(cx.host, cx.level, sparks.dragon_breath, &ring, 2, 0.2);
         }
         if t % 30 == 0 && t < LAST_MOMENT {
             fx::sound(
@@ -114,10 +114,10 @@ impl Finale {
             let ring = fx::ring(
                 [self.pivot[0], self.pivot[1] + 0.3, self.pivot[2]],
                 42.0,
-                160,
+                80,
                 0.0,
             );
-            effects::points(cx.host, cx.level, sparks.end_rod, &ring);
+            effects::dense(cx.host, cx.level, sparks.end_rod, &ring, 2, 0.2);
             effects::burst(
                 cx.host,
                 cx.level,

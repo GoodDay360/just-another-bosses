@@ -211,8 +211,8 @@ pub fn impact(cx: &mut Ctx<'_>, at: [f64; 3], big: bool) {
             0.0,
             2,
         );
-        let points = fx::ring(lift(at, 0.15), if big { 5.0 } else { 3.0 }, 18, 0.0);
-        effects::points(cx.host, cx.level, sparks.end_rod, &points);
+        let points = fx::ring(lift(at, 0.15), if big { 5.0 } else { 3.0 }, 12, 0.0);
+        effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
         effects::dust(
             cx.host,
             cx.level,
@@ -247,24 +247,12 @@ pub fn mark_disc(cx: &mut Ctx<'_>, at: [f64; 3], radius: f64, armed: bool, t: i3
     let Some(sparks) = sparks() else {
         return;
     };
-    let points = fx::ring(lift(at, 0.1), radius, 20, t as f64 * 0.18);
+    let n = ((radius * 5.0).round() as usize).clamp(12, 18);
+    let points = fx::ring(lift(at, 0.1), radius, n, t as f64 * 0.18);
     if armed {
-        effects::points(cx.host, cx.level, sparks.end_rod, &points);
+        effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
     } else {
-        effects::dust(
-            cx.host,
-            cx.level,
-            lift(at, 0.1),
-            [0.2, 0.05, 0.2],
-            0.0,
-            1,
-            effects::VOID,
-            1.2,
-        );
-        // `dust` above draws around the point; the ring itself is drawn in violet.
-        for p in &points {
-            effects::dust(cx.host, cx.level, *p, [0.1; 3], 0.0, 1, effects::VOID, 1.3);
-        }
+        effects::dust_dense(cx.host, cx.level, &points, 2, 0.18, effects::VOID, 1.3);
     }
 }
 
@@ -276,7 +264,7 @@ pub fn mark_lane(cx: &mut Ctx<'_>, from: [f64; 3], to: [f64; 3], half_width: f64
     let (dx, dz) = (to[0] - from[0], to[2] - from[2]);
     let len = (dx * dx + dz * dz).sqrt().max(0.01);
     let side = [-dz / len * half_width, 0.0, dx / len * half_width];
-    let n = (len * 0.8).clamp(4.0, 34.0) as usize;
+    let n = (len * 0.25).clamp(4.0, 12.0) as usize;
     let mut points = fx::line(
         [from[0] + side[0], from[1], from[2] + side[2]],
         [to[0] + side[0], to[1], to[2] + side[2]],
@@ -288,12 +276,10 @@ pub fn mark_lane(cx: &mut Ctx<'_>, from: [f64; 3], to: [f64; 3], half_width: f64
         n,
     ));
     if armed {
-        effects::points(cx.host, cx.level, sparks.end_rod, &points);
+        effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
         return;
     }
     let _ = t;
-    for p in &points {
-        effects::dust(cx.host, cx.level, *p, [0.1; 3], 0.0, 1, effects::VOID, 1.2);
-    }
+    effects::dust_dense(cx.host, cx.level, &points, 2, 0.15, effects::VOID, 1.2);
 }
 

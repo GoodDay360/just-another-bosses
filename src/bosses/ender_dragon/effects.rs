@@ -59,6 +59,22 @@ pub fn points(host: &mut dyn ServerHost, level: LevelRef, kind: ParticleKey, at:
     fx::points(host, level, kind, at);
 }
 
+/// `count` particles of `kind` at each point, in a small cloud around it: one host call per
+/// point instead of one per particle, so a marked line or ring stays cheap to redraw every tick.
+pub fn dense(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    kind: ParticleKey,
+    at: &[[f64; 3]],
+    count: i32,
+    spread: f64,
+) {
+    let options = ParticleOptions::simple(kind);
+    for point in at {
+        level.send_particles(host, &options, None, *point, [spread; 3], 0.0, count);
+    }
+}
+
 /// `count` tinted dust motes: the coloured light the dragon's magic is drawn with.
 pub fn dust(
     host: &mut dyn ServerHost,
@@ -81,6 +97,29 @@ pub fn dust(
     level.send_particles(host, &options, None, at, spread, speed, count);
 }
 
+
+/// `count` tinted dust motes at each point, as [`dense`].
+pub fn dust_dense(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    at: &[[f64; 3]],
+    count: i32,
+    spread: f64,
+    color: [f32; 4],
+    scale: f32,
+) {
+    let Some(sparks) = sparks() else {
+        return;
+    };
+    let options = ParticleOptions {
+        color,
+        scale,
+        ..ParticleOptions::simple(sparks.dust)
+    };
+    for point in at {
+        level.send_particles(host, &options, None, *point, [spread; 3], 0.0, count);
+    }
+}
 
 /// `entity`'s health set through its NBT (`LivingEntity.setHealth` via `/data merge`): the
 /// `living` API's `set_health` and `heal` answer false for the dragon, so this is how a phase

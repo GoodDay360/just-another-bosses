@@ -326,8 +326,8 @@ impl Transition {
                 0.4,
                 160,
             );
-            let ring = fx::ring([PERCH[0], PERCH[1] - 6.0, PERCH[2]], 6.0, 40, 0.0);
-            effects::points(cx.host, cx.level, sparks.dragon_breath, &ring);
+            let ring = fx::ring([PERCH[0], PERCH[1] - 6.0, PERCH[2]], 6.0, 20, 0.0);
+            effects::dense(cx.host, cx.level, sparks.dragon_breath, &ring, 2, 0.15);
         }
         fx::sound(
             cx.host,

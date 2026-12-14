@@ -113,23 +113,23 @@ impl Breath {
         let mut edge = fx::line(
             lift(self.apex, 0.1),
             [far[0] + side[0] * base, far[1], far[2] + side[1] * base],
-            18,
+            10,
         );
         edge.extend(fx::line(
             lift(self.apex, 0.1),
             [far[0] - side[0] * base, far[1], far[2] - side[1] * base],
-            18,
+            10,
         ));
         // The far arc, from one edge to the other.
         let mut inside = Vec::new();
-        for i in 0..=12 {
-            let a = std::f64::consts::PI * (i as f64 / 12.0);
+        for i in 0..=8 {
+            let a = std::f64::consts::PI * (i as f64 / 8.0);
             let base_point = [
                 far[0] + side[0] * base * a.cos(),
                 far[1],
                 far[2] + side[1] * base * a.cos(),
             ];
-            let along = self.settings.range * (0.3 + 0.7 * (i as f64 / 12.0));
+            let along = self.settings.range * (0.3 + 0.7 * (i as f64 / 8.0));
             inside.push([
                 self.apex[0] + self.forward[0] * along,
                 self.apex[1] + 0.6,
@@ -220,7 +220,7 @@ impl Attack for Breath {
             let (edge, inside) = self.points();
             if let Some(sparks) = sparks() {
                 if breathing {
-                    effects::points(cx.host, cx.level, sparks.end_rod, &edge);
+                    effects::dense(cx.host, cx.level, sparks.end_rod, &edge, 2, 0.1);
                     for at in inside.iter().step_by(2) {
                         effects::burst(
                             cx.host,
@@ -233,18 +233,7 @@ impl Attack for Breath {
                         );
                     }
                 } else {
-                    for p in &edge {
-                        effects::dust(
-                            cx.host,
-                            cx.level,
-                            *p,
-                            [0.1; 3],
-                            0.0,
-                            1,
-                            effects::VOID,
-                            1.2,
-                        );
-                    }
+                    effects::dust_dense(cx.host, cx.level, &edge, 2, 0.15, effects::VOID, 1.2);
                     let _ = armed;
                 }
             }

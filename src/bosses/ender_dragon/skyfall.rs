@@ -137,17 +137,17 @@ impl Attack for Skyfall {
         // The safe ring stays drawn in pale light for the whole charge.
         if t % 2 == 0 {
             let ring =
-                fx::ring(lift(self.pivot, 0.2), self.settings.safe_radius, 72, t as f64 * 0.05);
+                fx::ring(lift(self.pivot, 0.2), self.settings.safe_radius, 36, t as f64 * 0.05);
             if let Some(sparks) = super::effects::sparks() {
-                effects::points(cx.host, cx.level, sparks.end_rod, &ring);
+                effects::dense(cx.host, cx.level, sparks.end_rod, &ring, 2, 0.15);
                 if t < charge {
                     let wave = fx::ring(
                         lift(self.pivot, 0.1),
                         (t as f64 / charge as f64) * self.settings.radius,
-                        64,
+                        28,
                         t as f64 * 0.05,
                     );
-                    effects::points(cx.host, cx.level, sparks.dragon_breath, &wave);
+                    effects::dense(cx.host, cx.level, sparks.dragon_breath, &wave, 2, 0.3);
                 }
             }
         }

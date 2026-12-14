@@ -109,11 +109,11 @@ impl Attack for WingGale {
             let ring = fx::ring(
                 lift(self.center, 0.2),
                 self.settings.radius * (1.0 - 0.5 * p),
-                22,
+                14,
                 -t as f64 * 0.15,
             );
             if let Some(sparks) = super::effects::sparks() {
-                effects::points(cx.host, cx.level, sparks.dragon_breath, &ring);
+                effects::dense(cx.host, cx.level, sparks.dragon_breath, &ring, 2, 0.15);
             }
         }
         if !self.struck && t >= charge {
@@ -144,16 +144,18 @@ impl Attack for WingGale {
                     0.2,
                     140,
                 );
-                effects::points(
+                effects::dense(
                     cx.host,
                     cx.level,
                     sparks.end_rod,
                     &fx::ring(
                         lift(self.center, 0.15),
                         self.settings.radius,
-                        36,
+                        24,
                         0.0,
                     ),
+                    2,
+                    0.15,
                 );
             }
             fx::sound(

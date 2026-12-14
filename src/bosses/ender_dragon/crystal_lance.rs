@@ -177,11 +177,13 @@ impl Attack for CrystalLance {
             for beam in &mut self.beams {
                 // The lance: a column of end-rod light along the line.
                 if let Some(sparks) = super::effects::sparks() {
-                    effects::points(
+                    effects::dense(
                         cx.host,
                         cx.level,
                         sparks.end_rod,
-                        &fx::line(lift(beam.from, 1.0), lift(beam.to, 1.0), 26),
+                        &fx::line(lift(beam.from, 1.0), lift(beam.to, 1.0), 18),
+                        2,
+                        0.12,
                     );
                     for i in 0..6 {
                         let p = i as f64 / 5.0;

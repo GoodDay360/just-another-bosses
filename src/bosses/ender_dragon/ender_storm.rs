@@ -178,8 +178,8 @@ impl Attack for EnderStorm {
             lane.struck = true;
             // Columns of light fall along the lane, all at once.
             if let Some(sparks) = super::effects::sparks() {
-                let points = fx::line(lane.from, lane.to, 30);
-                effects::points(cx.host, cx.level, sparks.end_rod, &points);
+                let points = fx::line(lane.from, lane.to, 20);
+                effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
                 for i in 0..COLUMNS {
                     let p = i as f64 / (COLUMNS - 1).max(1) as f64;
                     let at = [

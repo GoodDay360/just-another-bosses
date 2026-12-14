@@ -124,11 +124,13 @@ impl Attack for TurningEye {
         if t % 2 == 0 || sweeping {
             if sweeping {
                 if let Some(sparks) = super::effects::sparks() {
-                    effects::points(
+                    effects::dense(
                         cx.host,
                         cx.level,
                         sparks.end_rod,
-                        &fx::line(lift(start, 1.0), lift(end, 1.0), 34),
+                        &fx::line(lift(start, 1.0), lift(end, 1.0), 20),
+                        2,
+                        0.12,
                     );
                 }
             } else {
@@ -137,8 +139,8 @@ impl Attack for TurningEye {
         }
         if !sweeping {
             if let Some(sparks) = super::effects::sparks() {
-                let ring = fx::ring(lift(self.pivot, 0.1), 3.0, 20, t as f64 * 0.2);
-                effects::points(cx.host, cx.level, sparks.dragon_breath, &ring);
+                let ring = fx::ring(lift(self.pivot, 0.1), 3.0, 12, t as f64 * 0.2);
+                effects::dense(cx.host, cx.level, sparks.dragon_breath, &ring, 2, 0.15);
             }
         }
         if sweeping {

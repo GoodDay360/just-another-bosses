@@ -573,11 +573,13 @@ impl EnderDragon {
                 if let Some(at) = cx.host.entity(anchor.id).and_then(|c| c.position(&*cx.host)) {
                     let mut from = at;
                     from[1] += 1.0;
-                    effects::points(
+                    effects::dense(
                         cx.host,
                         cx.level,
                         sparks.end_rod,
-                        &fx::line(from, eyes, 18),
+                        &fx::line(from, eyes, 10),
+                        2,
+                        0.1,
                     );
                 }
             }
