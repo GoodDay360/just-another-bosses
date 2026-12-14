@@ -180,6 +180,7 @@ pub static PROFILE: Profile = Profile {
     vanilla_knockback: 0.0,
     vanilla_melee: 6.0,
     effects: &["minecraft:fire_resistance"],
+    defuse: false,
     abilities: &ABILITIES,
     half_pool: &[0, 1],
     phase1_pool: &[],

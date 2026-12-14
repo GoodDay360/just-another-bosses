@@ -61,6 +61,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_a::bogged::ADVANCEMENT,
     session_a::breeze::ADVANCEMENT,
     session_a::creaking::ADVANCEMENT,
+    session_a::creeper::ADVANCEMENT,
     wither::ADVANCEMENT,
     zombie::ADVANCEMENT,
     skeleton::ADVANCEMENT,

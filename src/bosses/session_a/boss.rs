@@ -447,6 +447,9 @@ impl Boss for MobBoss {
         }
         self.last_health = health;
         self.fraction = cx.health_fraction();
+        if self.profile.defuse {
+            cx.entity.merge_nbt(cx.host, defuse_nbt());
+        }
         let phase = self.phase();
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
@@ -577,6 +580,19 @@ impl Boss for MobBoss {
         }
         self.loaded = false;
     }
+}
+
+/// The Creeper's fuse and blast, held at zero: it fights with the boss's moves, never its own
+/// self-destruct.
+fn defuse_nbt() -> mod_api::Compound {
+    let Tag::Compound(nbt) = fx::compound(vec![
+        ("Fuse", Tag::Int(0)),
+        ("ExplosionRadius", Tag::Int(0)),
+        ("ignited", Tag::Byte(0)),
+    ]) else {
+        unreachable!()
+    };
+    nbt
 }
 
 /// A phase beginning again: its pieces converge on the spot, then the body tears in.

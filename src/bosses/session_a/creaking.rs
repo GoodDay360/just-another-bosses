@@ -193,6 +193,7 @@ pub static PROFILE: Profile = Profile {
     vanilla_knockback: 0.0,
     vanilla_melee: 3.0,
     effects: &[],
+    defuse: false,
     abilities: &ABILITIES,
     half_pool: &[2, 3],
     phase1_pool: &[0, 1],

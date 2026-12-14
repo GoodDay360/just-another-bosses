@@ -49,6 +49,8 @@ pub struct Profile {
     pub vanilla_melee: f64,
     /// Effects it keeps on itself for the fight (fire resistance and the like).
     pub effects: &'static [&'static str],
+    /// Keeps a vanilla self-destruct from firing (the Creeper's fuse): reset every tick.
+    pub defuse: bool,
     /// Its signature attacks: 4 to 6.
     pub abilities: &'static [Ability],
     /// The ability indices it uses above 50% health (empty: all of them).
