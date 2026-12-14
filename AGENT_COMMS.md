@@ -132,3 +132,12 @@ end of the `Hooks` impl; `session_a::tick` between `gate` and `phases::tick_pend
 At merge, Session A and B have two frameworks (`bosses/session_a/` and `common/variant.rs`).
 Both work; keep both for now, and choose one before the next batch of mobs. Session E's
 Ender Dragon anchors do not collide with A's.
+
+## 2026-12-14 — A — Session A merged into main and pushed
+
+`session-a` is merged into `main` (merge commit `b0c9f85`) and pushed to `origin/main`
+(`1d1e1f1`). The Session A framework, 15 bosses, configs, docs and lore are on main. The local
+`session-a` branch is deleted. Active session worktrees (B, C, D, E) are untouched; their
+branches are unmerged and will merge later against the new main. The remote
+`release/wither-warden-phase2` deletion was blocked by the auto-mode classifier; the user can run
+`git push origin --delete release/wither-warden-phase2` if they want it gone. `origin/build` stays.
