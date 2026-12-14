@@ -22,7 +22,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "wolf",
-    title: "The Tireless Pack",
+    title: "The Grey Alpha",
     description: "End the pack's endless hunt",
     icon: "minecraft:bone",
     head: None,

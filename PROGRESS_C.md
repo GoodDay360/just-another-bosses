@@ -195,6 +195,30 @@ rites and everything else stayed unchanged.
   icons, tiers, seal and encounters are unchanged.
 - Tests: `cargo test --lib` 62/62; `cargo horizon-mod build --wasm` succeeds.
 
+## One name per boss (0.2.4, branch `session-c-one-name`)
+
+The user saw a different name when summoning a boss: the spawned boss and its bar showed the
+boss name while the advancement tab, `/boss` and the rite page showed the advancement
+title (two different names per boss). Every Session C boss now has one canonical name, used
+for every phase's `name`, the advancement `title`, `own_name`, LORE/README/docs headings
+and the advancement list:
+
+| Canonical name | Entity |
+| --- | --- |
+| **The Iron Warden** | Iron Golem (mini-boss; both phases share the name; its phase-2 rise text "Forged Anew" and subtitle are unchanged) |
+| **The Rift Seer** | Enderman |
+| **The Silk Widow** | Spider |
+| **The Deep Stalker** | Cave Spider |
+| **The Drowned Captain** | Drowned |
+| **The Grey Alpha** | Wolf |
+
+Advancement keys, icons, tiers, descriptions, encounters/rites, phase keys, stats and
+mechanics are unchanged. Old saved config files are handled by the shared
+`common/phases.rs` `TEXT_REVISION` fix on main (old files without `text_revision` take the
+current name and speech defaults from code while keeping numbers/colours); our bosses
+display `phase.name` everywhere through the shared brain (`phases::apply_name`, bar and
+`phase.speaker`). README lines now carry the single bold name (the italic duplicate removed).
+
 ## Only remaining item
 
 - **In-game play-testing.** The ritual and every attack are verified by compilation and unit

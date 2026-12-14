@@ -23,7 +23,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "spider",
-    title: "The Web of Souls",
+    title: "The Silk Widow",
     description: "Free the souls caught in her web",
     icon: "minecraft:spider_eye",
     head: None,
