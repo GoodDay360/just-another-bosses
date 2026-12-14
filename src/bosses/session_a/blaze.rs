@@ -31,10 +31,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The furnace gutters|Even fire must end.",
+    death_line: "Even fire must end.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The forge remembers|It has burned since before the world.",
+    rise_line: "It has burned since before the world.",
     text_color: "gold",
     size: 2.0,
 };

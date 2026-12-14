@@ -109,7 +109,12 @@ pub fn config_text(profile: &Profile) -> String {
     );
     text.push_str(&crate::common::health::config(profile.health_scale));
     text.push_str(crate::common::cadence::CONFIG);
-    text.push_str(crate::common::armor::CONFIG);
+    text.push_str(
+        "# Extra armor below a share of health (0 for none: the body's base_armor is the stat).\n\
+         armor_below_health = 0\n\
+         armor = 0\n\
+         armor_toughness = 0\n",
+    );
     text.push_str(
         "# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.\n\
          phase1_rate = 0.75\n\
@@ -147,4 +152,54 @@ pub fn config_text(profile: &Profile) -> String {
         text.push_str(&ability.pattern.config(ability.name));
     }
     text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_profile_is_unique_and_has_four_to_six_abilities() {
+        assert_eq!(PROFILES.len(), 15);
+        for (index, profile) in PROFILES.iter().enumerate() {
+            assert!(
+                (4..=6).contains(&profile.abilities.len()),
+                "{}: {} abilities",
+                profile.name,
+                profile.abilities.len()
+            );
+            assert!(profile.phases.len() <= 2, "{}", profile.name);
+            assert!(
+                profile.half_pool.iter().all(|i| *i < profile.abilities.len()),
+                "{}",
+                profile.name
+            );
+            assert!(
+                profile
+                    .phase1_pool
+                    .iter()
+                    .all(|i| *i < profile.abilities.len()),
+                "{}",
+                profile.name
+            );
+            for other in PROFILES.iter().skip(index + 1) {
+                assert_ne!(profile.kind, other.kind);
+                assert_ne!(profile.name, other.name);
+                assert_ne!(profile.advancement.key, other.advancement.key);
+            }
+        }
+    }
+
+    #[test]
+    fn every_config_parses_and_reads_back_its_ability_sections() {
+        for profile in PROFILES {
+            let text = config_text(profile);
+            let (values, warnings) = crate::common::config::parse(&text);
+            assert!(warnings.is_empty(), "{}: {warnings:?}", profile.name);
+            assert!(values.number("spawn.chance", -1.0) >= 0.0, "{}", profile.name);
+            for ability in profile.abilities {
+                let _ = ability.pattern.load(&values, ability.name);
+            }
+        }
+    }
 }

@@ -141,3 +141,14 @@ Ender Dragon anchors do not collide with A's.
 branches are unmerged and will merge later against the new main. The remote
 `release/wither-warden-phase2` deletion was blocked by the auto-mode classifier; the user can run
 `git push origin --delete release/wither-warden-phase2` if they want it gone. `origin/build` stays.
+
+## 2026-12-14 — A — post-merge polish: pagination, armoring, dialogue
+
+`/boss` now paginates 28 bosses per page (arrows at slots 45/53, `The Corrupted (1/N)`, rite
+Back returns to its page). Session A bosses default to no extra below-50% armor (`base_armor`
+is the stat; the common `armor` module remains configurable). Session A dialogue now follows the
+brief: fight start chat only, phase 2 chat + title, final death chat only; only mini-boss phase 1
+keeps a large false-end line. Soul damage on Guardian/Elder Guardian was lowered under their
+physical numbers. Natural promotion is allowed for the non-world spawn paths of Endermite,
+Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking; all other kinds still
+roll only for world spawning. Final `cargo test --lib`: 52/52; final wasm build: exit 0.

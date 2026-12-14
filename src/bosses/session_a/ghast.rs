@@ -30,10 +30,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The sky is quiet|Let the tears fall where they may.",
+    death_line: "Let the tears fall where they may.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has wept since the first fire|No one came.",
+    rise_line: "No one came.",
     text_color: "gray",
     size: 1.4,
 };

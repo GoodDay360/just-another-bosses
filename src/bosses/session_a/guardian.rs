@@ -30,10 +30,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "aqua",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The watch is over|Let the tide carry it.",
+    death_line: "Let the tide carry it.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has watched since the first stone|Nothing passes.",
+    rise_line: "Nothing passes.",
     text_color: "dark_aqua",
     size: 1.8,
 };
@@ -73,7 +73,7 @@ const ABILITIES: [Ability; 5] = [
         name: "beam_sweep",
         cue: CUE_SWEEP,
         pattern: Pattern::Line(LineSpec {
-            damage: 9.0,
+            damage: 7.0,
             length: 14.0,
             width: 1.6,
             windup: 24,
@@ -124,7 +124,7 @@ const ABILITIES: [Ability; 5] = [
         name: "prismarine_shot",
         cue: CUE_SHOT,
         pattern: Pattern::Volley(VolleySpec {
-            damage: 7.0,
+            damage: 6.0,
             radius: 2.2,
             count: 3,
             interval: 8,
@@ -140,7 +140,7 @@ const ABILITIES: [Ability; 5] = [
         name: "laser_lock",
         cue: CUE_LOCK,
         pattern: Pattern::Mark(MarkSpec {
-            damage: 10.0,
+            damage: 8.0,
             radius: 2.5,
             count: 3,
             aim: 24,

@@ -44,7 +44,6 @@ pub struct MobBoss {
     last_target: Option<u32>,
     last_ability: Option<usize>,
     enraged: bool,
-    size_in: i32,
     aura_in: i32,
     aura_phase: f64,
     last_health: f32,
@@ -66,8 +65,6 @@ enum State {
 struct Settings {
     cadence: cadence::Settings,
     armor: armor::Settings,
-    spawn_chance: f64,
-    natural_only: bool,
     base_armor: f64,
     base_toughness: f64,
     melee: f64,
@@ -86,8 +83,6 @@ impl Settings {
         Self {
             cadence: cadence::Settings::load(&values),
             armor: armor::Settings::load(&values),
-            spawn_chance: values.ranged("spawn.chance", profile.spawn_chance, 0.0, 1.0),
-            natural_only: values.flag("spawn.natural_only", profile.natural_only),
             base_armor: values.ranged("body.base_armor", profile.base_armor, 0.0, 30.0),
             base_toughness: values.ranged(
                 "body.base_toughness",
@@ -127,7 +122,6 @@ impl MobBoss {
             last_target: None,
             last_ability: None,
             enraged: false,
-            size_in: 0,
             aura_in: 0,
             aura_phase: 0.0,
             last_health: 0.0,
@@ -199,17 +193,19 @@ impl MobBoss {
                 &phase.text_color,
             );
         }
-        if let Some(at) = cx.eyes() {
-            fx::sound(
-                cx.host,
-                cx.level,
-                self.profile.spawn_sound,
-                at,
-                4.0,
-                0.6,
-            );
-            if let Some(key) = self.profile.enrage_particle.key() {
-                fx::burst(cx.host, cx.level, key, at, [1.2; 3], 0.06, 30);
+        if saved.is_none() || rising {
+            if let Some(at) = cx.eyes() {
+                fx::sound(
+                    cx.host,
+                    cx.level,
+                    self.profile.spawn_sound,
+                    at,
+                    4.0,
+                    0.6,
+                );
+                if let Some(key) = self.profile.enrage_particle.key() {
+                    fx::burst(cx.host, cx.level, key, at, [1.2; 3], 0.06, 30);
+                }
             }
         }
         if rising {
@@ -324,6 +320,9 @@ impl MobBoss {
     }
 
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
+        if cx.fighters(self.profile.reach).is_empty() && cx.target().is_none() {
+            return None;
+        }
         let index = self.choose()?;
         let ability = &self.profile.abilities[index];
         let values = config::current(self.profile.name);

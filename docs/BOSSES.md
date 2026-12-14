@@ -10,13 +10,15 @@ Numbers are the defaults. Server owners can change all of them in
 
 These are boss versions of ordinary hostile mobs. Their health is the Zombie's ~500 effective
 HP baseline (a mini-boss the Wither's ~900), adjusted down for mobs whose vanilla body is
-already large. Every one has a configurable chance to be the boss when the world spawns it
-(spawners, summons and conversions do not roll; the Endermite also rolls for pearl spawns).
-None needs a rite. Above half health each normal boss uses a smaller subset of its kit on a
-slower cadence; below half it uses everything, faster, with a short enrage. A mini-boss's first
-phase has 25% of the fight and only a few moves; its second rises after a jittered transition
-with the rest. Every attack is marked on the ground before it lands. All numbers below are
-defaults and live in the boss's config file.
+already large. Every one has a configurable chance to be the boss when the world spawns it.
+Most roll only for world spawning (spawners, summons and conversions do not count); the
+Endermite, Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking also roll for
+the other ways their mob enters the world (pearls, trial spawners, insomnia, raids, monuments and
+creaking hearts). None needs a rite. Above half health each normal boss uses a smaller subset of
+its kit on a slower cadence; below half it uses everything, faster, with a short enrage. A
+mini-boss's first phase has 25% of the fight and only a few moves; its second rises after a
+jittered transition with the rest. Every attack is marked on the ground before it lands. All
+numbers below are defaults and live in the boss's config file.
 
 ### Blaze: The Cinder Sovereign
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
@@ -32,7 +34,7 @@ defaults and live in the boss's config file.
 - **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
-- **Spawn:** 5% of world-spawned Bogged.
+- **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
 - **Mire Volley:** 3 arrows, 5 physical each.
 - **Spore Bloom:** a 6-block poison cloud, 5 s.
 - **Bog Grasp:** drags everything within 7 blocks in.
@@ -42,7 +44,7 @@ defaults and live in the boss's config file.
 
 ### Breeze: The Hollow Gale
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
-- **Spawn:** 8% of world-spawned Breezes.
+- **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
 - **Wind Burst:** a 5-block burst, 8 physical.
 - **Gale Leap:** 2 marked landings from 20 blocks up, 9 physical each.
 - **Vortex:** drags everything within 7 blocks toward it.
@@ -53,8 +55,8 @@ defaults and live in the boss's config file.
 ### Creaking: The Heartless Wood (mini-boss)
 - **Health:** 900 effective HP; 25% in phase 1, 75% in phase 2.
 - **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
-- **Spawn:** 50% of world-spawned Creakings; it is summoned without a heart link so it can be
-  hurt, and the heart is a display, not a block.
+- **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
+  summoned without a heart link so it can be hurt, and the heart is a display, not a block.
 - **Phase 1:** Root Snare (slowness II in a 6-block ring) and Pale Stare (blindness), plus its
   vanilla attacks.
 - **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
@@ -77,7 +79,8 @@ defaults and live in the boss's config file.
 ### Elder Guardian: Tyrant of the Deep (mini-boss)
 - **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
-- **Spawn:** 50% of world-spawned Elder Guardians. **Advancement:** Tyrant of the Deep.
+- **Spawn:** 50% of Elder Guardians entering the world (monument or summon). **Advancement:**
+  Tyrant of the Deep.
 - **Phase 1:** Tide Pull and Prismarine Lance, plus its vanilla beam.
 - **Transition:** about 5 s plus up to 2 s of jitter.
 - **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
@@ -101,7 +104,7 @@ defaults and live in the boss's config file.
 - **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
 - **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
   the offhand; no armor.
-- **Spawn:** 40% of world-spawned Evokers.
+- **Spawn:** 40% of Evokers entering the world (mansion, raid or summon).
 - **Phase 1:** Fang Line and its vanilla fangs.
 - **Transition:** about 5 s plus up to 2 s of jitter.
 - **Phase 2:** above half health it uses Fang Line, Fang Cage (4 falls, 12) and Rift Bolt
@@ -166,7 +169,7 @@ defaults and live in the boss's config file.
 - **Health:** 25× a Parched (500 effective HP). **Armor:** 2 hide + a golden helm (4 total),
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
-- **Spawn:** 5% of world-spawned Parched.
+- **Spawn:** 5% of Parched entering the world.
 - **Withering Volley:** 3 arrows, 6 physical each.
 - **Sand Shroud:** 4 s of blindness in a 6-block cloud.
 - **Bone Shards:** a 14-block line, 8 physical.
@@ -177,7 +180,7 @@ defaults and live in the boss's config file.
 
 ### Phantom: The Wings in the Dark
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
-- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Phantoms.
+- **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
 - **Swoop:** a 14-block dive, 10 on the path, 12 at the crash.
 - **Screech:** a 10-block edge, 7 soul.
 - **Nightmare:** 2 phantoms.

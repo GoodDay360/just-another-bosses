@@ -25,7 +25,7 @@ pub fn on_spawned(
     if chance <= 0.0 || (natural_only && !event.natural) {
         return None;
     }
-    let entity = find(host, event)?;
+    let entity = find(host, event, profile.marker)?;
     if entity
         .tags(&*host)
         .is_some_and(|tags| tags.iter().any(|tag| tag == profile.marker))
@@ -43,9 +43,6 @@ pub fn on_spawned(
         let Some(at) = entity.position(&*host) else {
             return None;
         };
-        if let Some(level) = host.level(event.dimension) {
-            let _ = level;
-        }
         entity.discard(host);
         let Tag::Compound(nbt) = fx::compound(vec![
             ("PersistenceRequired", Tag::Byte(1)),
@@ -68,7 +65,11 @@ pub fn on_spawned(
 }
 
 /// The nearest matching mob around the event's position, not a helper and not already marked.
-fn find(host: &mut dyn ServerHost, event: &MobSpawnedEvent<'_>) -> Option<EntityRef> {
+fn find(
+    host: &mut dyn ServerHost,
+    event: &MobSpawnedEvent<'_>,
+    marker: &str,
+) -> Option<EntityRef> {
     let level = host.level(event.dimension)?;
     let r = 2.0;
     let at = event.pos;
@@ -77,6 +78,12 @@ fn find(host: &mut dyn ServerHost, event: &MobSpawnedEvent<'_>) -> Option<Entity
     let mut best: Option<(f64, EntityRef)> = None;
     for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
         if fx::is_helper(entity.id()) || fx::is_fx(host, entity.id()) {
+            continue;
+        }
+        if entity
+            .tags(&*host)
+            .is_some_and(|tags| tags.iter().any(|tag| tag == marker))
+        {
             continue;
         }
         let kind = entity.kind(&*host).map(|kind| kind.id(&*host).as_str().to_owned());

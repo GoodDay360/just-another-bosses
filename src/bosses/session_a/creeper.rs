@@ -29,10 +29,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The fuse runs out|Nothing left to burn.",
+    death_line: "Nothing left to burn.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has been waiting|Every step was a countdown.",
+    rise_line: "Every step was a countdown.",
     text_color: "green",
     size: 2.0,
 };

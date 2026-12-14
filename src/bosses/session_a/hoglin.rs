@@ -30,10 +30,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The herd scatters|The crimson wood is quiet.",
+    death_line: "The crimson wood is quiet.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has led them since the first hunt|It will not stop.",
+    rise_line: "It will not stop.",
     text_color: "dark_red",
     size: 2.2,
 };

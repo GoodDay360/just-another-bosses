@@ -33,10 +33,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The sand takes it back|Thirst without a mouth.",
+    death_line: "Thirst without a mouth.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It walked out of the dunes|The desert did not let it go.",
+    rise_line: "The desert did not let it go.",
     text_color: "gold",
     size: 2.0,
 };

@@ -30,10 +30,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "purple",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The pearl is quiet|Nothing else came through.",
+    death_line: "Nothing else came through.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It was already here|The pearl only opened the door.",
+    rise_line: "The pearl only opened the door.",
     text_color: "dark_purple",
     size: 1.2,
 };
