@@ -634,6 +634,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   it while it breaks out.
 - **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
 
+<<<<<<< HEAD
 ## The Ender Dragon, the Last Guardian (final boss)
 
 - **Health:** vanilla 200 (its own bar), about **1200 effective** at one player (`health_scale`
@@ -671,6 +672,93 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - Phase 2 above half **its own** bar brings Void Cascade and Wing Gale; below half it adds Ender
   Storm, Crystal Lance and Breath of the End. Phase 3 uses the full kit, faster.
 - Its vanilla bar keeps its name; the mod adds no second one.
+=======
+## Session D: the summoned
+
+These are neutral or passive mobs given a boss's body, and the Wither's finished fight. Every
+one but the Wither is called by a rite. The rite page in `/boss` shows the altar and what to drop
+in the middle. Numbers are defaults, tunable in each boss's config file.
+
+### Stats
+
+| Boss | Health (vanilla × scale) | Armor (below 50%) | Size | Gear | Rite |
+|---|---|---|---|---|---|
+| Wither | 300 × 3 = 900, 25%/75% | vanilla + 12 (both phases) | 1.0 / 1.5 | none | vanilla soul sand + skulls |
+| The Gilded (piglin) | 16 × 25 = 400 | 8 (16) | 1.7 | gold helm, gold chest, golden axe | 8 gilded blackstone, 8 gold ingots |
+| The Unquiet (zombified piglin) | 20 × 25 = 500 | 9 (19) | 1.9 | gold helm, gold chest, golden sword | 8 nether bricks, 8 rotten flesh |
+| The Long Cold (polar bear) | 30 × 30 = 900, 25%/75% | 4 (12) | 1.8 / 2.1 | none | 8 packed ice, 8 cod |
+| The Snowbound Sentinel (snow golem) | 4 × 100 = 400 | 2 (6) | 1.35 | none | 8 snow blocks, 1 carved pumpkin |
+| The Hourkeeper (copper golem) | 12 × 35 = 420 | 6 (12) | 1.35 | none | 8 cut copper, 1 lightning rod |
+| The First Root (sniffer) | 14 × 32 = 448 | 5 (11) | 2.2 | none | 8 mud bricks, 8 rooted dirt |
+
+Armor is base armor at full health; the value in brackets is what it has below half health
+(`common::armor`). Gear is part of the base value, not added on top. A boss's weapon never drops.
+
+### The Gilded (piglin)
+Gold and debt. Above half health it only tolls and rains coins; below half it uses everything.
+- **Golden Toll:** two rings of gold burst from it, 5.5 blocks, 9 physical each. 1.5 s wind-up;
+  the ring turns orange for the last half second.
+- **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold falls onto them a beat apart.
+- **Greed Pull:** 1.2 s wind-up, then an 8-block pull toward it, 4 soul. It sets up the axe.
+- **Axe Cleave:** a 6.5-block strip, 3.4 blocks wide, 12 physical. 1.1 s wind-up, locked 0.4 s.
+- **Midas Charge:** a 14-block dash along a marked strip, 8 physical on the path, 10 in the
+  3.2-block crash at the end.
+- **Below 50%:** the full kit, faster, with a short roar and a gold burst.
+
+### The Unquiet (zombified piglin)
+Rot and anger. It keeps the golden blade it died with.
+- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up.
+- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash.
+- **Grave Rot:** an expanding ring to 7 blocks, 6 soul, 0.75 blocks a tick.
+- **Butcher Flurry:** three swipes around it, 4.5 blocks, 5 physical each, 0.5 s apart.
+- **Dread Roar:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
+- **Below 50%:** the full kit, faster, with a ragged roar.
+
+### The Long Cold (polar bear, mini-boss)
+Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
+winter comes back larger.
+- **Phase 1 (25% health):** **Maul** (two swipes, 4 blocks, 10 physical each) and **Ice Charge**
+  (a 13-block dash, 8 + 11 in a 3.5-block crash), with a slower rhythm.
+- **The false end:** it dies for real (no loot), and the cold gathers for 9 s plus up to 2 s of
+  jitter. It is untouchable and attacks nothing during the silence.
+- **Phase 2 (75% health, size 2.1):** the title and line land as it rises. Above half its own bar
+  it uses Maul, Ice Charge and **Glacial Roar** (an expanding 8-block ring, 6 soul); below half
+  the rest joins in:
+  - **Avalanche:** three marked spots, 11 physical, 26-block fall.
+  - **Ice Shards:** six shards thrown at the players, 6 physical each.
+- **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
+
+### The Snowbound Sentinel (snow golem)
+Small, patient, and entirely snow. Above half health it only throws and lances.
+- **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second.
+- **Ice Lance:** a 10-block strip, 2 blocks wide, 8 physical. 1.3 s wind-up.
+- **Whiteout:** an expanding ring to 7 blocks, 5 soul, 0.6 blocks a tick.
+- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash.
+- **Frost Nova:** two pulses, 5 blocks, 6 soul each.
+- **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
+
+### The Hourkeeper (copper golem)
+Clockwork and charge. Its copper never oxidizes during the fight.
+- **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up.
+- **Copper Lance:** a 12-block line, 1.8 blocks wide, 9 soul.
+- **Magnet Pull:** an 8-block pull toward it, 3 soul, then its next move.
+- **Clockwork Spin:** an expanding ring to 6 blocks, 6 physical, 0.8 blocks a tick.
+- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash.
+- **Below 50%:** the full kit, faster, with a thunder crack.
+
+### The First Root (sniffer, optional)
+Old ground given a body. Slow, huge and concrete: it makes the earth move.
+- **Root Eruption:** three marked spots, 9 physical, roots breaking upward.
+- **Ancient Stomp:** a 6-block stomp, 10 physical. 1.7 s wind-up, the longest telegraph.
+- **Seed Volley:** six seeds thrown, 5 physical each.
+- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash.
+- **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
+- **Below 50%:** the full kit, faster, with a ground-shaking roar.
+
+### Wither upgrade
+The existing two-phase fight is unchanged except for its last moment: when the final phase dies,
+the nether stars it kept implode and scatter before its loot drops.
+>>>>>>> session-d
 
 ## Advancements
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
@@ -710,7 +798,18 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - The Hollow: **Undead Lord**.
   - The Bonewright: **The Last Archer**.
   - Warden: **What the Silence Hid**.
+<<<<<<< HEAD
   - Ender Dragon: **The Last Flight** (final boss).
+=======
+  - Ender Dragon: **The Last Flight** (coming later).
+  - Session D:
+    - The Gilded (piglin): **The Gilded Debt**.
+    - The Unquiet (zombified piglin): **What Wrath Leaves**.
+    - The Long Cold (polar bear): **The Long Cold** (mini-boss).
+    - The Snowbound Sentinel (snow golem): **The Buried Crown**.
+    - The Hourkeeper (copper golem): **The Last Stroke**.
+    - The First Root (sniffer): **The First Root**.
+>>>>>>> session-d
 
 ## Souls Power
 - Every unique boss you defeat for the first time adds a **permanent damage bonus** to every

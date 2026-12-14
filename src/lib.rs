@@ -89,6 +89,7 @@ impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         common::fx::register(r);
         bosses::ender_dragon::register(r);
+        bosses::session_d::register(r);
     }
 
     /// `/boss`: the chest menu of every boss in the advancement tab (`common::compendium`).
@@ -155,6 +156,8 @@ impl Hooks for Mod {
         if event.kind == "minecraft:item" {
             bosses::session_b::on_item(host, event.entity, event.dimension);
         }
+        // A dropped offering may complete a Session D rite.
+        bosses::session_d::on_item(host, event.entity, event.dimension);
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
         if common::fx::is_fx(host, event.entity) {
@@ -264,6 +267,7 @@ impl Hooks for Mod {
         bosses::session_c::forget(host);
         // Session A's death bursts still playing.
         bosses::session_a::forget(host);
+        bosses::session_d::forget(host);
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -503,6 +507,8 @@ impl Hooks for Mod {
         bosses::session_b::tick_rites(host);
         // Session C: its rites, temporary adds and death bursts.
         bosses::session_c::tick(host);
+        // Session D: rites and death bursts.
+        bosses::session_d::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // Session A: a world-spawned mob's boss death burst.

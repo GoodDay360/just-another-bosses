@@ -603,6 +603,20 @@ impl Wither {
             &phase.text_color,
         );
         let next = self.phase + 1;
+        // Its last body breaks apart: the stars it kept implode, then scatter.
+        if !rises || next >= PHASES.len() {
+            crate::bosses::session_d::effects::start_look(
+                cx,
+                crate::bosses::session_d::effects::DeathLook {
+                    display: "minecraft:nether_star",
+                    glow: 0xcc99ff,
+                    particle: crate::bosses::session_d::profile::P::Soul,
+                    burst: crate::bosses::session_d::profile::P::Explosion,
+                    sound: "minecraft:entity.wither.death",
+                    pieces: 24,
+                },
+            );
+        }
         // Beaten for good: the last phase, a fair death. Everyone who hurt it earns its
         // advancement, and those near its fall too.
         let fair = phases::take_fair(self.id);

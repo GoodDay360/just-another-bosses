@@ -241,6 +241,7 @@ warmed, and it counts every soul that passes its light.
 
 *Its story is yet to be told.*
 
+<<<<<<< HEAD
 ### The Gilded Brute (Piglin Brute)
 
 The hall had a warden before it had a lord. When the gold ran out and the others left, the warden
@@ -332,6 +333,57 @@ The rot took its village, then took its voice. It kept the emerald it was paid w
 waits for a customer who will never come.
 
 > *"I have what you need."*
+=======
+### The Gilded, a Piglin That Kept Counting
+
+When the bastion fell, its last piglin did not. The Rift would not let it cross, so it stayed
+with the vaults, and the vaults stayed with it. Gold stopped being wealth and became weight: it
+wears what it took, and takes what it is owed. It no longer remembers who owes it.
+
+> *"I kept it all. It kept nothing."*
+
+### The Unquiet, the Rage That Outlived Its Bearer
+
+The zombified piglin was killed once and rose again; that is ordinary now. What is not ordinary
+is what came back with it. The anger remained after the mind was gone, and the power leaking
+from the Rift kept it walking. It has forgotten the blow that killed it. It has not forgotten
+the anger.
+
+> *"The rage outlived the body."*
+
+### The Long Cold, a Winter That Walks
+
+A polar bear wintered in a pass the Corrupted had emptied. Power leaked through the Rift and
+settled in the ice around it, and the cold stopped leaving when the season did. The bear grew
+with it. When it is brought down, the cold gathers again and gives it a larger body, because
+the winter is not finished with it.
+
+> *"The Long Cold. It does not end. It waits."*
+
+### The Snowbound Sentinel, the Watch That Never Ended
+
+A snow golem was built to watch a door beneath the snow, and its builder never came back. The
+door stayed shut, and the golem stayed. Power from the Rift reached it slowly, through centuries
+of snow, until the watch was the whole of it. It does not let anything reach the door.
+
+> *"The snow keeps its own."*
+
+### The Hourkeeper, the Bell Without a City
+
+A copper golem kept the hour for a city that is no longer there. The bell is gone; the golem
+still counts. Power from the Rift holds a charge in its copper that should have run out long
+ago. Its storms are not weather. They are the hours it never got to strike.
+
+> *"The hour was kept for you."*
+
+### The First Root, What the Earth Kept
+
+The sniffer roots up what was buried before the surface had a name. Most of it is seed, root and
+old bone. Some of it is older than the Dragon's seal, and came up with the Rift's power still in
+it. The sniffer that found it did not stay a sniffer. It stayed a keeper.
+
+> *"You walk on what I buried."*
+>>>>>>> session-d
 
 ## The Seal
 

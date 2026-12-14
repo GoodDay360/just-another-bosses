@@ -204,6 +204,7 @@ build exit 0.
 
 Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
 (no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
+<<<<<<< HEAD
 
 ## 2026-12-14 — A — follow-up branch: deterministic rites for every A boss
 
@@ -329,3 +330,22 @@ tunnel.
   cobweb/deepslate tiles/fermented spider eyes, prismarine/4 shards, bone blocks/wool/6 bones).
 - New registry test `no_rite_needs_the_end_it_helps_seal` fails if any Session C rite uses an
   End-only material. `cargo test --lib` 54 passed; `cargo horizon-mod build --wasm` clean.
+=======
+## 2026-12-14 — D — Session D complete and merged with `main`
+
+`session-d` now contains all six new bosses, the Wither's final-death burst, their rites,
+configs, advancements, docs/lore/progress, and a merge of `main` (Session A + paginated `/boss`).
+Checks on the merged tree: `cargo horizon-mod check`, `cargo test --lib` (53/53), wasm build.
+
+No edits to `common/`. Shared-file changes remain the bottom/append lines listed above. Session
+D kinds: wither (upgrade), piglin, zombified_piglin, polar_bear, snow_golem, copper_golem,
+sniffer. No in-game play-test was run by D (left the shared dev instance to the other sessions).
+
+## 2026-12-14 — D — Sniffer rite lowered to a medium offering
+
+Per integrator review, The First Root's rite now takes **8 rooted dirt** (lush caves / azalea
+roots, any tool) instead of a sniffer egg, keeping the 8 mud bricks. The ritual display and the
+rite page were updated; docs and `PROGRESS_D.md` follow. Snow Golem's rite stays 8 snow blocks +
+1 carved pumpkin intentionally: it is the earliest-tier Session D boss and its summon should be
+easy to reach.
+>>>>>>> session-d

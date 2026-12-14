@@ -19,6 +19,7 @@ pub(crate) mod ender_dragon;
 mod skeleton;
 pub(crate) mod session_a;
 pub(crate) mod session_c;
+pub(crate) mod session_d;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
@@ -33,6 +34,9 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     }
     // Session C's mob bosses (marked by their rites).
     if let Some(boss) = session_c::create(host, kind, id) {
+        return Some(boss);
+    }
+    if let Some(boss) = session_d::create(host, kind, id) {
         return Some(boss);
     }
     let boss: Box<dyn Boss> = match kind {
@@ -52,6 +56,9 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         return Some(advancement);
     }
     if let Some(advancement) = session_c::advancement_for_kind(kind) {
+        return Some(advancement);
+    }
+    if let Some(advancement) = session_d::advancement_for_kind(kind) {
         return Some(advancement);
     }
     match kind {
@@ -108,6 +115,13 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_c::cave_spider::ADVANCEMENT,
     session_c::drowned::ADVANCEMENT,
     session_c::wolf::ADVANCEMENT,
+    // Session D (appended: mob bosses, each with its own rite).
+    session_d::piglin::ADVANCEMENT,
+    session_d::zombified_piglin::ADVANCEMENT,
+    session_d::polar_bear::ADVANCEMENT,
+    session_d::snow_golem::ADVANCEMENT,
+    session_d::copper_golem::ADVANCEMENT,
+    session_d::sniffer::ADVANCEMENT,
     ender_dragon::ADVANCEMENT,
 ];
 
@@ -125,6 +139,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
     ]);
     configs.extend(session_b::configs());
     configs.extend(session_c::configs());
+    configs.extend(session_d::configs());
     configs
 }
 
