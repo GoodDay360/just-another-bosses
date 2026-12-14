@@ -76,6 +76,53 @@ longer touches it.
 
 > *"The dead are patient. It kept its last arrow for you."*
 
+### The Iron Oath, Warden of the Hearth
+
+A village raised an iron golem to keep its walls. It stood where the Rift's leak seeped into
+the soil, and the power settled in its iron. The village died out; the golem did not. It still
+walks its rounds, and it takes anyone who comes near the graves for a thief.
+
+> *"The village is gone. The oath is not."*
+
+### The Long Look, Unblinking Enderman
+
+Endermen slip between places. One slipped through a crack in the seal and saw the far side of
+the Rift. It came back with a shard of that sight in its eyes. It cannot stop looking, and
+anyone who meets its gaze is pulled into the hunt.
+
+> *"You looked. It begins with a look."*
+
+### The Widow, Weaver of Caught Souls
+
+In a hollow where the dead could not cross, a spider spun its web and caught what was left of
+them. The souls could neither cross nor leave her threads, and she grew large on them.
+
+> *"The dead come to my web. They stay."*
+
+### The Deep Brood, what the mine buried
+
+The miners of an old shaft died when the Rift was sealed, and none of them could pass on. Cave
+spiders nested in the dark above them, and the venom they carry is thick with what the dead
+shed. The nest is quiet until something steps into it.
+
+> *"Down here, nothing has to die."*
+
+### The Drowned Admiral, captain of the last crew
+
+A captain went down with his ship after the seal was closed. He could not drown and could not
+leave, and his crew rose with him. They still man the wreck, and he still gives orders to
+anyone who comes near.
+
+> *"The sea keeps what it takes. It kept me."*
+
+### The Grey Hunt, the pack that does not tire
+
+A wolf found a seep of the Rift's power in the snow and brought the taste of it back to its
+pack. They no longer hunger, and they no longer stop. The hunt runs the same ground it always
+did, and everything that crosses it is prey.
+
+> *"The pack remembers your scent."*
+
 ### The Elder Guardian, Tyrant of the Deep
 
 *Its story is yet to be told.*

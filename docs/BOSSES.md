@@ -284,3 +284,66 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 ## Coming later
 - Ender Dragon
 - Elder Guardian
+
+## Mob bosses (Session C)
+
+Six mobs, each called by its own rite: a 3×3 altar laid flat, an offering dropped in the middle.
+The altar is spent as the boss rises. Only the summoned one is a boss; natural mobs of the same
+kind are left alone. Every one of them fights above/below half health the same way: fewer
+abilities and a slower cadence above half, the full kit and a faster cadence below.
+
+### Stats
+
+| Boss | Tier | Effective health | Armor / toughness | Size | Summon offering | Gear |
+| --- | --- | --- | --- | --- | --- | --- |
+| Iron Oath (Iron Golem) | mini, 2 phases | 8× vanilla = 800 (phase 1: 200, phase 2: 600) | 14 / 8, +12 / +6 below half in either phase | 1.35× → 1.55× | 8 iron ingots | none |
+| Long Look (Enderman) | normal | 12× vanilla = 480 | 6 / 2 | 1.45× | 4 ender pearls | none |
+| Widow (Spider) | normal | 30× vanilla = 480 | 4 / 1 | 1.8× | 3 spider eyes | none |
+| Deep Brood (Cave Spider) | normal | 40× vanilla = 480 | 4 / 1 | 1.15× | 3 fermented spider eyes | none |
+| Drowned Admiral (Drowned) | normal | 24× vanilla = 480 | 8 / 3 | 1.55× | 4 prismarine shards | trident (Impaling III, Unbreaking II) |
+| Grey Hunt (Wolf) | normal | 60× vanilla = 480 | 2 / 0 | 1.45× | 6 bones | none |
+
+Every altar: iron blocks + carved pumpkins; obsidian + end stone; cobweb + mossy cobblestone;
+cobweb + deepslate tiles; prismarine bricks + dark prismarine; bone blocks + white wool. The
+`/boss` page shows the pattern and the offering.
+
+### Iron Oath, Warden of the Hearth (Iron Golem, mini-boss)
+- **Phase 1 (25%):** one telegraphed **Sweep**; otherwise its vanilla walking and fists.
+- **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (a marked circle), **Iron Volley**
+  (four marked impacts landing in turn).
+- **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down) and
+  **Magnetic Nova** (a wide pull, then a close slam). Armor goes on below half.
+- **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
+  iron pulling back together; then phase 2 rises 1.55× with a title and a chat line.
+
+### Long Look, Unblinking Enderman (normal)
+- **Above half:** Void Cleave (two quick arcs), Rift Step (a lane dash), Ender Volley (four soul
+  marks).
+- **Below half:** adds Gravity Well (a wide soul pull) and Void Nova (a ring of soul damage).
+
+### Widow, Weaver of Caught Souls (Spider, normal)
+- **Above half:** Venom Fang (two bites, poison), Pounce (a leap onto the mark).
+- **Below half:** adds Web Storm (three slow marks), Brood Call (three temporary spiders) and
+  Skitter (a lane dash).
+
+### Deep Brood, what the mine buried (Cave Spider, normal)
+- Kept near vanilla size by choice; it wins with numbers and venom, not size.
+- **Above half:** Venom Spit (three soul marks, poison), Ceiling Drop (it vanishes, hangs
+  above the mark, and drops), Toxic Veil (three poison marks).
+- **Below half:** adds Frenzy (a quick lane dash) and Brood Call (four temporary cave spiders).
+
+### Drowned Admiral, captain of the last crew (Drowned, normal)
+- **Above half:** Trident Volley (three physical marks), Anchor Slam (a wide marked slam).
+- **Below half:** adds Undertow (a wide pull, then a slam), Brine Geyser (three soul marks,
+  weakness) and Drowned Crew (three temporary drowned).
+
+### Grey Hunt, the pack that does not tire (Wolf, normal)
+- **Above half:** Savage Bite (a three-blow combo), Pounce, Pack Howl (speed and strength for
+  itself; three temporary wolves).
+- **Below half:** adds Frenzy (a lane dash) and Blood Nova (a ring shockwave).
+
+### Advancements
+- Iron Oath: **Warden of the Hearth**. Long Look: **The Long Look**. Widow: **The Widow's
+  Web**. Deep Brood: **What Waits Below**. Drowned Admiral: **The Last Voyage**. Grey Hunt:
+  **The Long Hunt**.
+- All six are earnable, so all six now count in the Ender Dragon's seal.
