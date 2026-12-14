@@ -164,3 +164,6 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Wither Skeleton: The Cinder Oath, a one-phase black-flame swordsman (chainmail + named stone sword).
 - Zoglin: The Fearless, a two-phase mini-boss (25/75, beast then frenzy).
 - Zombie Villager: The Quiet Plague, a one-phase caster (soul plague, emerald talisman).
+- Docs: Session B section and rites/stats table in `docs/BOSSES.md`; 13 README entries; 13
+  `LORE.md` entries; Session B advancements listed. Merged `origin/main` (A's 15 bosses,
+  paginated `/boss`); anchors re-verified; 52 tests pass.

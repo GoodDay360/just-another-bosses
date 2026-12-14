@@ -16,7 +16,7 @@ take back their power, and only then can the Dragon bleed.
 ### Hostile mob bosses
 
 *The mobs you knew, swollen with stolen souls. One in many is the Corrupted; you will know it
-when it turns.*
+when it turns. The rest must be called: lay their rite and drop the offering at its center.*
 
 - [x] **The Cinder Sovereign** (Blaze), *Heart of the Furnace*.
   The fire that has burned since before the world.
@@ -48,6 +48,32 @@ when it turns.*
   It hunts the sleepless, and it never sleeps.
 - [x] **Tyrant of the Deep** (Elder Guardian), *Tyrant of the Deep*.
   The drowned halls' oldest sentinel.
+- [x] **The Gilded Brute** (Piglin Brute), *The Gilded Brute*.
+  A warden of a hall whose lord never came back, still counting the gold.
+- [x] **The Red Hand** (Pillager), *The Red Hand*.
+  The raid lost its leader; the banner did not fall.
+- [x] **The Unyoked** (Ravager), *The Unyoked*.
+  It broke its harness, and then it broke the road.
+- [x] **The Sealed Choir** (Shulker), *The Sealed Choir*.
+  Something in the End learned to sing from inside a shell.
+- [x] **The Quiet Swarm** (Silverfish), *The Quiet Swarm*.
+  The stone was never empty. It was waiting.
+- [x] **The Swallowing Mire** (Slime), *The Swallowing Mire*.
+  Every step it takes, it keeps what it lands on.
+- [x] **The Rimebound** (Stray), *The Rimebound*.
+  A sentry the cold finished, still watching a door that rotted away.
+- [x] **The Uninvited** (Vex), *The Uninvited*.
+  Someone called it once. No one ever sent it back.
+- [x] **The Last Order** (Vindicator), *The Last Order*.
+  The house is ash; the order is not.
+- [x] **The Unbound Hex** (Witch), *The Unbound Hex*.
+  Her brews outlasted her, and they are still working.
+- [x] **The Cinder Oath** (Wither Skeleton), *The Cinder Oath*.
+  It swore to hold a gate after the gate had burned.
+- [x] **The Fearless** (Zoglin), *The Fearless*.
+  It came back from the Rift without the sense to be afraid.
+- [x] **The Quiet Plague** (Zombie Villager), *The Quiet Plague*.
+  The rot kept the body standing, and the body kept its trade.
 
 ### The old lords
 

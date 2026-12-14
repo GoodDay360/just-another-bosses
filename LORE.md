@@ -195,6 +195,98 @@ warmed, and it counts every soul that passes its light.
 
 *Its story is yet to be told.*
 
+### The Gilded Brute (Piglin Brute)
+
+The hall had a warden before it had a lord. When the gold ran out and the others left, the warden
+stayed, and the Rift's power filled the empty seat. It has worn the same crown since, and it has
+never once sat down.
+
+> *"The hall is not empty while I stand in it."*
+
+### The Red Hand (Pillager)
+
+A raid is a hand with many fingers. This was the hand. It lost the raid in the snow and kept
+walking, and the horn at its belt learned to call without lungs.
+
+> *"The raid is not over until I say it is."*
+
+### The Unyoked (Ravager)
+
+They put a saddle on it and a rider on the saddle. The Rift took the rider and left the saddle.
+What came back does not know which of the two it is.
+
+> *"No one rides me now."*
+
+### The Sealed Choir (Shulker)
+
+A shulker does not sing. This one does: many voices, all of them its own, sealed in one shell.
+The End has been quiet since it learned.
+
+> *"Open me, and hear what the End kept."*
+
+### The Quiet Swarm (Silverfish)
+
+Silverfish are never one. This one ate its brood and kept eating, and the stone made room for it.
+When it moves, the wall moves with it.
+
+> *"You did not find a crack. The crack found you."*
+
+### The Swallowing Mire (Slime)
+
+A slime keeps everything it falls on. This one fell on something that had been dead a long time,
+took its shape, and would not give it back.
+
+> *"What I have, I keep."*
+
+### The Rimebound (Stray)
+
+A stray was set to watch a door. The door is gone; the watch is not. The cold in it no longer
+comes from the snow.
+
+> *"Nothing passed. Nothing passes."*
+
+### The Uninvited (Vex)
+
+An evoker called it, and died before he could dismiss it. The summons stayed, and the Rift made
+the small thing patient.
+
+> *"I was called. I am still here."*
+
+### The Last Order (Vindicator)
+
+The order was written by a hand that no longer exists and given to a house that no longer stands.
+This one still carries it out, one name at a time.
+
+> *"The list is not finished."*
+
+### The Unbound Hex (Witch)
+
+A witch brews what she cannot hold. She held too much, and the Rift finished the work. Her brews
+still finish theirs.
+
+> *"The work is not mine to stop."*
+
+### The Cinder Oath (Wither Skeleton)
+
+It swore at the gate of a fortress that has since burned. The fire took the gate, the gate took
+the fortress, and the oath kept the last of them standing.
+
+> *"I did not leave. I will not."*
+
+### The Fearless (Zoglin)
+
+A zoglin fears nothing, which is why the Rift chose one. It came back without the part that knows
+when to stop.
+
+> *"Why would I stop?"*
+
+### The Quiet Plague (Zombie Villager)
+
+The rot took its village, then took its voice. It kept the emerald it was paid with, and it still
+waits for a customer who will never come.
+
+> *"I have what you need."*
+
 ## The Seal
 
 The Dragon is wrapped in the power of the Rift. No blade, arrow or blast can wound it.
