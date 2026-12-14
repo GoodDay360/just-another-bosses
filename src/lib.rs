@@ -152,12 +152,12 @@ impl Hooks for Mod {
             bosses::session_a::on_item(host, entity, event.dimension);
             // Session C's rites watch their own offerings the same way.
             bosses::session_c::on_item(host, entity, event.dimension);
+            // Session D's rites, too.
+            bosses::session_d::on_item(host, entity, event.dimension);
         }
         if event.kind == "minecraft:item" {
             bosses::session_b::on_item(host, event.entity, event.dimension);
         }
-        // A dropped offering may complete a Session D rite.
-        bosses::session_d::on_item(host, event.entity, event.dimension);
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
         if common::fx::is_fx(host, event.entity) {

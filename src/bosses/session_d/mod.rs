@@ -40,14 +40,12 @@ pub static PROFILES: &[&Profile] = &[
 /// (or is a later phase that [`common::phases`] raised for a Session D mini-boss).
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     let profile = PROFILES.iter().copied().find(|profile| profile.kind == kind)?;
-    let marked = is_marked(host, id, profile.marker);
+    let tags = host.entity(id)?.tags(host)?;
+    let marked = tags.iter().any(|tag| tag == profile.marker);
     // A later phase raised by `common::phases` carries the phase tag but not the marker.
-    let raised = host.entity(id).is_some_and(|entity| {
-        entity.tags(host).is_some_and(|tags| {
-            tags.iter()
-                .any(|tag| tag.starts_with("just_another_bosses.phase_"))
-        })
-    });
+    let raised = tags
+        .iter()
+        .any(|tag| tag.starts_with("just_another_bosses.phase_"));
     if !marked && !raised {
         return None;
     }
@@ -76,14 +74,13 @@ pub fn register(r: &mut dyn Registrar) {
 }
 
 /// A dropped item joined a level: it may be a rite's offering.
-pub fn on_item(host: &mut dyn ServerHost, entity: u32, dimension: &str) {
-    if let Some(entity) = host.entity(entity) {
-        rite::on_item(host, entity, dimension);
-    }
+pub fn on_item(host: &mut dyn ServerHost, entity: mod_api::EntityRef, dimension: &str) {
+    rite::on_item(host, entity, dimension);
 }
 
 /// Ticks the session's fight effects and rites. Called once per server tick.
 pub fn tick(host: &mut dyn ServerHost) {
+    fx::reset_points();
     effects::tick(host);
     rite::tick(host);
 }

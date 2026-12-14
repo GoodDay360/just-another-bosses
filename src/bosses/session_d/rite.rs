@@ -19,11 +19,16 @@ const WATCH_TICKS: i32 = 1200;
 /// The ritual's length, and the number of display pieces it gathers.
 const RITUAL_TICKS: i32 = 90;
 const RITUAL_PIECES: usize = 14;
+/// Offerings checked per server tick, and at most one altar consumed in a tick.
+const OFFERINGS_PER_TICK: usize = 4;
+/// Rituals advanced per server tick.
+const RITUALS_PER_TICK: usize = 1;
 
 struct Offering {
     dimension: String,
     entity: u32,
     ticks: i32,
+    profile: &'static Profile,
 }
 
 static OFFERINGS: Mutex<Vec<Offering>> = Mutex::new(Vec::new());
@@ -60,16 +65,19 @@ pub fn on_item(host: &dyn ServerHost, entity: EntityRef, dimension: &str) {
         return;
     };
     let id = stack.item().id(host);
-    if PROFILES
+    let Some(profile) = PROFILES
         .iter()
-        .any(|profile| profile.rite.offering == id)
-    {
-        offerings().push(Offering {
-            dimension: dimension.to_owned(),
-            entity: entity.id(),
-            ticks: WATCH_TICKS,
-        });
-    }
+        .copied()
+        .find(|profile| profile.rite.offering == id)
+    else {
+        return;
+    };
+    offerings().push(Offering {
+        dimension: dimension.to_owned(),
+        entity: entity.id(),
+        ticks: WATCH_TICKS,
+        profile,
+    });
 }
 
 /// The server tick: offerings find their altars, and rituals run to the summon.
@@ -100,11 +108,22 @@ fn check_offerings(host: &mut dyn ServerHost) {
     if all.is_empty() {
         return;
     }
-    let mut keep = Vec::new();
-    let mut started = Vec::new();
+    let mut live = Vec::with_capacity(all.len());
     for mut offering in all {
         offering.ticks -= 1;
-        if offering.ticks <= 0 {
+        if offering.ticks > 0 {
+            live.push(offering);
+        }
+    }
+    if live.is_empty() {
+        return;
+    }
+    let checked = live.len().min(OFFERINGS_PER_TICK);
+    let mut keep = Vec::new();
+    let mut started = None;
+    for mut offering in live.drain(..checked) {
+        if started.is_some() {
+            keep.push(offering);
             continue;
         }
         let Some(entity) = host.entity(offering.entity) else {
@@ -122,14 +141,7 @@ fn check_offerings(host: &mut dyn ServerHost) {
             keep.push(offering);
             continue;
         };
-        let Some(profile) = PROFILES.iter().copied().find(|profile| {
-            host.item_entity(entity)
-                .and_then(|item| item.stack(&*host))
-                .is_some_and(|stack| stack.item().id(&*host) == profile.rite.offering)
-        }) else {
-            keep.push(offering);
-            continue;
-        };
+        let profile = offering.profile;
         if !altar_at(&*host, level, pos, &profile.rite) {
             keep.push(offering);
             continue;
@@ -143,23 +155,14 @@ fn check_offerings(host: &mut dyn ServerHost) {
             piece.discard(host);
         }
         consume_altar(host, level, pos, &profile.rite);
-        let dimension = offering.dimension.clone();
-        started.push((offering.dimension, pos, profile));
-        // The rest of the stack on the altar is spent with it.
-        keep.retain(|other| {
-            !(other.dimension == dimension && {
-                host.entity(other.entity)
-                    .and_then(|entity| entity.position(&*host))
-                    .is_some_and(|at| {
-                        at[0].floor() as i32 == pos[0]
-                            && at[1].floor() as i32 == pos[1]
-                            && at[2].floor() as i32 == pos[2]
-                    })
-            })
-        });
+        started = Some((offering.dimension, pos, profile));
     }
-    offerings().extend(keep);
-    for (dimension, at, profile) in started {
+    {
+        let mut queue = offerings();
+        queue.extend(live);
+        queue.extend(keep);
+    }
+    if let Some((dimension, at, profile)) = started {
         rituals().push(Ritual {
             dimension,
             at,
@@ -225,6 +228,9 @@ fn offering_count(
         if stack.item().id(&*host) == rite.offering {
             total += stack.count();
             items.push(entity);
+            if total >= rite.count {
+                break;
+            }
         }
     }
     (total, items)
@@ -252,12 +258,18 @@ fn run_rituals(host: &mut dyn ServerHost) {
     if all.is_empty() {
         return;
     }
+    let mut rest = all.into_iter();
     let mut keep = Vec::new();
-    for mut ritual in all {
+    let mut ran = 0usize;
+    while ran < RITUALS_PER_TICK {
+        let Some(mut ritual) = rest.next() else {
+            break;
+        };
         let Some(level) = host.level(&ritual.dimension) else {
             keep.push(ritual);
             continue;
         };
+        ran += 1;
         let center = [
             f64::from(ritual.at[0]) + 0.5,
             f64::from(ritual.at[1]) + 1.0,
@@ -351,6 +363,7 @@ fn run_rituals(host: &mut dyn ServerHost) {
         // The last tick: the boss tears in.
         summon(host, level, &mut ritual);
     }
+    keep.extend(rest);
     rituals().extend(keep);
 }
 

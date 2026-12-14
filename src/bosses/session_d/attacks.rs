@@ -1,7 +1,7 @@
 //! Session A's reusable attack shapes. Each boss picks the shapes that fit it and gives them
 //! its own numbers, display, particles and sound cue; every shape is readable, dodgeable and
 //! cleans up everything it summons.
-use mod_api::{ActiveEffect, EntityRef, ServerHost};
+use mod_api::{ActiveEffect, EntityRef, HostBlockStates, ServerHost};
 
 use crate::common::boss::{
     Attack, Ctx, Progress, block, distance, guarding_against, lift,
@@ -57,7 +57,7 @@ fn burst(cx: &mut Ctx<'_>, at: [f64; 3], particle: super::profile::P, count: i32
 
 fn points(cx: &mut Ctx<'_>, particle: super::profile::P, at: &[[f64; 3]]) {
     if let Some(key) = particle.key() {
-        fx::points(cx.host, cx.level, key, at);
+        super::fx::points(cx.host, cx.level, key, at);
     }
 }
 
@@ -70,16 +70,27 @@ fn horizontal(a: [f64; 3], b: [f64; 3]) -> f64 {
     ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
-/// The living things near `center` that this attack may hurt.
+/// The living things in the attack's zone that it may hurt: the players in the fight and the
+/// mob the boss is after, never the boss's allies or nearby bystanders. Built from the player
+/// list instead of every entity in the box, so a crowded area costs no more than a few players.
 fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec<EntityRef> {
-    let min = [center[0] - radius, center[1] - height, center[2] - radius];
-    let max = [center[0] + radius, center[1] + height, center[2] + radius];
-    cx.level
-        .entities_in(&*cx.host, min, max)
-        .unwrap_or_default()
+    let host = &*cx.host;
+    let in_zone = |pos: [f64; 3]| {
+        horizontal(pos, center) <= radius && (pos[1] - center[1]).abs() <= height
+    };
+    let mut victims: Vec<EntityRef> = cx
+        .fighter_entities(64.0)
         .into_iter()
-        .filter(|entity| cx.host.living(*entity).is_some() && cx.hits(*entity))
-        .collect()
+        .filter(|entity| entity.position(host).is_some_and(in_zone))
+        .collect();
+    if let Some(target) = cx.target().map(|living| living.entity())
+        && !victims.contains(&target)
+        && cx.hits(target)
+        && target.position(host).is_some_and(in_zone)
+    {
+        victims.push(target);
+    }
+    victims
 }
 
 /// Applies `kind`'s harm to `entity`, with a shield check and a small impact.
@@ -185,7 +196,7 @@ impl NovaAttack {
             particle,
             lift(self.center, 0.08),
             self.spec.radius,
-            72,
+            48,
             t * 0.03,
         );
         ring(
@@ -193,7 +204,7 @@ impl NovaAttack {
             self.spec.particle,
             lift(self.center, 0.35),
             self.spec.radius * 0.55,
-            40,
+            16,
             -t * 0.12,
         );
         if let Some(display) = self.display {
@@ -230,7 +241,7 @@ impl NovaAttack {
                 (radius * 8.0) as i32,
             );
         }
-        let edge = fx::ring(lift(center, 0.15), radius, 72, 0.0);
+        let edge = fx::ring(lift(center, 0.15), radius, 48, 0.0);
         points(cx, self.spec.particle, &edge);
         sound(cx, center, "minecraft:entity.generic.explode", 4.0, 0.6);
         sound(cx, center, "minecraft:block.deepslate.break", 2.0, 0.5);
@@ -534,9 +545,9 @@ impl LineAttack {
             let offset = [self.direction[2] * side, 0.0, -self.direction[0] * side];
             let a = [self.from[0] + offset[0], self.from[1] + 0.12, self.from[2] + offset[2]];
             let b = [end[0] + offset[0], end[1] + 0.12, end[2] + offset[2]];
-            points(cx, particle, &fx::line(a, b, 24));
+            points(cx, particle, &fx::line(a, b, 16));
         }
-        ring(cx, particle, lift(end, 0.12), self.spec.radius_for_end(), 32, 0.0);
+        ring(cx, particle, lift(end, 0.12), self.spec.radius_for_end(), 16, 0.0);
     }
 
     fn release(&mut self, cx: &mut Ctx<'_>) {
@@ -583,6 +594,37 @@ impl LineAttack {
 impl LineSpec {
     fn radius_for_end(&self) -> f64 {
         self.crash_radius.max(self.width)
+    }
+}
+
+/// Clears a narrow tunnel for a charging boss. The whole hitbox of the largest bosses (the
+/// Sniffer, the Polar Bear) is over a hundred block reads a tick; a centerline column is enough
+/// to keep the charge moving.
+fn clear_dash_path(cx: &mut Ctx<'_>, at: [f64; 3]) {
+    let (x0, x1) = ((at[0] - 0.7).floor() as i32, (at[0] + 0.7).floor() as i32);
+    let (y0, y1) = ((at[1] + 0.1).floor() as i32, (at[1] + 2.6).floor() as i32);
+    let (z0, z1) = ((at[2] - 0.7).floor() as i32, (at[2] + 0.7).floor() as i32);
+    for x in x0..=x1 {
+        for y in y0..=y1 {
+            for z in z0..=z1 {
+                let Some(state) = cx.level.block_state(&*cx.host, [x, y, z]) else {
+                    continue;
+                };
+                let states = cx.host.block_states();
+                if states.replaceable(state) != Some(false) {
+                    continue;
+                }
+                if states.destroy_speed(state).is_some_and(|speed| speed < 0.0) {
+                    continue;
+                }
+                if crate::common::boss::keeps_items(cx, state) {
+                    continue;
+                }
+                let _ = cx
+                    .level
+                    .destroy_block(cx.host, [x, y, z], false, None, false);
+            }
+        }
     }
 }
 
@@ -650,7 +692,7 @@ impl Attack for LineAttack {
             cx.entity.teleport_to(cx.host, self.from, None);
             // A charging boss tears through what is in its way, never through bedrock or a
             // container's contents.
-            crate::common::boss::break_path(cx, self.from);
+            clear_dash_path(cx, self.from);
             self.cut(cx, old, self.from);
             if self.travelled >= self.spec.length {
                 self.from = end;
@@ -738,7 +780,7 @@ impl Attack for WaveAttack {
         if !self.released {
             let warn = self.tick + self.spec.lock >= self.spec.charge;
             let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
-            ring(cx, particle, lift(self.center, 0.1), self.spec.radius, 72, self.tick as f64 * 0.03);
+            ring(cx, particle, lift(self.center, 0.1), self.spec.radius, 48, self.tick as f64 * 0.03);
             let left = 1.0 - self.tick as f64 / self.spec.charge.max(1) as f64;
             if self.spec.radius * left > 0.6 {
                 ring(
@@ -746,7 +788,7 @@ impl Attack for WaveAttack {
                     self.spec.inner_particle,
                     lift(self.center, 0.4),
                     self.spec.radius * left,
-                    40,
+                    16,
                     -self.tick as f64 * 0.12,
                 );
             }
@@ -763,8 +805,8 @@ impl Attack for WaveAttack {
             return Progress::Done;
         }
         if step > 0 {
-            let n = ((radius * 6.0) as usize).clamp(16, 160);
-            for height in [0.2, 0.7, 1.2] {
+            let n = ((radius * 6.0) as usize).clamp(12, 32);
+            for height in [0.2, 0.9] {
                 ring(
                     cx,
                     if height < 0.5 { self.spec.particle } else { self.spec.inner_particle },

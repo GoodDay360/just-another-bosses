@@ -414,9 +414,9 @@ impl MobBoss {
         self.aura_phase += 0.28;
         let Some(feet) = cx.position() else { return };
         let center = [feet[0], feet[1] + aura.height, feet[2]];
-        let at = fx::ring(center, aura.radius, 28, self.aura_phase);
+        let at = fx::ring(center, aura.radius, 12, self.aura_phase);
         if let Some(key) = aura.particle.key() {
-            fx::points(cx.host, cx.level, key, &at);
+            super::fx::aura_points(cx.host, cx.level, key, &at);
         }
     }
 
