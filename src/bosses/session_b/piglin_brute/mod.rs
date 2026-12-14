@@ -52,7 +52,7 @@ const PHASES: [PhaseSpec; 2] = [
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Gilded Warden",
+        name: OWN_NAME,
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(5.0),

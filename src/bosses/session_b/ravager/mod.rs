@@ -52,7 +52,7 @@ const PHASES: [PhaseSpec; 2] = [
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Unyoked Ravager",
+        name: OWN_NAME,
         bar_color: "purple",
         health_percent: 75.0,
         delay_seconds: Some(6.0),
