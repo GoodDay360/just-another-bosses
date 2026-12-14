@@ -28,11 +28,12 @@ const FIGHT_SCALE: f64 = 50.0;
 
 const STONE_BRICKS: &str = "minecraft:stone_bricks";
 const INFESTED: &str = "minecraft:infested_stone_bricks";
+const MOSSY: &str = "minecraft:mossy_stone_bricks";
 
 const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(STONE_BRICKS), Some(INFESTED), Some(STONE_BRICKS)],
-    [Some(INFESTED), None, Some(INFESTED)],
-    [Some(STONE_BRICKS), Some(INFESTED), Some(STONE_BRICKS)],
+    [Some(STONE_BRICKS), Some(MOSSY), Some(STONE_BRICKS)],
+    [Some(MOSSY), None, Some(MOSSY)],
+    [Some(STONE_BRICKS), Some(MOSSY), Some(STONE_BRICKS)],
 ];
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

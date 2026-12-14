@@ -250,7 +250,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 ### Silverfish: The Quiet Swarm
 - **Health:** 50× a Silverfish (400 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none.
-- **Rite:** stone bricks at the corners, infested stone bricks at the edges; offering 8 stone
+- **Rite:** stone bricks at the corners, mossy stone bricks at the edges; offering 8 stone
   bricks.
 - **Burrow:** digs out of sight, marks a 3-block ring, bites for 12 where it comes up.
 - **Crawl:** a dash, 10 on the path, 10 at the crash, 5 at the edge.
@@ -357,7 +357,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 | The Red Hand | cobblestone / dark oak logs; 1 crossbow | 504 HP, armor 10, 1.25×, leather + The Long Toll |
 | The Unyoked (mini) | hay / dark oak logs; 1 saddle | 850 HP, armor 12, 1.15×/1.35×, no gear |
 | The Sealed Choir | deepslate tiles / amethyst blocks; 2 ender pearls | 510 HP, armor 14, 1.4×, no gear |
-| The Quiet Swarm | stone bricks / infested stone bricks; 8 stone bricks | 400 HP, armor 4, 1.8×, no gear |
+| The Quiet Swarm | stone bricks / mossy stone bricks; 8 stone bricks | 400 HP, armor 4, 1.8×, no gear |
 | The Swallowing Mire | slime blocks / moss blocks; 8 slime balls | 400 HP, armor 2, 3.4×, no gear |
 | The Rimebound | packed ice / snow blocks; 8 tipped arrows | 400 HP, armor 8, 1.15×, leather + The Long Watch |
 | The Uninvited | crying obsidian / soul lanterns; 8 emeralds | 364 HP, armor 4, 2×, The Grudge |
