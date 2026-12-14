@@ -22,6 +22,18 @@ take back their power, and only then can the Dragon bleed.
   A bowman who never put the bow down. Its rite is still to come; for now, only a summon reaches it.
 - [ ] **The Elder Guardian**, *Tyrant of the Deep*.
 - [x] **The Warden**, *What the Silence Hid*.
+- [x] **The Gilded** (piglin), *The Gilded Debt*.
+  The bastion emptied; the piglin kept counting. It still takes what it is owed.
+- [x] **The Unquiet** (zombified piglin), *What Wrath Leaves*.
+  It was killed once. The anger came back without it.
+- [x] **The Long Cold** (polar bear), *The Long Cold*.
+  It walked out of a winter that has not ended since.
+- [x] **The Snowbound Sentinel** (snow golem), *The Buried Crown*.
+  It keeps a door the snow closed long ago.
+- [x] **The Hourkeeper** (copper golem), *The Last Stroke*.
+  The city is gone. It still keeps the hour.
+- [x] **The First Root** (sniffer), *The First Root*.
+  It remembers the ground before anything stood on it.
 
 *More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on
 their way.*
@@ -77,7 +89,8 @@ sandboxed and needs no `--trust-native-code`.
 Server owners can tune each boss on its own, in `config/just_another_bosses/<boss>.toml`
 (`wither.toml`, ...): its health, how much tougher it gets for each extra player, and its
 attacks. The files are created on first run, and a world's own `serverconfig/` copy takes
-priority. Saved changes apply without a restart.
+priority. Saved changes apply without a restart. Every boss's default health, armor, size and
+abilities are listed in [docs/BOSSES.md](docs/BOSSES.md).
 
 ## Building
 

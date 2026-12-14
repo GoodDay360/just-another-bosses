@@ -20,6 +20,7 @@ pub mod rite;
 pub mod copper_golem;
 pub mod piglin;
 pub mod polar_bear;
+pub mod sniffer;
 pub mod snow_golem;
 pub mod zombified_piglin;
 
@@ -32,6 +33,7 @@ pub static PROFILES: &[&Profile] = &[
     &polar_bear::PROFILE,
     &snow_golem::PROFILE,
     &copper_golem::PROFILE,
+    &sniffer::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session D marker
