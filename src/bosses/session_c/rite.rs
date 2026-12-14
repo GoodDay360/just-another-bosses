@@ -43,6 +43,11 @@ static RITUALS: Mutex<Vec<Ritual>> = Mutex::new(Vec::new());
 const RITUAL_TICKS: i32 = 70;
 /// How many pieces gather above the altar.
 const RITUAL_PIECES: usize = 16;
+/// The most dropped offerings watched at once. Only an offering that is over an altar is ever
+/// watched (see `on_item`), so this is a ceiling on a pathological case, not a normal limit.
+const MAX_WATCHED: usize = 16;
+/// How many blocks below a dropped offering to look for its altar as it falls.
+const WATCH_DEPTH: i32 = 6;
 
 fn offerings() -> std::sync::MutexGuard<'static, Vec<Offering>> {
     OFFERINGS
@@ -81,6 +86,28 @@ pub fn on_item(host: &mut dyn ServerHost, entity: EntityRef, dimension: &str) {
     let Some((_, offering, _)) = profile.rite() else {
         return;
     };
+    // The watch list is scanned every server tick, so it must never collect the ordinary drops
+    // of a farm or a player's inventory: only watch an offering that is over (or falling
+    // towards) a matching altar, checked here once at the join.
+    if offerings().len() >= MAX_WATCHED {
+        return;
+    }
+    let Some(level) = host.level(dimension) else {
+        return;
+    };
+    let Some(at) = entity.position(&*host) else {
+        return;
+    };
+    let base = [
+        at[0].floor() as i32,
+        at[1].floor() as i32,
+        at[2].floor() as i32,
+    ];
+    let over_altar = (0..=WATCH_DEPTH)
+        .any(|dy| altar_at(&*host, level, [base[0], base[1] - dy, base[2]], profile));
+    if !over_altar {
+        return;
+    }
     offerings().push(Offering {
         entity: entity.id(),
         dimension: dimension.to_owned(),

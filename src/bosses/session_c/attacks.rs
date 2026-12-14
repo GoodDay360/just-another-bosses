@@ -112,9 +112,8 @@ fn hurt_zone(
         .entities_in(&*cx.host, min, max)
         .unwrap_or_default()
     {
-        if !cx.hits(entity) || cx.host.living(entity).is_none() {
-            continue;
-        }
+        // One position call first: an entity outside the circle costs only that, not the
+        // kind/alive lookups `hits` makes.
         let Some(at) = entity.position(&*cx.host) else {
             continue;
         };
@@ -123,6 +122,9 @@ fn hurt_zone(
         }
         let flat = ((at[0] - center[0]).powi(2) + (at[2] - center[2]).powi(2)).sqrt();
         if flat > radius {
+            continue;
+        }
+        if !cx.hits(entity) {
             continue;
         }
         caught.push((entity, at));
@@ -171,14 +173,12 @@ fn victims_near(cx: &Ctx<'_>, at: [f64; 3], radius: f64) -> Vec<(mod_api::Entity
         .entities_in(&*cx.host, min, max)
         .unwrap_or_default()
     {
-        if !cx.hits(entity) || cx.host.living(entity).is_none() {
+        let Some(pos) = entity.position(&*cx.host) else {
             continue;
-        }
-        if let Some(pos) = entity.position(&*cx.host) {
-            let flat = ((pos[0] - at[0]).powi(2) + (pos[2] - at[2]).powi(2)).sqrt();
-            if flat <= radius && (pos[1] - at[1]).abs() <= 4.0 {
-                victims.push((entity, pos));
-            }
+        };
+        let flat = ((pos[0] - at[0]).powi(2) + (pos[2] - at[2]).powi(2)).sqrt();
+        if flat <= radius && (pos[1] - at[1]).abs() <= 4.0 && cx.hits(entity) {
+            victims.push((entity, pos));
         }
     }
     victims
@@ -780,10 +780,12 @@ impl Attack for Volley {
             discard(cx, &mut self.helpers);
             return Progress::Done;
         }
-        for dart in &self.darts {
-            if !dart.fallen {
-                let ring = fx::ring(lift(dart.spot, 0.1), self.tuning.radius, 24, 0.0);
-                fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.9, &ring);
+        if self.tick.rem_euclid(2) == 0 {
+            for dart in &self.darts {
+                if !dart.fallen {
+                    let ring = fx::ring(lift(dart.spot, 0.1), self.tuning.radius, 24, 0.0);
+                    fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.9, &ring);
+                }
             }
         }
         Progress::Running
@@ -849,24 +851,28 @@ impl Attack for Dash {
             self.cue.tick(cx.host, cx.level, eyes);
         }
         if self.tick <= self.tuning.windup {
-            line_tell(cx, self.from, self.to, self.rgb, 30);
-            // The lane's edges, so the danger is never wider than it looks.
-            let dx = self.to[0] - self.from[0];
-            let dz = self.to[2] - self.from[2];
-            let len = (dx * dx + dz * dz).sqrt().max(0.5);
-            let side = [-dz / len * self.tuning.radius, dx / len * self.tuning.radius];
-            let left = fx::line(
-                [self.from[0] + side[0], self.from[1] + 0.1, self.from[2] + side[1]],
-                [self.to[0] + side[0], self.to[1] + 0.1, self.to[2] + side[1]],
-                24,
-            );
-            let right = fx::line(
-                [self.from[0] - side[0], self.from[1] + 0.1, self.from[2] - side[1]],
-                [self.to[0] - side[0], self.to[1] + 0.1, self.to[2] - side[1]],
-                24,
-            );
-            fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.8, &left);
-            fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.8, &right);
+            // The lane and its edges, every other tick (a lane reads the same at half the
+            // particle packets).
+            if self.tick.rem_euclid(2) == 0 {
+                line_tell(cx, self.from, self.to, self.rgb, 30);
+                // The lane's edges, so the danger is never wider than it looks.
+                let dx = self.to[0] - self.from[0];
+                let dz = self.to[2] - self.from[2];
+                let len = (dx * dx + dz * dz).sqrt().max(0.5);
+                let side = [-dz / len * self.tuning.radius, dx / len * self.tuning.radius];
+                let left = fx::line(
+                    [self.from[0] + side[0], self.from[1] + 0.1, self.from[2] + side[1]],
+                    [self.to[0] + side[0], self.to[1] + 0.1, self.to[2] + side[1]],
+                    24,
+                );
+                let right = fx::line(
+                    [self.from[0] - side[0], self.from[1] + 0.1, self.from[2] - side[1]],
+                    [self.to[0] - side[0], self.to[1] + 0.1, self.to[2] - side[1]],
+                    24,
+                );
+                fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.8, &left);
+                fx::dust_points(cx.host, cx.level, [1.0, 0.5, 0.1], 0.8, &right);
+            }
             if self.tick == self.tuning.windup {
                 if let Some(particles) = fx::particles() {
                     fx::burst(
@@ -1164,7 +1170,8 @@ impl Attack for Hex {
             }
             waiting = true;
             let close = 1.0 - (self.tick as f64 / land.max(1) as f64).min(1.0);
-            ring_tell(cx, at, self.tuning.radius, close, self.rgb, self.tick);
+            // Alternate which marks draw on each tick, so three rings never land in one tick.
+            ring_tell(cx, at, self.tuning.radius, close, self.rgb, self.tick + index as i32);
         }
         // Strikes in order, so the eye can follow each one.
         for index in 0..self.marks.len() {
