@@ -230,11 +230,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.4,
     natural_only: false,
     marker: "just_another_bosses.rite_unspoken",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 8.0,
     base_toughness: 4.0,
     melee_damage: 4.0,

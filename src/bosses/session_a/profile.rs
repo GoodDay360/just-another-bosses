@@ -61,8 +61,8 @@ pub struct Profile {
     pub natural_only: bool,
     /// The tag that marks a promoted or summoned boss of this kind.
     pub marker: &'static str,
-    /// The deterministic rite that also calls it.
-    pub rite: RiteDef,
+    /// The deterministic rite that also calls it (None: met only in the world).
+    pub rite: Option<RiteDef>,
     /// Its hide beneath any gear, put back to vanilla in `clean_up`.
     pub base_armor: f64,
     pub base_toughness: f64,

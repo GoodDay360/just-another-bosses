@@ -228,11 +228,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.mirebound",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 1.0,
     base_toughness: 1.0,
     melee_damage: 4.0,

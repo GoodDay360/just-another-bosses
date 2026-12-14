@@ -17,7 +17,8 @@ Numbers are the defaults. Server owners can change all of them in
 - **Mini-bosses** fight in two phases: the first is a quarter of the health with a
   near-vanilla or plain moveset; after a jittered transition (about 2–6 s) the second phase
   rises larger with the rest of its kit.
-- **Major bosses** (Wither, Warden, Hollow, Bonewright) and the **final boss** (Ender Dragon)
+- **Major bosses** (Wither, Warden, Hollow, Bonewright, Ancient Guardian) and the **final boss**
+  (Ender Dragon)
   have their own rules, described in their sections.
 - **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
   follow-up. Above half health a normal boss keeps to a smaller, slower kit; below half it
@@ -505,17 +506,6 @@ Rot and anger. It keeps the golden blade it died with.
 - **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane — a raised shield facing it blocks that hit — and 12 at the crash) and Root Pillars (3 marked pale-oak pillars rise over 0.8 s and burst, 11 physical); below half it adds Pale Orbit (2 resin bricks circle at 5 blocks for 1.4 s, then spin; 8 soul band).
 - **Death:** the wood goes still.
 
-### Elder Guardian: Ancient Guardian (mini-boss)
-- **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
-- **Spawn:** 50% of Elder Guardians entering the world (monument or summon).
-- **Rite:** a ring of 8 prismarine bricks; offering 4 prismarine shards.
-- **Showpiece:** the heart of the sea circles it.
-- **Phase 1:** Prismarine Sweep (a ray sweeps a 140° sector out to 16 blocks over 1.6 s; 8 soul) and Tide Cage (a ring of 8 prismarine pillars closes from 8 to 2.5 blocks over 1.7 s; the moving ring deals 5 soul), plus its vanilla beam.
-- **Transition:** about 5 s plus up to 2 s of jitter.
-- **Phase 2:** above half health it uses Prismarine Sweep and Rift Orbit (3 prismarine crystals circle at 6 blocks for 1.4 s, then spin; 9 soul band); below half it adds Abyssal Pillars (3 prismarine-brick pillars rise and burst, 10 soul), Guardian Call (2 guardians) and Tidal Wall (a 6-column prismarine-brick wall marches 16 blocks along a marked lane; 9 soul once).
-- **Death:** the deep falls silent.
-
 ### Evoker: Rift Evoker (mini-boss)
 - **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
@@ -847,9 +837,22 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   it. A target is hit at most once per wave, so **step out of the patch**.
 - After the last wave it stands exposed for **1 s**.
 
+### Elder Guardian: Ancient Guardian
+
+A two-phase major boss found in Ocean Monuments; no rite calls it.
+
+- **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
+- **Spawn:** an Elder Guardian in an Ocean Monument has a 50% chance to be the boss (no rite).
+- **Showpiece:** the heart of the sea circles it.
+- **Phase 1:** Prismarine Sweep (a ray sweeps a 140° sector out to 16 blocks over 1.6 s; 8 soul) and Tide Cage (a ring of 8 prismarine pillars closes from 8 to 2.5 blocks over 1.7 s; the moving ring deals 5 soul), plus its vanilla beam.
+- **Transition:** about 5 s plus up to 2 s of jitter.
+- **Phase 2:** above half health it uses Prismarine Sweep and Rift Orbit (3 prismarine crystals circle at 6 blocks for 1.4 s, then spin; 9 soul band); below half it adds Abyssal Pillars (3 prismarine-brick pillars rise and burst, 10 soul), Guardian Call (2 guardians) and Tidal Wall (a 6-column prismarine-brick wall marches 16 blocks along a marked lane; 9 soul once).
+- **Death:** the deep falls silent.
+
 ## The final boss
 
-### Ender Dragon: The Last Guardian (final boss)
+### Ender Dragon: The Last Flight (final boss)
 
 - **Health:** vanilla 200 (its own bar), about **1200 effective** at one player (`health_scale`
   6.0), **+12.5% per extra player** (up to 6). Its phases take **20%, 35% and 45%** of that.
@@ -935,7 +938,6 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Zombified Piglin: **The Wrathful Dead**.
 - **Mini-bosses:**
   - Creaking: **Pale Creaking**.
-  - Elder Guardian: **Ancient Guardian**.
   - Evoker: **Rift Evoker**.
   - Iron Golem: **The Iron Warden**.
   - Piglin Brute: **The Gilded Warden**.
@@ -947,6 +949,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Warden: **What the Silence Hid**.
   - Hollow: **Undead Lord**.
   - Bonewright: **The Last Archer**.
+  - Elder Guardian: **Ancient Guardian**.
 - **Final boss:**
   - Ender Dragon: **The Last Flight**.
 - All boss advancements are earnable and count toward the End's seal.

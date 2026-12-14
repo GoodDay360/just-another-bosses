@@ -210,17 +210,29 @@ mod tests {
             assert!(profile.showpiece.count >= 1, "{}", profile.name);
             assert!(!profile.showpiece.display.is_empty(), "{}", profile.name);
             assert!(profile.showpiece.radius > 0.0, "{}", profile.name);
-            assert!(profile.rite.count > 0, "{}", profile.name);
-            assert!(!profile.rite.block.is_empty(), "{}", profile.name);
-            assert!(!profile.rite.offering.is_empty(), "{}", profile.name);
-            assert!(
-                matches!(
-                    profile.advancement.encounter,
-                    crate::common::advancements::Encounter::Rite { .. }
+            match profile.rite {
+                Some(rite) => {
+                    assert!(rite.count > 0, "{}", profile.name);
+                    assert!(!rite.block.is_empty(), "{}", profile.name);
+                    assert!(!rite.offering.is_empty(), "{}", profile.name);
+                    assert!(
+                        matches!(
+                            profile.advancement.encounter,
+                            crate::common::advancements::Encounter::Rite { .. }
+                        ),
+                        "{}",
+                        profile.name
+                    );
+                }
+                None => assert!(
+                    matches!(
+                        profile.advancement.encounter,
+                        crate::common::advancements::Encounter::Lingering(_)
+                    ),
+                    "{}",
+                    profile.name
                 ),
-                "{}",
-                profile.name
-            );
+            }
             assert!(
                 profile.half_pool.iter().all(|i| *i < profile.abilities.len()),
                 "{}",
@@ -294,7 +306,18 @@ mod tests {
     #[test]
     fn every_ritual_is_the_same_ring_and_matches_its_advancement() {
         for profile in PROFILES {
-            let grid = profile::rite_grid(profile.rite.block);
+            let Some(rite) = profile.rite else {
+                assert!(
+                    matches!(
+                        profile.advancement.encounter,
+                        crate::common::advancements::Encounter::Lingering(_)
+                    ),
+                    "{}",
+                    profile.name
+                );
+                continue;
+            };
+            let grid = profile::rite_grid(rite.block);
             assert_eq!(
                 grid.iter().flatten().filter(|cell| cell.is_some()).count(),
                 8,
@@ -311,7 +334,7 @@ mod tests {
                 assert_eq!(shown, grid, "{}", profile.name);
                 assert_eq!(
                     offering,
-                    Some((profile.rite.offering, profile.rite.count)),
+                    Some((rite.offering, rite.count)),
                     "{}",
                     profile.name
                 );

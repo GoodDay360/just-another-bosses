@@ -181,11 +181,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.03,
     natural_only: true,
     marker: "just_another_bosses.cinder_sovereign",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 6.0,

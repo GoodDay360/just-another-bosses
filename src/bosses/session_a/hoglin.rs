@@ -174,11 +174,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.blooded_herd",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 8.0,
     base_toughness: 4.0,
     melee_damage: 8.0,

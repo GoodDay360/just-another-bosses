@@ -55,8 +55,9 @@ pub fn on_item(host: &mut dyn ServerHost, entity: EntityRef, dimension: &str) {
     let id = stack.item().id(&*host);
     let Some(offering) = super::PROFILES
         .iter()
-        .find(|profile| profile.rite.offering == id)
-        .map(|profile| profile.rite.offering)
+        .filter_map(|profile| profile.rite.as_ref())
+        .find(|rite| rite.offering == id)
+        .map(|rite| rite.offering)
     else {
         return;
     };
@@ -121,18 +122,20 @@ pub fn tick(host: &mut dyn ServerHost) {
         };
         let mut began = false;
         for profile in super::PROFILES {
-            if profile.rite.offering != offering.offering {
+            let Some(rite) = profile.rite else {
+                continue;
+            };
+            if rite.offering != offering.offering {
                 continue;
             }
-            if !altar_at(&*host, level, at, profile.rite) {
+            if !altar_at(&*host, level, at, rite) {
                 continue;
             }
-            let (count, items) =
-                offerings_at(host, level, at, profile.rite.offering, profile.rite.count);
-            if count < profile.rite.count {
+            let (count, items) = offerings_at(host, level, at, rite.offering, rite.count);
+            if count < rite.count {
                 continue;
             }
-            consume_altar(host, &offering.dimension, at, profile.rite.block);
+            consume_altar(host, &offering.dimension, at, rite.block);
             for item in items {
                 item.discard(host);
             }

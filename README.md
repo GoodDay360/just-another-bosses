@@ -47,8 +47,6 @@ its center.*
   A parched archer left in the dunes with a debt to collect.
 - [x] **Night Phantom** (Phantom).
   A phantom that hunted the sleepless until it forgot sleep.
-- [x] **Ancient Guardian** (Elder Guardian).
-  The oldest sentinel of the drowned halls.
 - [x] **The Gilded Warden** (Piglin Brute).
   A warden of a hall whose lord never came back, still guarding its gold.
 - [x] **The Raid Captain** (Pillager).
@@ -95,6 +93,8 @@ its center.*
   rotten flesh into its center — one stack, or one at a time.
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
   A hunter whose watch outlived its body. Bone and diamond hold its altar; arrows call it back.
+- [x] **Ancient Guardian** (Elder Guardian).
+  The oldest sentinel of the drowned halls, found only in an Ocean Monument.
 - [x] **The Warden**, *What the Silence Hid*.
 - [x] **The Hoardkeeper** (piglin).
   It guarded a bastion's vault until the bastion fell. Now it takes the gold of anyone who

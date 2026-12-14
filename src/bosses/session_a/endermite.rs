@@ -171,11 +171,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.35,
     natural_only: false,
     marker: "just_another_bosses.pearls_debt",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 4.0,

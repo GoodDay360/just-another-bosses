@@ -213,7 +213,8 @@ The Night Phantom hunted the sleepless until it forgot what sleep was. The Rift 
 
 ### Ancient Guardian (Elder Guardian)
 
-The Ancient Guardian is the oldest sentinel of the drowned halls. It drew power from the Rift to protect the halls and never gave that power back. It keeps its watch over a throne that was never built, in water that has never warmed, and it counts every soul that passes the light of its eye.
+The Ancient Guardian is the oldest sentinel of the drowned halls. It drew power from the Rift to protect the halls and never gave that power back. It keeps its watch over a throne that was never built, in water that has never warmed, and it counts every soul that passes the light of its eye. It
+is never found outside its hall.
 
 > *"I have guarded these drowned halls since long before you came."*
 

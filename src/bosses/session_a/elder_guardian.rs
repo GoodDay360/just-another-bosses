@@ -1,4 +1,5 @@
-//! Ancient Guardian: the Elder Guardian's boss version, a two-phase mini-boss.
+//! Ancient Guardian: the Elder Guardian's boss version, a two-phase major boss found in
+//! Ocean Monuments. No rite calls it.
 //!
 //! Phase 1 keeps its ancient watch: tide, lance and its vanilla beam. At 25% the shell cracks;
 //! the icon pieces pull together and the Tyrant rises with the whirlpool, its guardian call, a
@@ -14,23 +15,14 @@ pub const KIND: &str = "minecraft:elder_guardian";
 pub const NAME: &str = "elder_guardian";
 const TITLE: &str = "Ancient Guardian";
 
-const RITE_BLOCK: &str = "minecraft:prismarine_bricks";
-const OFFERING: &str = "minecraft:prismarine_shard";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
-
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "elder_guardian",
     title: "Ancient Guardian",
     description: "Break the ancient guardian beneath the waves.",
     icon: "minecraft:heart_of_the_sea",
     head: None,
-    tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: super::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    tier: Tier::MajorBoss,
+    encounter: Encounter::Lingering("It keeps watch in an Ocean Monument"),
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -215,11 +207,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.tyrant_of_the_deep",
-    rite: RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    },
+    rite: None,
     base_armor: 10.0,
     base_toughness: 4.0,
     melee_damage: 8.0,

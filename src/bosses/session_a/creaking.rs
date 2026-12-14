@@ -198,11 +198,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.heartless_wood",
-    rite: RiteDef {
+    rite: Some(RiteDef {
         block: RITE_BLOCK,
         offering: OFFERING,
         count: OFFERING_COUNT,
-    },
+    }),
     base_armor: 6.0,
     base_toughness: 3.0,
     melee_damage: 6.0,
