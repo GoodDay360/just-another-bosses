@@ -731,7 +731,7 @@ does (skull volleys, its armored half).
 - **Death:** it speaks its last words and drops its loot; the nether stars it kept implode and
   scatter first.
 
-### Warden
+### Warden: Keeper of the Deep
 
 - **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.
 - **Armor:** it keeps its vanilla armor until it reaches **60% health in either phase**; then
@@ -761,7 +761,7 @@ does (skull volleys, its armored half).
   it while it breaks out.
 - **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
 
-### Zombie: The Hollow, Undead Lord
+### Zombie: The Hollow Lord
 
 A giant zombie in old diamond armor, the undead lord of a court that cannot rest. One phase;
 it fights with the zombie's own blows, and with its sword.
@@ -829,7 +829,7 @@ it fights with the zombie's own blows, and with its sword.
   around it, then the lord tears in between the pieces.
 - **Death:** its body implodes, then bursts apart into scattered rotten flesh and is gone.
 
-### Skeleton: The Bonewright, the Last Archer
+### Skeleton: The Bonewright
 
 A skeleton lord in old diamond armor, its bow already drawn. One phase. It fights with the
 skeleton's own bow, made a boss's bow, and with one move of its own: an arrow rain.
@@ -958,7 +958,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Zoglin: **The Fearless**.
 - **Major bosses:**
   - Wither: **Devourer of Souls**.
-  - Warden: **What the Silence Hid**.
+  - Warden: **Keeper of the Deep**.
   - Hollow: **Undead Lord**.
   - Bonewright: **The Last Archer**.
 - **Final boss:**

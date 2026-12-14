@@ -56,25 +56,23 @@ When it finally falls, the souls it was made of are set free.
 
 > *"The souls... are free... at last..."*
 
-### The Hollow, Undead Lord
+### The Hollow Lord
 
 The first lord to take from the Rift was already dead. His armor had outlived him, and the
 Rift would not let him rest: while the Dragon holds it shut, the dead cannot cross. He keeps
-his court in the dark, and tests those who come for him. Prove yourself, and you may lay him
+his court in the dark and tests those who come for him. Prove yourself, and you may lay him
 to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him home.
 
-> *"Kneel. Even the dead must kneel."*
+> *"I can rest now. Let no one wake me again."*
 
-> *"Kneel. Even the dead must kneel."*
+### The Bonewright
 
-### The Bonewright, the Last Archer
+The Bonewright was a hunter before the Rift was sealed, and it never put its bow down. Its
+armor outlived its body, and the Rift would not let the rest of it go. Now it keeps watch over
+a place no one else can see, and its quiver never runs empty. Bone and diamond hold it
+together, and the sun no longer touches it.
 
-The Bonewright was a hunter before the Rift was sealed, and it never put the bow down. Its
-armor outlived its body; the Rift would not let the rest of it go. Now it guards a mark no one
-else can see, and its quiver never empties. Bone and diamond hold it together, and the sun no
-longer touches it.
-
-> *"The dead are patient. It kept its last arrow for you."*
+> *"The Rift will not let me rest, so I keep my watch. You will not pass it either."*
 
 ### The Iron Oath, Warden of the Hearth
 
@@ -237,9 +235,15 @@ warmed, and it counts every soul that passes its light.
 
 > *"The deep does not forgive. The deep remembers."*
 
-### The Warden, What the Silence Hid
+### The Warden, Keeper of the Deep
 
-*Its story is yet to be told.*
+The sculk in the deepest caves grows where the Rift's power seeps into the stone. Something
+was already down there, guarding the dark, when the power settled into it. The sculk grew a
+shell of armor over its body, and the souls that could not cross gathered in its chest. It
+wakes when the shriekers call, and it does not stop until the silence returns. When the shell
+breaks, the sculk beneath it answers and sends its smaller Wardens to its side.
+
+> *"You broke the shell. Now the dark beneath it is awake."*
 
 ### The Gilded Brute (Piglin Brute)
 

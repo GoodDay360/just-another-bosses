@@ -81,7 +81,7 @@ const TETHER_DONE_TAG: &str = "just_another_bosses.soul_tether_done";
 /// On a Wither whose soul rift was sealed (`Wither::rift_done`).
 const RIFT_DONE_TAG: &str = "just_another_bosses.soul_rift_done";
 /// What it cries as it tears the rift open (chat only): it panics.
-const RIFT_LINE: &str = "No... NO! I will not fall, not to you! Come forth... feed me... FEED ME!";
+const RIFT_LINE: &str = "I will not fall here! Open the Rift — I need more souls!";
 
 /// Its phases, in order. Health grows phase by phase: the first should feel easy.
 const PHASES: [PhaseSpec; 2] = [
@@ -91,10 +91,10 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "none",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "So... you can break what you built...",
+        death_line: "The body breaks... but the souls inside it do not let go.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "Soul and skull, bound by your own hand. Now see what you have woken.",
+        rise_line: "You built me from soul sand and the skulls of the dead. Now every soul you used is awake, and hungry.",
         text_color: "dark_purple",
         size: 1.0,
     },
@@ -107,7 +107,7 @@ const PHASES: [PhaseSpec; 2] = [
         death_line: "The souls... are free... at last...",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "Not Yet...|Every soul you ever walked upon cried out for me. I answered.",
+        rise_line: "Not Yet|You only broke the shell. Every soul in that sand still answers me.",
         text_color: "red",
         size: 1.5,
     },

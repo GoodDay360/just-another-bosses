@@ -44,7 +44,7 @@ seconds = 7
 damage_multiplier = 2.0
 # What it says as it yields: the big text mid-screen and the chat line after its name.
 title = \"I Yield\"
-line = \"I have held it long enough. Do what you came to do.\"
+line = \"I have held this watch long enough. I am tired. Finish it.\"
 # The colour of its words: light_purple, white, #RRGGBB...
 text_color = \"light_purple\"
 ";
@@ -68,7 +68,7 @@ impl Settings {
             title: values.text("yield.title", "I Yield"),
             line: values.text(
                 "yield.line",
-                "I have held it long enough. Do what you came to do.",
+                "I have held this watch long enough. I am tired. Finish it.",
             ),
             color: values.text("yield.text_color", "light_purple"),
         }

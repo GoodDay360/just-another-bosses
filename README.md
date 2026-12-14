@@ -92,12 +92,13 @@ its center.*
 
 - [x] **The Wither**, *Devourer of Souls*.
   Built from soul sand and skulls, it is made of the dead, and it hungers for more.
-- [x] **The Hollow** (zombie), *Undead Lord*.
+- [x] **The Hollow Lord** (zombie), *Undead Lord*.
   The Rift will not let him rest while the Dragon holds it shut. Lay his altar, and get 64
   rotten flesh into its center — one stack, or one at a time.
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
-  A bowman who never put the bow down. Its rite is still to come; for now, only a summon reaches it.
-- [x] **The Warden**, *What the Silence Hid*.
+  A hunter whose watch outlived its body. Its rite is still to come; for now, only a summon reaches it.
+- [x] **The Warden**, *Keeper of the Deep*.
+  Something old guards the deepest dark, covered in the sculk that grew over it.
 - [x] **The Gilded** (piglin), *The Gilded Debt*.
   The bastion emptied; the piglin kept counting. It still takes what it is owed.
 - [x] **The Unquiet** (zombified piglin), *What Wrath Leaves*.

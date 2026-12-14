@@ -37,7 +37,7 @@ pub const KIND: &str = "minecraft:zombie";
 /// Its config file's name: `config/just_another_bosses/zombie.toml`.
 pub const NAME: &str = "zombie";
 
-const OWN_NAME: &str = "The Hollow";
+const OWN_NAME: &str = "The Hollow Lord";
 const REACH: f64 = 40.0;
 /// Ticks before its first sword throw.
 const FIRST_COOLDOWN: i32 = 60;
@@ -74,12 +74,12 @@ const SWORD_WEAR: u32 = 4;
 const ARMOR_WEAR: u32 = 4;
 /// What each breaking piece says in chat.
 const BREAK_LINES: [&str; 4] = [
-    "The face beneath this helm is not the one they buried.",
-    "The heart it guarded was taken long ago.",
-    "The dead forget how to stand.",
-    "These feet have not touched the road in years.",
+    "The helm is gone. A dead man's face looks back at you.",
+    "The chestplate breaks. There is no heart beneath it.",
+    "The greaves split. It keeps standing.",
+    "The boots crumble. It has stood in this tomb for centuries.",
 ];
-const SWORD_LINE: &str = "The hilt remembers a hand that is not mine.";
+const SWORD_LINE: &str = "The blade is breaking. It only has to last a little longer.";
 
 /// The altar's blocks, and the full stack of rotten flesh offered in its middle.
 const SOUL_SAND: &str = "minecraft:soul_sand";
@@ -94,7 +94,7 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The lord is at rest|At last, the dead lie still.",
+    death_line: "The Rift is quiet|I can rest now. Let no one wake me again.",
     rise_title: "",
     rise_subtitle: "",
     rise_line: "",
@@ -132,7 +132,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 /// Its config file's default text.
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Hollow, an undead lord in old diamond armor.\n\
+        "# The Hollow Lord, an undead lord in old diamond armor.\n\
          # Saved changes apply within a second.\n\n[boss]\n",
     );
     text.push_str(&health::config(FIGHT_SCALE));

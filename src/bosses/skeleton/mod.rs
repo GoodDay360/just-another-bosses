@@ -68,10 +68,10 @@ const ARMOR_REMAINING_MAX: f64 = 0.15;
 const ARMOR_WEAR: u32 = 4;
 /// What each breaking piece says in chat.
 const BREAK_LINES: [&str; 4] = [
-    "The helm was another skull's crown.",
-    "Bone cannot be armored for long.",
-    "The dead walk on what is left.",
-    "These feet have carried it far enough.",
+    "The helm breaks. It was borrowed from another dead man.",
+    "The chestplate splits. There is no heart left to wound.",
+    "The leggings fail. The dead do not need them to stand guard.",
+    "The boots crumble. I will not leave my post.",
 ];
 /// The bow's enchantments: every one a bow takes, at its highest level (Infinity and Mending
 /// cannot share a bow; the lord keeps the endless quiver).
@@ -90,10 +90,10 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The bow falls still|Even the dead must lie down.",
+    death_line: "The Watch Ends|The bow is still. I can put it down at last.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The dead are patient|It kept its last arrow for you.",
+    rise_line: "Still on Watch|The Rift will not let me rest, so I keep my watch. You will not pass it either.",
     text_color: "gray",
     size: 1.0,
 }];
