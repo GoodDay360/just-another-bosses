@@ -22,9 +22,6 @@ use super::attacks;
 use super::effects;
 use super::profile::{GearPiece, Profile};
 
-/// The opening after an attack, before the next cooldown: a beat to punish the boss.
-const RECOVERY: i32 = 20;
-
 pub struct MobBoss {
     profile: &'static Profile,
     id: u32,
@@ -71,6 +68,7 @@ struct Settings {
     knockback: f64,
     phase1_rate: f64,
     enraged_rate: f64,
+    recovery: i32,
     transition_jitter: i32,
 }
 
@@ -94,6 +92,7 @@ impl Settings {
             knockback: values.ranged("body.knockback_resistance", profile.knockback, 0.0, 1.0),
             phase1_rate: values.ranged("boss.phase1_rate", 0.75, 0.1, 4.0),
             enraged_rate: values.ranged("boss.enraged_rate", 1.25, 0.1, 4.0),
+            recovery: seconds("boss.recovery_seconds", 1.5).max(1),
             transition_jitter: seconds("transition.jitter_seconds", 2.0),
         }
     }
@@ -182,6 +181,9 @@ impl MobBoss {
         }
         self.attributes(cx);
         self.dress(cx);
+        if !self.profile.gear.is_empty() || self.profile.offhand.is_some() {
+            cx.entity.merge_nbt(cx.host, no_gear_drops());
+        }
         let phase = self.phase();
         if saved.is_none() {
             speech::say(
@@ -503,7 +505,9 @@ impl Boss for MobBoss {
                 self.set_paused(cx.host, true);
                 if attack.tick(cx, &mut self.rng) == Progress::Done {
                     self.set_paused(cx.host, false);
-                    State::Recovering { left: RECOVERY }
+                    State::Recovering {
+                        left: self.settings.recovery,
+                    }
                 } else {
                     State::Attacking(attack)
                 }
@@ -528,7 +532,9 @@ impl Boss for MobBoss {
                 self.set_paused(cx.host, true);
                 if left <= 1 {
                     self.set_paused(cx.host, false);
-                    State::Recovering { left: RECOVERY }
+                    State::Recovering {
+                        left: self.settings.recovery,
+                    }
                 } else {
                     if let Some(at) = cx.eyes() {
                         if left % 6 == 0 {
@@ -606,10 +612,21 @@ impl Boss for MobBoss {
     }
 }
 
+/// The boss's gear is its own: it never drops, whatever the vanilla equipment chances are.
+fn no_gear_drops() -> mod_api::Compound {
+    let zero = || fx::float(0.0);
+    let Tag::Compound(nbt) = fx::compound(vec![
+        ("ArmorDropChances", Tag::List(vec![zero(), zero(), zero(), zero()])),
+        ("HandDropChances", Tag::List(vec![zero(), zero()])),
+    ]) else {
+        unreachable!()
+    };
+    nbt
+}
+
 /// The Creeper's fuse and blast, held at zero: it fights with the boss's moves, never its own
 /// self-destruct.
-fn defuse_nbt() -> mod_api::Compound {
-    let Tag::Compound(nbt) = fx::compound(vec![
+fn defuse_nbt() -> mod_api::Compound {    let Tag::Compound(nbt) = fx::compound(vec![
         ("Fuse", Tag::Int(0)),
         ("ExplosionRadius", Tag::Int(0)),
         ("ignited", Tag::Byte(0)),

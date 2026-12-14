@@ -81,11 +81,11 @@ numbers below are defaults and live in the boss's config file.
 - **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
 - **Spawn:** 50% of Elder Guardians entering the world (monument or summon). **Advancement:**
   Tyrant of the Deep.
-- **Phase 1:** Tide Pull and Prismarine Lance, plus its vanilla beam.
+- **Phase 1:** Tide Pull and Prismarine Lance (a 16-block line, 9 soul), plus its vanilla beam.
 - **Transition:** about 5 s plus up to 2 s of jitter.
 - **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
-  edge, 8 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
-  10 soul) and Abyssal Wave (a 12-block edge, 10 soul).
+  edge, 7 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
+  8 soul) and Abyssal Wave (a 12-block edge, 9 soul).
 - **Death:** the deep falls silent.
 
 ### Endermite: The Pearl's Debt
@@ -125,11 +125,11 @@ numbers below are defaults and live in the boss's config file.
 ### Guardian: The Drowned Watch
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
-- **Beam Sweep:** a 14-block line, 9 soul.
+- **Beam Sweep:** a 14-block line, 7 soul.
 - **Spike Ring:** 2 pulses of a 5-block ring, 8 physical.
 - **Tide Pull:** drags everything within 7 blocks in.
-- **Prismarine Shot:** 3 shots, 7 soul each.
-- **Laser Lock:** 3 marked strikes from above, 10 soul each.
+- **Prismarine Shot:** 3 shots, 6 soul each.
+- **Laser Lock:** 3 marked strikes from above, 8 soul each.
 - Above half health: Beam Sweep and Spike Ring.
 
 ### Hoglin: The Blooded Herd
