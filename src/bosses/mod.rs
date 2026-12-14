@@ -67,6 +67,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_d::zombified_piglin::ADVANCEMENT,
     session_d::polar_bear::ADVANCEMENT,
     session_d::snow_golem::ADVANCEMENT,
+    session_d::copper_golem::ADVANCEMENT,
 ];
 
 /// Planned: the Elder Guardian.
