@@ -18,6 +18,7 @@ pub mod profile;
 pub mod rite;
 
 pub mod piglin;
+pub mod polar_bear;
 pub mod zombified_piglin;
 
 use profile::Profile;
@@ -26,6 +27,7 @@ use profile::Profile;
 pub static PROFILES: &[&Profile] = &[
     &piglin::PROFILE,
     &zombified_piglin::PROFILE,
+    &polar_bear::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session D marker
