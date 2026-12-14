@@ -86,8 +86,8 @@ fn glide(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], ticks: f32) {
 }
 
 /// Hurts everything the boss may hit inside `radius` of `center`, within `vertical` blocks of
-/// it. The blow comes from above the centre (a slam), so a shield facing the mark or the sky
-/// stops a physical one. `damage` of a kind with no shield rule (`Soul`) can't be blocked.
+/// it. This is an area blow with no single facing direction (a slam, a ring, an eruption, a
+/// landing), so a raised shield does not stop it: dodge by position.
 fn hurt_zone(
     cx: &mut Ctx<'_>,
     center: [f64; 3],
@@ -95,6 +95,21 @@ fn hurt_zone(
     vertical: f64,
     kind: Kind,
     damage: f32,
+) -> Vec<[f64; 3]> {
+    hurt_zone_from(cx, center, radius, vertical, kind, damage, None)
+}
+
+/// [`hurt_zone`], and when `shield_from` is the launch point of a physical projectile, a raised
+/// shield facing it stops the hit (`block`: the clang and the shield's wear). Soul damage is
+/// never stopped.
+fn hurt_zone_from(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    radius: f64,
+    vertical: f64,
+    kind: Kind,
+    damage: f32,
+    shield_from: Option<[f64; 3]>,
 ) -> Vec<[f64; 3]> {
     let min = [
         center[0] - radius,
@@ -129,10 +144,11 @@ fn hurt_zone(
         }
         caught.push((entity, at));
     }
-    let from = lift(center, 4.0);
     for (entity, _) in &caught {
         let entity = *entity;
-        if let Some(slot) = guarding_against(&*cx.host, entity, from, kind) {
+        if let Some(from) = shield_from
+            && let Some(slot) = guarding_against(&*cx.host, entity, from, kind)
+        {
             block(cx.host, cx.level, entity, slot, damage);
             continue;
         }
@@ -360,6 +376,10 @@ pub struct Cleave {
     cue: Playing,
     tuning: Tuning,
     rgb: [f32; 3],
+    /// A raised shield facing the boss stops each blow (only on marked physical cleaves).
+    blockable: bool,
+    /// A bite's effect, laid only on those it actually hurts.
+    effect: Option<&'static str>,
     tick: i32,
     /// The spot and facing each blow lands on.
     aim_at: [f64; 3],
@@ -383,6 +403,8 @@ impl Cleave {
             cue: Playing::new(ability.cue),
             tuning,
             rgb: ability.color,
+            blockable: ability.blockable,
+            effect: ability.effect,
             tick: 0,
             aim_at,
             blow: 0,
@@ -484,8 +506,8 @@ impl Cleave {
             if dot < 0.3 {
                 continue;
             }
-            if let Some(slot) =
-                guarding_against(&*cx.host, entity, from, self.tuning.kind)
+            if self.blockable
+                && let Some(slot) = guarding_against(&*cx.host, entity, from, self.tuning.kind)
             {
                 block(cx.host, cx.level, entity, slot, self.tuning.damage);
                 continue;
@@ -497,6 +519,9 @@ impl Cleave {
                 Some(cx.entity),
                 Some(cx.entity),
             );
+            if let Some(effect) = self.effect {
+                lay_effect(cx, entity, effect, 5, 0);
+            }
             push(cx, entity, from, 0.55);
             hit.push(at);
         }
@@ -675,6 +700,8 @@ pub struct Volley {
     tuning: Tuning,
     rgb: [f32; 3],
     ability: &'static Ability,
+    /// Where the volley was thrown from (the boss's eyes): the facing a shield must meet.
+    origin: [f64; 3],
     darts: Vec<Dart>,
     tick: i32,
     helpers: Vec<u32>,
@@ -694,6 +721,7 @@ impl Volley {
             tuning,
             rgb: ability.color,
             ability,
+            origin: from,
             darts: Vec::new(),
             tick: 0,
             helpers: Vec::new(),
@@ -740,6 +768,11 @@ impl Attack for Volley {
             self.cue.tick(cx.host, cx.level, eyes);
         }
         let mut flying = false;
+        let shield_from = if self.ability.blockable {
+            Some(self.origin)
+        } else {
+            None
+        };
         for dart in &mut self.darts {
             if dart.fallen {
                 continue;
@@ -754,13 +787,14 @@ impl Attack for Volley {
                 continue;
             }
             dart.fallen = true;
-            hurt_zone(
+            hurt_zone_from(
                 cx,
                 dart.spot,
                 self.tuning.radius,
                 3.0,
                 self.tuning.kind,
                 self.tuning.damage,
+                shield_from,
             );
             impact(
                 cx,
@@ -929,8 +963,11 @@ impl Attack for Dash {
                 continue;
             }
             self.hit.push(entity.id());
-            if let Some(slot) =
-                guarding_against(&*cx.host, entity, at, self.tuning.kind)
+            // The blow comes from the head of the lane, not from wherever the boss is passing:
+            // the shield must face the charge.
+            if self.ability.blockable
+                && let Some(slot) =
+                    guarding_against(&*cx.host, entity, self.from, self.tuning.kind)
             {
                 block(cx.host, cx.level, entity, slot, self.tuning.damage);
                 continue;

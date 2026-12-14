@@ -850,39 +850,45 @@ cobweb + deepslate tiles; prismarine bricks + dark prismarine; bone blocks + whi
 `/boss` page shows the pattern and the offering.
 
 ### Iron Oath, Warden of the Hearth (Iron Golem, mini-boss)
-- **Phase 1 (25%):** one telegraphed **Sweep**; otherwise its vanilla walking and fists.
+- **Phase 1 (25%):** one telegraphed **Sweep** (a raised shield facing it blocks it); otherwise
+  its vanilla walking and fists.
 - **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (a marked circle), **Iron Volley**
   (four marked impacts landing in turn).
-- **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down) and
+- **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down; a raised shield
+  facing it blocks it) and
   **Magnetic Nova** (a wide pull, then a close slam). Armor goes on below half.
 - **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
   iron pulling back together; then phase 2 rises 1.55× with a title and a chat line.
 
 ### Long Look, Unblinking Enderman (normal)
-- **Above half:** Void Cleave (two quick arcs), Rift Step (a lane dash), Ender Volley (four soul
-  marks).
+- **Above half:** Void Cleave (two quick arcs; a raised shield facing it blocks it), Rift Step (a
+  lane dash; a raised shield facing it blocks it), Ender Volley (four soul marks).
 - **Below half:** adds Gravity Well (a wide soul pull) and Void Nova (a ring of soul damage).
 
 ### Widow, Weaver of Caught Souls (Spider, normal)
-- **Above half:** Venom Fang (two bites, poison), Pounce (a leap onto the mark).
+- **Above half:** Venom Fang (two bites, poison; a raised shield facing it blocks it), Pounce (a
+  leap onto the mark).
 - **Below half:** adds Web Storm (three slow marks), Brood Call (three temporary spiders) and
-  Skitter (a lane dash).
+  Skitter (a lane dash; a raised shield facing it blocks it).
 
 ### Deep Brood, what the mine buried (Cave Spider, normal)
 - Kept near vanilla size by choice; it wins with numbers and venom, not size.
 - **Above half:** Venom Spit (three soul marks, poison), Ceiling Drop (it vanishes, hangs
   above the mark, and drops), Toxic Veil (three poison marks).
-- **Below half:** adds Frenzy (a quick lane dash) and Brood Call (four temporary cave spiders).
+- **Below half:** adds Frenzy (a quick lane dash; a raised shield facing it blocks it) and Brood
+  Call (four temporary cave spiders).
 
 ### Drowned Admiral, captain of the last crew (Drowned, normal)
-- **Above half:** Trident Volley (three physical marks), Anchor Slam (a wide marked slam).
+- **Above half:** Trident Volley (three physical marks; a raised shield facing the admiral stops
+  them), Anchor Slam (a wide marked slam).
 - **Below half:** adds Undertow (a wide pull, then a slam), Brine Geyser (three soul marks,
   weakness) and Drowned Crew (three temporary drowned).
 
 ### Grey Hunt, the pack that does not tire (Wolf, normal)
-- **Above half:** Savage Bite (a three-blow combo), Pounce, Pack Howl (speed and strength for
-  itself; three temporary wolves).
-- **Below half:** adds Frenzy (a lane dash) and Blood Nova (a ring shockwave).
+- **Above half:** Savage Bite (a three-blow combo; a raised shield facing it blocks it), Pounce,
+  Pack Howl (speed and strength for itself; three temporary wolves).
+- **Below half:** adds Frenzy (a lane dash; a raised shield facing it blocks it) and Blood Nova
+  (a ring shockwave).
 
 ### Advancements
 - Iron Oath: **Warden of the Hearth**. Long Look: **The Long Look**. Widow: **The Widow's
