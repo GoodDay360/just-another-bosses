@@ -13,6 +13,7 @@ mod sustain;
 
 pub mod enderman;
 pub mod iron_golem;
+pub mod spider;
 
 use mod_api::Host;
 
@@ -28,6 +29,7 @@ pub const REACH: f64 = 46.0;
 static PROFILES: &[&Profile] = &[
     &iron_golem::PROFILE,
     &enderman::PROFILE,
+    &spider::PROFILE,
 ];
 
 /// The boss logic for entity `id` of `kind`, when it's a rite's (marked) boss.
