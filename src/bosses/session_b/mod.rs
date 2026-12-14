@@ -6,7 +6,6 @@ pub mod specials;
 pub mod piglin_brute;
 pub mod pillager;
 pub mod ravager;
-pub mod shulker;
 pub mod silverfish;
 pub mod slime;
 pub mod stray;
@@ -30,7 +29,6 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         piglin_brute::KIND if piglin_brute::is_marked(host, id) => Some(piglin_brute::new(id)),
         pillager::KIND if pillager::is_marked(host, id) => Some(pillager::new(id)),
         ravager::KIND if ravager::is_marked(host, id) => Some(ravager::new(id)),
-        shulker::KIND if shulker::is_marked(host, id) => Some(shulker::new(id)),
         silverfish::KIND if silverfish::is_marked(host, id) => Some(silverfish::new(id)),
         slime::KIND if slime::is_marked(host, id) => Some(slime::new(id)),
         stray::KIND if stray::is_marked(host, id) => Some(stray::new(id)),
@@ -52,7 +50,6 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         piglin_brute::KIND => Some(&piglin_brute::ADVANCEMENT),
         pillager::KIND => Some(&pillager::ADVANCEMENT),
         ravager::KIND => Some(&ravager::ADVANCEMENT),
-        shulker::KIND => Some(&shulker::ADVANCEMENT),
         silverfish::KIND => Some(&silverfish::ADVANCEMENT),
         slime::KIND => Some(&slime::ADVANCEMENT),
         stray::KIND => Some(&stray::ADVANCEMENT),
@@ -72,7 +69,6 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (piglin_brute::NAME, piglin_brute::config_text()),
         (pillager::NAME, pillager::config_text()),
         (ravager::NAME, ravager::config_text()),
-        (shulker::NAME, shulker::config_text()),
         (silverfish::NAME, silverfish::config_text()),
         (slime::NAME, slime::config_text()),
         (stray::NAME, stray::config_text()),
@@ -85,12 +81,12 @@ pub fn configs() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Every Session B rite.
+/// Every rite of the shared altar ritual: the Bonewright and Session B's mob bosses.
 pub static RITES: [RiteSpec; 13] = [
+    crate::bosses::skeleton::RITE,
     piglin_brute::RITE,
     pillager::RITE,
     ravager::RITE,
-    shulker::RITE,
     silverfish::RITE,
     slime::RITE,
     stray::RITE,

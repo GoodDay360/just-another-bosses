@@ -1,4 +1,4 @@
-//! The generic Session B rite: a 3x3 altar, an offering dropped in its middle, and a short
+//! The shared altar rite: a 3x3 altar, an offering dropped in its middle, and a short
 //! cinematic that assembles the boss out of display entities and calls it forth.
 //!
 //! Each boss declares a [`RiteSpec`] beside its code. The mod's registry hands the whole list

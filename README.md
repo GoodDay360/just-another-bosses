@@ -49,31 +49,29 @@ its center.*
   A phantom that hunted the sleepless until it forgot sleep.
 - [x] **Ancient Guardian** (Elder Guardian).
   The oldest sentinel of the drowned halls.
-- [x] **The Gilded Warden** (Piglin Brute), *The Gilded Warden*.
+- [x] **The Gilded Warden** (Piglin Brute).
   A warden of a hall whose lord never came back, still guarding its gold.
-- [x] **The Raid Captain** (Pillager), *The Raid Captain*.
+- [x] **The Raid Captain** (Pillager).
   The raid lost its raiders; its captain never stopped marching.
-- [x] **The Unyoked Ravager** (Ravager), *The Unyoked Ravager*.
+- [x] **The Unyoked Ravager** (Ravager).
   It broke its harness, and now it breaks every road.
-- [x] **The Shulker Choir** (Shulker), *The Shulker Choir*.
-  Many voices sealed in one shell, keeping the End quiet.
-- [x] **The Infested Nest** (Silverfish), *The Infested Nest*.
+- [x] **The Infested Nest** (Silverfish).
   The stone was never empty. The nest is awake.
-- [x] **The Devouring Slime** (Slime), *The Devouring Slime*.
+- [x] **The Devouring Slime** (Slime).
   It swallowed a corpse, and it has not let go since.
-- [x] **The Rimebound Archer** (Stray), *The Rimebound Archer*.
+- [x] **The Rimebound Archer** (Stray).
   It still guards a door the snow took long ago.
-- [x] **The Unbidden Vex** (Vex), *The Unbidden Vex*.
+- [x] **The Unbidden Vex** (Vex).
   Someone called it once, and it refused to be sent back.
-- [x] **The Last Vindicator** (Vindicator), *The Last Vindicator*.
+- [x] **The Last Vindicator** (Vindicator).
   The house is ash; the last order is still being carried out.
-- [x] **The Coven Matriarch** (Witch), *The Coven Matriarch*.
+- [x] **The Coven Matriarch** (Witch).
   Her brews outlasted her, and she still guards them.
-- [x] **The Cinder Knight** (Wither Skeleton), *The Cinder Knight*.
+- [x] **The Cinder Knight** (Wither Skeleton).
   It swore to hold a gate after the gate had burned.
-- [x] **The Fearless Zoglin** (Zoglin), *The Fearless Zoglin*.
+- [x] **The Fearless Zoglin** (Zoglin).
   It came back from the Rift without the sense to be afraid.
-- [x] **The Rotting Villager** (Zombie Villager), *The Rotting Villager*.
+- [x] **The Rotting Villager** (Zombie Villager).
   The rot kept the body standing, and it still waits to trade.
 - [x] **The Iron Warden** (Iron Golem).
   It guards the village graves, though no villagers are left.
@@ -96,7 +94,7 @@ its center.*
   The Rift will not let him rest while the Dragon holds it shut. Lay his altar, and get 64
   rotten flesh into its center — one stack, or one at a time.
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
-  A hunter whose watch outlived its body. Its rite is still to come; for now, only a summon reaches it.
+  A hunter whose watch outlived its body. Bone and diamond hold its altar; arrows call it back.
 - [x] **The Warden**, *What the Silence Hid*.
 - [x] **The Hoardkeeper** (piglin).
   It guarded a bastion's vault until the bastion fell. Now it takes the gold of anyone who

@@ -16,7 +16,7 @@ use crate::common::advancements::BossAdvancement;
 use crate::common::boss::Boss;
 
 pub(crate) mod ender_dragon;
-mod skeleton;
+pub(crate) mod skeleton;
 pub(crate) mod session_a;
 pub(crate) mod session_c;
 pub(crate) mod session_d;
@@ -98,7 +98,6 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_b::piglin_brute::ADVANCEMENT,
     session_b::pillager::ADVANCEMENT,
     session_b::ravager::ADVANCEMENT,
-    session_b::shulker::ADVANCEMENT,
     session_b::silverfish::ADVANCEMENT,
     session_b::slime::ADVANCEMENT,
     session_b::stray::ADVANCEMENT,

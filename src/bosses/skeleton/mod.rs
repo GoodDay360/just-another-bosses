@@ -7,7 +7,8 @@
 //! armor and its hide beneath are the Hollow's (the zombie lord's): a full diamond set at 5–15%
 //! durability, and 10 base armor with 4 toughness, so a broken set leaves it scarred, not bare.
 //!
-//! Summon one with:
+//! Its rite: bone blocks at the corners, diamond blocks at the edges, and 64 arrows offered in
+//! the middle. A command can also summon one directly:
 //! `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
 use std::sync::Arc;
 
@@ -20,6 +21,7 @@ use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
 use crate::common::phases::{self, Bar, Phase, PhaseSpec};
+use crate::common::rite::RiteSpec;
 use crate::common::rng::Rng;
 use crate::common::speech;
 
@@ -29,8 +31,21 @@ pub const KIND: &str = "minecraft:skeleton";
 /// Its config file's name: `config/just_another_bosses/skeleton.toml`.
 pub const NAME: &str = "skeleton";
 
-/// Its entry in the mod's advancement tab (`common::advancements`). No rite calls it yet, so
-/// its encounter is `Summoned`: listed, but it does not seal the End until it can be fought.
+const BONE_BLOCK: &str = "minecraft:bone_block";
+const DIAMOND_BLOCK: &str = "minecraft:diamond_block";
+const ARROW: &str = "minecraft:arrow";
+const OFFERING_COUNT: u32 = 64;
+
+/// The altar, top-down (north first): bone blocks at the corners, diamond blocks at the edges,
+/// and a full stack of arrows offered in the middle (dropped, never placed). Both the `/boss`
+/// page and the rite's check read this grid; the middle is the offering, not a block.
+const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
+    [Some(BONE_BLOCK), Some(DIAMOND_BLOCK), Some(BONE_BLOCK)],
+    [Some(DIAMOND_BLOCK), None, Some(DIAMOND_BLOCK)],
+    [Some(BONE_BLOCK), Some(DIAMOND_BLOCK), Some(BONE_BLOCK)],
+];
+
+/// Its entry in the mod's advancement tab (`common::advancements`).
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "bonewright",
     title: "The Last Archer",
@@ -38,7 +53,27 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:bow",
     head: Some("minecraft:skeleton_skull"),
     tier: Tier::MobBoss,
-    encounter: Encounter::Summoned("No rite has called it yet"),
+    encounter: Encounter::Rite {
+        grid: RITE_GRID,
+        note: &[
+            "Lay it flat on the ground",
+            "Drop 64 arrows at the center (one by one is fine)",
+        ],
+        offering: Some((ARROW, OFFERING_COUNT)),
+    },
+};
+
+/// The Bonewright's rite, using the shared altar ritual.
+pub const RITE: RiteSpec = RiteSpec {
+    name: NAME,
+    kind: KIND,
+    marker: MARKER_TAG,
+    grid: RITE_GRID,
+    offering: ARROW,
+    count: OFFERING_COUNT,
+    icon: "minecraft:bow",
+    glow: 0xE8E4D8,
+    sound: "minecraft:entity.skeleton.ambient",
 };
 
 const OWN_NAME: &str = "The Bonewright";
@@ -112,6 +147,11 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(Tuning::ATTACK_TEXT);
+    text.push_str(
+        "\n[rite]\n\
+         # How many arrows the altar's offering needs.\n\
+         offering_count = 64\n",
+    );
     text
 }
 

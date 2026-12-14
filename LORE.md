@@ -69,8 +69,8 @@ to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him hom
 
 The Bonewright was a hunter before the Rift was sealed, and it never put its bow down. Its
 armor outlived its body, and the Rift would not let the rest of it go. Now it keeps watch over
-a place no one else can see, and its quiver never runs empty. Bone and diamond hold it
-together, and the sun no longer touches it.
+a place no one else can see, and its quiver never runs empty. Bone and diamond hold its altar
+together; a quiver of arrows calls it back. The sun no longer touches it.
 
 > *"The Rift will not let me rest, so I keep my watch. You will not pass it either."*
 
@@ -244,15 +244,6 @@ left the saddle behind. The beast came back without a master, and it now breaks 
 every rider that tries to claim it.
 
 > *"The rider is dead, and I answer to no one now."*
-
-### The Shulker Choir (Shulker)
-
-A shulker's shell is meant to hold one small life. This one drew in power leaking from the Rift
-and took in more than its shell could carry: many voices, all of them its own, sealed together in
-one body. It has kept its shell shut in the End ever since, singing to itself in many voices and
-turning away anything that comes near.
-
-> *"The End is quiet, and this shell will keep it that way."*
 
 ### The Infested Nest (Silverfish)
 

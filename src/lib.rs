@@ -182,8 +182,8 @@ impl Hooks for Mod {
         event: &mut EntityTravelToDimensionEvent<'_>,
     ) -> Flow {
         if event.dimension == "minecraft:the_end" && is_player(host, event.entity.id()) {
-            // A Summoned boss (the Bonewright, until its rite exists) is listed but cannot
-            // seal the End: nobody can earn it yet.
+            // A Summoned boss (one with no encounter yet) is listed but cannot seal the End:
+            // nobody can earn it.
             let keys: Vec<&str> = bosses::ADVANCEMENTS
                 .iter()
                 .filter(|a| !matches!(a.encounter, common::advancements::Encounter::Summoned(_)))

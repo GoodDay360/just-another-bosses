@@ -175,8 +175,8 @@ Every boss also gets an entry in the mod's advancement tab (`common::advancement
 the `data_pack_files` hook as plain data-pack JSON, so vanilla clients see it): add its
 `BossAdvancement` to `bosses::ADVANCEMENTS` and call `advancements::grant` when its last phase
 dies a fair death (`phases::take_fair`: not `/kill`, not the void). A boss with no encounter yet
-(only a command summons it, like the Bonewright) uses `Encounter::Summoned`: it is listed in the
-tab and `/boss`, but `gate` leaves it out of the End's seal until it has a rite.
+(only a command summons it) uses `Encounter::Summoned`: it is listed in the tab and `/boss`,
+but `gate` leaves it out of the End's seal until it has a rite.
 **Souls Power:** a boss's advancement is its visible tab entry, and its win is also written to
 the player's persistent data under `PlayerPersisted` (the part that survives death); the API
 cannot read an advancement's progress, so that saved win is the record Souls Power and the End's

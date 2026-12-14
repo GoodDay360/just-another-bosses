@@ -38,7 +38,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Rites.** A 3×3 altar laid flat on the ground: eight blocks around an empty center
   (corners and edges as listed), then the offering dropped into the middle. The altar and the
   offering are consumed as the boss rises. `/boss` draws the exact pattern and the offering.
-  The Hollow has its own larger altar; the Bonewright is summoned by command for now.
+  The Hollow has its own larger altar.
 - **Gear** is for look and armor only: it never drops, and it is counted inside the boss's
   armor stat, never on top of it. A bracketed armor value is the one it has below half health.
 - **Scaling.** Unless an entry says otherwise, each extra player nearby adds 12.5% health,
@@ -307,19 +307,6 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Smoke Step:** vanishes 10 blocks back in powder; no damage, it resets the range.
 - **The horn:** calls 2 pillagers.
 - Above half health: Volley, Raider's Mark, Barrage and Smoke Step.
-
-### Shulker: The Shulker Choir
-- **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
-- **Gear:** none.
-- **Rite:** deepslate tiles at the corners, amethyst blocks at the edges; offering 2 ender
-  pearls.
-- **Choir:** 4 shells circle it, then drop one by one onto 2.4-block marks, 7 physical each;
-  a raised shield facing the Shulker blocks them.
-- **Shell Bloom:** a 10-block burst, 7.
-- **Shell Shards:** 2 rings of shards, 9 each; a raised shield facing it blocks it.
-- **Levitation Field:** a marked field, 6 soul damage, and it lifts what it catches.
-- **Shell Warp:** closes 7 blocks, no damage; it resets the range.
-- Above half health: Choir, Shell Bloom and Shell Warp.
 
 ### Silverfish: The Infested Nest
 - **Health:** 50× a Silverfish (400 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
@@ -834,8 +821,8 @@ it fights with the zombie's own blows, and with its sword.
 A skeleton lord in old diamond armor, its bow already drawn. One phase. It fights with the
 skeleton's own bow, made a boss's bow, and with one move of its own: an arrow rain.
 
-- **Summoning:** `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
-  for now; its rite is still to come.
+- **Rite:** bone blocks at the corners, diamond blocks at the edges; offering **64 arrows**
+  (dropped in the middle, one by one is fine).
 - **Armor:** a full diamond set — helmet, chestplate, leggings, boots — each with **Protection V**
   and **Unbreaking I**, old: every piece starts at a random **5–15% durability**.
 - **Hide:** beneath the plates, **10 base armor and 4 toughness** — the Hollow's — so a broken
@@ -933,7 +920,6 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Phantom: **Night Phantom**.
   - Piglin: **The Hoardkeeper**.
   - Pillager: **The Raid Captain**.
-  - Shulker: **The Shulker Choir**.
   - Silverfish: **The Infested Nest**.
   - Slime: **The Devouring Slime**.
   - Sniffer: **The Rootkeeper**.

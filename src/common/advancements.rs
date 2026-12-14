@@ -61,6 +61,7 @@ pub enum Encounter {
     Lingering(&'static str),
     /// Nothing in play summons it yet (a command does): listed in the tab and the compendium,
     /// but it cannot seal the End until it has an encounter.
+    #[allow(dead_code)]
     Summoned(&'static str),
     /// A rite summons it. The grid is laid out top row first, left to right, with `None` for an
     /// empty space; clicking its entry opens the page that shows it.
