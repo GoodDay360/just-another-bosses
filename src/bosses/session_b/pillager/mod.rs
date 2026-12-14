@@ -367,7 +367,7 @@ impl Brain for Pillager {
         let roll = rng.unit();
         if !low {
             if roll < 0.45 {
-                Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+                Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else if roll < 0.75 {
                 let aim = target.position(&*cx.host)?;
@@ -378,7 +378,7 @@ impl Brain for Pillager {
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         } else if roll < 0.22 {
-            Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+            Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else if roll < 0.40 {
             Rain::start(cx, rng, target.id(), NAME, "arrow_storm", &STORM, storm)
@@ -398,7 +398,7 @@ impl Brain for Pillager {
             if self.adds.is_empty() {
                 self.call(cx, call)
             } else {
-                Rain::start(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
+                Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         }
