@@ -7,7 +7,7 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef, VolleySpec,
+    Ability, Aura, ConeSpec, DeathFx, LineSpec, P, Pattern, Profile, RiteDef, WallSpec,
     WaveSpec,
 };
 
@@ -86,28 +86,26 @@ const CUE_AVALANCHE: Cue = &[
     cue::layer(0, "entity.polar_bear.ambient", 0.6, 3.0),
     cue::layer(10, "entity.generic.explode", 0.6, 2.0),
 ];
-const CUE_SHARDS: Cue = &[
-    cue::layer(0, "entity.snowball.throw", 0.6, 3.0),
-    cue::layer(4, "block.glass.break", 0.5, 2.5),
-    cue::layer(8, "entity.polar_bear.ambient", 0.5, 2.0),
+const CUE_BREATH: Cue = &[
+    cue::layer(0, "entity.polar_bear.warning", 0.8, 4.5),
+    cue::layer(0, "block.powder_snow.place", 0.7, 3.5),
+    cue::layer(10, "entity.warden.roar", 0.6, 4.0),
+    cue::layer(12, "block.glass.break", 0.6, 2.5),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "maul",
         cue: CUE_MAUL,
-        pattern: Pattern::Nova(NovaSpec {
+        pattern: Pattern::Cone(ConeSpec {
             damage: 10.0,
             radius: 4.0,
+            half_angle: 50.0,
             windup: 20,
-            warn: 6,
-            pulses: 2,
-            pulse_every: 10,
+            lock: 8,
             kind: Kind::Physical,
             particle: P::Snowflake,
-            display: Some("minecraft:packed_ice"),
-            display_scale: 1.2,
-            glow: 0xaaddff,
+            blockable: true,
         }),
     },
     Ability {
@@ -150,36 +148,31 @@ const ABILITIES: [Ability; 5] = [
     Ability {
         name: "avalanche",
         cue: CUE_AVALANCHE,
-        pattern: Pattern::Mark(MarkSpec {
+        pattern: Pattern::Wall(WallSpec {
             damage: 11.0,
-            radius: 3.2,
-            count: 3,
-            aim: 26,
+            length: 11.0,
+            width: 4.5,
+            windup: 30,
             lock: 8,
-            fall: 20,
-            height: 26.0,
-            spacing: 16,
             kind: Kind::Physical,
             particle: P::Snowflake,
-            display: Some("minecraft:snow_block"),
-            display_scale: 1.3,
+            display: "block:minecraft:snow_block",
+            display_scale: 1.15,
             glow: 0xddeeff,
         }),
     },
     Ability {
-        name: "ice_shards",
-        cue: CUE_SHARDS,
-        pattern: Pattern::Volley(VolleySpec {
+        name: "glacial_breath",
+        cue: CUE_BREATH,
+        pattern: Pattern::Cone(ConeSpec {
             damage: 6.0,
-            radius: 2.0,
-            count: 6,
-            interval: 6,
-            speed: 1.2,
-            kind: Kind::Physical,
-            particle: P::Snowball,
-            display: Some("minecraft:packed_ice"),
-            display_scale: 0.8,
-            glow: 0xaaddff,
+            radius: 8.0,
+            half_angle: 28.0,
+            windup: 28,
+            lock: 10,
+            kind: Kind::Soul,
+            particle: P::Snowflake,
+            blockable: false,
         }),
     },
 ];

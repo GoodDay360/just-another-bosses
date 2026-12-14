@@ -112,3 +112,69 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 
 Final checks on the merged tree: `cargo horizon-mod check` passes, `cargo test --lib` 53/53,
 `cargo horizon-mod build --wasm` succeeds.
+
+## 0.2.2 moveset rework (Session D, branch `session-d-moveset-rework`)
+
+Session E asked for each Session D boss to get a distinct mechanical identity, its own look and
+its own layered cue, without touching health scaling, cadence, phase shares, roster, rites,
+advancement keys/titles or the seal, and with damage kept in the same band.
+
+### What changed
+
+- `src/bosses/session_d/profile.rs`: added 14 new `Pattern` kinds (`Cage`, `Spokes`, `Tether`,
+  `Blades`, `Leap`, `Cone`, `Wall`, `Sweep`, `Clock`, `Construct`, `Roll`, `Pod`, `Fissure`,
+  `Burrow`) with config specs and `config()`/`load()` arms (defaults parse cleanly; code-only
+  `blockable`/`top` fields preserved via `..*d`).
+- `src/bosses/session_d/attacks.rs`: implemented all 14 attacks with exact-zone telegraphs
+  (blue, then orange for the lock ticks), display-entity constructs, per-tick particle budgets
+  and full `clean_up` (every display discarded on finish and in `clean_up`). Shield blocking
+  only where `blockable` is set and only for `Physical` (through the existing `hurt` guard).
+- `src/bosses/session_d/mod.rs`: removed the now-unused `is_marked` helper.
+- Six profiles rewritten with new kits and five unique layered `Cue`s each (verified no duplicate
+  Cue arrays across the six files; all five ability names and cues per boss are distinct):
+  - **Piglin: The Gilded** — Golden Toll (bell above, eight radial gold lanes with safe gaps),
+    Coin Rain (falling gold blocks, unchanged), Chain of Debt (visible chain tether that snaps
+    out of range, soul pull), Axe Cleave (strip, blockable, unchanged), Gilded Cage (12 gold
+    ingots rise and slam shut). Drops Greed Pull and Midas Charge.
+  - **Zombified Piglin: The Unquiet** — Reaping Arc (96° cone, physical, blockable), Frenzy
+    Leap (marked landing circle, teleport-crash), Grave Miasma (Wither rot circle, soul),
+    Butcher's Haunt (three orbiting spectral swords dive one after another), Dread Bellow
+    (7-block push, soul). Drops the old strip cleave, lane leap, rot ring and flurry.
+  - **Polar Bear: The Long Cold** — Maul (100° cone, physical, blockable), Ice Charge
+    (unchanged, blockable), Glacial Roar (unchanged wave), Avalanche (rolling 11×9 snow-block
+    wall, physical), Glacial Breath (56° freezing fan, soul). Drops ice-shard volley and marked
+    spots. Phase 1/2 pools and shares untouched.
+  - **Snow Golem: The Snowbound Sentinel** — Snowball Volley (unchanged, blockable), Ice Lance
+    (unchanged), Whiteout (76° blinding fan, soul), Powder Roll (rolling snowball construct,
+    physical, blockable), Snowbound Sentinels (three snowman constructs, stun-burst circles,
+    physical). Drops expanding-ring whiteout and frost nova.
+  - **Copper Golem: The Hourkeeper** — Arc Discharge (unchanged nova, now with blue→orange warn),
+    Magnet Pull (unchanged), Hour Hand (rotating 180° clock-hand sweep, physical, blockable),
+    Twelve Strokes (four sequential marked zones), Lightning Rods (three rod constructs, soul
+    bursts). Drops Copper Lance, Clockwork Spin and Copper Charge.
+  - **Sniffer: The First Root** — Root Eruption (mud-and-root clusters in a ring, physical),
+    Ancient Stomp (racing fissure lane, physical), Seed Pods (lobbed pods that sprout then
+    burst, physical; renamed from Seed Volley), Burrow Charge (mud mound racing down a lane,
+    physical, blockable), Primordial Wave (unchanged). Drops Seed Volley and the plain stomp.
+- `docs/BOSSES.md`: updated all six boss entries (unified format, exact defaults, shield notes
+  only on the blockable abilities). Health, armor, size, gear and rite lines unchanged.
+- `PROGRESS_D.md`: this section.
+
+### Not changed
+
+Version numbers, `Cargo.toml`, the `[wasm]` section of `horizon-mod.toml`, other sessions'
+folders, health scaling, cadence numbers, phase shares, roster, rite grids/offerings,
+advancement keys/titles, the seal, `common/`, and the Wither final-death burst.
+
+### Checks
+
+- `cargo check --lib`: clean apart from the pre-existing dead-code warnings in session_d
+  (unused former helpers/variants).
+- `cargo test --lib`: passing (includes `every_default_config_parses_cleanly` with no missing-key
+  warnings).
+- `cargo horizon-mod build --wasm`: succeeds (`target/horizon-mod/just_another_bosses.hmod`);
+  `cargo horizon-mod check` passes on the rebuilt wasm. The build's automatic `[wasm]` sha
+  update in `horizon-mod.toml` was reverted, per Session E's instructions.
+- In-game play-test: not run in this session; suggested checks: each new attack's telegraph
+  matches its hit zone, no leftover `just_another_bosses.fx` displays after quitting mid-attack
+  (all new display attacks discard in `clean_up`), shield blocking only on the listed moves.

@@ -7,7 +7,8 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, NovaSpec, P, Pattern, Profile, PullSpec, RiteDef, WaveSpec,
+    Ability, Aura, ClockSpec, ConstructSpec, DeathFx, NovaSpec, P, Pattern, Profile, PullSpec,
+    RiteDef, SweepSpec,
 };
 
 pub const KIND: &str = "minecraft:copper_golem";
@@ -54,25 +55,26 @@ const CUE_ARC: Cue = &[
     cue::layer(0, "entity.lightning_bolt.impact", 0.6, 3.0),
     cue::layer(10, "block.copper_grate.break", 0.5, 2.5),
 ];
-const CUE_LANCE: Cue = &[
-    cue::layer(0, "entity.lightning_bolt.thunder", 0.5, 4.0),
-    cue::layer(0, "block.copper_bulb.turn_on", 0.6, 3.0),
-    cue::layer(8, "entity.lightning_bolt.impact", 0.5, 3.0),
-];
 const CUE_PULL: Cue = &[
     cue::layer(0, "block.beacon.activate", 0.4, 3.0),
     cue::layer(0, "entity.warden.sonic_charge", 0.6, 3.0),
     cue::layer(12, "block.copper_bulb.turn_off", 0.5, 2.0),
 ];
-const CUE_SPIN: Cue = &[
+const CUE_HAND: Cue = &[
     cue::layer(0, "block.copper_bulb.turn_on", 0.6, 4.0),
-    cue::layer(4, "entity.breeze.charge", 0.5, 3.0),
-    cue::layer(12, "entity.lightning_bolt.impact", 0.5, 2.0),
+    cue::layer(0, "entity.breeze.charge", 0.5, 3.0),
+    cue::layer(12, "block.bell.use", 0.5, 2.0),
 ];
-const CUE_CHARGE: Cue = &[
-    cue::layer(0, "entity.lightning_bolt.thunder", 0.6, 4.0),
-    cue::layer(0, "block.copper_grate.break", 0.6, 3.0),
-    cue::layer(8, "entity.generic.explode", 0.5, 2.0),
+const CUE_STRIKES: Cue = &[
+    cue::layer(0, "block.bell.use", 0.7, 4.0),
+    cue::layer(0, "block.copper_bulb.turn_on", 0.6, 4.0),
+    cue::layer(6, "entity.lightning_bolt.impact", 0.5, 3.0),
+    cue::layer(12, "block.bell.resonate", 0.6, 3.0),
+];
+const CUE_RODS: Cue = &[
+    cue::layer(0, "entity.lightning_bolt.thunder", 0.5, 4.0),
+    cue::layer(4, "block.copper_bulb.turn_on", 0.6, 3.0),
+    cue::layer(10, "entity.lightning_bolt.impact", 0.6, 3.0),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -94,27 +96,6 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "copper_lance",
-        cue: CUE_LANCE,
-        pattern: Pattern::Line(LineSpec {
-            damage: 9.0,
-            length: 12.0,
-            width: 0.9,
-            windup: 24,
-            lock: 8,
-            kind: Kind::Soul,
-            particle: P::Electric,
-            display: Some("minecraft:lightning_rod"),
-            display_scale: 2.4,
-            glow: 0xffdd55,
-            dash: false,
-            dash_speed: 0.0,
-            crash_damage: 0.0,
-            crash_radius: 1.0,
-            blockable: false,
-        }),
-    },
-    Ability {
         name: "magnet_pull",
         cue: CUE_PULL,
         pattern: Pattern::Pull(PullSpec {
@@ -129,40 +110,56 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "clockwork_spin",
-        cue: CUE_SPIN,
-        pattern: Pattern::Wave(WaveSpec {
-            damage: 6.0,
-            radius: 6.0,
-            speed: 0.8,
-            band: 0.5,
-            height: 1.2,
-            charge: 24,
+        name: "hour_hand",
+        cue: CUE_HAND,
+        pattern: Pattern::Sweep(SweepSpec {
+            damage: 8.0,
+            radius: 7.0,
+            width: 0.7,
+            windup: 28,
             lock: 8,
+            sweep: 34,
+            arc: 180.0,
             kind: Kind::Physical,
-            particle: P::CopperFire,
-            inner_particle: P::Electric,
+            particle: P::Electric,
+            blockable: true,
         }),
     },
     Ability {
-        name: "copper_charge",
-        cue: CUE_CHARGE,
-        pattern: Pattern::Line(LineSpec {
-            damage: 7.0,
-            length: 12.0,
-            width: 1.1,
-            windup: 22,
+        name: "twelve_strokes",
+        cue: CUE_STRIKES,
+        pattern: Pattern::Clock(ClockSpec {
+            damage: 6.0,
+            radius: 2.4,
+            count: 4,
+            windup: 24,
             lock: 8,
+            interval: 10,
             kind: Kind::Physical,
             particle: P::Electric,
-            display: Some("minecraft:copper_block"),
-            display_scale: 1.0,
+            display: "block:minecraft:copper_block",
+            display_scale: 0.5,
             glow: 0xffaa55,
-            dash: true,
-            dash_speed: 0.95,
-            crash_damage: 9.0,
-            crash_radius: 3.0,
-            blockable: true,
+        }),
+    },
+    Ability {
+        name: "lightning_rods",
+        cue: CUE_RODS,
+        pattern: Pattern::Construct(ConstructSpec {
+            damage: 6.0,
+            radius: 2.4,
+            ring: 4.6,
+            count: 3,
+            windup: 26,
+            lock: 8,
+            kind: Kind::Soul,
+            particle: P::Electric,
+            display: "minecraft:lightning_rod",
+            top: None,
+            pieces: 1,
+            stack: 0.0,
+            display_scale: 1.8,
+            glow: 0xffaa55,
         }),
     },
 ];

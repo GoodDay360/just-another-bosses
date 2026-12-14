@@ -91,13 +91,6 @@ pub fn forget(host: &mut dyn ServerHost) {
     rite::forget(host);
 }
 
-/// Whether entity `id` carries `marker`.
-pub fn is_marked(host: &dyn Host, id: u32, marker: &str) -> bool {
-    host.entity(id)
-        .and_then(|entity| entity.tags(host))
-        .is_some_and(|tags| tags.iter().any(|tag| tag == marker))
-}
-
 /// One boss's whole config file, generated from its profile and ability defaults.
 pub fn config_text(profile: &Profile) -> String {
     let mut text = format!(

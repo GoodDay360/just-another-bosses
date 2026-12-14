@@ -7,7 +7,8 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, NovaSpec, P, Pattern, Profile, RiteDef, VolleySpec, WaveSpec,
+    Ability, Aura, ConeSpec, ConstructSpec, DeathFx, LineSpec, P, Pattern, Profile, RiteDef,
+    RollSpec, VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:snow_golem";
@@ -69,10 +70,11 @@ const CUE_ROLL: Cue = &[
     cue::layer(0, "block.snow.break", 0.6, 3.0),
     cue::layer(8, "entity.generic.explode", 0.5, 2.0),
 ];
-const CUE_NOVA: Cue = &[
+const CUE_SENTINELS: Cue = &[
     cue::layer(0, "entity.snow_golem.ambient", 0.8, 4.0),
-    cue::layer(0, "block.glass.break", 0.7, 3.0),
-    cue::layer(10, "block.snow.place", 0.6, 3.0),
+    cue::layer(0, "block.snow.place", 0.7, 3.5),
+    cue::layer(0, "block.glass.break", 0.6, 3.0),
+    cue::layer(10, "entity.snow_golem.death", 0.5, 2.5),
 ];
 
 const ABILITIES: [Ability; 5] = [
@@ -116,55 +118,55 @@ const ABILITIES: [Ability; 5] = [
     Ability {
         name: "whiteout",
         cue: CUE_BLIZZARD,
-        pattern: Pattern::Wave(WaveSpec {
+        pattern: Pattern::Cone(ConeSpec {
             damage: 5.0,
             radius: 7.0,
-            speed: 0.6,
-            band: 0.9,
-            height: 1.2,
-            charge: 28,
+            half_angle: 38.0,
+            windup: 28,
             lock: 10,
             kind: Kind::Soul,
             particle: P::Snowflake,
-            inner_particle: P::Snowball,
+            blockable: false,
         }),
     },
     Ability {
         name: "powder_roll",
         cue: CUE_ROLL,
-        pattern: Pattern::Line(LineSpec {
+        pattern: Pattern::Roll(RollSpec {
             damage: 6.0,
+            crash_damage: 8.0,
+            radius: 3.0,
             length: 10.0,
             width: 1.2,
             windup: 22,
             lock: 8,
+            speed: 0.6,
             kind: Kind::Physical,
             particle: P::Poof,
-            display: Some("minecraft:snow_block"),
-            display_scale: 1.2,
+            display: "block:minecraft:snow_block",
+            display_scale: 1.0,
             glow: 0xddeeff,
-            dash: true,
-            dash_speed: 0.85,
-            crash_damage: 8.0,
-            crash_radius: 3.0,
             blockable: true,
         }),
     },
     Ability {
-        name: "frost_nova",
-        cue: CUE_NOVA,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 6.0,
-            radius: 5.0,
-            windup: 28,
-            warn: 10,
-            pulses: 2,
-            pulse_every: 16,
-            kind: Kind::Soul,
+        name: "snowbound_sentinels",
+        cue: CUE_SENTINELS,
+        pattern: Pattern::Construct(ConstructSpec {
+            damage: 5.0,
+            radius: 2.5,
+            ring: 4.5,
+            count: 3,
+            windup: 30,
+            lock: 10,
+            kind: Kind::Physical,
             particle: P::Snowflake,
-            display: Some("minecraft:carved_pumpkin"),
-            display_scale: 1.6,
-            glow: 0xffaa33,
+            display: "block:minecraft:snow_block",
+            top: Some("block:minecraft:carved_pumpkin"),
+            pieces: 2,
+            stack: 1.05,
+            display_scale: 0.95,
+            glow: 0xddeeff,
         }),
     },
 ];

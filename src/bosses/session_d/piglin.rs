@@ -9,8 +9,8 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, GearPiece, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec,
-    RiteDef,
+    Ability, Aura, CageSpec, DeathFx, GearPiece, LineSpec, MarkSpec, P, Pattern, Profile,
+    SpokesSpec, TetherSpec, RiteDef,
 };
 
 pub const KIND: &str = "minecraft:piglin";
@@ -58,9 +58,10 @@ const CUE_RAIN: Cue = &[
     cue::layer(0, "block.amethyst_block.chime", 0.5, 3.0),
     cue::layer(10, "entity.experience_orb.pickup", 0.5, 3.0),
 ];
-const CUE_PULL: Cue = &[
+const CUE_CHAIN: Cue = &[
     cue::layer(0, "entity.warden.sonic_charge", 0.8, 3.0),
-    cue::layer(0, "entity.breeze.charge", 0.5, 3.0),
+    cue::layer(0, "entity.piglin.celebrate", 0.5, 3.0),
+    cue::layer(6, "block.chain.place", 0.7, 3.0),
     cue::layer(12, "block.beacon.activate", 0.4, 3.0),
 ];
 const CUE_CLEAVE: Cue = &[
@@ -68,27 +69,28 @@ const CUE_CLEAVE: Cue = &[
     cue::layer(4, "entity.player.attack.sweep", 0.6, 2.5),
     cue::layer(8, "block.anvil.use", 0.5, 2.0),
 ];
-const CUE_CHARGE: Cue = &[
-    cue::layer(0, "entity.hoglin.attack", 0.7, 4.0),
-    cue::layer(0, "item.goat_horn.sound.1", 0.8, 4.0),
-    cue::layer(6, "entity.ravager.roar", 0.6, 3.0),
+const CUE_CAGE: Cue = &[
+    cue::layer(0, "entity.piglin.angry", 0.7, 4.0),
+    cue::layer(0, "block.anvil.land", 0.6, 4.0),
+    cue::layer(8, "block.iron_trapdoor.close", 0.6, 3.0),
+    cue::layer(12, "block.chain.place", 0.6, 3.0),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "golden_toll",
         cue: CUE_TOLL,
-        pattern: Pattern::Nova(NovaSpec {
+        pattern: Pattern::Spokes(SpokesSpec {
             damage: 9.0,
             radius: 5.5,
+            spokes: 8,
+            width: 0.55,
             windup: 30,
-            warn: 10,
-            pulses: 2,
-            pulse_every: 18,
+            lock: 10,
             kind: Kind::Physical,
-            particle: P::Crit,
-            display: Some("minecraft:gold_block"),
-            display_scale: 1.3,
+            particle: P::WaxOn,
+            display: Some("minecraft:bell"),
+            display_scale: 3.0,
             glow: 0xffcc33,
         }),
     },
@@ -99,30 +101,33 @@ const ABILITIES: [Ability; 5] = [
             damage: 7.0,
             radius: 2.2,
             count: 3,
-            aim: 24,
+            aim: 26,
             lock: 8,
-            fall: 16,
-            height: 22.0,
-            spacing: 14,
+            fall: 20,
+            height: 26.0,
+            spacing: 16,
             kind: Kind::Physical,
             particle: P::Enchanted,
-            display: Some("minecraft:gold_nugget"),
-            display_scale: 1.6,
-            glow: 0xffdd55,
+            display: Some("block:minecraft:gold_block"),
+            display_scale: 0.35,
+            glow: 0xffcc33,
         }),
     },
     Ability {
-        name: "greed_pull",
-        cue: CUE_PULL,
-        pattern: Pattern::Pull(PullSpec {
-            radius: 8.0,
-            windup: 24,
-            strength: 1.1,
-            upward: 0.35,
+        name: "chain_of_debt",
+        cue: CUE_CHAIN,
+        pattern: Pattern::Tether(TetherSpec {
             damage: 4.0,
+            windup: 24,
+            lock: 8,
+            range: 14.0,
+            strength: 1.5,
+            upward: 0.55,
             kind: Kind::Soul,
-            particle: P::Glow,
-            toward: true,
+            particle: P::Enchanted,
+            display: "minecraft:chain",
+            links: 8,
+            glow: 0xffcc33,
         }),
     },
     Ability {
@@ -147,24 +152,18 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "midas_charge",
-        cue: CUE_CHARGE,
-        pattern: Pattern::Line(LineSpec {
-            damage: 8.0,
-            length: 14.0,
-            width: 1.1,
-            windup: 26,
+        name: "gilded_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(CageSpec {
+            damage: 10.0,
+            radius: 2.6,
+            windup: 28,
             lock: 8,
+            bars: 12,
             kind: Kind::Physical,
             particle: P::Enchanted,
-            display: Some("minecraft:gold_block"),
-            display_scale: 1.0,
+            display: "minecraft:gold_ingot",
             glow: 0xffcc33,
-            dash: true,
-            dash_speed: 0.95,
-            crash_damage: 10.0,
-            crash_radius: 3.2,
-            blockable: true,
         }),
     },
 ];
