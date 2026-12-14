@@ -1,4 +1,4 @@
-//! The Molten Heart: the Magma Cube's boss version. It is kept small so it never splits into
+//! Molten Cube: the Magma Cube's boss version. It is kept small so it never splits into
 //! ordinary cubes; the phase size gives it the body. Lava leaps, a split that calls smaller
 //! cubes, a molten wave, eruptions and a meltdown of shots.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -10,7 +10,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:magma_cube";
 pub const NAME: &str = "magma_cube";
-const TITLE: &str = "The Molten Heart";
+const TITLE: &str = "Molten Cube";
 
 const RITE_BLOCK: &str = "minecraft:blackstone";
 const OFFERING: &str = "minecraft:magma_cream";
@@ -19,7 +19,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "magma_cube",
-    title: "The Molten Heart",
+    title: "Molten Core",
     description: "Cool the fire beneath the world",
     icon: "minecraft:magma_cream",
     head: None,
@@ -37,10 +37,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The world is a little less hot.",
+    death_line: "My fire is out, and the soul inside it is free.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It will not cool.",
+    rise_line: "I found a soul in the fire, and I kept it for myself.",
     text_color: "gold",
     size: 2.5,
 };

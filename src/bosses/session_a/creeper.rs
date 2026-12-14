@@ -1,4 +1,4 @@
-//! The Last Fuse: the Creeper's boss version. Its own fuse never lights; the fight is a series
+//! Fuse Creeper: the Creeper's boss version. Its own fuse never lights; the fight is a series
 //! of marked blasts, a charge that ends in one, and a charged core that sweeps the ground.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:creeper";
 pub const NAME: &str = "creeper";
-const TITLE: &str = "The Last Fuse";
+const TITLE: &str = "Fuse Creeper";
 
 const RITE_BLOCK: &str = "minecraft:mossy_cobblestone";
 const OFFERING: &str = "minecraft:gunpowder";
@@ -18,8 +18,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creeper",
-    title: "The Last Spark",
-    description: "Snuff the fuse before it ends you",
+    title: "The Unlit Fuse",
+    description: "End the creeper that chose its own end.",
     icon: "minecraft:gunpowder",
     head: None,
     tier: Tier::MobBoss,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Nothing left to burn.",
+    death_line: "I finally chose when my own end would come.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "Every step was a countdown.",
+    rise_line: "I was made to explode, but I chose to wait.",
     text_color: "green",
     size: 2.0,
 };

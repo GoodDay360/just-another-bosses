@@ -1,4 +1,4 @@
-//! The Sun's Debt: the Parched's boss version. A gilded archer the desert would not finish:
+//! Desert Parched: the Parched's boss version. A gilded archer the desert would not finish:
 //! weakness volleys, a sand shroud, bone shards, a heat-haze strike, a dry rain and desiccation.
 use mod_api::EquipmentSlot;
 
@@ -11,7 +11,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:parched";
 pub const NAME: &str = "parched";
-const TITLE: &str = "The Sun's Debt";
+const TITLE: &str = "Desert Parched";
 
 const RITE_BLOCK: &str = "minecraft:smooth_sandstone";
 const OFFERING: &str = "minecraft:bone";
@@ -20,8 +20,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "parched",
-    title: "The Sun's Debt",
-    description: "Return what the sand refused",
+    title: "The Long Drought",
+    description: "Settle the debt the desert left behind.",
     icon: "minecraft:bone",
     head: None,
     tier: Tier::MobBoss,
@@ -38,10 +38,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The sand has its due.",
+    death_line: "The sun has taken its due, and my debt is paid.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The sun did not finish it.",
+    rise_line: "The desert took my life, and I am here to collect its debt.",
     text_color: "gold",
     size: 2.0,
 };

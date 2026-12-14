@@ -1,4 +1,4 @@
-//! Tyrant of the Deep: the Elder Guardian's boss version, a two-phase mini-boss.
+//! Ancient Guardian: the Elder Guardian's boss version, a two-phase mini-boss.
 //!
 //! Phase 1 keeps its ancient watch: tide, lance and its vanilla beam. At 25% the shell cracks;
 //! the icon pieces pull together and the Tyrant rises with the whirlpool, its guardian call, a
@@ -12,7 +12,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:elder_guardian";
 pub const NAME: &str = "elder_guardian";
-const TITLE: &str = "Tyrant of the Deep";
+const TITLE: &str = "Ancient Guardian";
 
 const RITE_BLOCK: &str = "minecraft:prismarine_bricks";
 const OFFERING: &str = "minecraft:prismarine_shard";
@@ -21,8 +21,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "elder_guardian",
-    title: "Tyrant of the Deep",
-    description: "Break the ancient sentinel beneath the waves",
+    title: "Deep Tyrant",
+    description: "Break the ancient guardian beneath the waves.",
     icon: "minecraft:heart_of_the_sea",
     head: None,
     tier: Tier::MiniBoss,
@@ -36,27 +36,27 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "The Drowned Sentinel",
+        name: "Ancient Guardian",
         bar_color: "blue",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The deep is silent|It has kept its watch too long.",
+        death_line: "The deep still calls|You have broken my body, but the deep still needs a keeper.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "Something old has heard you.",
+        rise_line: "I have guarded these drowned halls since long before you came.",
         text_color: "dark_aqua",
         size: 2.2,
     },
     PhaseSpec {
         key: "phase_2",
-        name: TITLE,
+        name: "Deep Guardian",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(5.0),
-        death_line: "Let the deep lie still.",
-        rise_title: "The Deep Answers",
-        rise_subtitle: "",
-        rise_line: "It will not let go.",
+        death_line: "My watch is over, and the drowned halls can finally rest.",
+        rise_title: "The Deep Rises",
+        rise_subtitle: "The ancient guardian returns",
+        rise_line: "I took the Rift's power to keep this watch, and I will keep it.",
         text_color: "dark_blue",
         size: 2.4,
     },

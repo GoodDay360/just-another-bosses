@@ -1,4 +1,4 @@
-//! The Heartless Wood: the Creaking's boss version, a two-phase mini-boss.
+//! Pale Creaking: the Creaking's boss version, a two-phase mini-boss.
 //!
 //! The first phase is the heart-bound shell: it holds the fight with roots and a pale stare.
 //! At 25% its heart shatters; its icon pieces pull together and the heartless thing rises,
@@ -13,7 +13,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:creaking";
 pub const NAME: &str = "creaking";
-const TITLE: &str = "The Heartless Wood";
+const TITLE: &str = "Pale Creaking";
 
 const RITE_BLOCK: &str = "minecraft:pale_oak_log";
 const OFFERING: &str = "minecraft:resin_brick";
@@ -22,8 +22,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creaking",
-    title: "The Wood Remembers",
-    description: "Still the thing that will not sleep",
+    title: "The Heartless Tree",
+    description: "Fell the guardian of the pale garden.",
     icon: "minecraft:resin_brick",
     head: None,
     tier: Tier::MiniBoss,
@@ -37,27 +37,27 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "The Heart-Bound",
+        name: "Pale Creaking",
         bar_color: "white",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The heart is bare|Now it remembers pain.",
+        death_line: "The heart breaks|My heart is broken, and what the Rift put here is waking.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "It was never the tree that woke.",
+        rise_line: "I guarded this pale garden until the Rift took my heart.",
         text_color: "gray",
         size: 2.2,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Heartless Wood",
+        name: "Heartless Creaking",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(6.0),
-        death_line: "Let the pale garden sleep.",
-        rise_title: "The Heart Breaks",
-        rise_subtitle: "It will not stop",
-        rise_line: "Only hunger.",
+        death_line: "The wood is still, and the Rift's gift is gone from it.",
+        rise_title: "The Heart Is Gone",
+        rise_subtitle: "The keeper of the garden wakes",
+        rise_line: "Now the thing the Rift planted in me can move freely.",
         text_color: "dark_red",
         size: 2.4,
     },

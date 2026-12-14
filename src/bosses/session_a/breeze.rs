@@ -1,4 +1,4 @@
-//! The Hollow Gale: the Breeze's boss version. It never quite lands: it bursts, circles, drags
+//! Gale Breeze: the Breeze's boss version. It never quite lands: it bursts, circles, drags
 //! the fight inward, and cuts the air with arcs of wind.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:breeze";
 pub const NAME: &str = "breeze";
-const TITLE: &str = "The Hollow Gale";
+const TITLE: &str = "Gale Breeze";
 
 const RITE_BLOCK: &str = "minecraft:tuff_bricks";
 const OFFERING: &str = "minecraft:wind_charge";
@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "breeze",
-    title: "What the Wind Left",
+    title: "The Restless Gale",
     description: "Scatter the gale that will not settle",
     icon: "minecraft:wind_charge",
     head: None,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Nothing left to carry.",
+    death_line: "The wind has stopped, and I can rest at last.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has never touched the ground.",
+    rise_line: "I tried to be still, and the Rift took my place.",
     text_color: "aqua",
     size: 1.8,
 };

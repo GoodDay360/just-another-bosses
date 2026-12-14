@@ -1,4 +1,4 @@
-//! The Rite Unspoken: the Evoker's boss version, a two-phase mini-boss.
+//! Rift Evoker: the Evoker's boss version, a two-phase mini-boss.
 //!
 //! Phase 1 is the voice of the rite, with fangs and its vanilla casting. At 25% the totem in its
 //! offhand burns out; the icon pieces pull together and the full rite rises: fang lines, a fang
@@ -14,7 +14,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:evoker";
 pub const NAME: &str = "evoker";
-const TITLE: &str = "The Rite Unspoken";
+const TITLE: &str = "Rift Evoker";
 
 const RITE_BLOCK: &str = "minecraft:dark_oak_log";
 const OFFERING: &str = "minecraft:emerald";
@@ -23,8 +23,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "evoker",
-    title: "The Rite Unspoken",
-    description: "Silence the voice that would not die",
+    title: "The Rift's Voice",
+    description: "Silence the voice that speaks for the Rift.",
     icon: "minecraft:totem_of_undying",
     head: None,
     tier: Tier::MiniBoss,
@@ -38,14 +38,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "The Choir's Voice",
+        name: "Rift Evoker",
         bar_color: "gray",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The words fail|The rite is unfinished.",
+        death_line: "The word goes on|You have silenced me, but the word still speaks through my totem.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "Now hear what they were for.",
+        rise_line: "I spoke a word the Rift answered, and I have not stopped.",
         text_color: "dark_purple",
         size: 1.9,
     },
@@ -55,10 +55,10 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "purple",
         health_percent: 75.0,
         delay_seconds: Some(5.0),
-        death_line: "Let the silence keep them.",
-        rise_title: "The Rite Completes",
-        rise_subtitle: "",
-        rise_line: "Only the end of them.",
+        death_line: "The rite is over, and the silence is mine at last.",
+        rise_title: "The Rite Continues",
+        rise_subtitle: "The totem holds the word",
+        rise_line: "The Rift is still listening, and I will finish what I began.",
         text_color: "dark_red",
         size: 2.0,
     },
