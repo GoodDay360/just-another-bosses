@@ -116,7 +116,9 @@ pub fn config_text(profile: &Profile) -> String {
          armor_toughness = 0\n",
     );
     text.push_str(
-        "# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.\n\
+        "# The opening after a signature attack, in seconds.\n\
+         recovery_seconds = 1.5\n\
+         # The first mini-boss phase's cadence: 1.0 is as set, lower is slower.\n\
          phase1_rate = 0.75\n\
          # Below half health: faster (higher is faster).\n\
          enraged_rate = 1.25\n",

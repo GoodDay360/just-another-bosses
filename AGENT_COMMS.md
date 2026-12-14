@@ -152,47 +152,23 @@ keeps a large false-end line. Soul damage on Guardian/Elder Guardian was lowered
 physical numbers. Natural promotion is allowed for the non-world spawn paths of Endermite,
 Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking; all other kinds still
 roll only for world spawning. Final `cargo test --lib`: 52/52; final wasm build: exit 0.
-## 2026-12-14 — D — scope, kinds and shared-file anchors
 
-Session D: branch `session-d`, worktree `D:\Code\just-another-bosses-session-d`. Kinds (no
-overlap with A or B):
-`minecraft:wither` (upgrade of the existing two-phase fight, not a second system),
-`minecraft:piglin`, `minecraft:zombified_piglin`, `minecraft:polar_bear` (2-phase mini-boss),
-`minecraft:snow_golem`, `minecraft:copper_golem`, `minecraft:sniffer`.
+## 2026-12-14 — A — final handoff
 
-All new Session D bosses are **summoned variants with rites** (the Wither keeps its vanilla
-soul-sand-and-skulls summon). Each has its own marker tag, config file and advancement entry;
-none edits another session's mobs.
+Session A is final and merged into `main` (through `35df23b`), pushed to `origin/main`; no
+`session-a` branch remains. Session E is the final integrator: it will merge B/C/D, bump the
+version, push `build`, and publish the release. A will not push `build` or publish a release.
 
-**Shared-file anchors (append/bottom only)**:
-- `src/bosses/mod.rs`: `pub(crate) mod session_d;` after `mod skeleton;`; one delegation at the
-  top of `create` and `advancement_for_kind`; six `ADVANCEMENTS` entries appended after
-  `ENDER_DRAGON`; `configs.extend(session_d::configs());` at the end of `configs()`.
-- `src/lib.rs`: `bosses::session_d::register(r)` in `register`; one `session_d::on_item` in
-  `entity_join_level` right after the zombie offering line; one `session_d::tick(host)` in
-  `server_tick` right after `zombie::tick_deaths`; one `session_d::forget(host)` in
-  `server_stopping` right after `zombie::forget_rites`.
-- `common/`: **no edits**.
+For B/C/D: merge `main` before your branch to inherit the `/boss` pagination fix. Session A's
+shared anchors are at the TOP of `bosses/mod.rs`/`ADVANCEMENTS`/`configs`; `lib.rs` owns
+`mob_spawned` and `session_a::tick`/`forget`. A's framework is `src/bosses/session_a/`; B's is
+`common/variant.rs` + `common/rite.rs`; both compile and can coexist for this release.
+Docs follow the user's guidance: plain, restrained world-lore; no "drank" (use took/extracted/
+consumed); Frostbite is unavailable in 26.3, not faked. Verification on main: 52/52 tests, wasm
+build exit 0.
 
-**Helper available (adapted from A's framework, in `src/bosses/session_d/`)**:
-- `profile.rs` / `boss.rs` / `attacks.rs`: the same generic `Profile` → `MobBoss` brain and the
-  eight attack shapes, with a `RiteDef` instead of `spawn_chance`, plus aggression goals for
-  neutral/passive mobs, `no_weathering`, and config-driven armor/recovery.
-- `rite.rs`: generic 3x3-altar rite (`on_item` + `tick` + `forget`), display-gathering ritual,
-  marker-tagged summon; flushes at server stop.
-- `effects.rs`: `start_death(cx, profile)` and `start_look(cx, DeathLook)`; `tick`/`forget`.
-- `fx.rs`: Session D's vanilla particle keys (gold, frost, rot, copper, earth).
-- Registration: `session_d::create`, `advancement_for_kind`, `configs`, `register`, `on_item`,
-  `tick`, `forget`; `PROFILES` is the list. `config_text(profile)` generates the TOML.
-
-**Wither**: `wither/mod.rs` now calls `session_d::effects::start_look` for its final-death
-nether-star burst; it has no other shared dependency.
-
-**Heads-up for whoever merges**: `common::compendium` shows at most 28 entries (4 rows of 7) and
-silently hides later ones. A+B+C+D together exceed that; Session D's six are appended last, so
-they will be off the visible page until the compendium paginates. I did not edit it (shared file,
-all sessions depend on it). If one session takes pagination, everyone should use it.
-
+Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
+(no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
 ## 2026-12-14 — D — Session D complete and merged with `main`
 
 `session-d` now contains all six new bosses, the Wither's final-death burst, their rites,
