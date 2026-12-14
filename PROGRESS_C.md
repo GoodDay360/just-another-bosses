@@ -1,22 +1,30 @@
 # Session C progress — mob bosses
 
-Branch `session-c`, worktree `D:\Code\just-another-bosses-c`. Merged `main` (Session A,
-`2bc8ea2`) into the branch after the six mobs; the registry, hooks, lore and docs keep both
-sessions' work.
+**Final state: complete and merged.** Session C is part of release **0.2.0** on `main`
+(integration commit `78da9ab`; Session C merge `581e06f`). The integrated tree's tests pass
+**57/57** and the draft `v0.2.0` `.hmod` is built (not published). Nothing in this file is
+pending work; the only open item is in-game play-testing, noted at the bottom.
+
+Session C was developed on branch `session-c` (worktree `D:\Code\just-another-bosses-c`),
+based on `main` `02bb974`, and merged `main` (`2bc8ea2`, Session A) before integration. The
+registry, hooks, lore and docs keep every session's work.
 SDK pin unchanged: `f1bb66f353cf67f2aa4665293fc75c8d91186fc7`.
 
 ## Status
 
-| Mob | Tier | Status |
+All six are committed, merged into `main` for 0.2.0, registered in the advancement tab and
+`/boss`, documented and listed in `README.md`.
+
+| Mob | Tier | Final state |
 | --- | --- | --- |
-| Iron Golem | mini-boss (2 phases) | done |
-| Enderman | normal (1 phase) | done |
-| Spider | normal (1 phase) | done |
-| Cave Spider | normal (1 phase) | done |
-| Drowned | normal (1 phase) | done |
-| Wolf | normal (1 phase) | done |
-| Bat (optional) | — | skipped, see below |
-| Sulfur Cube (optional) | — | skipped, see below |
+| Iron Golem | mini-boss (2 phases) | complete, merged in 0.2.0 |
+| Enderman | normal (1 phase) | complete, merged in 0.2.0 |
+| Spider | normal (1 phase) | complete, merged in 0.2.0 |
+| Cave Spider | normal (1 phase) | complete, merged in 0.2.0 |
+| Drowned | normal (1 phase) | complete, merged in 0.2.0 |
+| Wolf | normal (1 phase) | complete, merged in 0.2.0 |
+| Bat (optional) | — | deliberately skipped, see below |
+| Sulfur Cube (optional) | — | deliberately skipped, see below |
 
 ## Decisions
 
@@ -49,14 +57,21 @@ The normal bosses' 480 effective health matches the Zombie-based baseline (the H
 without limit; the Wither's 900 is the reference, and the golem's base armor and knockback
 resistance make up the rest.
 
-Rites: each altar is a 3×3 flat grid, offering dropped in the middle.
-- Iron Golem: two iron blocks + carved pumpkins, 8 iron ingots (26 ingots in all).
-- Enderman: obsidian + crying obsidian (never end stone: the End is sealed behind this
-  boss's own advancement), 4 ender pearls.
-- Spider: cobweb (corners) + mossy cobblestone (sides), 3 spider eyes.
-- Cave Spider: cobweb (corners) + deepslate tiles (sides), 3 fermented spider eyes.
-- Drowned: prismarine bricks (corners) + dark prismarine (sides), 4 prismarine shards.
-- Wolf: bone blocks (corners) + white wool (sides), 6 bones.
+Rites: each altar is a 3×3 flat grid, offering dropped in the middle. Every material is
+reachable before the End (a registry test enforces it), and every offering is findable in
+normal survival play.
+
+| Boss | Altar (3×3, flat) | Offering | Pre-End? |
+| --- | --- | --- | --- |
+| Iron Oath | 2 iron blocks + 6 carved pumpkins | 8 iron ingots (26 ingots in all) | yes |
+| Long Look | 4 obsidian (corners) + 4 crying obsidian (sides) | 4 ender pearls | yes |
+| Widow | 4 cobweb (corners) + 4 mossy cobblestone (sides) | 3 spider eyes | yes |
+| Deep Brood | 4 cobweb (corners) + 4 deepslate tiles (sides) | 3 fermented spider eyes | yes |
+| Drowned Admiral | 4 prismarine bricks (corners) + 4 dark prismarine (sides) | 4 prismarine shards | yes |
+| Grey Hunt | 4 bone blocks (corners) + 4 white wool (sides) | 6 bones | yes |
+
+The Long Look's altar deliberately uses obsidian and crying obsidian, never end stone: the End
+is sealed behind this boss's own advancement, so an End-only rite could never be built.
 
 ## Code layout
 
@@ -84,7 +99,22 @@ Everything Session C owns is under `src/bosses/session_c/`:
   `dust_points`, `helper_mob`.
 - `LORE.md` and `docs/BOSSES.md`: appended Session C lore and the spoiler section.
 
-## Commits (in order)
+## Integration (release 0.2.0)
+
+- Merged into `main` with Sessions A, B, D and E: integration commit `78da9ab`; the Session C
+  merge is `581e06f`. The dragon entry stays last in the advancement tab; Session C's six are
+  before it.
+- Each boss's `BossAdvancement` uses `Encounter::Rite`, so the six join the Ender Dragon's
+  seal (intended: they are earnable).
+- The integrator added the six bosses to `README.md` (lore lines taken from their `LORE.md`
+  entries) so every boss in the mod is listed.
+- Rites were reviewed by the integrator against the "medium, survival-obtainable" rule and
+  passed (including the pre-End fix for the Long Look).
+- Integrated tests: **57/57**. Draft release **v0.2.0** built by the workflow, not published.
+- This progress file was updated on 2026-12-15 and pushed to `main` at the integrator's
+  request; no version bump and no new build were made for it.
+
+## Commits (historical; all merged into 0.2.0)
 
 - `a3015a3` the mob-boss framework and the Iron Oath (Iron Golem)
 - `7f3b0db` the Long Look (Enderman)
@@ -99,16 +129,18 @@ Everything Session C owns is under `src/bosses/session_c/`:
 
 ## Verified
 
-- `cargo test --lib`: 54 passed after the merge (includes
-  `every_default_config_parses_cleanly` for the six new configs, Session A's config test and a
-  Session C registry/rite test).
-- `cargo horizon-mod build --wasm`: builds `just_another_bosses.hmod` with no warnings.
+- `cargo test --lib` on the branch before integration: 54 passed (including
+  `every_default_config_parses_cleanly` for the six new configs, Session A's config test, the
+  Session C registry/rite test and `no_rite_needs_the_end_it_helps_seal`).
+- `cargo horizon-mod build --wasm` on the branch: builds `just_another_bosses.hmod` with no
+  warnings.
+- Integrated 0.2.0 tree: **57/57 tests**; the workflow built the draft `.hmod`.
 
-## Known limitations / follow-ups
+## Only remaining item
 
-- The ritual and every attack have not been play-tested in-game yet (compile + unit tests only).
-  Worth checking first: rite alignment (`/boss` page vs altar), phase-2 rise timing, and the
-  Cave Spider's ceiling drop in a low tunnel (it probes for a clear spot, but a 2-block tunnel
-  makes it drop from just above).
+- **In-game play-testing.** The ritual and every attack are verified by compilation and unit
+  tests only, not yet by play. Worth checking first: rite alignment (`/boss` page vs the altar),
+  the Iron Oath's randomized phase-2 rise, and the Deep Brood's ceiling drop in a low tunnel
+  (it probes for a clear spot, but a 2-block tunnel makes it drop from just above).
 - Each boss's config header repeats its stats and summon item, and `docs/BOSSES.md` has the
-  shared table.
+  shared stats table.
