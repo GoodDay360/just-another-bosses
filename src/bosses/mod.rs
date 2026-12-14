@@ -15,6 +15,7 @@ use mod_api::Host;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::Boss;
 
+pub(crate) mod ender_dragon;
 mod skeleton;
 mod warden;
 mod wither;
@@ -25,6 +26,7 @@ pub(crate) mod zombie;
 /// marker tag says so.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
     let boss: Box<dyn Boss> = match kind {
+        ender_dragon::KIND => Box::new(ender_dragon::EnderDragon::new(id)),
         warden::KIND => Box::new(warden::Warden::new(id)),
         wither::KIND => Box::new(wither::Wither::new(id)),
         zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
@@ -37,6 +39,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 /// The advancement of the boss of entity `kind`, when the mod awards one for that kind.
 pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
     match kind {
+        ender_dragon::KIND => Some(&ender_dragon::ADVANCEMENT),
         wither::KIND => Some(&wither::ADVANCEMENT),
         zombie::KIND => Some(&zombie::ADVANCEMENT),
         skeleton::KIND => Some(&skeleton::ADVANCEMENT),
@@ -54,7 +57,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     skeleton::ADVANCEMENT,
     ELDER_GUARDIAN,
     warden::ADVANCEMENT,
-    ENDER_DRAGON,
+    ender_dragon::ADVANCEMENT,
 ];
 
 /// Planned: the Elder Guardian.
@@ -68,16 +71,6 @@ const ELDER_GUARDIAN: BossAdvancement = BossAdvancement {
     encounter: Encounter::Lingering("The Corrupted lingers beneath the drowned halls"),
 };
 
-/// Planned: the Ender Dragon, last. Its own entry doesn't seal it (`common::gate`).
-const ENDER_DRAGON: BossAdvancement = BossAdvancement {
-    key: "ender_dragon",
-    title: "The Last Flight",
-    description: "Grant the last guardian its rest",
-    icon: "minecraft:dragon_head",
-    head: Some("minecraft:dragon_head"),
-    tier: Tier::FinalBoss,
-    encounter: Encounter::Lingering("The Corrupted lingers beyond the sealed sky"),
-};
 
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
 /// and default text.
@@ -87,6 +80,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (warden::NAME, warden::config_text()),
         (zombie::NAME, zombie::config_text()),
         (skeleton::NAME, skeleton::config_text()),
+        (ender_dragon::NAME, ender_dragon::config_text()),
     ]
 }
 
