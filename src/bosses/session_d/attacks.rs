@@ -648,6 +648,9 @@ impl Attack for LineAttack {
             ];
             self.travelled += self.spec.dash_speed;
             cx.entity.teleport_to(cx.host, self.from, None);
+            // A charging boss tears through what is in its way, never through bedrock or a
+            // container's contents.
+            crate::common::boss::break_path(cx, self.from);
             self.cut(cx, old, self.from);
             if self.travelled >= self.spec.length {
                 self.from = end;
