@@ -651,7 +651,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - **Void Cascade** (phase 1, and after): a ring on each player; a shard hangs or falls into it,
   the ring turning pale before the drop; **9 soul** centre, **4** edge.
 - **Wing Gale** (phase 2+): a **10-block** ring under it; the beat of its wings throws everyone
-  out; **12 physical** and a push.
+  out; **12 physical** and a push. A raised shield facing it blocks it.
 - **Ender Storm** (phase 2 below half+): **3** lanes drawn through the players, each falling in
   columns of light; **10 soul** along the lane.
 - **Breath of the End** (phase 2 below half+): a lasting **26°** cone on the ground; **6 soul**
@@ -659,7 +659,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - **Crystal Lance** (phase 2 below half+): a line from the ground under it to each player. The
   lines follow until half a second before the strike, then **11 soul** along each.
 - **Skyhammer** (phase 3): it rises **26 blocks** and dives onto a marked spot; **15 physical**
-  centre, **7** edge.
+  centre, **7** edge. A raised shield facing the impact blocks it.
 - **Starless Barrage** (phase 3): **4 waves**, **2 shards per player** each, aimed at where they
   stand when each wave falls; **8 soul**.
 - **Turning Eye** (phase 3): a beam from the fountain sweeps one full turn; **12 soul** once per
