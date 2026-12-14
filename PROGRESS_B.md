@@ -56,7 +56,7 @@ partial work to preserve.
 | 4 | Shulker | done |
 | 5 | Silverfish | done |
 | 6 | Slime | done |
-| 7 | Stray | missing |
+| 7 | Stray | done |
 | 8 | Vex | missing |
 | 9 | Vindicator | missing |
 | 10 | Witch | missing |
@@ -157,3 +157,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Silverfish: The Quiet Swarm, a one-phase stone boss.
 - Slime: The Swallowing Mire, a one-phase slime boss (size-1 body, scaled model, max health
   set and restored). Also replaced "drank" with "fed"/"took" in `LORE.md`.
+- Stray: The Rimebound, a one-phase archer (leather gear + named bow, quiver display).
