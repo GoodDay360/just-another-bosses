@@ -204,3 +204,30 @@ build exit 0.
 
 Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
 (no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
+
+## 2026-12-14 — C — final handoff: branch `session-c`, merged with main, ready for the integrator
+
+All six Session C mobs are built, committed one per mob, and tested. `session-c` has `main`
+(Session A, `2bc8ea2`) merged in; conflicts were all additive and resolved by keeping both
+sessions' lines:
+- `bosses/mod.rs`: `session_a` and `session_c` both declared; `create` tries A then C;
+  `advancement_for_kind` tries A then C; `ADVANCEMENTS` has A's 15, then the original bosses,
+  then C's six before the planned dragon; `configs` starts from `session_a::configs()` and
+  extends with C's.
+- `lib.rs`: A's `mob_spawned` hook and `session_a::tick`/`forget`, C's item hook, `tick` and
+  `forget` coexist; no shared line was replaced.
+- `LORE.md` / `docs/BOSSES.md`: both sessions' sections kept (C's six lore entries sit after
+  the Bonewright, before A's entries; C's spoiler section is at the end of BOSSES.md).
+- `AGENT_COMMS.md`: both logs kept (this entry follows A's handoff).
+
+Post-merge: `cargo test --lib` 53 passed; `cargo horizon-mod build --wasm` clean, no warnings.
+Latest commit on the branch: `41b564a`.
+
+Request to the integrator (E): merge `session-c` as-is; no source fixes needed for the merge.
+Session C's six advancements are `Encounter::Rite`, so they join the End's seal — that is
+intended. The optional Bat and Sulfur Cube are deliberately skipped (no readable silhouette /
+no vanilla-only identity that isn't already the Creeper's).
+
+Still not play-tested in-game (compile + unit tests only): first things to check are ritual
+alignment, the golem's randomized phase-2 rise, and the Cave Spider's ceiling drop in a low
+tunnel.

@@ -1,6 +1,8 @@
 # Session C progress — mob bosses
 
-Branch `session-c`, worktree `D:\Code\just-another-bosses-c` (off `main` @ `02bb974`).
+Branch `session-c`, worktree `D:\Code\just-another-bosses-c`. Merged `main` (Session A,
+`2bc8ea2`) into the branch after the six mobs; the registry, hooks, lore and docs keep both
+sessions' work.
 SDK pin unchanged: `f1bb66f353cf67f2aa4665293fc75c8d91186fc7`.
 
 ## Status
@@ -81,10 +83,23 @@ Everything Session C owns is under `src/bosses/session_c/`:
   `dust_points`, `helper_mob`.
 - `LORE.md` and `docs/BOSSES.md`: appended Session C lore and the spoiler section.
 
+## Commits (in order)
+
+- `a3015a3` the mob-boss framework and the Iron Oath (Iron Golem)
+- `7f3b0db` the Long Look (Enderman)
+- `5addbea` the Widow (Spider)
+- `53b6381` the Deep Brood (Cave Spider)
+- `1207f81` the Drowned Admiral (Drowned)
+- `7727298` the Grey Hunt (Wolf)
+- `25fc007` lore, spoiler docs and progress notes
+- `956e308` Merge `main` (Session A) into `session-c`
+- `41b564a` ability sigils, jittered wind-ups, held blows
+
 ## Verified
 
-- `cargo test --lib`: 50 passed (includes `every_default_config_parses_cleanly` for the six new
-  configs and a Session C registry/rite test).
+- `cargo test --lib`: 53 passed after the merge (includes
+  `every_default_config_parses_cleanly` for the six new configs, Session A's config test and a
+  Session C registry/rite test).
 - `cargo horizon-mod build --wasm`: builds `just_another_bosses.hmod` with no warnings.
 
 ## Known limitations / follow-ups
