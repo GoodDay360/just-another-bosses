@@ -3,7 +3,18 @@
 Branch `session-e`, worktree `D:\Code\just-another-bosses-e`. Only `src/bosses/ender_dragon/`
 is mine; shared edits are listed at the bottom and in `AGENT_COMMS.md`.
 
-## Inventory (start of Session E, from origin/main 02bb974)
+## Status — complete
+
+Session E is finished and merged into `main` (release 0.2.0, draft). The Ender Dragon is built
+in `src/bosses/ender_dragon/`: 3 phases (20/35/45 of `health_scale` 6.0, 1200 effective HP),
+in-place transitions with rekindled end crystals, ten abilities each with its own cue
+(Void Cascade, Wing Gale, Ender Storm, Breath of the End, Crystal Lance, Skyhammer, Starless
+Barrage, Turning Eye, Skyfall, The Yielding), the defeat finale, dialog, the **The Last Flight**
+advancement (last in the tab) and `/boss` entry, its config file (`ender_dragon.toml`), and its
+docs and lore. All stages 0–9 below are done; the table under "Inventory" is what existed
+*before* the session started.
+
+## Inventory before Session E (historical snapshot, from origin/main 02bb974)
 
 | Item | State |
 | --- | --- |
