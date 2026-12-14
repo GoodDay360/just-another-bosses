@@ -147,6 +147,8 @@ impl Hooks for Mod {
             && let Some(entity) = host.entity(event.entity)
         {
             bosses::zombie::on_item(host, entity, event.dimension);
+            // Session C's rites watch their own offerings the same way.
+            bosses::session_c::on_item(host, entity, event.dimension);
         }
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
@@ -252,6 +254,8 @@ impl Hooks for Mod {
         common::compendium::forget_all();
         // A rite still waiting to summon belongs to the world being closed.
         bosses::zombie::forget_rites(host);
+        // Session C: its rites, adds and death bursts go with the world too.
+        bosses::session_c::forget(host);
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -477,6 +481,8 @@ impl Hooks for Mod {
         bosses::zombie::tick_rites(host);
         bosses::zombie::tick_spawning(host);
         bosses::zombie::tick_deaths(host);
+        // Session C: its rites, temporary adds and death bursts.
+        bosses::session_c::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.

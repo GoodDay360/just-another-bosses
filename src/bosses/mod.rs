@@ -16,6 +16,7 @@ use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::Boss;
 
 mod skeleton;
+pub(crate) mod session_c;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
@@ -24,6 +25,10 @@ pub(crate) mod zombie;
 /// leaves alone. A kind several creatures share (a zombie, a skeleton) is a boss only when its
 /// marker tag says so.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
+    // Session C's mob bosses (marked by their rites).
+    if let Some(boss) = session_c::create(host, kind, id) {
+        return Some(boss);
+    }
     let boss: Box<dyn Boss> = match kind {
         warden::KIND => Box::new(warden::Warden::new(id)),
         wither::KIND => Box::new(wither::Wither::new(id)),
@@ -36,6 +41,9 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
 
 /// The advancement of the boss of entity `kind`, when the mod awards one for that kind.
 pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
+    if let Some(advancement) = session_c::advancement_for_kind(kind) {
+        return Some(advancement);
+    }
     match kind {
         wither::KIND => Some(&wither::ADVANCEMENT),
         zombie::KIND => Some(&zombie::ADVANCEMENT),
@@ -54,6 +62,8 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     skeleton::ADVANCEMENT,
     ELDER_GUARDIAN,
     warden::ADVANCEMENT,
+    // Session C (appended: mob bosses, each with its own rite).
+    session_c::iron_golem::ADVANCEMENT,
     ENDER_DRAGON,
 ];
 
@@ -82,12 +92,14 @@ const ENDER_DRAGON: BossAdvancement = BossAdvancement {
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
 /// and default text.
 pub fn configs() -> Vec<(&'static str, String)> {
-    vec![
+    let mut configs = vec![
         (wither::NAME, wither::config_text()),
         (warden::NAME, warden::config_text()),
         (zombie::NAME, zombie::config_text()),
         (skeleton::NAME, skeleton::config_text()),
-    ]
+    ];
+    configs.extend(session_c::configs());
+    configs
 }
 
 #[cfg(test)]
