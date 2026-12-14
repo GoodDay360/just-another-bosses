@@ -50,12 +50,13 @@ Numbers are the defaults. Server owners can change all of them in
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
 - **Spawn:** 3% of world-spawned Blazes. Fireproof.
 - **Rite:** a ring of 8 magma blocks; offering 8 blaze powder.
-- **Cinder Nova:** a 6-block ring, 34-tick wind-up, orange for the last 10; 10 soul damage.
-- **Ember Volley:** 4 ember shots, 8 ticks apart; 6 soul each.
-- **Flame Column:** 3 marked columns fall from 24 blocks; 12 soul each.
-- **Inferno Spin:** an 8-block edge expands out from it; 8 soul, jump or step out.
+- **Showpiece:** three blazing rods circle it; they spin faster below half health.
+- **Cinder Orbit:** three rods circle at 5 blocks for 1.6 s (orange for the last 0.5 s), then spin; the ring band they sweep deals 9 soul, at most once a second. Stay inside or outside the band.
+- **Flame Cage:** a ring of 8 magma pillars closes from 7 blocks to 2.6 over 2 s (orange at the lock); the moving ring deals 10 soul. Run to the center or stay outside.
+- **Ember Volley:** 4 fire charges, 0.4 s apart; 6 soul each.
+- **Fire Pillars:** 3 marked magma pillars rise over 0.8 s and erupt; 12 soul each.
 - **Cinder Step:** a 12-block fire dash; 8 soul on the path, 10 at the crash.
-- Above half health it opens with Cinder Nova and Ember Volley only.
+- Above half health: Flame Cage and Ember Volley.
 
 ### Bogged: The Mirebound
 - **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
@@ -63,23 +64,25 @@ Numbers are the defaults. Server owners can change all of them in
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
 - **Rite:** a ring of 8 moss blocks; offering 8 brown mushrooms.
+- **Showpiece:** three glowing mushrooms circle it.
 - **Mire Volley:** 3 arrows, 5 physical each — a raised shield facing it blocks it.
-- **Spore Bloom:** a 6-block poison cloud, 5 s.
-- **Bog Grasp:** drags everything within 7 blocks in.
-- **Rot Fan:** 5 arrows in a fast fan, 6 physical each — a raised shield facing it blocks it.
-- **Fen Shroud:** 5 s of slowness in a 5-block cloud.
+- **Mire Chain:** 4 marked arrow spots detonate in sequence 0.25 s apart; 5 physical each, each ring turning orange just before its turn.
+- **Spore Bloom:** marks the target's ground for 1.4 s, then a 4-block spore pool lingers 5 s; every second inside: 2 physical and poison.
+- **Bog Wall:** a 5-column mushroom wall marches 12 blocks along a marked lane; 8 physical once. Step out of the lane.
+- **Fungal Pillars:** 3 marked mushroom pillars rise over 0.8 s and burst; 9 physical each.
 - Above half health: Mire Volley and Spore Bloom.
 
 ### Breeze: The Hollow Gale
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
 - **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
 - **Rite:** a ring of 8 tuff bricks; offering 4 wind charges.
-- **Wind Burst:** a 5-block burst, 8 physical.
-- **Gale Leap:** 2 marked landings from 20 blocks up, 9 physical each.
-- **Vortex:** drags everything within 7 blocks toward it.
-- **Cyclone Arcs:** a 14-block line, 7 physical — a raised shield facing it blocks it.
-- **Tempest:** a 9-block edge expands; 6 physical, jump or leave.
-- Above half health: Wind Burst and Gale Leap.
+- **Showpiece:** three wind charges circle it.
+- **Cyclone Arcs:** a 14-block wind lane, 7 physical — a raised shield facing it blocks it.
+- **Gale Wall:** a 5-column wind wall marches 14 blocks along a marked lane; 7 physical once.
+- **Tempest Orbit:** three wind charges circle at 6 blocks for 1.3 s, then spin; the band deals 6 physical, at most once a second.
+- **Vacuum Cage:** a ring of 8 wind charges closes from 7 to 2 blocks over 1.5 s; the moving ring deals 5 physical. Run to the center or stay outside.
+- **Wind Shear:** a ray sweeps a 160° sector out to 10 blocks over 1.5 s; 6 physical once.
+- Above half health: Cyclone Arcs and Tempest Orbit.
 
 ### Cave Spider: Deep Brood, what the mine buried
 - **Health:** 40× a Cave Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:**
@@ -110,13 +113,14 @@ Clockwork and charge. Its copper never oxidizes during the fight.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
 - **Rite:** a ring of 8 mossy cobblestone; offering 4 gunpowder.
-- **Blast Ring:** a 7-block ring, 40-tick wind-up, 18 physical.
+- **Showpiece:** three clouds of gunpowder circle it.
 - **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path — a raised shield
   facing it blocks the path hit.
-- **Cluster Fuse:** 3 marked TNT falls, 10 physical each.
-- **Shock Line:** a 16-block line of blasts, 10 physical.
-- **Charged Core:** a 10-block electric edge; 12 physical, jump or leave.
-- Above half health: Blast Ring and Fuse Charge.
+- **Chain Detonation:** 4 marked TNT spots detonate in sequence 0.6 s apart; 10 physical each, each ring turning orange just before its turn.
+- **TNT Orbit:** 4 TNT blocks circle at 4.5 blocks for 1.3 s, then spin; the band deals 8 physical, at most once a second.
+- **Blast Wall:** a 5-column TNT wall marches 12 blocks along a marked lane; 9 physical once.
+- **Blast Field:** a 4-block TNT field lingers 4 s at the boss; every second inside: 4 physical.
+- Above half health: Chain Detonation and TNT Orbit.
 
 ### Drowned: Drowned Admiral, captain of the last crew
 - **Health:** 24× a Drowned (480 effective HP). **Armor:** 8, toughness 3. **Size:** 1.55×.
@@ -143,47 +147,51 @@ Clockwork and charge. Its copper never oxidizes during the fight.
 - **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
   spawns.
 - **Rite:** a ring of 8 obsidian; offering 4 ender pearls.
-- **Burrow:** 3 marked strikes, 8 physical each.
+- **Showpiece:** two ender eyes circle it.
 - **Blink Bite:** a 6-block blink and bite, 7 on the path — a raised shield facing it blocks
   that hit — and 9 at the end.
-- **Chitin Rush:** 2 pulses of a 3.5-block burst, 6 physical.
+- **Burrow Chain:** 4 marked pearl spots detonate in sequence 0.4 s apart; 8 physical each, each ring turning orange just before its turn.
+- **Pearl Orbit:** 4 ender pearls circle at 3.5 blocks for 0.9 s, then spin; the band deals 6 physical, at most once a second.
+- **Void Cage:** a ring of 8 obsidian pillars closes from 5.5 to 1.8 blocks over 1.3 s; the moving ring deals 5 physical.
 - **Brood:** 3 endermites.
-- **Molt:** 4 s of nausea in a 5-block cloud.
-- Above half health: Burrow and Blink Bite.
+- Above half health: Burrow Chain and Blink Bite.
 
 ### Ghast: The Weeping Sky
 - **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
 - **Rite:** a ring of 8 nether bricks; offering 4 ghast tears.
-- **Fireball Barrage:** 4 fireballs, 9 soul each.
-- **Soul Scream:** a 12-block edge, 8 soul; jump or leave.
+- **Showpiece:** three ghast tears circle it.
+- **Tear Orbit:** 4 ghast tears circle at 5 blocks for 1.5 s, then spin; the band deals 8 soul, at most once a second.
 - **Tear Rain:** 4 marked tears fall from 40 blocks; 8 soul each.
-- **Grasp:** drags and lifts everything within 10 blocks.
-- **Nether Storm:** 2 pulses of an 8-block ring, 12 soul.
-- Above half health: Fireball Barrage and Soul Scream.
+- **Soul Cage:** a ring of 8 nether brick pillars closes from 8 to 3 blocks over 1.8 s; the moving ring deals 7 soul. Run to the center or stay outside.
+- **Soul Wall:** a 6-column fire-charge wall marches 14 blocks along a marked lane; 9 soul once.
+- **Fireball Barrage:** 4 fireballs, 9 soul each.
+- Above half health: Fireball Barrage and Tear Rain.
 
 ### Guardian: The Drowned Watch
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
 - **Rite:** a ring of 8 prismarine; offering 4 prismarine shards.
-- **Beam Sweep:** a 14-block line, 7 soul.
-- **Spike Ring:** 2 pulses of a 5-block ring, 8 physical.
-- **Tide Pull:** drags everything within 7 blocks in.
-- **Prismarine Shot:** 3 shots, 6 soul each.
-- **Laser Lock:** 3 marked strikes from above, 8 soul each.
-- Above half health: Beam Sweep and Spike Ring.
+- **Showpiece:** three prismarine crystals circle it.
+- **Beam Sweep:** a ray sweeps a 160° sector out to 12 blocks over 1.6 s; 7 soul once.
+- **Prismarine Pillars:** 3 marked prismarine pillars rise over 0.8 s and burst; 8 soul each.
+- **Spike Orbit:** 3 prismarine shards circle at 4 blocks for 1.1 s, then spin; the band deals 7 soul, at most once a second.
+- **Bubble Cage:** a ring of 8 prismarine pillars closes from 6 to 2 blocks over 1.4 s; the moving ring deals 5 soul.
+- **Tidal Wall:** a 5-column prismarine wall marches 12 blocks along a marked lane; 7 soul once.
+- Above half health: Beam Sweep and Spike Orbit.
 
 ### Hoglin: The Blooded Herd
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
 - **Rite:** a ring of 8 crimson stems; offering 8 crimson fungi.
+- **Showpiece:** two crimson fungi circle it.
 - **Tusk Charge:** a 16-block dash, 12 on the path — a raised shield facing it blocks that hit —
   and 14 at the crash.
+- **Gore Orbit:** 3 crimson fungi circle at 3.5 blocks for 1.2 s, then spin; the band deals 9 physical, at most once a second.
+- **Quake Cage:** a ring of 8 netherrack pillars closes from 7 to 2.5 blocks over 1.6 s; the moving ring deals 8 physical.
+- **Stampede Front:** a 6-column crimson-stem wall marches 16 blocks along a marked lane; 10 physical once.
 - **Stampede:** 2 hoglins.
-- **Gore:** 2 pulses of a 4-block ring, 10 physical.
-- **Bellow:** a 9-block edge, 8 physical.
-- **Earthshaker:** 2 marked falls, 14 physical each.
-- Above half health: Tusk Charge and Stampede.
+- Above half health: Tusk Charge and Stampede Front.
 
 ### Husk: The Thirst That Remains
 - **Health:** 25× a Husk (500 effective HP). **Armor:** 2 hide + 7 leather (9 total), toughness 1.
@@ -191,25 +199,27 @@ Clockwork and charge. Its copper never oxidizes during the fight.
   sword **The Last Drought** (Sharpness III, Knockback I).
 - **Spawn:** 3% of world-spawned Husks.
 - **Rite:** a ring of 8 cut sandstone; offering 8 sand.
-- **Sandstorm:** 5 s of blindness in a 7-block cloud.
-- **Burrow Strike:** 3 marked strikes, 9 physical each.
-- **Dry Grasp:** drags everything within 7 blocks in.
+- **Showpiece:** three dead bushes circle it.
 - **Relentless Advance:** a 12-block dash, 8 on the path — a raised shield facing it blocks that
   hit — and 10 at the crash.
-- **Desiccation:** 6 s of hunger in a 6-block cloud.
-- Above half health: Sandstorm and Burrow Strike.
+- **Sand Tomb:** a ring of 8 sand pillars closes from 6.5 to 2.2 blocks over 1.5 s; the moving ring deals 7 physical.
+- **Quicksand:** marks the target's ground for 1.2 s, then a 4-block sand pool lingers 5 s; every second inside: 3 physical and slowness II.
+- **Dune Pillars:** 3 marked cut-sandstone pillars rise over 0.8 s and burst; 9 physical each.
+- **Dry Orbit:** 3 iron swords circle at 4.5 blocks for 1.1 s, then spin; the band deals 7 physical, at most once a second.
+- Above half health: Sand Tomb and Relentless Advance.
 
 ### Magma Cube: The Molten Heart
 - **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
 - **Rite:** a ring of 8 blackstone; offering 4 magma cream.
-- **Lava Leap:** 2 marked landings, 12 soul each.
+- **Showpiece:** two magma blocks circle it.
+- **Lava Pool:** a 4.5-block magma pool lingers 5 s at the boss; every second inside: 4 soul.
+- **Eruption Pillars:** 4 marked magma pillars rise over 0.8 s and burst; 10 soul each.
+- **Molten Orbit:** 5 magma blocks circle at 4.5 blocks for 1.3 s, then spin; the band deals 8 soul, at most once a second.
 - **Split:** 2 smaller magma cubes.
-- **Molten Wave:** a 9-block edge, 9 soul.
-- **Eruption:** 3 pulses of a 6-block ring, 11 soul.
-- **Core Meltdown:** 5 shots, 8 soul each.
+- **Lava Wall:** a 5-column magma wall marches 12 blocks along a marked lane; 8 soul once.
 - The body is kept at vanilla size 1 so it never splits into ordinary cubes; its vanilla size
-  returns when the fight ends. Above half health: Lava Leap and Split.
+  returns when the fight ends. Above half health: Lava Pool and Molten Orbit.
 
 ### Parched: The Sun's Debt
 - **Health:** 25× a Parched (500 effective HP). **Armor:** 2 hide + a golden helm (4 total),
@@ -217,26 +227,27 @@ Clockwork and charge. Its copper never oxidizes during the fight.
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Parched entering the world.
 - **Rite:** a ring of 8 smooth sandstone; offering 4 bones.
+- **Showpiece:** three bones circle it.
 - **Withering Volley:** 3 arrows, 6 physical each — a raised shield facing it blocks it.
-- **Sand Shroud:** 4 s of blindness in a 6-block cloud.
+- **Dune Chain:** 4 marked arrow spots detonate in sequence 0.3 s apart; 5 physical each, each ring turning orange just before its turn.
 - **Bone Shards:** a 14-block line, 8 physical — a raised shield facing it blocks it.
-- **Heat Haze:** 3 marked strikes, 9 physical each.
-- **Dry Rain:** 6 arrows in a fast fan, 5 physical each — a raised shield facing it blocks it.
-- **Desiccation:** 5 s of weakness II in a 6-block cloud.
-- Above half health: Withering Volley, Sand Shroud and Bone Shards.
+- **Sun Sweep:** a ray sweeps a 160° sector out to 12 blocks over 1.5 s; 5 soul once.
+- **Sandstone Pillars:** 3 marked smooth-sandstone pillars rise over 0.8 s and burst; 9 physical each.
+- **Mirage Cage:** a ring of 8 cut-sandstone pillars closes from 6 to 2 blocks over 1.4 s; the moving ring deals 6 physical.
+- Above half health: Withering Volley and Sandstone Pillars.
 
 ### Phantom: The Wings in the Dark
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
 - **Rite:** a ring of 8 cobbled deepslate; offering 4 phantom membranes.
+- **Showpiece:** three phantom membranes circle it.
 - **Swoop:** a 14-block dive, 10 on the path — a raised shield facing it blocks that hit — and 12
   at the crash.
-- **Screech:** a 10-block edge, 7 soul.
+- **Talon Orbit:** 3 phantom membranes circle at 4 blocks for 1.1 s, then spin; the band deals 8 physical, at most once a second.
+- **Night Cage:** a ring of 8 cobbled-deepslate pillars closes from 6 to 2 blocks over 1.5 s; the moving ring deals 6 physical.
+- **Dive Chain:** 4 marked membrane spots detonate in sequence 0.4 s apart; 7 physical each.
 - **Nightmare:** 2 phantoms.
-- **Talon Storm:** 3 marked dives, 9 physical each.
-- **Fade:** 3 s of blindness in a 7-block cloud.
-- **Midnight Hunt:** 2 pulses of a 5-block ring, 11 physical.
-- Above half health: Swoop, Screech and Talon Storm.
+- Above half health: Swoop and Dive Chain.
 
 ### Piglin: The Gilded
 - **Health:** 16 × 25 = 400 effective HP. **Armor:** 8 (16 below half health). **Size:** 1.7×.
@@ -442,13 +453,10 @@ Rot and anger. It keeps the golden blade it died with.
 - **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
   summoned without a heart link so it can be hurt, and the heart is a display, not a block.
 - **Rite:** a ring of 8 pale oak logs; offering 4 resin bricks.
-- **Phase 1:** Root Snare (slowness II in a 6-block ring) and Pale Stare (blindness), plus its
-  vanilla attacks.
-- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
-  wood rises again.
-- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane —
-  a raised shield facing it blocks that hit — and 12 at the crash) and Root
-  Eruption (3 falls, 11); below half it adds Pale Wail, a 10-block soul wave (9).
+- **Showpiece:** three resin bricks circle it.
+- **Phase 1:** Root Cage (a ring of 8 pale-wood pillars closes from 6 to 2.2 blocks over 1.5 s; the moving ring deals 6 physical) and Pale Stare (blindness in 8 blocks), plus its vanilla attacks.
+- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the wood rises again.
+- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane — a raised shield facing it blocks that hit — and 12 at the crash) and Root Pillars (3 marked pale-oak pillars rise over 0.8 s and burst, 11 physical); below half it adds Pale Orbit (2 resin bricks circle at 5 blocks for 1.4 s, then spin; 8 soul band).
 - **Death:** the wood goes still.
 
 ### Elder Guardian: Tyrant of the Deep (mini-boss)
@@ -456,11 +464,10 @@ Rot and anger. It keeps the golden blade it died with.
 - **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
 - **Spawn:** 50% of Elder Guardians entering the world (monument or summon).
 - **Rite:** a ring of 8 prismarine bricks; offering 4 prismarine shards.
-- **Phase 1:** Tide Pull and Prismarine Lance (a 16-block line, 9 soul), plus its vanilla beam.
+- **Showpiece:** the heart of the sea circles it.
+- **Phase 1:** Prismarine Sweep (a ray sweeps a 140° sector out to 16 blocks over 1.6 s; 8 soul) and Tide Cage (a ring of 8 prismarine pillars closes from 8 to 2.5 blocks over 1.7 s; the moving ring deals 5 soul), plus its vanilla beam.
 - **Transition:** about 5 s plus up to 2 s of jitter.
-- **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
-  edge, 7 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
-  8 soul) and Abyssal Wave (a 12-block edge, 9 soul).
+- **Phase 2:** above half health it uses Prismarine Sweep and Rift Orbit (3 prismarine crystals circle at 6 blocks for 1.4 s, then spin; 9 soul band); below half it adds Abyssal Pillars (3 prismarine-brick pillars rise and burst, 10 soul), Guardian Call (2 guardians) and Tidal Wall (a 6-column prismarine-brick wall marches 16 blocks along a marked lane; 9 soul once).
 - **Death:** the deep falls silent.
 
 ### Evoker: The Rite Unspoken (mini-boss)
@@ -470,11 +477,10 @@ Rot and anger. It keeps the golden blade it died with.
   the offhand; no armor.
 - **Spawn:** 40% of Evokers entering the world (mansion, raid or summon).
 - **Rite:** a ring of 8 dark oak logs; offering 8 emeralds.
-- **Phase 1:** Fang Line and its vanilla fangs.
+- **Showpiece:** its totem circles it.
+- **Phase 1:** Fang Cascade (4 marked bone spots detonate in sequence 0.3 s apart; 9 physical each) and its vanilla fangs.
 - **Transition:** about 5 s plus up to 2 s of jitter.
-- **Phase 2:** above half health it uses Fang Line, Fang Cage (4 falls, 12) and Rift Bolt
-  (3 soul shots, 9); below half it adds Vex Swarm (3 vexes), Wololo Pulse (a 9-block soul edge,
-  8) and Fang Storm (3 pulses, 9 physical).
+- **Phase 2:** above half health it uses Fang Cascade and Totem Orbit (the totem circles at 4.5 blocks for 1.3 s, then spins; 8 soul band); below half it adds Fang Pillars (3 bone pillars rise and burst, 10 physical), Vex Swarm (3 vexes), Rift Bolt (3 soul shots, 9) and Wololo Sweep (a ray sweeps 180° out to 10 blocks over 1.6 s; 8 soul).
 - **Death:** the words are spent.
 
 ### Iron Golem: Iron Oath, Warden of the Hearth (mini-boss)

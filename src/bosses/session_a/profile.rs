@@ -101,6 +101,23 @@ pub struct Profile {
     pub enrage_particle: P,
     /// What its final death looks and sounds like.
     pub death: DeathFx,
+    /// Its signature orbiting display props, present for the whole fight.
+    pub showpiece: Showpiece,
+}
+
+/// An orbiting prop that gives a boss its silhouette: display entities circling its body.
+#[derive(Clone, Copy)]
+pub struct Showpiece {
+    pub display: Display,
+    pub count: usize,
+    pub radius: f64,
+    pub height: f64,
+    pub scale: f32,
+    pub glow: i32,
+    /// Glow colour the props switch to below half health.
+    pub enrage_glow: i32,
+    /// Radians each prop moves every two ticks.
+    pub spin: f64,
 }
 
 /// One signature attack: its config-driven pattern and its own sound cue.
@@ -113,6 +130,7 @@ pub struct Ability {
 }
 
 /// What an attack does, as one of the shared, parameterised shapes.
+#[allow(dead_code)] // Nova, Wave and Pull remain supported in configs though no boss uses them now.
 pub enum Pattern {
     /// A ring of ruin around the boss, once or in pulses.
     Nova(NovaSpec),
@@ -130,6 +148,20 @@ pub enum Pattern {
     Debuff(DebuffSpec),
     /// A marked area that drags victims toward the boss or throws them away.
     Pull(PullSpec),
+    /// Display props orbiting the boss; the ring band they sweep is the danger.
+    Orbit(OrbitSpec),
+    /// A ring of props closing in around the boss: run to the center or stay outside.
+    Cage(CageSpec),
+    /// Ground pillars rising around the target and erupting.
+    Pillar(PillarSpec),
+    /// A rotating ray sweeping a sector from the boss.
+    Sweep(SweepSpec),
+    /// A wall of props marching forward along a lane.
+    Wall(WallSpec),
+    /// A lingering ground pool that hurts and may apply an effect while you stand in it.
+    Pool(PoolSpec),
+    /// Ground bursts that detonate one after another, linked in sequence.
+    Chain(ChainSpec),
 }
 
 /// A vanilla particle choice, so every boss can pick its own look without new registries.
@@ -303,6 +335,133 @@ pub struct PullSpec {
     pub toward: bool,
 }
 
+/// Orbiting display props; the band at `radius` hurts while they spin.
+#[derive(Clone, Copy)]
+pub struct OrbitSpec {
+    pub damage: f32,
+    pub radius: f64,
+    pub width: f64,
+    pub height: f64,
+    pub orbit_y: f64,
+    pub blades: i32,
+    pub windup: i32,
+    pub lock: i32,
+    pub spin_ticks: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// A ring of display pillars around the boss that closes from `radius` to `inner`.
+#[derive(Clone, Copy)]
+pub struct CageSpec {
+    pub damage: f32,
+    pub radius: f64,
+    pub inner: f64,
+    pub width: f64,
+    pub height: f64,
+    pub pillars: i32,
+    pub windup: i32,
+    pub lock: i32,
+    pub shrink_ticks: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// Ground pillars rising at marked spots, then erupting.
+#[derive(Clone, Copy)]
+pub struct PillarSpec {
+    pub damage: f32,
+    pub radius: f64,
+    pub rise: f64,
+    pub height: f64,
+    pub count: i32,
+    pub aim: i32,
+    pub lock: i32,
+    pub rise_ticks: i32,
+    pub spacing: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// A ray rotating through an arc of `arc_degrees`.
+#[derive(Clone, Copy)]
+pub struct SweepSpec {
+    pub damage: f32,
+    pub length: f64,
+    pub width: f64,
+    pub arc_degrees: f64,
+    pub height: f64,
+    pub windup: i32,
+    pub lock: i32,
+    pub sweep_ticks: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// A wall of props marching forward along the lane toward the target.
+#[derive(Clone, Copy)]
+pub struct WallSpec {
+    pub damage: f32,
+    pub width: f64,
+    pub length: f64,
+    pub height: f64,
+    pub columns: i32,
+    pub windup: i32,
+    pub lock: i32,
+    pub travel_ticks: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// A lingering ground pool that pulses damage (and an optional effect) while you stand in it.
+#[derive(Clone, Copy)]
+pub struct PoolSpec {
+    pub damage: f32,
+    pub radius: f64,
+    pub at_target: bool,
+    pub windup: i32,
+    pub duration: i32,
+    pub interval: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub effect: &'static str,
+    pub effect_duration: i32,
+    pub effect_amplifier: i32,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
+/// Ground bursts detonating in sequence.
+#[derive(Clone, Copy)]
+pub struct ChainSpec {
+    pub damage: f32,
+    pub radius: f64,
+    pub count: i32,
+    pub step_ticks: i32,
+    pub warn: i32,
+    pub kind: Kind,
+    pub particle: P,
+    pub display: Option<Display>,
+    pub display_scale: f32,
+    pub glow: i32,
+}
+
 impl Pattern {
     /// Its `[section]` config text, with these values as defaults.
     pub fn config(&self, section: &str) -> String {
@@ -361,6 +520,54 @@ impl Pattern {
                     "# The area's pull (or push), and its hit.\nradius = {}\nwindup_ticks = {}\nstrength = {}\nupward = {}\ndamage = {}\nkind = \"{}\"\ntoward = {}\n",
                     s.radius, s.windup, s.strength, s.upward, s.damage, kind_name(s.kind),
                     s.toward
+                ));
+            }
+            Pattern::Orbit(s) => {
+                text.push_str(&format!(
+                    "# Orbiting props: the band at radius hurts while they spin.\nkind = \"{}\"\ndamage = {}\nradius = {}\nhalf_width = {}\nheight = {}\norbit_y = {}\nblades = {}\nwindup_ticks = {}\nlock_ticks = {}\nspin_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.width, s.height, s.orbit_y,
+                    s.blades, s.windup, s.lock, s.spin_ticks
+                ));
+            }
+            Pattern::Cage(s) => {
+                text.push_str(&format!(
+                    "# A closing ring of pillars: run inside inner_radius or outside radius.\nkind = \"{}\"\ndamage = {}\nradius = {}\ninner_radius = {}\nband = {}\nheight = {}\npillars = {}\nwindup_ticks = {}\nlock_ticks = {}\nshrink_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.inner, s.width, s.height,
+                    s.pillars, s.windup, s.lock, s.shrink_ticks
+                ));
+            }
+            Pattern::Pillar(s) => {
+                text.push_str(&format!(
+                    "# Ground pillars rising at marked spots, then erupting.\nkind = \"{}\"\ndamage = {}\nradius = {}\nrise = {}\nheight = {}\ncount = {}\naim_ticks = {}\nlock_ticks = {}\nrise_ticks = {}\nspacing_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.rise, s.height, s.count, s.aim,
+                    s.lock, s.rise_ticks, s.spacing
+                ));
+            }
+            Pattern::Sweep(s) => {
+                text.push_str(&format!(
+                    "# A rotating ray sweeping an arc from the boss.\nkind = \"{}\"\ndamage = {}\nlength = {}\nhalf_width = {}\narc_degrees = {}\nheight = {}\nwindup_ticks = {}\nlock_ticks = {}\nsweep_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.length, s.width, s.arc_degrees, s.height,
+                    s.windup, s.lock, s.sweep_ticks
+                ));
+            }
+            Pattern::Wall(s) => {
+                text.push_str(&format!(
+                    "# A wall of props marching forward along the lane.\nkind = \"{}\"\ndamage = {}\nhalf_width = {}\nlength = {}\nheight = {}\ncolumns = {}\nwindup_ticks = {}\nlock_ticks = {}\ntravel_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.width, s.length, s.height, s.columns,
+                    s.windup, s.lock, s.travel_ticks
+                ));
+            }
+            Pattern::Pool(s) => {
+                text.push_str(&format!(
+                    "# A lingering pool: it hurts (and may apply an effect) every interval while you\n# stand inside it. at_target attacks the current target's ground instead of the boss's.\nkind = \"{}\"\ndamage = {}\nradius = {}\nat_target = {}\nwindup_ticks = {}\nduration_ticks = {}\ninterval_ticks = {}\neffect = \"{}\"\neffect_duration_ticks = {}\neffect_amplifier = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.at_target, s.windup, s.duration,
+                    s.interval, s.effect, s.effect_duration, s.effect_amplifier
+                ));
+            }
+            Pattern::Chain(s) => {
+                text.push_str(&format!(
+                    "# Ground bursts detonating one after another, every step_ticks.\nkind = \"{}\"\ndamage = {}\nradius = {}\ncount = {}\nstep_ticks = {}\nwarn_ticks = {}\n",
+                    kind_name(s.kind), s.damage, s.radius, s.count, s.step_ticks, s.warn
                 ));
             }
         }
@@ -468,6 +675,105 @@ impl Pattern {
                 kind: kind(values, section, d.kind),
                 toward: flag(values, section, "toward", d.toward),
                 particle: d.particle,
+            }),
+            Pattern::Orbit(d) => Pattern::Orbit(OrbitSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                radius: num(values, section, "radius", d.radius, 0.5, 64.0),
+                width: num(values, section, "half_width", d.width, 0.2, 16.0),
+                height: num(values, section, "height", d.height, 0.0, 16.0),
+                orbit_y: num(values, section, "orbit_y", d.orbit_y, 0.0, 16.0),
+                blades: num(values, section, "blades", d.blades as f64, 1.0, 8.0) as i32,
+                windup: ticks(values, section, "windup_ticks", d.windup as f64),
+                lock: ticks(values, section, "lock_ticks", d.lock as f64),
+                spin_ticks: ticks(values, section, "spin_ticks", d.spin_ticks as f64).max(1),
+                kind: kind(values, section, d.kind),
+                ..*d
+            }),
+            Pattern::Cage(d) => Pattern::Cage(CageSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                radius: num(values, section, "radius", d.radius, 0.5, 64.0),
+                inner: num(values, section, "inner_radius", d.inner, 0.0, 64.0),
+                width: num(values, section, "band", d.width, 0.2, 16.0),
+                height: num(values, section, "height", d.height, 0.0, 16.0),
+                pillars: num(values, section, "pillars", d.pillars as f64, 1.0, 16.0) as i32,
+                windup: ticks(values, section, "windup_ticks", d.windup as f64),
+                lock: ticks(values, section, "lock_ticks", d.lock as f64),
+                shrink_ticks: ticks(values, section, "shrink_ticks", d.shrink_ticks as f64)
+                    .max(1),
+                kind: kind(values, section, d.kind),
+                ..*d
+            }),
+            Pattern::Pillar(d) => Pattern::Pillar(PillarSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                radius: num(values, section, "radius", d.radius, 0.5, 64.0),
+                rise: num(values, section, "rise", d.rise, 0.0, 64.0),
+                height: num(values, section, "height", d.height, 0.0, 64.0),
+                count: num(values, section, "count", d.count as f64, 1.0, 20.0) as i32,
+                aim: ticks(values, section, "aim_ticks", d.aim as f64),
+                lock: ticks(values, section, "lock_ticks", d.lock as f64),
+                rise_ticks: ticks(values, section, "rise_ticks", d.rise_ticks as f64).max(1),
+                spacing: ticks(values, section, "spacing_ticks", d.spacing as f64),
+                kind: kind(values, section, d.kind),
+                ..*d
+            }),
+            Pattern::Sweep(d) => Pattern::Sweep(SweepSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                length: num(values, section, "length", d.length, 1.0, 64.0),
+                width: num(values, section, "half_width", d.width, 0.2, 16.0),
+                arc_degrees: num(values, section, "arc_degrees", d.arc_degrees, 10.0, 360.0),
+                height: num(values, section, "height", d.height, 0.0, 16.0),
+                windup: ticks(values, section, "windup_ticks", d.windup as f64),
+                lock: ticks(values, section, "lock_ticks", d.lock as f64),
+                sweep_ticks: ticks(values, section, "sweep_ticks", d.sweep_ticks as f64).max(1),
+                kind: kind(values, section, d.kind),
+                ..*d
+            }),
+            Pattern::Wall(d) => Pattern::Wall(WallSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                width: num(values, section, "half_width", d.width, 0.5, 16.0),
+                length: num(values, section, "length", d.length, 1.0, 64.0),
+                height: num(values, section, "height", d.height, 0.0, 16.0),
+                columns: num(values, section, "columns", d.columns as f64, 1.0, 9.0) as i32,
+                windup: ticks(values, section, "windup_ticks", d.windup as f64),
+                lock: ticks(values, section, "lock_ticks", d.lock as f64),
+                travel_ticks: ticks(values, section, "travel_ticks", d.travel_ticks as f64)
+                    .max(1),
+                kind: kind(values, section, d.kind),
+                ..*d
+            }),
+            Pattern::Pool(d) => Pattern::Pool(PoolSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                radius: num(values, section, "radius", d.radius, 0.5, 64.0),
+                at_target: flag(values, section, "at_target", d.at_target),
+                windup: ticks(values, section, "windup_ticks", d.windup as f64),
+                duration: ticks(values, section, "duration_ticks", d.duration as f64).max(1),
+                interval: ticks(values, section, "interval_ticks", d.interval as f64).max(1),
+                kind: kind(values, section, d.kind),
+                effect: effect(values, section, d.effect),
+                effect_duration: ticks(
+                    values,
+                    section,
+                    "effect_duration_ticks",
+                    d.effect_duration as f64,
+                ),
+                effect_amplifier: num(
+                    values,
+                    section,
+                    "effect_amplifier",
+                    d.effect_amplifier as f64,
+                    0.0,
+                    9.0,
+                ) as i32,
+                ..*d
+            }),
+            Pattern::Chain(d) => Pattern::Chain(ChainSpec {
+                damage: num(values, section, "damage", d.damage as f64, 0.0, 500.0) as f32,
+                radius: num(values, section, "radius", d.radius, 0.5, 64.0),
+                count: num(values, section, "count", d.count as f64, 1.0, 16.0) as i32,
+                step_ticks: ticks(values, section, "step_ticks", d.step_ticks as f64).max(1),
+                warn: ticks(values, section, "warn_ticks", d.warn as f64),
+                kind: kind(values, section, d.kind),
+                ..*d
             }),
         }
     }

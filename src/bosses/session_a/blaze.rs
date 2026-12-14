@@ -5,9 +5,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, NovaSpec, P, Pattern, Profile, RiteDef,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:blaze";
 pub const NAME: &str = "blaze";
@@ -46,29 +44,25 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 2.0,
 };
 
-const CUE_NOVA: Cue = &[
-    cue::layer(0, "entity.blaze.charge", 0.5, 3.0),
-    cue::layer(0, "block.fire.extinguish", 0.6, 2.0),
-    cue::layer(6, "entity.generic.explode", 0.7, 1.5),
+const CUE_ORBIT: Cue = &[
+    cue::layer(0, "entity.blaze.charge", 0.5, 2.5),
+    cue::layer(0, "block.fire.ambient", 0.7, 1.8),
+    cue::layer(6, "entity.blaze.shoot", 0.6, 1.5),
 ];
-
+const CUE_CAGE: Cue = &[
+    cue::layer(0, "entity.blaze.burn", 0.5, 3.0),
+    cue::layer(4, "block.fire.extinguish", 0.6, 2.0),
+    cue::layer(12, "entity.generic.explode", 0.8, 1.5),
+];
 const CUE_VOLLEY: Cue = &[
     cue::layer(0, "entity.blaze.shoot", 0.7, 3.0),
     cue::layer(2, "item.firecharge.use", 0.6, 2.5),
 ];
-
-const CUE_COLUMN: Cue = &[
-    cue::layer(0, "block.fire.ambient", 0.5, 2.0),
-    cue::layer(0, "entity.blaze.burn", 0.6, 2.0),
-    cue::layer(8, "block.lava.pop", 0.8, 1.5),
+const CUE_PILLAR: Cue = &[
+    cue::layer(0, "block.lava.pop", 0.5, 2.5),
+    cue::layer(4, "entity.blaze.ambient", 0.6, 2.0),
+    cue::layer(14, "block.fire.ambient", 0.8, 1.4),
 ];
-
-const CUE_SPIN: Cue = &[
-    cue::layer(0, "entity.blaze.shoot", 0.5, 4.0),
-    cue::layer(4, "block.fire.ambient", 0.7, 2.0),
-    cue::layer(10, "entity.blaze.burn", 0.8, 2.0),
-];
-
 const CUE_STEP: Cue = &[
     cue::layer(0, "block.fire.ambient", 0.6, 2.5),
     cue::layer(0, "entity.blaze.shoot", 0.7, 1.5),
@@ -77,20 +71,43 @@ const CUE_STEP: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "cinder_nova",
-        cue: CUE_NOVA,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 10.0,
-            radius: 6.0,
-            windup: 34,
-            warn: 10,
-            pulses: 1,
-            pulse_every: 20,
+        name: "cinder_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 9.0,
+            radius: 5.0,
+            width: 1.0,
+            height: 1.6,
+            orbit_y: 1.4,
+            blades: 3,
+            windup: 32,
+            lock: 10,
+            spin_ticks: 40,
             kind: Kind::Soul,
             particle: P::Flame,
             display: Some("minecraft:blaze_rod"),
-            display_scale: 1.6,
+            display_scale: 1.4,
             glow: 0xffaa00,
+        }),
+    },
+    Ability {
+        name: "flame_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 10.0,
+            radius: 7.0,
+            inner: 2.6,
+            width: 0.9,
+            height: 3.0,
+            pillars: 8,
+            windup: 34,
+            lock: 10,
+            shrink_ticks: 40,
+            kind: Kind::Soul,
+            particle: P::Flame,
+            display: Some("block:minecraft:magma_block"),
+            display_scale: 0.55,
+            glow: 0xff6600,
         }),
     },
     Ability {
@@ -111,38 +128,23 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "flame_column",
-        cue: CUE_COLUMN,
-        pattern: Pattern::Mark(super::profile::MarkSpec {
+        name: "fire_pillars",
+        cue: CUE_PILLAR,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
             damage: 12.0,
-            radius: 3.0,
+            radius: 2.8,
+            rise: 3.0,
+            height: 3.0,
             count: 3,
             aim: 26,
             lock: 8,
-            fall: 20,
-            height: 24.0,
-            spacing: 16,
+            rise_ticks: 16,
+            spacing: 14,
             kind: Kind::Soul,
             particle: P::Flame,
             display: Some("block:minecraft:magma_block"),
-            display_scale: 1.0,
+            display_scale: 0.6,
             glow: 0xff6600,
-        }),
-    },
-    Ability {
-        name: "inferno_spin",
-        cue: CUE_SPIN,
-        pattern: Pattern::Wave(super::profile::WaveSpec {
-            damage: 8.0,
-            radius: 8.0,
-            speed: 0.7,
-            band: 0.6,
-            height: 1.2,
-            charge: 26,
-            lock: 8,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            inner_particle: P::SoulFire,
         }),
     },
     Ability {
@@ -196,7 +198,7 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[1, 2],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -217,5 +219,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 18,
         sound: "minecraft:entity.blaze.death",
         glow: 0xffaa00,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:blaze_rod",
+        count: 3,
+        radius: 2.2,
+        height: 1.8,
+        scale: 1.2,
+        glow: 0xffaa00,
+        enrage_glow: 0xff3300,
+        spin: 0.14,
     },
 };

@@ -10,10 +10,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, GearPiece, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile,
-    RiteDef, SummonSpec, VolleySpec, WaveSpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:evoker";
 pub const NAME: &str = "evoker";
@@ -67,76 +64,47 @@ const PHASES: [PhaseSpec; 2] = [
     },
 ];
 
-const CUE_LINE: Cue = &[
+const CUE_CHAIN: Cue = &[
     cue::layer(0, "entity.evoker.prepare_attack", 0.5, 3.0),
     cue::layer(0, "entity.evoker.cast_spell", 0.6, 2.0),
     cue::layer(10, "entity.evoker_fangs.attack", 0.7, 1.5),
 ];
-
-const CUE_CAGE: Cue = &[
+const CUE_PILLARS: Cue = &[
     cue::layer(0, "entity.evoker.prepare_summon", 0.5, 2.5),
     cue::layer(4, "entity.evoker.cast_spell", 0.6, 2.0),
     cue::layer(14, "entity.evoker_fangs.attack", 0.8, 1.5),
 ];
-
+const CUE_ORBIT: Cue = &[
+    cue::layer(0, "entity.evoker.prepare_wololo", 0.5, 3.5),
+    cue::layer(4, "entity.vex.ambient", 0.5, 2.0),
+    cue::layer(12, "entity.evoker_fangs.attack", 0.6, 1.5),
+];
 const CUE_VEXES: Cue = &[
     cue::layer(0, "entity.evoker.prepare_summon", 0.6, 3.0),
     cue::layer(4, "entity.vex.ambient", 0.5, 2.0),
     cue::layer(14, "entity.vex.charge", 0.7, 1.5),
 ];
-
 const CUE_BOLT: Cue = &[
     cue::layer(0, "entity.evoker.cast_spell", 0.5, 3.0),
     cue::layer(2, "entity.illusioner.cast_spell", 0.6, 2.0),
     cue::layer(10, "entity.ender_eye.launch", 0.7, 1.5),
 ];
-
-const CUE_PULSE: Cue = &[
+const CUE_SWEEP: Cue = &[
     cue::layer(0, "entity.evoker.prepare_wololo", 0.5, 4.0),
     cue::layer(4, "entity.evoker.cast_spell", 0.6, 2.5),
     cue::layer(18, "entity.warden.sonic_boom", 0.8, 1.5),
 ];
 
-const CUE_STORM: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_attack", 0.6, 4.0),
-    cue::layer(4, "entity.evoker_fangs.attack", 0.5, 2.0),
-    cue::layer(12, "entity.evoker_fangs.attack", 0.7, 1.5),
-];
-
 const ABILITIES: [Ability; 6] = [
     Ability {
-        name: "fang_line",
-        cue: CUE_LINE,
-        pattern: Pattern::Line(LineSpec {
-            damage: 10.0,
-            length: 12.0,
-            width: 1.2,
-            windup: 22,
-            lock: 8,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:bone"),
-            display_scale: 1.8,
-            glow: 0xdddddd,
-            dash: false,
-            dash_speed: 1.0,
-            crash_damage: 0.0,
-            crash_radius: 1.5,
-            blockable: false,
-        }),
-    },
-    Ability {
-        name: "fang_cage",
-        cue: CUE_CAGE,
-        pattern: Pattern::Mark(MarkSpec {
-            damage: 12.0,
-            radius: 3.0,
+        name: "fang_cascade",
+        cue: CUE_CHAIN,
+        pattern: Pattern::Chain(super::profile::ChainSpec {
+            damage: 9.0,
+            radius: 2.0,
             count: 4,
-            aim: 22,
-            lock: 8,
-            fall: 14,
-            height: 16.0,
-            spacing: 10,
+            step_ticks: 6,
+            warn: 4,
             kind: Kind::Physical,
             particle: P::Soul,
             display: Some("minecraft:bone"),
@@ -145,9 +113,49 @@ const ABILITIES: [Ability; 6] = [
         }),
     },
     Ability {
+        name: "fang_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
+            damage: 10.0,
+            radius: 2.6,
+            rise: 2.5,
+            height: 3.0,
+            count: 3,
+            aim: 22,
+            lock: 8,
+            rise_ticks: 14,
+            spacing: 12,
+            kind: Kind::Physical,
+            particle: P::Soul,
+            display: Some("minecraft:bone"),
+            display_scale: 1.8,
+            glow: 0xdddddd,
+        }),
+    },
+    Ability {
+        name: "totem_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 8.0,
+            radius: 4.5,
+            width: 1.0,
+            height: 1.6,
+            orbit_y: 1.6,
+            blades: 1,
+            windup: 26,
+            lock: 8,
+            spin_ticks: 34,
+            kind: Kind::Soul,
+            particle: P::SoulFire,
+            display: Some("minecraft:totem_of_undying"),
+            display_scale: 1.5,
+            glow: 0x55ff88,
+        }),
+    },
+    Ability {
         name: "vex_swarm",
         cue: CUE_VEXES,
-        pattern: Pattern::Summon(SummonSpec {
+        pattern: Pattern::Summon(super::profile::SummonSpec {
             kind: "minecraft:vex",
             count: 3,
             lifetime: 240,
@@ -157,7 +165,7 @@ const ABILITIES: [Ability; 6] = [
     Ability {
         name: "rift_bolt",
         cue: CUE_BOLT,
-        pattern: Pattern::Volley(VolleySpec {
+        pattern: Pattern::Volley(super::profile::VolleySpec {
             damage: 9.0,
             radius: 2.5,
             count: 3,
@@ -172,35 +180,21 @@ const ABILITIES: [Ability; 6] = [
         }),
     },
     Ability {
-        name: "wololo_pulse",
-        cue: CUE_PULSE,
-        pattern: Pattern::Wave(WaveSpec {
+        name: "wololo_sweep",
+        cue: CUE_SWEEP,
+        pattern: Pattern::Sweep(super::profile::SweepSpec {
             damage: 8.0,
-            radius: 9.0,
-            speed: 0.7,
-            band: 0.7,
-            height: 1.5,
-            charge: 26,
+            length: 10.0,
+            width: 1.5,
+            arc_degrees: 180.0,
+            height: 2.0,
+            windup: 26,
             lock: 8,
+            sweep_ticks: 32,
             kind: Kind::Soul,
             particle: P::SoulFire,
-            inner_particle: P::Soul,
-        }),
-    },
-    Ability {
-        name: "fang_storm",
-        cue: CUE_STORM,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 9.0,
-            radius: 6.0,
-            windup: 24,
-            warn: 8,
-            pulses: 3,
-            pulse_every: 14,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:totem_of_undying"),
-            display_scale: 1.2,
+            display: Some("minecraft:emerald"),
+            display_scale: 1.4,
             glow: 0x55ff88,
         }),
     },
@@ -253,7 +247,7 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1, 3],
+    half_pool: &[0, 2],
     phase1_pool: &[0],
     gear: &GEAR,
     offhand: None,
@@ -274,5 +268,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 18,
         sound: "minecraft:entity.evoker.death",
         glow: 0x55ff88,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:totem_of_undying",
+        count: 1,
+        radius: 1.6,
+        height: 1.8,
+        scale: 1.1,
+        glow: 0x55ff88,
+        enrage_glow: 0xffaa00,
+        spin: 0.10,
     },
 };

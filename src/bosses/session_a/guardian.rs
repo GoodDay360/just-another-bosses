@@ -5,10 +5,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec,
-    RiteDef, VolleySpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:guardian";
 pub const NAME: &str = "guardian";
@@ -52,117 +49,123 @@ const CUE_SWEEP: Cue = &[
     cue::layer(4, "block.conduit.attack.target", 0.6, 2.0),
     cue::layer(14, "entity.guardian.death", 0.7, 1.5),
 ];
-
-const CUE_SPIKES: Cue = &[
+const CUE_PILLARS: Cue = &[
     cue::layer(0, "entity.guardian.ambient", 0.5, 2.5),
     cue::layer(0, "block.coral_block.break", 0.6, 2.0),
     cue::layer(10, "entity.guardian.hurt", 0.7, 1.5),
 ];
-
-const CUE_PULL: Cue = &[
+const CUE_ORBIT: Cue = &[
     cue::layer(0, "block.bubble_column.upwards_inside", 0.5, 2.5),
-    cue::layer(0, "entity.guardian.ambient", 0.6, 2.0),
+    cue::layer(4, "entity.guardian.ambient", 0.6, 2.0),
     cue::layer(12, "entity.guardian.attack", 0.7, 1.6),
 ];
-
-const CUE_SHOT: Cue = &[
-    cue::layer(0, "entity.guardian.attack", 0.6, 3.0),
-    cue::layer(2, "entity.guardian.hurt", 0.5, 2.0),
-    cue::layer(8, "block.conduit.activate", 0.7, 1.5),
-];
-
-const CUE_LOCK: Cue = &[
+const CUE_CAGE: Cue = &[
     cue::layer(0, "block.conduit.ambient", 0.5, 3.0),
     cue::layer(4, "entity.guardian.attack", 0.6, 2.0),
     cue::layer(16, "entity.guardian.death", 0.8, 1.5),
+];
+const CUE_WALL: Cue = &[
+    cue::layer(0, "entity.guardian.ambient", 0.5, 3.5),
+    cue::layer(4, "block.coral_block.break", 0.6, 2.2),
+    cue::layer(16, "block.bubble_column.whirlpool_inside", 0.7, 1.5),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "beam_sweep",
         cue: CUE_SWEEP,
-        pattern: Pattern::Line(LineSpec {
+        pattern: Pattern::Sweep(super::profile::SweepSpec {
             damage: 7.0,
-            length: 14.0,
-            width: 1.6,
+            length: 12.0,
+            width: 1.5,
+            arc_degrees: 160.0,
+            height: 2.2,
             windup: 24,
             lock: 10,
+            sweep_ticks: 32,
             kind: Kind::Soul,
             particle: P::Electric,
             display: Some("minecraft:prismarine_shard"),
             display_scale: 2.0,
             glow: 0x33ffff,
-            dash: false,
-            dash_speed: 1.0,
-            crash_damage: 0.0,
-            crash_radius: 2.0,
-            blockable: false,
         }),
     },
     Ability {
-        name: "spike_ring",
-        cue: CUE_SPIKES,
-        pattern: Pattern::Nova(NovaSpec {
+        name: "prismarine_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
             damage: 8.0,
-            radius: 5.0,
-            windup: 22,
-            warn: 8,
-            pulses: 2,
-            pulse_every: 14,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:prismarine_crystals"),
-            display_scale: 1.6,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "tide_pull",
-        cue: CUE_PULL,
-        pattern: Pattern::Pull(PullSpec {
-            radius: 7.0,
-            windup: 20,
-            strength: 0.8,
-            upward: 0.2,
-            damage: 3.0,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            toward: true,
-        }),
-    },
-    Ability {
-        name: "prismarine_shot",
-        cue: CUE_SHOT,
-        pattern: Pattern::Volley(VolleySpec {
-            damage: 6.0,
-            radius: 2.2,
-            count: 3,
-            interval: 8,
-            speed: 1.1,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("minecraft:prismarine_shard"),
-            display_scale: 1.4,
-            glow: 0x33ffff,
-            blockable: false,
-        }),
-    },
-    Ability {
-        name: "laser_lock",
-        cue: CUE_LOCK,
-        pattern: Pattern::Mark(MarkSpec {
-            damage: 8.0,
-            radius: 2.5,
+            radius: 2.6,
+            rise: 2.8,
+            height: 3.5,
             count: 3,
             aim: 24,
             lock: 8,
-            fall: 14,
-            height: 20.0,
-            spacing: 12,
+            rise_ticks: 16,
+            spacing: 14,
+            kind: Kind::Soul,
+            particle: P::Soul,
+            display: Some("minecraft:prismarine_crystals"),
+            display_scale: 1.5,
+            glow: 0x33ffff,
+        }),
+    },
+    Ability {
+        name: "spike_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 7.0,
+            radius: 4.0,
+            width: 1.0,
+            height: 1.6,
+            orbit_y: 1.2,
+            blades: 3,
+            windup: 22,
+            lock: 8,
+            spin_ticks: 32,
             kind: Kind::Soul,
             particle: P::Electric,
-            display: Some("minecraft:prismarine_crystals"),
-            display_scale: 2.0,
+            display: Some("minecraft:prismarine_shard"),
+            display_scale: 1.4,
+            glow: 0x33ffff,
+        }),
+    },
+    Ability {
+        name: "bubble_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 5.0,
+            radius: 6.0,
+            inner: 2.0,
+            width: 0.9,
+            height: 3.0,
+            pillars: 8,
+            windup: 24,
+            lock: 8,
+            shrink_ticks: 28,
+            kind: Kind::Soul,
+            particle: P::Soul,
+            display: Some("block:minecraft:prismarine"),
+            display_scale: 0.5,
+            glow: 0x33ffff,
+        }),
+    },
+    Ability {
+        name: "tidal_wall",
+        cue: CUE_WALL,
+        pattern: Pattern::Wall(super::profile::WallSpec {
+            damage: 7.0,
+            width: 2.5,
+            length: 12.0,
+            height: 2.8,
+            columns: 5,
+            windup: 24,
+            lock: 8,
+            travel_ticks: 24,
+            kind: Kind::Soul,
+            particle: P::Soul,
+            display: Some("block:minecraft:prismarine"),
+            display_scale: 0.5,
             glow: 0x33ffff,
         }),
     },
@@ -196,7 +199,7 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:water_breathing"],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 2],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -217,5 +220,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 16,
         sound: "minecraft:entity.guardian.death",
         glow: 0x33ffff,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:prismarine_crystals",
+        count: 3,
+        radius: 1.8,
+        height: 1.4,
+        scale: 1.1,
+        glow: 0x33ffff,
+        enrage_glow: 0xaa55ff,
+        spin: 0.14,
     },
 };

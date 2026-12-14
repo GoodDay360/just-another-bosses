@@ -13,6 +13,7 @@ pub mod effects;
 pub mod profile;
 pub mod promote;
 pub mod rite;
+pub mod specials;
 
 pub mod blaze;
 pub mod bogged;
@@ -206,6 +207,9 @@ mod tests {
                 profile.abilities.len()
             );
             assert!(profile.phases.len() <= 2, "{}", profile.name);
+            assert!(profile.showpiece.count >= 1, "{}", profile.name);
+            assert!(!profile.showpiece.display.is_empty(), "{}", profile.name);
+            assert!(profile.showpiece.radius > 0.0, "{}", profile.name);
             assert!(profile.rite.count > 0, "{}", profile.name);
             assert!(!profile.rite.block.is_empty(), "{}", profile.name);
             assert!(!profile.rite.offering.is_empty(), "{}", profile.name);
