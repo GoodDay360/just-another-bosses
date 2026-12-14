@@ -1,4 +1,4 @@
-//! The Weeping Sky: the Ghast's boss version. It never stops crying: fire, tears, a scream that
+//! Wailing Ghast: the Ghast's boss version. It never stops crying: fire, tears, a scream that
 //! rolls over the ground, and a grasp that lifts the fight into its reach.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:ghast";
 pub const NAME: &str = "ghast";
-const TITLE: &str = "The Weeping Sky";
+const TITLE: &str = "Wailing Ghast";
 
 const RITE_BLOCK: &str = "minecraft:nether_bricks";
 const OFFERING: &str = "minecraft:ghast_tear";
@@ -18,8 +18,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "ghast",
-    title: "The Weeping Sky",
-    description: "Bring down the grief that haunts the Nether",
+    title: "Nether Tears",
+    description: "End the grief that haunts the Nether.",
     icon: "minecraft:ghast_tear",
     head: None,
     tier: Tier::MobBoss,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Let the tears fall where they may.",
+    death_line: "My grief is quiet now, and I can finally rest.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "No one came.",
+    rise_line: "I have mourned the same loss since before the Rift was sealed.",
     text_color: "gray",
     size: 1.4,
 };

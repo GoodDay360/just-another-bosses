@@ -1,4 +1,4 @@
-//! The Mirebound: the Bogged's boss version. A drowned archer in rotten chain, its quiver full
+//! Bogged Archer: the Bogged's boss version. A drowned archer in rotten chain, its quiver full
 //! of spores and its feet in the fen's roots.
 use mod_api::EquipmentSlot;
 
@@ -11,7 +11,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:bogged";
 pub const NAME: &str = "bogged";
-const TITLE: &str = "The Mirebound";
+const TITLE: &str = "Bogged Archer";
 
 const RITE_BLOCK: &str = "minecraft:moss_block";
 const OFFERING: &str = "minecraft:brown_mushroom";
@@ -20,7 +20,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "bogged",
-    title: "The Drowned Wood",
+    title: "Fen Archer",
     description: "Lay the fen's archer to rest",
     icon: "minecraft:brown_mushroom",
     head: None,
@@ -38,10 +38,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Nothing green grows here now.",
+    death_line: "The Rift has let me go, and the fen can keep me.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It remembers every arrow.",
+    rise_line: "I drowned in this fen, and the Rift would not let me rest.",
     text_color: "dark_green",
     size: 2.0,
 };
@@ -179,7 +179,7 @@ const ARMOR: [GearPiece; 4] = [
     GearPiece {
         slot: EquipmentSlot::Chest,
         item: "minecraft:chainmail_chestplate",
-        name: "Mirebound Byrnie",
+        name: "Moss-Covered Byrnie",
         lore: &["Rust where the water reached."],
         enchants: &[("minecraft:protection", 2), ("minecraft:unbreaking", 1)],
         color: None,

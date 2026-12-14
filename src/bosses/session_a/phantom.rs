@@ -1,4 +1,4 @@
-//! The Wings in the Dark: the Phantom's boss version. It hunts the sleepless: a swoop, a
+//! Night Phantom: the Phantom's boss version. It hunts the sleepless: a swoop, a
 //! screech, its brood, a storm of talons, a fading shroud and the midnight hunt.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:phantom";
 pub const NAME: &str = "phantom";
-const TITLE: &str = "The Wings in the Dark";
+const TITLE: &str = "Night Phantom";
 
 const RITE_BLOCK: &str = "minecraft:cobbled_deepslate";
 const OFFERING: &str = "minecraft:phantom_membrane";
@@ -18,8 +18,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "phantom",
-    title: "The Wings in the Dark",
-    description: "Ground the thing that hunts the sleepless",
+    title: "Sleepless Hunter",
+    description: "Ground the phantom that hunts the sleepless.",
     icon: "minecraft:phantom_membrane",
     head: None,
     tier: Tier::MobBoss,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "blue",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The sleepless can rest.",
+    death_line: "The night is over, and I can sleep at last.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It never sleeps.",
+    rise_line: "I hunted the sleepless until I forgot what sleep was.",
     text_color: "dark_blue",
     size: 1.4,
 };

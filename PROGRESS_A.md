@@ -114,7 +114,7 @@ default. Particle counts/colours stay in code (look, not balance).
 | Boss | Vanilla HP | `health_scale` | Effective HP (1P) | Base armor / tough | Size | Gear | Abilities (4–6) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Blaze | 20 | 25 | 500 | 2 / 0 | 2.0 | none | Cinder Orbit, Flame Cage, Ember Volley, Fire Pillars, Cinder Step |
-| Bogged | 16 | 30 | 480 | 1 + chain (6) / 1 | 2.0 | chainmail, Mirebound bow | Mire Volley, Mire Chain, Spore Bloom, Bog Wall, Fungal Pillars |
+| Bogged | 16 | 30 | 480 | 1 + chain (6) / 1 | 2.0 | chainmail, The Fen's Answer | Mire Volley, Mire Chain, Spore Bloom, Bog Wall, Fungal Pillars |
 | Breeze | 30 | 16 | 480 | 2 / 0 | 1.8 | none | Cyclone Arcs, Gale Wall, Tempest Orbit, Vacuum Cage, Wind Shear |
 | Creaking | 1 | 900 | 900 (mini) | 6 / 3 | 2.2 / 2.4 | none | Root Cage, Pale Stare, Heartless Charge, Root Pillars, Pale Orbit |
 | Creeper | 20 | 25 | 500 | 0 / 0 | 2.0 | none | Fuse Charge, Chain Detonation, TNT Orbit, Blast Wall, Blast Field |
@@ -136,21 +136,21 @@ entity; Stray belongs to Session B.
 
 | Key | Title | Description | Icon | Head | Tier | Encounter |
 | --- | --- | --- | --- | --- | --- | --- |
-| blaze | Heart of the Furnace | Quench the fire that never dies | blaze_rod | — | MobBoss | Rite |
-| bogged | The Drowned Wood | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Rite |
-| breeze | What the Wind Left | Scatter the gale that will not settle | wind_charge | — | MobBoss | Rite |
-| creaking | The Wood Remembers | Still the thing that will not sleep | resin_brick | — | MiniBoss | Rite |
-| creeper | The Last Spark | Snuff the fuse before it ends you | gunpowder | — | MobBoss | Rite |
-| elder_guardian | Tyrant of the Deep | Break the ancient sentinel beneath the waves | heart_of_the_sea | — | MiniBoss | Rite |
-| endermite | The Unwelcome Guest | Crush what the pearl let through | ender_pearl | — | MobBoss | Rite |
-| evoker | The Rite Unspoken | Silence the voice that would not die | totem_of_undying | — | MiniBoss | Rite |
-| ghast | The Weeping Sky | Bring down the grief that haunts the Nether | ghast_tear | — | MobBoss | Rite |
-| guardian | The Drowned Watch | Break the watch beneath the tide | prismarine_shard | — | MobBoss | Rite |
-| hoglin | The Blooded Herd | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Rite |
-| husk | The Thirst That Remains | Lay the desert's debt to rest | dead_bush | — | MobBoss | Rite |
-| magma_cube | The Molten Heart | Cool the fire beneath the world | magma_cream | — | MobBoss | Rite |
-| parched | The Sun's Debt | Return what the sand refused | bone | — | MobBoss | Rite |
-| phantom | The Wings in the Dark | Ground the thing that hunts the sleepless | phantom_membrane | — | MobBoss | Rite |
+| blaze | First Flame | Put out the fire that stole from the Rift. | blaze_rod | — | MobBoss | Rite |
+| bogged | Fen Archer | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Rite |
+| breeze | The Restless Gale | Scatter the gale that will not settle | wind_charge | — | MobBoss | Rite |
+| creaking | The Heartless Tree | Fell the guardian of the pale garden. | resin_brick | — | MiniBoss | Rite |
+| creeper | The Unlit Fuse | End the creeper that chose its own end. | gunpowder | — | MobBoss | Rite |
+| elder_guardian | Deep Tyrant | Break the ancient guardian beneath the waves. | heart_of_the_sea | — | MiniBoss | Rite |
+| endermite | Pearl Spawn | Crush what the pearl let through | ender_pearl | — | MobBoss | Rite |
+| evoker | The Rift's Voice | Silence the voice that speaks for the Rift. | totem_of_undying | — | MiniBoss | Rite |
+| ghast | Nether Tears | End the grief that haunts the Nether. | ghast_tear | — | MobBoss | Rite |
+| guardian | Drowned Sentinel | End the watch kept beneath the tide. | prismarine_shard | — | MobBoss | Rite |
+| hoglin | The Crimson Herd | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Rite |
+| husk | Endless Thirst | Lay the desert's debt to rest | dead_bush | — | MobBoss | Rite |
+| magma_cube | Molten Core | Cool the fire beneath the world | magma_cream | — | MobBoss | Rite |
+| parched | The Long Drought | Settle the debt the desert left behind. | bone | — | MobBoss | Rite |
+| phantom | Sleepless Hunter | Ground the phantom that hunts the sleepless. | phantom_membrane | — | MobBoss | Rite |
 
 Each entry is in `bosses::ADVANCEMENTS` and in the `/boss` compendium; each has its own rite (see
 below). Frostbite has no entry (no entity in 26.3).

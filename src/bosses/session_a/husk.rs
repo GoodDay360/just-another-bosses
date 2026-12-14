@@ -1,4 +1,4 @@
-//! The Thirst That Remains: the Husk's boss version. A sand-worn soldier in dyed leather, with
+//! Dune Husk: the Husk's boss version. A sand-worn soldier in dyed leather, with
 //! a blade it never dropped: sandstorms, burrow strikes, a dry grasp, its advance and the
 //! desert's own thirst.
 use mod_api::EquipmentSlot;
@@ -12,7 +12,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:husk";
 pub const NAME: &str = "husk";
-const TITLE: &str = "The Thirst That Remains";
+const TITLE: &str = "Dune Husk";
 
 const RITE_BLOCK: &str = "minecraft:cut_sandstone";
 const OFFERING: &str = "minecraft:sand";
@@ -21,7 +21,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "husk",
-    title: "The Thirst That Remains",
+    title: "Endless Thirst",
     description: "Lay the desert's debt to rest",
     icon: "minecraft:dead_bush",
     head: None,
@@ -39,10 +39,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Thirst without a mouth.",
+    death_line: "The debt is settled, and the sand can keep me now.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The desert did not let it go.",
+    rise_line: "The desert took everything from me, but it still owes me a debt.",
     text_color: "gold",
     size: 2.0,
 };

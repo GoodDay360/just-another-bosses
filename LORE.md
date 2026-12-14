@@ -127,120 +127,95 @@ hunt the same ground without stopping, and everything that crosses it is prey.
 
 > *"We found the Rift's power in the snow, and now we never tire."*
 
-### The Cinder Sovereign (Blaze)
+### Cinder Blaze (Blaze)
 
-The first blaze to take from the Rift did not become a lord of the Nether. It became a lord of
-the fire itself: a flame that remembers being one of many, and has spent centuries teaching the
-others to bow. It keeps no court, only a circle of embers that never cools.
+The Cinder Blaze was the first of the Nether's blazes to draw power from the Rift. The stolen fire made it stronger than the others, and it learned to make them follow it. It keeps no court and no throne, only a ring of embers that never cools around the spark it refuses to give back.
 
-> *"Every fire you lit was mine."*
+> *"I took the Rift's fire, and I have kept it."*
 
-### The Mirebound (Bogged)
+### Bogged Archer (Bogged)
 
-A bogged archer sank in the fen with its bow still drawn. The Rift would not let it drown, and the
-roots would not let it rise. It keeps a quiver of spores now, and it remembers every step that led
-it into the water.
+The Bogged Archer was a fen archer who sank in the water with its bow still in hand. The Rift would not let it drown or rise, so it stayed there, held by the roots and the cold water. It still carries a quiver full of spores and remembers every step that led it into the fen.
 
-> *"The fen keeps what it is given."*
+> *"I drowned in this fen, and the Rift would not let me rest."*
 
-### The Hollow Gale (Breeze)
+### Gale Breeze (Breeze)
 
-A breeze once tried to hold still, and the Rift filled the hollow it left. It has circled the
-same patch of air since, and the wind it carries sounds like a door closing.
+The Gale Breeze tried to hold still once, and the Rift filled the empty air where it had been. It circles the same patch of sky without stopping, carrying a wind that sounds like a door closing. It cannot rest while the Rift keeps the shape it left behind.
 
-> *"You cannot hold what was never yours."*
+> *"I tried to be still, and the Rift took my place."*
 
-### The Heartless Wood (Creaking)
+### Pale Creaking (Creaking)
 
-A creaking whose heart was cut out and replaced with something that had crossed the Rift. The
-pale garden still keeps it; it keeps the garden. When the heart breaks, the thing beneath does not
-die. It simply stops pretending to be a tree.
+The Pale Creaking was the guardian of the pale garden until the Rift cut out its heart and put something else in its place. The garden still obeys it, and it still keeps the garden. When its heart is broken, the Rift's gift keeps the wood moving; with no heart left to hold it back, it stops pretending to be only a tree.
 
-> *"There was never a heart. Only the shape of one."*
+> *"I guarded this pale garden until the Rift took my heart."*
 
-### The Last Fuse (Creeper)
+### Fuse Creeper (Creeper)
 
-A creeper understood what it was made for, and refused. The fuse never lights. The hunger is
-still there, patient, waiting in the quiet places for someone to stand close enough.
+The Fuse Creeper was made to walk up to a target and explode, as every creeper is. It understood what it was for and refused it, and its fuse has never lit. The urge to explode is still there, held in check; it waits in quiet places for someone to come close enough to test that control.
 
-> *"I was made to end. I chose to wait."*
+> *"I was made to explode, but I chose to wait."*
 
-### The Drowned Watch (Guardian)
+### Tide Guardian (Guardian)
 
-A guardian watched a drowned hall until the hall forgot it was watched. The Rift offered it
-something older than duty, and it accepted. It still stands where the sentinel stood, and it still
-does not let anything pass.
+The Tide Guardian watched a drowned hall until the hall forgot it was watched. The Rift offered it something older than duty, and it accepted. It still stands where the sentinel once stood, and it still does not let anything pass.
 
-> *"Nothing passes. Not even time."*
+> *"I kept this watch long after the drowned hall forgot me."*
 
-### The Pearl's Debt (Endermite)
+### Pearl Endermite (Endermite)
 
-Something came through a pearl and found a world it liked. It goes back, and returns, and each
-time it is more certain that the debt belongs to the one who opened the door.
+The Pearl Endermite came through an ender pearl when it was thrown and found a world it liked. It goes back and returns through the same opening, and each time it is more certain that the debt belongs to the one who threw the pearl. It stays because the door was opened for it.
 
-> *"You opened it. I only stayed."*
+> *"You threw the pearl, and I came through the door it opened."*
 
-### The Rite Unspoken (Evoker)
+### Rift Evoker (Evoker)
 
-An evoker spoke a word the Rift answered. The word outlived the mouth that said it; the totem
-holds what is left. It walks the mansions it once served, still finishing the rite, still
-speaking to a congregation that is no longer there.
+The Rift Evoker was an illager who spoke a word the Rift answered. The word outlived the mouth that spoke it, and the totem in its hand holds what is left of the speaker. It walks the mansions it once served, still finishing the rite, still speaking to a congregation that is no longer there.
 
-> *"The words are not mine. They never were."*
+> *"I spoke a word the Rift answered, and I have not stopped."*
 
-### The Weeping Sky (Ghast)
+### Wailing Ghast (Ghast)
 
-A ghast wept for something it lost before the Rift was sealed. The Rift heard it and gave the
-grief a place to live. It has not stopped crying since, and the fire it throws is only the grief
-finding somewhere to go.
+The Wailing Ghast lost something before the Rift was sealed, and it has mourned that loss ever since. The Rift heard its grief and gave it a place to live, so the crying never ends. The fire it throws is only that grief finding somewhere to go.
 
-> *"I do not cry for you. I cry for what I was."*
+> *"I have mourned the same loss since before the Rift was sealed."*
 
-### The Blooded Herd (Hoglin)
+### Crimson Hoglin (Hoglin)
 
-A hoglin led its herd through a crack in the Rift and came back leading something else. The herd
-follows. It has not noticed that it is no longer the one choosing the road.
+The Crimson Hoglin led its herd through a crack in the Rift and came back leading something else. The herd still follows it, and it has not noticed that it is no longer the one choosing the road. It only knows the herd is behind it, and it keeps leading them on.
 
-> *"The herd knows the way. The herd has always known."*
+> *"I led my herd through the Rift, and we came back changed."*
 
-### The Thirst That Remains (Husk)
+### Dune Husk (Husk)
 
-A husk walked out of the dunes and kept walking. The desert took the water, the skin, and the
-name; it did not take the debt. Now it walks the edges of the world where the sand runs thin,
-asking the dead for what the living owe.
+The Dune Husk walked out of the dunes and kept walking. The desert took the water, the skin and the name, but it did not take the debt. Now it walks the edges of the world where the sand runs thin, asking the dead for what the living owe.
 
-> *"The desert owes me. I am here to collect."*
+> *"The desert took everything from me, but it still owes me a debt."*
 
-### The Molten Heart (Magma Cube)
+### Molten Cube (Magma Cube)
 
-A magma cube found a soul in the fire and kept it. It is not a heart, exactly; it is what a heart
-becomes when it has burned long enough. It has never been cold, and it means to keep it that way.
+The Molten Cube found a soul in the fire of the Nether and kept it. It is not a heart exactly; it is what a heart becomes when it has burned long enough. It has never been cold, and it means to keep it that way.
 
-> *"I have been burning since the first stone. Do not ask me to stop."*
+> *"I found a soul in the fire, and I kept it for myself."*
 
-### The Sun's Debt (Parched)
+### Desert Parched (Parched)
 
-A parched archer was left in the dunes until the sun took everything but the debt. It draws a bow
-of dry bone and keeps its quiver full. Somewhere under the sand is the person it used to be, and
-it has stopped looking.
+The Desert Parched was left in the dunes until the sun took everything except the debt it was owed. It draws a bow of dry bone and keeps its quiver full. Somewhere under the sand is the person it used to be, and it has stopped looking.
 
-> *"The sun takes. The sand keeps. I remember."*
+> *"The desert took my life, and I am here to collect its debt."*
 
-### The Wings in the Dark (Phantom)
+### Night Phantom (Phantom)
 
-A phantom hunted the sleepless until it forgot sleep itself. The Rift gave it a sky with no
-dawn, and it has circled that sky ever since. It hunts the ones who still remember how to close
-their eyes.
+The Night Phantom hunted the sleepless until it forgot what sleep was. The Rift gave it a sky with no dawn, and it has circled that sky ever since. It hunts the ones who still remember how to close their eyes.
 
-> *"You close your eyes. I am still here."*
+> *"I hunted the sleepless until I forgot what sleep was."*
 
-### The Elder Guardian, Tyrant of the Deep
+### Ancient Guardian (Elder Guardian)
 
-The oldest sentinel of the drowned halls took from the Rift and the halls bowed to it. It has not
-bowed since. It keeps its watch over a throne that was never built, in water that has never
-warmed, and it counts every soul that passes its light.
+The Ancient Guardian is the oldest sentinel of the drowned halls. It drew power from the Rift to protect the halls and never gave that power back. It keeps its watch over a throne that was never built, in water that has never warmed, and it counts every soul that passes the light of its eye.
 
-> *"The deep does not forgive. The deep remembers."*
+> *"I have guarded these drowned halls since long before you came."*
 
 ### The Warden, What the Silence Hid
 

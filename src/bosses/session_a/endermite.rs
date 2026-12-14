@@ -1,4 +1,4 @@
-//! The Pearl's Debt: the Endermite's boss version. Small, fast, and always arriving from a
+//! Pearl Endermite: the Endermite's boss version. Small, fast, and always arriving from a
 //! place it should not have reached: burrows, blinks, broods, and a bite that is already there.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:endermite";
 pub const NAME: &str = "endermite";
-const TITLE: &str = "The Pearl's Debt";
+const TITLE: &str = "Pearl Endermite";
 
 const RITE_BLOCK: &str = "minecraft:obsidian";
 const OFFERING: &str = "minecraft:ender_pearl";
@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "endermite",
-    title: "The Unwelcome Guest",
+    title: "Pearl Spawn",
     description: "Crush what the pearl let through",
     icon: "minecraft:ender_pearl",
     head: None,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "purple",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Nothing else came through.",
+    death_line: "I came through a pearl, and I end by your hand.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The pearl only opened the door.",
+    rise_line: "You threw the pearl, and I came through the door it opened.",
     text_color: "dark_purple",
     size: 1.2,
 };

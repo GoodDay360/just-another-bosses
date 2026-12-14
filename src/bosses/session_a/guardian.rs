@@ -1,4 +1,4 @@
-//! The Drowned Watch: the Guardian's boss version. A beam, a ring of spines, the tide's pull,
+//! Tide Guardian: the Guardian's boss version. A beam, a ring of spines, the tide's pull,
 //! prismarine shots and a lock that falls from above.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:guardian";
 pub const NAME: &str = "guardian";
-const TITLE: &str = "The Drowned Watch";
+const TITLE: &str = "Tide Guardian";
 
 const RITE_BLOCK: &str = "minecraft:prismarine";
 const OFFERING: &str = "minecraft:prismarine_shard";
@@ -18,8 +18,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "guardian",
-    title: "The Drowned Watch",
-    description: "Break the watch beneath the tide",
+    title: "Drowned Sentinel",
+    description: "End the watch kept beneath the tide.",
     icon: "minecraft:prismarine_shard",
     head: None,
     tier: Tier::MobBoss,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "aqua",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Let the tide carry it.",
+    death_line: "My watch is over, and the drowned hall can rest.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "Nothing passes.",
+    rise_line: "I kept this watch long after the drowned hall forgot me.",
     text_color: "dark_aqua",
     size: 1.8,
 };

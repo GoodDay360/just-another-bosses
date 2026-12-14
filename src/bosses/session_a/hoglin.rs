@@ -1,4 +1,4 @@
-//! The Blooded Herd: the Hoglin's boss version. It leads the crimson wood's hunt: a tusk charge,
+//! Crimson Hoglin: the Hoglin's boss version. It leads the crimson wood's hunt: a tusk charge,
 //! a stampede, gore, a bellow and the ground itself answering.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:hoglin";
 pub const NAME: &str = "hoglin";
-const TITLE: &str = "The Blooded Herd";
+const TITLE: &str = "Crimson Hoglin";
 
 const RITE_BLOCK: &str = "minecraft:crimson_stem";
 const OFFERING: &str = "minecraft:crimson_fungus";
@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "hoglin",
-    title: "The Blooded Herd",
+    title: "The Crimson Herd",
     description: "Break the beast that leads the herd",
     icon: "minecraft:crimson_fungus",
     head: None,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The crimson wood is quiet.",
+    death_line: "My herd will find its own way now.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It will not stop.",
+    rise_line: "I led my herd through the Rift, and we came back changed.",
     text_color: "dark_red",
     size: 2.2,
 };

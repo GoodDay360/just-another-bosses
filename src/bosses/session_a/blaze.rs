@@ -1,4 +1,4 @@
-//! The Cinder Sovereign: the Blaze's boss version. Fire given a crown: it opens with rings of
+//! Cinder Blaze: the Blaze's boss version. Fire given a crown: it opens with rings of
 //! flame, throws embers, calls columns from the sky, and steps through the fire it makes.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -9,7 +9,7 @@ use super::profile::*;
 
 pub const KIND: &str = "minecraft:blaze";
 pub const NAME: &str = "blaze";
-const TITLE: &str = "The Cinder Sovereign";
+const TITLE: &str = "Cinder Blaze";
 
 const RITE_BLOCK: &str = "minecraft:magma_block";
 const OFFERING: &str = "minecraft:blaze_powder";
@@ -18,8 +18,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "blaze",
-    title: "Heart of the Furnace",
-    description: "Quench the fire that never dies",
+    title: "First Flame",
+    description: "Put out the fire that stole from the Rift.",
     icon: "minecraft:blaze_rod",
     head: None,
     tier: Tier::MobBoss,
@@ -36,10 +36,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Even fire must end.",
+    death_line: "At last, the fire I stole from the Rift is out.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "It has burned since before the world.",
+    rise_line: "I took the Rift's fire, and I have kept it.",
     text_color: "gold",
     size: 2.0,
 };

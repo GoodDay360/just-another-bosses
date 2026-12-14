@@ -46,7 +46,7 @@ Numbers are the defaults. Server owners can change all of them in
 
 ## Mob bosses
 
-### Blaze: The Cinder Sovereign
+### Blaze: Cinder Blaze
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
 - **Spawn:** 3% of world-spawned Blazes. Fireproof.
 - **Rite:** a ring of 8 magma blocks; offering 8 blaze powder.
@@ -58,7 +58,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Cinder Step:** a 12-block fire dash; 8 soul on the path, 10 at the crash.
 - Above half health: Flame Cage and Ember Volley.
 
-### Bogged: The Mirebound
+### Bogged: Bogged Archer
 - **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
@@ -72,7 +72,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Fungal Pillars:** 3 marked mushroom pillars rise over 0.8 s and burst; 9 physical each.
 - Above half health: Mire Volley and Spore Bloom.
 
-### Breeze: The Hollow Gale
+### Breeze: Gale Breeze
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
 - **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
 - **Rite:** a ring of 8 tuff bricks; offering 4 wind charges.
@@ -120,7 +120,7 @@ discharges and pulls; below half the clockwork joins in.
   2.4-block bursts, 6 soul each. 1.3 s wind-up.
 - **Below 50%:** the full kit, faster, with a thunder crack.
 
-### Creeper: The Last Fuse
+### Creeper: Fuse Creeper
 - **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
@@ -169,7 +169,7 @@ discharges and pulls; below half the clockwork joins in.
 - Above half health: Void Cleave, Rift Step and The Long Look. Below half health: adds
   Gravity Well and Void Bloom.
 
-### Endermite: The Pearl's Debt
+### Endermite: Pearl Endermite
 - **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
 - **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
   spawns.
@@ -183,7 +183,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Brood:** 3 endermites.
 - Above half health: Burrow Chain and Blink Bite.
 
-### Ghast: The Weeping Sky
+### Ghast: Wailing Ghast
 - **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
 - **Rite:** a ring of 8 nether bricks; offering 4 ghast tears.
@@ -195,7 +195,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Fireball Barrage:** 4 fireballs, 9 soul each.
 - Above half health: Fireball Barrage and Tear Rain.
 
-### Guardian: The Drowned Watch
+### Guardian: Tide Guardian
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
 - **Rite:** a ring of 8 prismarine; offering 4 prismarine shards.
@@ -207,7 +207,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Tidal Wall:** a 5-column prismarine wall marches 12 blocks along a marked lane; 7 soul once.
 - Above half health: Beam Sweep and Spike Orbit.
 
-### Hoglin: The Blooded Herd
+### Hoglin: Crimson Hoglin
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
 - **Rite:** a ring of 8 crimson stems; offering 8 crimson fungi.
@@ -220,7 +220,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Stampede:** 2 hoglins.
 - Above half health: Tusk Charge and Stampede Front.
 
-### Husk: The Thirst That Remains
+### Husk: Dune Husk
 - **Health:** 25× a Husk (500 effective HP). **Armor:** 2 hide + 7 leather (9 total), toughness 1.
 - **Size:** 2×. **Gear:** sand-dyed leather helm, coat, legs and boots (Protection II) and the
   sword **The Last Drought** (Sharpness III, Knockback I).
@@ -235,7 +235,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Dry Orbit:** 3 iron swords circle at 4.5 blocks for 1.1 s, then spin; the band deals 7 physical, at most once a second.
 - Above half health: Sand Tomb and Relentless Advance.
 
-### Magma Cube: The Molten Heart
+### Magma Cube: Molten Cube
 - **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
 - **Rite:** a ring of 8 blackstone; offering 4 magma cream.
@@ -248,7 +248,7 @@ discharges and pulls; below half the clockwork joins in.
 - The body is kept at vanilla size 1 so it never splits into ordinary cubes; its vanilla size
   returns when the fight ends. Above half health: Lava Pool and Molten Orbit.
 
-### Parched: The Sun's Debt
+### Parched: Desert Parched
 - **Health:** 25× a Parched (500 effective HP). **Armor:** 2 hide + a golden helm (4 total),
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
@@ -263,7 +263,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Mirage Cage:** a ring of 8 cut-sandstone pillars closes from 6 to 2 blocks over 1.4 s; the moving ring deals 6 physical.
 - Above half health: Withering Volley and Sandstone Pillars.
 
-### Phantom: The Wings in the Dark
+### Phantom: Night Phantom
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
 - **Rite:** a ring of 8 cobbled deepslate; offering 4 phantom membranes.
@@ -506,7 +506,7 @@ Rot and anger. It keeps the golden blade it died with.
 
 ## Mini-bosses
 
-### Creaking: The Heartless Wood (mini-boss)
+### Creaking: Pale Creaking (mini-boss)
 - **Health:** 900 effective HP; 25% in phase 1, 75% in phase 2.
 - **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
 - **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
@@ -518,7 +518,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane — a raised shield facing it blocks that hit — and 12 at the crash) and Root Pillars (3 marked pale-oak pillars rise over 0.8 s and burst, 11 physical); below half it adds Pale Orbit (2 resin bricks circle at 5 blocks for 1.4 s, then spin; 8 soul band).
 - **Death:** the wood goes still.
 
-### Elder Guardian: Tyrant of the Deep (mini-boss)
+### Elder Guardian: Ancient Guardian (mini-boss)
 - **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
 - **Spawn:** 50% of Elder Guardians entering the world (monument or summon).
@@ -529,7 +529,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Phase 2:** above half health it uses Prismarine Sweep and Rift Orbit (3 prismarine crystals circle at 6 blocks for 1.4 s, then spin; 9 soul band); below half it adds Abyssal Pillars (3 prismarine-brick pillars rise and burst, 10 soul), Guardian Call (2 guardians) and Tidal Wall (a 6-column prismarine-brick wall marches 16 blocks along a marked lane; 9 soul once).
 - **Death:** the deep falls silent.
 
-### Evoker: The Rite Unspoken (mini-boss)
+### Evoker: Rift Evoker (mini-boss)
 - **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
 - **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
@@ -915,22 +915,22 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
   it, however far away, and to those nearby at its fall.
 - **Mob bosses:**
-  - Blaze: **Heart of the Furnace**.
-  - Bogged: **The Drowned Wood**.
-  - Breeze: **What the Wind Left**.
+  - Blaze: **First Flame**.
+  - Bogged: **Fen Archer**.
+  - Breeze: **The Restless Gale**.
   - Cave Spider: **The Buried Nest**.
   - Copper Golem: **The Final Hour**.
-  - Creeper: **The Last Spark**.
+  - Creeper: **The Unlit Fuse**.
   - Drowned: **Captain of the Wreck**.
   - Enderman: **Eyes of the Rift**.
-  - Endermite: **The Unwelcome Guest**.
-  - Ghast: **The Weeping Sky**.
-  - Guardian: **The Drowned Watch**.
-  - Hoglin: **The Blooded Herd**.
-  - Husk: **The Thirst That Remains**.
-  - Magma Cube: **The Molten Heart**.
-  - Parched: **The Sun's Debt**.
-  - Phantom: **The Wings in the Dark**.
+  - Endermite: **Pearl Spawn**.
+  - Ghast: **Nether Tears**.
+  - Guardian: **Drowned Sentinel**.
+  - Hoglin: **The Crimson Herd**.
+  - Husk: **Endless Thirst**.
+  - Magma Cube: **Molten Core**.
+  - Parched: **The Long Drought**.
+  - Phantom: **Sleepless Hunter**.
   - Piglin: **Master of the Vault**.
   - Pillager: **The Raid Captain**.
   - Shulker: **The Shulker Choir**.
@@ -948,9 +948,9 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Zombie Villager: **The Rotting Villager**.
   - Zombified Piglin: **Rest for the Wrathful**.
 - **Mini-bosses:**
-  - Creaking: **The Wood Remembers**.
-  - Elder Guardian: **Tyrant of the Deep**.
-  - Evoker: **The Rite Unspoken**.
+  - Creaking: **The Heartless Tree**.
+  - Elder Guardian: **Deep Tyrant**.
+  - Evoker: **The Rift's Voice**.
   - Iron Golem: **Warden of the Graves**.
   - Piglin Brute: **The Gilded Warden**.
   - Polar Bear: **Winter's End**.
