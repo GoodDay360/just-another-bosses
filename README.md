@@ -98,18 +98,19 @@ its center.*
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
   A bowman who never put the bow down. Its rite is still to come; for now, only a summon reaches it.
 - [x] **The Warden**, *What the Silence Hid*.
-- [x] **The Gilded** (piglin), *The Gilded Debt*.
-  The bastion emptied; the piglin kept counting. It still takes what it is owed.
-- [x] **The Unquiet** (zombified piglin), *What Wrath Leaves*.
-  It was killed once. The anger came back without it.
-- [x] **The Long Cold** (polar bear), *The Long Cold*.
-  It walked out of a winter that has not ended since.
-- [x] **The Snowbound Sentinel** (snow golem), *The Buried Crown*.
-  It keeps a door the snow closed long ago.
-- [x] **The Hourkeeper** (copper golem), *The Last Stroke*.
-  The city is gone. It still keeps the hour.
-- [x] **The First Root** (sniffer), *The First Root*.
-  It remembers the ground before anything stood on it.
+- [x] **The Hoardkeeper** (piglin), *Master of the Vault*.
+  It guarded a bastion's vault until the bastion fell. Now it takes the gold of anyone who
+  enters.
+- [x] **The Wrathful Dead** (zombified piglin), *Rest for the Wrathful*.
+  It was killed here and could not rest. Its anger kept it walking.
+- [x] **The Glacier Bear** (polar bear), *Winter's End*.
+  It wintered in a pass until the Rift's power made the cold stay and kept it alive.
+- [x] **The Snow Guardian** (snow golem), *The Buried Watch*.
+  It still guards the door it was built to watch, long after its builder left.
+- [x] **The Copper Timekeeper** (copper golem), *The Final Hour*.
+  Its city is gone, but it still keeps its hours.
+- [x] **The Rootkeeper** (sniffer), *The Long Sleep*.
+  It guards what was buried before the Dragon's seal was set.
 
 *More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on
 their way.*

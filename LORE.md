@@ -333,55 +333,59 @@ waits for a customer who will never come.
 
 > *"I have what you need."*
 
-### The Gilded, a Piglin That Kept Counting
+### The Hoardkeeper (Piglin)
 
-When the bastion fell, its last piglin did not. The Rift would not let it cross, so it stayed
-with the vaults, and the vaults stayed with it. Gold stopped being wealth and became weight: it
-wears what it took, and takes what it is owed. It no longer remembers who owes it.
+When the bastion fell, its last piglin did not fall with it. Power leaking from the Rift kept it
+alive and would not let it cross, so it stayed in the vaults it had been set to guard. It took
+the gold of everyone who came for it, and wears what it took. After so long it no longer
+remembers who owed the gold. It only knows that no one else may have it.
 
-> *"I kept it all. It kept nothing."*
+> *"I guarded this gold for centuries, and it never brought me peace. Take it."*
 
-### The Unquiet, the Rage That Outlived Its Bearer
+### The Wrathful Dead (Zombified Piglin)
 
-The zombified piglin was killed once and rose again; that is ordinary now. What is not ordinary
-is what came back with it. The anger remained after the mind was gone, and the power leaking
-from the Rift kept it walking. It has forgotten the blow that killed it. It has not forgotten
-the anger.
+The zombified piglin was killed here long ago. The Rift's seal would not let its soul cross, and
+power leaking through the cracks kept its body walking. Most of what it was faded away; what
+remained was its anger. It remembers the fight that killed it only as rage, and cuts down
+anything that enters the place where it died. It cannot rest until that anger is ended.
 
-> *"The rage outlived the body."*
+> *"I died here long ago. I rose again, and the anger stayed."*
 
-### The Long Cold, a Winter That Walks
+### The Glacier Bear (Polar Bear)
 
-A polar bear wintered in a pass the Corrupted had emptied. Power leaked through the Rift and
-settled in the ice around it, and the cold stopped leaving when the season did. The bear grew
-with it. When it is brought down, the cold gathers again and gives it a larger body, because
-the winter is not finished with it.
+A polar bear wintered in a mountain pass that the Corrupted had emptied. Power from the Rift
+leaked into the ice around it, and the cold never left when the season turned. The bear grew
+into that winter and was kept alive by it. When the bear is brought down, the cold gathers over
+it and raises it larger than before. The winter does not end with the bear.
 
-> *"The Long Cold. It does not end. It waits."*
+> *"I wintered in this pass once. The Rift made the winter stay."*
 
-### The Snowbound Sentinel, the Watch That Never Ended
+### The Snow Guardian (Snow Golem)
 
-A snow golem was built to watch a door beneath the snow, and its builder never came back. The
-door stayed shut, and the golem stayed. Power from the Rift reached it slowly, through centuries
-of snow, until the watch was the whole of it. It does not let anything reach the door.
+A snow golem was built to guard a door buried beneath the snow. Its builder never came back, and
+the door stayed shut. The golem stayed with it. Power from the Rift reached it slowly through
+centuries of snow, until the watch became all it knew. It attacks anything that comes near the
+door and lets nothing pass.
 
-> *"The snow keeps its own."*
+> *"I was built to guard this door. My builder never came back."*
 
-### The Hourkeeper, the Bell Without a City
+### The Copper Timekeeper (Copper Golem)
 
-A copper golem kept the hour for a city that is no longer there. The bell is gone; the golem
-still counts. Power from the Rift holds a charge in its copper that should have run out long
-ago. Its storms are not weather. They are the hours it never got to strike.
+A copper golem once kept the hours for a city that is no longer there. The city is gone and its
+bell is gone, but the golem still counts the hours for it. Power leaking from the Rift holds a
+charge in its copper that should have run out long ago. Its storms are not weather; they are
+the hours it was built to strike and never got to finish.
 
-> *"The hour was kept for you."*
+> *"The city that built me is gone. I still keep its hours."*
 
-### The First Root, What the Earth Kept
+### The Rootkeeper (Sniffer)
 
-The sniffer roots up what was buried before the surface had a name. Most of it is seed, root and
-old bone. Some of it is older than the Dragon's seal, and came up with the Rift's power still in
-it. The sniffer that found it did not stay a sniffer. It stayed a keeper.
+The sniffer roots up what was buried before the surface had a name. Most of what it finds is
+seed, root and old bone. Some of it is older than the Dragon's seal, and came up with the Rift's
+power still in it. The sniffer that found it changed. It no longer digs only to feed; it guards
+what it uncovers, and keeps the buried things down.
 
-> *"You walk on what I buried."*
+> *"The things buried here are older than the Dragon's seal. I keep them buried."*
 
 ## The Seal
 

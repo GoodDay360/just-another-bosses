@@ -1,6 +1,6 @@
-//! The Long Cold: the Polar Bear's boss version, a two-phase mini-boss. The white that walked
-//! out of the last winter and never thawed. It mauls, charges, and drags the cold up out of the
-//! ground; brought low, it rises again larger, with the whole winter behind it.
+//! The Glacier Bear: the Polar Bear's boss version, a two-phase mini-boss. A bear kept alive
+//! by a winter fed by the Rift. It mauls, charges, and drags the cold up out of the ground;
+//! brought low, it rises again larger, with the winter still on its side.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -13,14 +13,14 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:polar_bear";
 pub const NAME: &str = "polar_bear";
-const TITLE: &str = "The Long Cold";
+const TITLE: &str = "The Glacier Bear";
 
 const PACKED_ICE: &str = "minecraft:packed_ice";
 const COD: &str = "minecraft:cod";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "polar_bear",
-    title: "The Long Cold",
+    title: "Winter's End",
     description: "Break the winter that never ends",
     icon: "minecraft:packed_ice",
     head: None,
@@ -44,23 +44,23 @@ const PHASES: [PhaseSpec; 2] = [
         bar_color: "blue",
         health_percent: 25.0,
         delay_seconds: None,
-        death_line: "The cold... is patient...",
+        death_line: "The cold has not finished with me yet.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "The cold keeps what it takes.",
+        rise_line: "I wintered in this pass once. The Rift made the winter stay.",
         text_color: "aqua",
         size: 1.8,
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Long Cold: Unending",
+        name: "The Glacier Bear",
         bar_color: "blue",
         health_percent: 75.0,
         delay_seconds: Some(9.0),
-        death_line: "Warm... at last...",
+        death_line: "The winter is finally over for me. I can rest.",
         rise_title: "",
         rise_subtitle: "",
-        rise_line: "The Long Cold|It does not end. It waits.",
+        rise_line: "The Winter Returns|The cold kept me alive. It will not let me fall.",
         text_color: "aqua",
         size: 2.1,
     },

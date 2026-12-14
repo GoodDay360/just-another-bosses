@@ -102,7 +102,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Above half health: Venom Spray, Ceiling Drop and Toxic Veil. Below half health: adds
   Tunnel Collapse and Stalactites.
 
-### Copper Golem: The Hourkeeper
+### Copper Golem: The Copper Timekeeper
 - **Health:** 12 × 35 = 420 effective HP. **Armor:** 6 (12 below half health). **Size:**
   1.35×. **Gear:** none.
 - **Rite:** a ring of 8 cut copper; offering 1 lightning rod.
@@ -276,7 +276,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Nightmare:** 2 phantoms.
 - Above half health: Swoop and Dive Chain.
 
-### Piglin: The Gilded
+### Piglin: The Hoardkeeper
 - **Health:** 16 × 25 = 400 effective HP. **Armor:** 8 (16 below half health). **Size:** 1.7×.
   **Gear:** gold helm, gold chest, golden axe.
 - **Rite:** a ring of 8 gilded blackstone; offering 8 gold ingots.
@@ -346,7 +346,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Brood:** splits off 3 small slimes.
 - Above half health: Quake and Brood.
 
-### Sniffer: The First Root
+### Sniffer: The Rootkeeper
 - **Health:** 14 × 32 = 448 effective HP. **Armor:** 5 (11 below half health). **Size:** 2.2×.
   **Gear:** none.
 - **Rite:** a ring of 8 mud bricks; offering 8 rooted dirt.
@@ -364,7 +364,7 @@ Old ground given a body. Slow, huge and concrete: it makes the earth move.
 - **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
 - **Below 50%:** the full kit, faster, with a ground-shaking roar.
 
-### Snow Golem: The Snowbound Sentinel
+### Snow Golem: The Snow Guardian
 - **Health:** 4 × 100 = 400 effective HP. **Armor:** 2 (6 below half health). **Size:** 1.35×.
   **Gear:** none.
 - **Rite:** a ring of 8 snow blocks; offering 1 carved pumpkin.
@@ -487,7 +487,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **The taken:** calls 2 zombie villagers.
 - Above half health: Lurch, Rot and the taken.
 
-### Zombified Piglin: The Unquiet
+### Zombified Piglin: The Wrathful Dead
 - **Health:** 20 × 25 = 500 effective HP. **Armor:** 9 (19 below half health). **Size:** 1.9×.
   **Gear:** gold helm, gold chest, golden sword.
 - **Rite:** a ring of 8 nether bricks; offering 8 rotten flesh.
@@ -572,7 +572,7 @@ Rot and anger. It keeps the golden blade it died with.
   on marked spots, 12 physical each, 2.8 blocks), War Cry (a 10-block burst, 8, and speed and
   strength for it) and calls 2 more brutes.
 
-### Polar Bear: The Long Cold (mini-boss)
+### Polar Bear: The Glacier Bear (mini-boss)
 - **Health:** 30 × 30 = 900 effective HP; 25% in phase 1, 75% in phase 2. **Armor:** 4 (12
   below half health). **Size:** 1.8× then 2.1×. **Gear:** none.
 - **Rite:** a ring of 8 packed ice; offering 8 cod.
@@ -919,7 +919,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Bogged: **The Drowned Wood**.
   - Breeze: **What the Wind Left**.
   - Cave Spider: **What Waits Below**.
-  - Copper Golem: **The Last Stroke**.
+  - Copper Golem: **The Final Hour**.
   - Creeper: **The Last Spark**.
   - Drowned: **The Last Voyage**.
   - Enderman: **The Long Look**.
@@ -931,13 +931,13 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Magma Cube: **The Molten Heart**.
   - Parched: **The Sun's Debt**.
   - Phantom: **The Wings in the Dark**.
-  - Piglin: **The Gilded Debt**.
+  - Piglin: **Master of the Vault**.
   - Pillager: **The Red Hand**.
   - Shulker: **The Sealed Choir**.
   - Silverfish: **The Quiet Swarm**.
   - Slime: **The Swallowing Mire**.
-  - Sniffer: **The First Root**.
-  - Snow Golem: **The Buried Crown**.
+  - Sniffer: **The Long Sleep**.
+  - Snow Golem: **The Buried Watch**.
   - Spider: **The Widow's Web**.
   - Stray: **The Rimebound**.
   - Vex: **The Uninvited**.
@@ -946,14 +946,14 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Wither Skeleton: **The Cinder Oath**.
   - Wolf: **The Long Hunt**.
   - Zombie Villager: **The Quiet Plague**.
-  - Zombified Piglin: **What Wrath Leaves**.
+  - Zombified Piglin: **Rest for the Wrathful**.
 - **Mini-bosses:**
   - Creaking: **The Wood Remembers**.
   - Elder Guardian: **Tyrant of the Deep**.
   - Evoker: **The Rite Unspoken**.
   - Iron Golem: **Warden of the Hearth**.
   - Piglin Brute: **The Gilded Brute**.
-  - Polar Bear: **The Long Cold**.
+  - Polar Bear: **Winter's End**.
   - Ravager: **The Unyoked**.
   - Zoglin: **The Fearless**.
 - **Major bosses:**

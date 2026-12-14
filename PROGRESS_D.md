@@ -14,12 +14,12 @@ listed below.
 | Mob | Existing state | Session D result |
 | --- | --- | --- |
 | Wither | **complete** two-phase overhaul (25/75, six abilities, false end, rebirth, vault rite) | kept; added its final-death nether-star burst |
-| Piglin | missing | **The Gilded**, 1 phase, 5 abilities, rite, advancement |
-| Zombified Piglin | missing | **The Unquiet**, 1 phase, 5 abilities, rite, advancement |
-| Polar Bear | missing | **The Long Cold**, 2-phase mini-boss, 5 abilities, rite, advancement |
-| Snow Golem | missing | **The Snowbound Sentinel**, 1 phase, 5 abilities, rite, advancement |
-| Copper Golem | missing | **The Hourkeeper**, 1 phase, 5 abilities, rite, advancement |
-| Sniffer | missing | **The First Root**, 1 phase, 5 abilities, rite (8 rooted dirt), advancement (built: its ancient-earth-keeper theme holds) |
+| Piglin | missing | **The Hoardkeeper**, 1 phase, 5 abilities, rite, advancement |
+| Zombified Piglin | missing | **The Wrathful Dead**, 1 phase, 5 abilities, rite, advancement |
+| Polar Bear | missing | **The Glacier Bear**, 2-phase mini-boss, 5 abilities, rite, advancement |
+| Snow Golem | missing | **The Snow Guardian**, 1 phase, 5 abilities, rite, advancement |
+| Copper Golem | missing | **The Copper Timekeeper**, 1 phase, 5 abilities, rite, advancement |
+| Sniffer | missing | **The Rootkeeper**, 1 phase, 5 abilities, rite (8 rooted dirt), advancement (built: its ancient-earth-keeper theme holds) |
 
 No Session D mob existed in the advancement tab or the `/boss` chest menu before this session.
 
@@ -132,27 +132,27 @@ advancement keys/titles or the seal, and with damage kept in the same band.
 - `src/bosses/session_d/mod.rs`: removed the now-unused `is_marked` helper.
 - Six profiles rewritten with new kits and five unique layered `Cue`s each (verified no duplicate
   Cue arrays across the six files; all five ability names and cues per boss are distinct):
-  - **Piglin: The Gilded** — Golden Toll (bell above, eight radial gold lanes with safe gaps),
+  - **Piglin: The Hoardkeeper** — Golden Toll (bell above, eight radial gold lanes with safe gaps),
     Coin Rain (falling gold blocks, unchanged), Chain of Debt (visible chain tether that snaps
     out of range, soul pull), Axe Cleave (strip, blockable, unchanged), Gilded Cage (12 gold
     ingots rise and slam shut). Drops Greed Pull and Midas Charge.
-  - **Zombified Piglin: The Unquiet** — Reaping Arc (96° cone, physical, blockable), Frenzy
+  - **Zombified Piglin: The Wrathful Dead** — Reaping Arc (96° cone, physical, blockable), Frenzy
     Leap (marked landing circle, teleport-crash), Grave Miasma (Wither rot circle, soul),
     Butcher's Haunt (three orbiting spectral swords dive one after another), Dread Bellow
     (7-block push, soul). Drops the old strip cleave, lane leap, rot ring and flurry.
-  - **Polar Bear: The Long Cold** — Maul (100° cone, physical, blockable), Ice Charge
+  - **Polar Bear: The Glacier Bear** — Maul (100° cone, physical, blockable), Ice Charge
     (unchanged, blockable), Glacial Roar (unchanged wave), Avalanche (rolling 11×9 snow-block
     wall, physical), Glacial Breath (56° freezing fan, soul). Drops ice-shard volley and marked
     spots. Phase 1/2 pools and shares untouched.
-  - **Snow Golem: The Snowbound Sentinel** — Snowball Volley (unchanged, blockable), Ice Lance
+  - **Snow Golem: The Snow Guardian** — Snowball Volley (unchanged, blockable), Ice Lance
     (unchanged), Whiteout (76° blinding fan, soul), Powder Roll (rolling snowball construct,
     physical, blockable), Snowbound Sentinels (three snowman constructs, stun-burst circles,
     physical). Drops expanding-ring whiteout and frost nova.
-  - **Copper Golem: The Hourkeeper** — Arc Discharge (unchanged nova, now with blue→orange warn),
+  - **Copper Golem: The Copper Timekeeper** — Arc Discharge (unchanged nova, now with blue→orange warn),
     Magnet Pull (unchanged), Hour Hand (rotating 180° clock-hand sweep, physical, blockable),
     Twelve Strokes (four sequential marked zones), Lightning Rods (three rod constructs, soul
     bursts). Drops Copper Lance, Clockwork Spin and Copper Charge.
-  - **Sniffer: The First Root** — Root Eruption (mud-and-root clusters in a ring, physical),
+  - **Sniffer: The Rootkeeper** — Root Eruption (mud-and-root clusters in a ring, physical),
     Ancient Stomp (racing fissure lane, physical), Seed Pods (lobbed pods that sprout then
     burst, physical; renamed from Seed Volley), Burrow Charge (mud mound racing down a lane,
     physical, blockable), Primordial Wave (unchanged). Drops Seed Volley and the plain stomp.
@@ -178,3 +178,60 @@ advancement keys/titles, the seal, `common/`, and the Wither final-death burst.
 - In-game play-test: not run in this session; suggested checks: each new attack's telegraph
   matches its hit zone, no leftover `just_another_bosses.fx` displays after quitting mid-attack
   (all new display attacks discard in `clean_up`), shield blocking only on the listed moves.
+
+
+## 0.2.3 names, dialogue and lore rewrite (Session D, branch `session-d-names-dialogue`)
+
+Rewrote the six bosses' names and all spoken lines for clarity and consistency with the
+Rift lore. No mechanics, stats, config keys, phase keys, advancement keys, rites, encounter
+types, icons, tiers or seal membership changed; `common/`, other sessions, version numbers,
+`Cargo.toml` and `horizon-mod.toml` `[wasm]` untouched.
+
+### Old → new names and advancement titles
+
+| Mob | Old boss name / advancement | New boss name / advancement |
+| --- | --- | --- |
+| Piglin | The Gilded / The Gilded Debt | **The Hoardkeeper** / **Master of the Vault** |
+| Zombified Piglin | The Unquiet / What Wrath Leaves | **The Wrathful Dead** / **Rest for the Wrathful** |
+| Polar Bear | The Long Cold / The Long Cold | **The Glacier Bear** / **Winter's End** |
+| Snow Golem | The Snowbound Sentinel / The Buried Crown | **The Snow Guardian** / **The Buried Watch** |
+| Copper Golem | The Hourkeeper / The Last Stroke | **The Copper Timekeeper** / **The Final Hour** |
+| Sniffer | The First Root / The First Root | **The Rootkeeper** / **The Long Sleep** |
+
+Advancement keys are unchanged. Polar Bear phase 2 bar name is now `The Glacier Bear` (same as
+phase 1) instead of `The Long Cold: Unending`.
+
+### New dialogue (all plain, complete sentences)
+
+- **The Hoardkeeper** — greeting: "The bastion fell, but I kept this vault. You will not take
+  it." Death: "I guarded this gold for centuries, and it never brought me peace. Take it."
+- **The Wrathful Dead** — greeting: "I died here long ago. I rose again, and the anger stayed."
+  Death: "I have carried this anger long enough. Let it end with me."
+- **The Glacier Bear** — phase 1 greeting: "I wintered in this pass once. The Rift made the
+  winter stay." Phase 1 death: "The cold has not finished with me yet." Phase 2 rise (big text
+  `The Winter Returns`): "The cold kept me alive. It will not let me fall." Phase 2 death:
+  "The winter is finally over for me. I can rest."
+- **The Snow Guardian** — greeting: "I was built to guard this door. My builder never came
+  back." Death: "I have guarded this door long enough. Now I can rest."
+- **The Copper Timekeeper** — greeting: "The city that built me is gone. I still keep its
+  hours." Death: "The last hour has struck. I can stop counting now."
+- **The Rootkeeper** — greeting: "The things buried here are older than the Dragon's seal. I
+  keep them buried." Death: "What I kept buried will sleep again. My watch is over."
+
+### Files updated
+
+- Six profile files in `src/bosses/session_d/`: `TITLE`, phase names/lines, advancement titles
+  and descriptions, file header comments, and the two piglins' gear display names/lore (flavor
+  text only; stats and slots unchanged). `boss.rs`: generic offhand lore text.
+- `LORE.md`: all six entries rewritten to match the new names and lore, each pull-quote one of
+  the boss's new in-game lines.
+- `README.md`: six names, italic advancement titles and blurbs.
+- `docs/BOSSES.md`: six headings and the advancement list.
+- `PROGRESS_D.md`: this section and the active name references above.
+
+### Checks
+
+- `cargo test --lib`: passed (62/62 on current main).
+- `cargo horizon-mod build --wasm`: succeeded; the build's automatic `[wasm]` update was
+  reverted.
+- `cargo horizon-mod check`: passed on the rebuilt wasm before reverting the `[wasm]` sha.

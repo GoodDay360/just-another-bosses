@@ -1,6 +1,7 @@
-//! The Snowbound Sentinel: the Snow Golem's boss version. A small, patient thing that guards
-//! what the snow buried. It throws packed snow, raises lances of ice and rolls through the
-//! white; below half, the whole storm comes down.
+//! The Snow Guardian: the Snow Golem's boss version. A small guardian that still watches the
+//! door its builder left beneath the snow, changed by power from the Rift. It throws packed
+//! snow, raises lances of ice and rolls through the white; below half, the whole storm comes
+//! down.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -13,15 +14,15 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:snow_golem";
 pub const NAME: &str = "snow_golem";
-const TITLE: &str = "The Snowbound Sentinel";
+const TITLE: &str = "The Snow Guardian";
 
 const SNOW_BLOCK: &str = "minecraft:snow_block";
 const PUMPKIN: &str = "minecraft:carved_pumpkin";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "snow_golem",
-    title: "The Buried Crown",
-    description: "Break the crown the snow kept",
+    title: "The Buried Watch",
+    description: "End the watch beneath the snow",
     icon: "minecraft:carved_pumpkin",
     head: None,
     tier: Tier::MobBoss,
@@ -42,10 +43,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The thaw... comes...",
+    death_line: "I have guarded this door long enough. Now I can rest.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The snow keeps its own.",
+    rise_line: "I was built to guard this door. My builder never came back.",
     text_color: "aqua",
     size: 1.35,
 };

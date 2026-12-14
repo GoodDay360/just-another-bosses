@@ -299,7 +299,7 @@ impl MobBoss {
                     let _ = stack.set_display(
                         host,
                         Some(&Text::literal(name)),
-                        &[Text::literal("It does not let go")],
+                        &[Text::literal("It has carried this since before it fell.")],
                     );
                 }
                 let _ = cx
