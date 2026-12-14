@@ -64,6 +64,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     warden::ADVANCEMENT,
     // Session C (appended: mob bosses, each with its own rite).
     session_c::iron_golem::ADVANCEMENT,
+    session_c::enderman::ADVANCEMENT,
     ENDER_DRAGON,
 ];
 

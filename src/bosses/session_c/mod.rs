@@ -11,6 +11,7 @@ mod profile;
 mod rite;
 mod sustain;
 
+pub mod enderman;
 pub mod iron_golem;
 
 use mod_api::Host;
@@ -26,6 +27,7 @@ pub const REACH: f64 = 46.0;
 /// Every Session C boss, in the order its advancements are shown.
 static PROFILES: &[&Profile] = &[
     &iron_golem::PROFILE,
+    &enderman::PROFILE,
 ];
 
 /// The boss logic for entity `id` of `kind`, when it's a rite's (marked) boss.
