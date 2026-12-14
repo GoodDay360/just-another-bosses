@@ -206,7 +206,7 @@ does (skull volleys, its armored half).
   After a meteor barrage only briefly (about 1 s), and after Soul Rend not at all.
 - **Soul drain:** every time it hurts something, souls tear out of the victim and fly into
   it. When it heals, souls fly in from around it and are absorbed.
-- **Soul feast:** when its own blow kills a player, it drinks back a quarter of its health
+- **Soul feast:** when its own blow kills a player, it draws back a quarter of its health
   (souls stream in). Killing a mob gives it nothing extra.
 - **Armor:** below 50% health, in both phases, it puts on armor (a heavy clank) and takes
   less damage. It sheds the armor if it heals back above 50%.
@@ -422,10 +422,10 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - **Tether:** while the mini Wardens live they tether to it, healing it **7.5% of its maximum
   health each second**. It **can't attack** while they live, and while it is below 50% health
   it **can't be hurt by anything** (bar `/kill` and the void). Kill them all to break the
-  tether; or let it drink its fill — at full health it kills them itself.
-- **Soul drink:** below 60% health it can drink the **nearest Warden** near it — any the sculk
+  tether; or let it take its fill — at full health it kills them itself.
+- **Soul drain:** below 60% health it can drain the **nearest Warden** near it — any the sculk
   shriekers woke. A 1–5 s wind-up, then that Warden dies and it heals **25% of its maximum
-  health**. One at a time; it can drink again while still below 60%.
+  health**. One at a time; it can drain again while still below 60%.
 - **No traps:** every other tick it breaks any solid block its body is inside — never
   **unbreakable** blocks (bedrock, barriers, portal frames, command blocks), which it may get
   stuck inside but never deletes. A wall it only leans against stays. Suffocation does not hurt

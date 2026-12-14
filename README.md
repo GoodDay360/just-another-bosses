@@ -11,7 +11,7 @@ take back their power, and only then can the Dragon bleed.
 
 ## The Corrupted
 
-*Each one has fed on the Rift. Each one fights like it.*
+*Each one has taken from the Rift. Each one fights like it.*
 
 ### Hostile mob bosses
 

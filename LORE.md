@@ -36,12 +36,12 @@ The Dragon knows this. It holds the Rift shut anyway.
 
 The Dragon's seal is not perfect. Power leaks through its cracks, and some creatures found it.
 
-They drank. They grew. They learned. Swollen with souls that were never theirs, they became
-**the Corrupted**: creatures you thought you knew, now stronger and smarter than before, and
-hungry for more.
+They took it. It changed them. Heavy with souls that were never theirs, they became the
+**Corrupted**: creatures you thought you knew, now stronger and smarter than before, and hungry
+for more.
 
 The strongest of them can even tear the Rift open for a moment, and drag back out the dead who
-crossed before it was sealed, only to devour their souls.
+crossed before it was sealed, only to consume their souls.
 
 ### The Wither, Devourer of Souls
 
@@ -58,7 +58,7 @@ When it finally falls, the souls it was made of are set free.
 
 ### The Hollow, Undead Lord
 
-The first lord to drink from the Rift was already dead. His armor had outlived him, and the
+The first lord to take from the Rift was already dead. His armor had outlived him, and the
 Rift would not let him rest: while the Dragon holds it shut, the dead cannot cross. He keeps
 his court in the dark, and tests those who come for him. Prove yourself, and you may lay him
 to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him home.
@@ -78,7 +78,7 @@ longer touches it.
 
 ### The Cinder Sovereign (Blaze)
 
-The first blaze to drink from the Rift did not become a lord of the Nether. It became a lord of
+The first blaze to take from the Rift did not become a lord of the Nether. It became a lord of
 the fire itself: a flame that remembers being one of many, and has spent centuries teaching the
 others to bow. It keeps no court, only a circle of embers that never cools.
 
@@ -185,7 +185,7 @@ their eyes.
 
 ### The Elder Guardian, Tyrant of the Deep
 
-The oldest sentinel of the drowned halls drank from the Rift and the halls bowed to it. It has not
+The oldest sentinel of the drowned halls took from the Rift and the halls bowed to it. It has not
 bowed since. It keeps its watch over a throne that was never built, in water that has never
 warmed, and it counts every soul that passes its light.
 
@@ -200,7 +200,7 @@ warmed, and it counts every soul that passes its light.
 The Dragon is wrapped in the power of the Rift. No blade, arrow or blast can wound it.
 
 But the Corrupted stole that same power, and power can be taken back. Each one that falls gives
-up what it drank. Defeat them all, and you will carry enough of the Rift's strength to break the
+up what it took. Defeat them all, and you will carry enough of the Rift's strength to break the
 Dragon's guard.
 
 Until then, it does not even notice you.
