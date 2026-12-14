@@ -245,6 +245,7 @@ const VOID_CASCADE_CUE: cue::Cue = &[
 ];
 const WING_GALE_CUE: cue::Cue = &[
     cue::layer(0, "entity.ender_dragon.flap", 0.5, 6.0),
+    cue::layer(4, "entity.breeze.wind_burst", 0.8, 0.6),
     cue::layer(4, "item.goat_horn.sound.4", 0.7, 4.0),
     cue::layer(12, "entity.ender_dragon.flap", 0.6, 6.0),
 ];
@@ -271,7 +272,7 @@ const CRYSTAL_LANCE_CUE: cue::Cue = &[
 const STARLESS_CUE: cue::Cue = &[
     cue::layer(0, "block.respawn_anchor.set_spawn", 0.7, 4.0),
     cue::layer(5, "entity.enderman.scream", 0.6, 4.0),
-    cue::layer(13, "block.amethyst_block.chime", 0.6, 4.0),
+    cue::layer(13, "block.end_portal_frame.fill", 0.7, 0.8),
 ];
 const TURNING_EYE_CUE: cue::Cue = &[
     cue::layer(0, "block.beacon.activate", 0.7, 5.0),

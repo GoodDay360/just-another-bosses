@@ -17,6 +17,7 @@ use crate::common::fx;
 use crate::common::rng::Rng;
 use crate::common::speech;
 
+use super::art;
 use super::effects::{self, sparks};
 use super::guard;
 
@@ -28,6 +29,10 @@ const HEART_SCALE: f32 = 2.6;
 const HEART_GLOW: i32 = 0xFFE6A8;
 /// Ticks between its heartbeats.
 const HEARTBEAT: i32 = 20;
+/// The small motes that circle the opened heart.
+const MOTES: usize = 3;
+const MOTE_ITEM: &str = "minecraft:amethyst_shard";
+const MOTE_SCALE: f32 = 1.8;
 
 pub const CONFIG: &str = "\
 [yield]
@@ -80,6 +85,7 @@ pub struct Yielding {
     tick: i32,
     settings: Settings,
     heart: Option<u32>,
+    motes: Vec<u32>,
 }
 
 impl Yielding {
@@ -163,11 +169,22 @@ impl Yielding {
             &settings.line,
             &settings.color,
         );
+        let mut motes = Vec::with_capacity(MOTES);
+        for i in 0..MOTES {
+            let a = i as f64 / MOTES as f64 * std::f64::consts::TAU;
+            let at = [
+                PERCH[0] + 2.2 * a.cos(),
+                PERCH[1] - 3.0,
+                PERCH[2] + 2.2 * a.sin(),
+            ];
+            motes.extend(art::display(cx, MOTE_ITEM, MOTE_SCALE, HEART_GLOW, at, 2));
+        }
         Self {
             id: cx.entity.id(),
             tick: 0,
             settings,
             heart: None,
+            motes,
         }
     }
 }
@@ -218,6 +235,18 @@ impl Attack for Yielding {
         if let Some(sparks) = sparks() {
             if let Some(eyes) = cx.eyes() {
                 let heart = [eyes[0], eyes[1] - 3.0, eyes[2]];
+                // The motes circle the opened heart.
+                for i in 0..self.motes.len() {
+                    let id = self.motes[i];
+                    let a = i as f64 / self.motes.len().max(1) as f64 * std::f64::consts::TAU
+                        - t as f64 * 0.07;
+                    let at = [
+                        heart[0] + 2.2 * a.cos(),
+                        heart[1] + 0.4 * (t as f64 * 0.15 + i as f64).sin(),
+                        heart[2] + 2.2 * a.sin(),
+                    ];
+                    art::place(cx, id, at, (t * 13) as f32, 0.0);
+                }
                 effects::burst(
                     cx.host,
                     cx.level,
@@ -261,6 +290,9 @@ impl Attack for Yielding {
         if let Some(heart) = self.heart.take() {
             fx::discard_helper(host, heart);
         }
+        for id in self.motes.drain(..) {
+            fx::discard_helper(host, id);
+        }
     }
 }
 
@@ -269,6 +301,9 @@ impl Yielding {
         guard::unweaken(cx.entity.id());
         if let Some(heart) = self.heart.take() {
             fx::discard_helper(cx.host, heart);
+        }
+        for id in self.motes.drain(..) {
+            fx::discard_helper(cx.host, id);
         }
         if let Some(dragon) = cx.host.dragon(cx.entity) {
             // Back to the sky, and the last stretch of the fight.

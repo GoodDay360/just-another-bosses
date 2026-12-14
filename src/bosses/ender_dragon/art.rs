@@ -141,6 +141,49 @@ pub fn line(
     hurt
 }
 
+/// Hits what the dragon may hit inside the band between `inner` and `outer` around `center`
+/// (horizontally, hung `height` tall), `once` each, for `damage` of `kind`. The band is
+/// exactly the ring drawn for it: the eye inside `inner` is safe, and so is out past `outer`.
+pub fn annulus(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    inner: f64,
+    outer: f64,
+    height: f64,
+    kind: damage::Kind,
+    damage: f32,
+    once: &mut HashSet<u32>,
+) -> Vec<u32> {
+    let min = [center[0] - outer, center[1] - 1.0, center[2] - outer];
+    let max = [center[0] + outer, center[1] + height, center[2] + outer];
+    let entities = cx
+        .level
+        .entities_in(&*cx.host, min, max)
+        .unwrap_or_default();
+    let mut hurt = Vec::new();
+    for entity in entities {
+        if !cx.hits(entity) || !once.insert(entity.id()) {
+            continue;
+        }
+        let Some(pos) = entity.position(&*cx.host) else {
+            continue;
+        };
+        let d = ((pos[0] - center[0]).powi(2) + (pos[2] - center[2]).powi(2)).sqrt();
+        if d < inner || d > outer {
+            once.remove(&entity.id());
+            continue;
+        }
+        if let Some(slot) = guarding_against(&*cx.host, entity, center, kind) {
+            block(cx.host, cx.level, entity, slot, damage);
+            continue;
+        }
+        if kind.hurt(cx.host, entity, damage, Some(cx.entity), Some(cx.entity)) {
+            hurt.push(entity.id());
+        }
+    }
+    hurt
+}
+
 /// A push from `at` (no damage, no blocks torn).
 pub fn push(cx: &mut Ctx<'_>, at: [f64; 3], radius: f32, knockback: f32) {
     let calculator = ExplosionCalculator {
@@ -186,6 +229,32 @@ pub fn shard(cx: &mut Ctx<'_>, at: [f64; 3], height: f64) -> Option<u32> {
 pub fn move_shard(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], tick: i32) {
     if let Some(shard) = cx.host.entity(id) {
         shard.teleport_to(cx.host, at, Some([(tick * 23 % 360) as f32, 0.0]));
+    }
+}
+
+/// Summons a tracked item-display helper showing `item` at `scale`, glowing in `glow`, at `at`.
+pub fn display(
+    cx: &mut Ctx<'_>,
+    item: &str,
+    scale: f32,
+    glow: i32,
+    at: [f64; 3],
+    teleport_ticks: i32,
+) -> Option<u32> {
+    let nbt = fx::item_display(item, scale, glow, teleport_ticks);
+    fx::summon_helper(
+        cx.host,
+        cx.dimension,
+        "minecraft:item_display",
+        at,
+        nbt,
+    )
+}
+
+/// Moves a display helper to `at`, turned `yaw`/`pitch`.
+pub fn place(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], yaw: f32, pitch: f32) {
+    if let Some(display) = cx.host.entity(id) {
+        display.teleport_to(cx.host, at, Some([yaw, pitch]));
     }
 }
 

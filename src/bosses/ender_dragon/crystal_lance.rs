@@ -55,10 +55,17 @@ struct Beam {
     hit: HashSet<u32>,
 }
 
+/// The crystal lance that hangs over each line: what the player watches before it falls.
+const LANCE_ITEM: &str = "minecraft:amethyst_shard";
+const LANCE_SCALE: f32 = 4.2;
+const LANCE_GLOW: i32 = 0x9A6CFF;
+const LANCE_HEIGHT: f64 = 2.6;
+
 pub struct CrystalLance {
     tick: i32,
     settings: Settings,
     beams: Vec<Beam>,
+    lances: Vec<Option<u32>>,
     locked: bool,
     struck: bool,
 }
@@ -99,6 +106,17 @@ impl CrystalLance {
         if beams.is_empty() {
             return None;
         }
+        let lances = beams
+            .iter()
+            .map(|beam| {
+                let mid = [
+                    (beam.from[0] + beam.to[0]) / 2.0,
+                    beam.from[1] + LANCE_HEIGHT,
+                    (beam.from[2] + beam.to[2]) / 2.0,
+                ];
+                art::display(cx, LANCE_ITEM, LANCE_SCALE, LANCE_GLOW, mid, 2)
+            })
+            .collect();
         if let Some(eyes) = cx.eyes() {
             fx::sound(
                 cx.host,
@@ -113,6 +131,7 @@ impl CrystalLance {
             tick: 0,
             settings: Settings::load(),
             beams,
+            lances,
             locked: false,
             struck: false,
         })
@@ -148,6 +167,22 @@ impl Attack for CrystalLance {
                 art::mark_lane(cx, beam.from, beam.to, HALF_WIDTH, armed, t);
             }
         }
+        // Each lance hangs over the middle of its line, turning to point along it.
+        for i in 0..self.beams.len() {
+            let Some(id) = self.lances[i] else {
+                continue;
+            };
+            let beam = &self.beams[i];
+            let mid = [
+                (beam.from[0] + beam.to[0]) / 2.0,
+                beam.from[1] + LANCE_HEIGHT + 0.3 * (t as f64 * 0.2).sin(),
+                (beam.from[2] + beam.to[2]) / 2.0,
+            ];
+            let yaw = (beam.to[2] - beam.from[2])
+                .atan2(beam.to[0] - beam.from[0])
+                .to_degrees() as f32;
+            art::place(cx, id, mid, yaw + (t * 7 % 360) as f32, 0.0);
+        }
         if !armed
             && let (Some(eyes), Some(sparks)) = (cx.eyes(), super::effects::sparks())
         {
@@ -174,23 +209,28 @@ impl Attack for CrystalLance {
         }
         if !self.struck && t >= charge {
             self.struck = true;
-            for beam in &mut self.beams {
+            for i in 0..self.beams.len() {
+                let from = self.beams[i].from;
+                let to = self.beams[i].to;
+                if let Some(id) = self.lances[i].take() {
+                    fx::discard_helper(cx.host, id);
+                }
                 // The lance: a column of end-rod light along the line.
                 if let Some(sparks) = super::effects::sparks() {
                     effects::dense(
                         cx.host,
                         cx.level,
                         sparks.end_rod,
-                        &fx::line(lift(beam.from, 1.0), lift(beam.to, 1.0), 18),
+                        &fx::line(lift(from, 1.0), lift(to, 1.0), 18),
                         2,
                         0.12,
                     );
                     for i in 0..6 {
                         let p = i as f64 / 5.0;
                         let at = [
-                            beam.from[0] + (beam.to[0] - beam.from[0]) * p,
-                            beam.from[1] + (beam.to[1] - beam.from[1]) * p,
-                            beam.from[2] + (beam.to[2] - beam.from[2]) * p,
+                            from[0] + (to[0] - from[0]) * p,
+                            from[1] + (to[1] - from[1]) * p,
+                            from[2] + (to[2] - from[2]) * p,
                         ];
                         effects::burst(
                             cx.host,
@@ -205,12 +245,12 @@ impl Attack for CrystalLance {
                 }
                 art::line(
                     cx,
-                    beam.from,
-                    beam.to,
+                    from,
+                    to,
                     HALF_WIDTH,
                     KIND,
                     self.settings.damage,
-                    &mut beam.hit,
+                    &mut self.beams[i].hit,
                 );
             }
             fx::sound(
@@ -229,7 +269,9 @@ impl Attack for CrystalLance {
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        for id in self.lances.iter_mut().filter_map(|lance| lance.take()) {
+            fx::discard_helper(host, id);
+        }
     }
 }

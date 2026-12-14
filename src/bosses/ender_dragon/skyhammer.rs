@@ -60,11 +60,17 @@ impl Settings {
     }
 }
 
+/// The hammer of sky and crystal that hangs over the mark and falls with the dragon.
+const MACE_ITEM: &str = "minecraft:mace";
+const MACE_SCALE: f32 = 5.5;
+const MACE_GLOW: i32 = 0xFFE9B0;
+
 pub struct Skyhammer {
     tick: i32,
     settings: Settings,
     at: [f64; 3],
     high: [f64; 3],
+    mace: Option<u32>,
     hit: HashSet<u32>,
     struck: bool,
 }
@@ -89,11 +95,20 @@ impl Skyhammer {
             4.0,
             0.5,
         );
+        let mace = art::display(
+            cx,
+            MACE_ITEM,
+            MACE_SCALE,
+            MACE_GLOW,
+            lift(at, settings.height + 6.0),
+            2,
+        );
         Some(Self {
             tick: 0,
             settings,
             at,
             high,
+            mace,
             hit: HashSet::new(),
             struck: false,
         })
@@ -118,6 +133,19 @@ impl Attack for Skyhammer {
             let armed = t >= charge - LOCK;
             if t % 2 == 0 {
                 art::mark_disc(cx, self.at, self.settings.radius, armed, t);
+            }
+            // The hammer gathers above the mark, turning faster as it drops.
+            if let Some(id) = self.mace {
+                let p = t as f64 / charge.max(1) as f64;
+                let height = self.settings.height + 6.0 - 4.0 * p
+                    + 0.5 * (t as f64 * 0.25).sin();
+                art::place(
+                    cx,
+                    id,
+                    lift(self.at, height),
+                    (t as f32) * (10.0 + 20.0 * p as f32),
+                    0.0,
+                );
             }
             if let Some(sparks) = super::effects::sparks() {
                 effects::dust(
@@ -145,6 +173,9 @@ impl Attack for Skyhammer {
             ];
             cx.entity.teleport_to(cx.host, at, None);
             cx.entity.set_velocity(cx.host, [0.0, -1.0, 0.0]);
+            if let Some(id) = self.mace {
+                art::place(cx, id, lift(at, 4.5), (t as f32) * 55.0, 0.0);
+            }
             if let Some(sparks) = super::effects::sparks() {
                 effects::burst(
                     cx.host,
@@ -159,6 +190,9 @@ impl Attack for Skyhammer {
         }
         if !self.struck && t >= charge + DIVE {
             self.struck = true;
+            if let Some(id) = self.mace.take() {
+                fx::discard_helper(cx.host, id);
+            }
             fx::sound(
                 cx.host,
                 cx.level,
@@ -196,7 +230,9 @@ impl Attack for Skyhammer {
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        if let Some(id) = self.mace.take() {
+            fx::discard_helper(host, id);
+        }
     }
 }

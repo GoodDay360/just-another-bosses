@@ -808,26 +808,35 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   untouched.
 - **The fight's words:** one line in chat when the first players come near; phases 2 and 3 each
   get a title and a line in chat; its last words as it dies.
-- **Void Cascade** (phase 1, and after): a ring on each player; a shard hangs or falls into it,
-  the ring turning pale before the drop; **9 soul** centre, **4** edge.
-- **Wing Gale** (phase 2+): a **10-block** ring under it; the beat of its wings throws everyone
-  out; **12 physical** and a push. A raised shield facing it blocks it.
-- **Ender Storm** (phase 2 below half+): **3** lanes drawn through the players, each falling in
-  columns of light; **10 soul** along the lane.
-- **Breath of the End** (phase 2 below half+): a lasting **26°** cone on the ground; **6 soul**
-  each second still inside it.
-- **Crystal Lance** (phase 2 below half+): a line from the ground under it to each player. The
-  lines follow until half a second before the strike, then **11 soul** along each.
-- **Skyhammer** (phase 3): it rises **26 blocks** and dives onto a marked spot; **15 physical**
-  centre, **7** edge. A raised shield facing the impact blocks it.
-- **Starless Barrage** (phase 3): **4 waves**, **2 shards per player** each, aimed at where they
-  stand when each wave falls; **8 soul**.
-- **Turning Eye** (phase 3): a beam from the fountain sweeps one full turn; **12 soul** once per
-  sweep, so step out of its line.
-- **Skyfall** (phase 3 below half, once): everything on the island outside the fountain's
-  **13-block** circle; **14 soul** and a push. The pale ring is the only safe ground.
+- **Void Cascade** (phase 1, and after): a shard is called out of the dark for each player and
+  circles the dragon while the sky gathers, then flies out to hang over a ring; it hangs or falls
+  into it, the ring turning pale before the drop; **9 soul** centre, **4** edge. The shard aimed at where each
+  player stood is the one so called.
+- **Wing Gale** (phase 2+): a **10-block** ring under it; feathers ride the gathering wind and are
+  thrown out with the beat, which throws everyone out; **12 physical** and a push. A raised shield
+  facing it blocks it.
+- **Ender Storm** (phase 2 below half+): a storm band on the ground around each player — **2.6**
+  to **4.4** blocks out hurts, the eye inside **2.6** is safe, and so is ground beyond **4.4**.
+  A lightning spire hangs over each eye while the bands gather; when they turn pale, lightning
+  falls all around each band for **10 soul**. One ring may strike a moment later.
+- **Breath of the End** (phase 2 below half+): a lasting **26°** cone on the ground; once it is
+  breathing the cone turns to follow its target at **32°** a second, so run wide of it;
+  **6 soul** each second still inside it.
+- **Crystal Lance** (phase 2 below half+): a line from the ground under it to each player, with a
+  crystal lance hanging over it. The lines follow until half a second before the strike, then
+  **11 soul** along each.
+- **Skyhammer** (phase 3): it rises **26 blocks** with a giant hammer of sky over the mark and
+  dives onto it; **15 physical** centre, **7** edge. A raised shield facing the impact blocks it.
+- **Starless Barrage** (phase 3): **4 waves**, **2 stars per player** each. The first ring hunts
+  its player for **1 s** before locking; the rest mark the ground around them. Each star falls
+  once its ring locks; **8 soul**.
+- **Turning Eye** (phase 3): a great eye floats over the fountain and a beam sweeps one full turn
+  from it; **12 soul** once per sweep, so step out of its line.
+- **Skyfall** (phase 3 below half, once): a ward of crystals rises around the fountain's
+  **13-block** circle; everything on the island outside it is **14 soul** and a push. The pale
+  ward ring is the only safe ground.
 - **The Yielding** (phase 3 below half, once): it sets down, opens its guard and takes
-  **double damage** for **7 s**.
+  **double damage** for **7 s**; a light and circling motes show its opened heart.
 - Phase 2 above half **its own** bar brings Void Cascade and Wing Gale; below half it adds Ender
   Storm, Crystal Lance and Breath of the End. Phase 3 uses the full kit, faster.
 - Its vanilla bar keeps its name; the mod adds no second one.

@@ -1,8 +1,10 @@
 //! Wing Gale: the dragon beats its wings and the End's air comes down on everything beneath it.
 //!
 //! The ring drawn under it is exactly the blast (a disc: the wind fills it, not its edge), and
-//! it turns pale when the beat is committed. Physical: armor helps, a raised shield facing the
-//! dragon stops it. The push throws players out of the ring and then to the ground.
+//! it turns pale when the beat is committed. A ring of feathers rides the gathering wind and is
+//! thrown out with the beat, so the beat is visible as well as heard. Physical: armor helps, a
+//! raised shield facing the dragon stops it. The push throws players out of the ring and then to
+//! the ground.
 use std::collections::HashSet;
 
 use crate::common::boss::{Attack, Ctx, Progress, lift};
@@ -17,6 +19,11 @@ use super::effects;
 const LOCK: i32 = 9;
 /// Ticks of aftermath after the beat.
 const AFTER: i32 = 14;
+/// The feathers that ride the wind around the dragon.
+const FEATHERS: usize = 10;
+const FEATHER_ITEM: &str = "minecraft:feather";
+const FEATHER_SCALE: f32 = 2.0;
+const FEATHER_GLOW: i32 = 0xCFE4FF;
 const KIND: damage::Kind = damage::Kind::Physical;
 
 pub const CONFIG: &str = "\
@@ -57,24 +64,23 @@ pub struct WingGale {
     center: [f64; 3],
     hit: HashSet<u32>,
     struck: bool,
+    feathers: Vec<u32>,
 }
 
 impl WingGale {
     /// Starts under the dragon, wherever it is flying; None over the void (no ground).
     pub fn start(cx: &mut Ctx<'_>, _rng: &mut Rng) -> Option<Self> {
         let center = art::under(cx)?;
-        if let Some(sparks) = super::effects::sparks() {
-            effects::dust(
-                cx.host,
-                cx.level,
-                lift(center, 0.2),
-                [0.4; 3],
-                0.0,
-                1,
-                super::effects::VOID,
-                1.0,
-            );
-            let _ = sparks;
+        let settings = Settings::load();
+        let mut feathers = Vec::with_capacity(FEATHERS);
+        for i in 0..FEATHERS {
+            let a = i as f64 / FEATHERS as f64 * std::f64::consts::TAU;
+            let at = [
+                center[0] + settings.radius * 0.55 * a.cos(),
+                center[1] + 0.8,
+                center[2] + settings.radius * 0.55 * a.sin(),
+            ];
+            feathers.extend(art::display(cx, FEATHER_ITEM, FEATHER_SCALE, FEATHER_GLOW, at, 2));
         }
         fx::sound(
             cx.host,
@@ -86,11 +92,36 @@ impl WingGale {
         );
         Some(Self {
             tick: 0,
-            settings: Settings::load(),
+            settings,
             center,
             hit: HashSet::new(),
             struck: false,
+            feathers,
         })
+    }
+
+    /// Where feather `i` rides at tick `t`: circling inward while the wind gathers, thrown out
+    /// past the ring on the beat.
+    fn feather_at(&self, i: usize, t: i32) -> ([f64; 3], f32) {
+        let charge = self.settings.charge.max(1);
+        let n = self.feathers.len().max(1);
+        let a = i as f64 / n as f64 * std::f64::consts::TAU + t as f64 * 0.12;
+        let after = ((t - charge).max(0) as f64 / AFTER as f64).clamp(0.0, 1.0);
+        let radius = if t < charge {
+            let p = t as f64 / charge as f64;
+            self.settings.radius * (1.0 - 0.45 * p)
+        } else {
+            self.settings.radius * (0.55 + 0.75 * after)
+        };
+        let height = 0.8 + 1.5 * after + 0.35 * (t as f64 * 0.25 + i as f64).sin();
+        (
+            [
+                self.center[0] + radius * a.cos(),
+                self.center[1] + height,
+                self.center[2] + radius * a.sin(),
+            ],
+            (t * 15 + i as i32 * 37) as f32,
+        )
     }
 }
 
@@ -102,6 +133,11 @@ impl Attack for WingGale {
         let armed = t >= charge - LOCK;
         if t % 2 == 0 {
             art::mark_disc(cx, self.center, self.settings.radius, armed, t);
+        }
+        for i in 0..self.feathers.len() {
+            let (at, yaw) = self.feather_at(i, t);
+            let id = self.feathers[i];
+            art::place(cx, id, at, yaw, 0.0);
         }
         // Wind gathering in the ring, drawn inward.
         if t < charge {
@@ -169,6 +205,14 @@ impl Attack for WingGale {
             fx::sound(
                 cx.host,
                 cx.level,
+                "minecraft:entity.breeze.wind_burst",
+                self.center,
+                2.4,
+                0.6,
+            );
+            fx::sound(
+                cx.host,
+                cx.level,
                 "minecraft:item.goat_horn.sound.2",
                 self.center,
                 1.2,
@@ -176,13 +220,18 @@ impl Attack for WingGale {
             );
         }
         if t >= charge + AFTER {
+            for id in self.feathers.drain(..) {
+                fx::discard_helper(cx.host, id);
+            }
             Progress::Done
         } else {
             Progress::Running
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        for id in self.feathers.drain(..) {
+            fx::discard_helper(host, id);
+        }
     }
 }

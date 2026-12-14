@@ -21,6 +21,11 @@ const AFTER: i32 = 12;
 const KIND: damage::Kind = damage::Kind::Soul;
 /// The fountain, at the island's centre.
 const PIVOT: [f64; 3] = [0.0, 65.0, 0.0];
+/// The great eye of the End that floats over the fountain and leads the beam.
+const EYE_ITEM: &str = "minecraft:ender_eye";
+const EYE_SCALE: f32 = 4.5;
+const EYE_GLOW: i32 = 0xFFF1D0;
+const EYE_HEIGHT: f64 = 8.0;
 
 pub const CONFIG: &str = "\
 [turning_eye]
@@ -57,6 +62,7 @@ pub struct TurningEye {
     settings: Settings,
     pivot: [f64; 3],
     start_angle: f64,
+    eye: Option<u32>,
     hit: HashSet<u32>,
     fired: bool,
 }
@@ -87,11 +93,24 @@ impl TurningEye {
             3.0,
             0.7,
         );
+        let eye = art::display(
+            cx,
+            EYE_ITEM,
+            EYE_SCALE,
+            EYE_GLOW,
+            [
+                pivot[0] + 2.0 * start_angle.cos(),
+                pivot[1] + EYE_HEIGHT,
+                pivot[2] + 2.0 * start_angle.sin(),
+            ],
+            2,
+        );
         Some(Self {
             tick: 0,
             settings: Settings::load(),
             pivot,
             start_angle,
+            eye,
             hit: HashSet::new(),
             fired: false,
         })
@@ -120,6 +139,17 @@ impl Attack for TurningEye {
         };
         let end = self.at_angle(angle);
         let start = [self.pivot[0], self.pivot[1], self.pivot[2]];
+        // The great eye rides the beam's line above the fountain, turning as the sweep runs.
+        if let Some(id) = self.eye {
+            let radius = if sweeping { 3.0 } else { 2.0 };
+            let at = [
+                self.pivot[0] + radius * angle.cos(),
+                self.pivot[1] + EYE_HEIGHT + 0.4 * (t as f64 * 0.18).sin(),
+                self.pivot[2] + radius * angle.sin(),
+            ];
+            let yaw = angle.to_degrees() as f32 + (t * 5 % 360) as f32;
+            art::place(cx, id, at, yaw, 0.0);
+        }
         // The waiting line is violet; the live beam is pale light.
         if t % 2 == 0 || sweeping {
             if sweeping {
@@ -166,13 +196,18 @@ impl Attack for TurningEye {
             );
         }
         if t >= charge + self.settings.sweep + AFTER {
+            if let Some(id) = self.eye.take() {
+                fx::discard_helper(cx.host, id);
+            }
             Progress::Done
         } else {
             Progress::Running
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        if let Some(id) = self.eye.take() {
+            fx::discard_helper(host, id);
+        }
     }
 }

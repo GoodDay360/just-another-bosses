@@ -31,6 +31,8 @@ seconds = 3.0
 # How far the cone reaches, and its half-angle in degrees.
 range = 22.0
 half_angle_degrees = 26
+# How fast the breath turns to follow its target once it is breathing (degrees per second).
+turn_degrees_per_second = 32
 # Damage each second to whoever stays inside it.
 damage = 6.0
 ";
@@ -40,6 +42,7 @@ struct Settings {
     duration: i32,
     range: f64,
     half_angle: f64,
+    turn: f64,
     damage: f32,
 }
 
@@ -47,11 +50,13 @@ impl Settings {
     fn load() -> Self {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("breath_of_the_end.{name}");
+        let turn_degrees = values.ranged(&key("turn_degrees_per_second"), 32.0, 0.0, 720.0);
         Self {
             charge: (values.ranged(&key("charge_seconds"), 1.6, 0.0, 30.0) * 20.0) as i32,
             duration: (values.ranged(&key("seconds"), 3.0, 0.2, 30.0) * 20.0) as i32,
             range: values.ranged(&key("range"), 22.0, 4.0, 60.0),
             half_angle: values.ranged(&key("half_angle_degrees"), 26.0, 5.0, 80.0),
+            turn: turn_degrees.to_radians() / 20.0,
             damage: values.ranged(&key("damage"), 6.0, 0.0, 1000.0) as f32,
         }
     }
@@ -61,11 +66,18 @@ impl Settings {
     }
 }
 
+/// The glassy lens hung before its jaws, marking where the breath is aimed.
+const LENS_ITEM: &str = "minecraft:amethyst_cluster";
+const LENS_SCALE: f32 = 2.4;
+const LENS_GLOW: i32 = 0x9A6CFF;
+
 pub struct Breath {
     tick: i32,
     settings: Settings,
     apex: [f64; 3],
     forward: [f64; 2],
+    focus: Option<u32>,
+    lens: Option<u32>,
     /// The tick the breath begins.
     hit: HashSet<u32>,
 }
@@ -84,6 +96,14 @@ impl Breath {
             [a.cos(), a.sin()]
         };
         let settings = Settings::load();
+        let lens = art::display(
+            cx,
+            LENS_ITEM,
+            LENS_SCALE,
+            LENS_GLOW,
+            lift(apex, 2.6),
+            2,
+        );
         fx::sound(
             cx.host,
             cx.level,
@@ -97,8 +117,53 @@ impl Breath {
             settings,
             apex,
             forward,
+            focus,
+            lens,
             hit: HashSet::new(),
         })
+    }
+
+    /// Where the breath's aim is chasing: its focus while it lives, else the nearest fighter.
+    fn target(&self, cx: &Ctx<'_>) -> Option<[f64; 3]> {
+        if let Some(id) = self.focus
+            && let Some(pos) = cx.host.entity(id).and_then(|e| e.position(&*cx.host))
+        {
+            return Some(pos);
+        }
+        let mut best: Option<(f64, [f64; 3])> = None;
+        for entity in cx.fighter_entities(super::REACH) {
+            let Some(pos) = entity.position(&*cx.host) else {
+                continue;
+            };
+            let d = (pos[0] - self.apex[0]).powi(2) + (pos[2] - self.apex[2]).powi(2);
+            if best.is_none_or(|(bd, _)| d < bd) {
+                best = Some((d, pos));
+            }
+        }
+        best.map(|(_, pos)| pos)
+    }
+
+    /// Turns the cone toward its target. While gathering it snaps onto them; once breathing it
+    /// sweeps after them at a capped speed, so running wide of it outruns the breath.
+    fn aim(&mut self, cx: &Ctx<'_>, sweeping: bool) {
+        let Some(pos) = self.target(cx) else {
+            return;
+        };
+        let (dx, dz) = (pos[0] - self.apex[0], pos[2] - self.apex[2]);
+        if (dx * dx + dz * dz).sqrt() < 0.4 {
+            return;
+        }
+        let desired = dz.atan2(dx);
+        if !sweeping {
+            self.forward = [desired.cos(), desired.sin()];
+            return;
+        }
+        let current = self.forward[1].atan2(self.forward[0]);
+        let delta = (desired - current + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU)
+            - std::f64::consts::PI;
+        let step = delta.clamp(-self.settings.turn, self.settings.turn);
+        let angle = current + step;
+        self.forward = [angle.cos(), angle.sin()];
     }
 
     /// The cone's far edge points and a sample of its inside.
@@ -213,8 +278,20 @@ impl Attack for Breath {
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
         let t = self.tick;
         self.tick += 1;
-        let charge = self.settings.charge;
-        let breathing = t >= charge;
+        let charging = self.settings.charge;
+        let breathing = t >= charging;
+        self.aim(cx, breathing);
+        if t % 2 == 0
+            && let Some(id) = self.lens
+        {
+            let at = [
+                self.apex[0] + self.forward[0] * 3.0,
+                self.apex[1] + 2.6 + 0.35 * (t as f64 * 0.22).sin(),
+                self.apex[2] + self.forward[1] * 3.0,
+            ];
+            art::place(cx, id, at, (t * 19 % 360) as f32, 0.0);
+        }
+        let charge = charging;
         let armed = breathing || t >= charge - LOCK;
         if t % 2 == 0 {
             let (edge, inside) = self.points();
@@ -275,13 +352,18 @@ impl Attack for Breath {
             self.burn(cx);
         }
         if t >= charge + self.settings.duration {
+            if let Some(id) = self.lens.take() {
+                fx::discard_helper(cx.host, id);
+            }
             Progress::Done
         } else {
             Progress::Running
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        if let Some(id) = self.lens.take() {
+            fx::discard_helper(host, id);
+        }
     }
 }

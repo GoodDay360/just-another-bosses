@@ -22,6 +22,11 @@ const RISE: f64 = 30.0;
 const KIND: damage::Kind = damage::Kind::Soul;
 /// The fountain, at the island's centre.
 const PIVOT: [f64; 3] = [0.0, 65.0, 0.0];
+/// The ward of crystals that rises along the safe ring while the sky gathers.
+const WARD: usize = 12;
+const WARD_ITEM: &str = "minecraft:end_crystal";
+const WARD_SCALE: f32 = 1.2;
+const WARD_GLOW: i32 = 0xCFE0FF;
 
 pub const CONFIG: &str = "\
 [skyfall]
@@ -68,6 +73,7 @@ pub struct Skyfall {
     settings: Settings,
     pivot: [f64; 3],
     high: [f64; 3],
+    ward: Vec<u32>,
     fired: bool,
     hit: HashSet<u32>,
 }
@@ -102,11 +108,23 @@ impl Skyfall {
             6.0,
             0.5,
         );
+        let settings = Settings::load();
+        let mut ward = Vec::with_capacity(WARD);
+        for i in 0..WARD {
+            let a = i as f64 / WARD as f64 * std::f64::consts::TAU;
+            let at = [
+                pivot[0] + settings.safe_radius * a.cos(),
+                pivot[1] + 0.8,
+                pivot[2] + settings.safe_radius * a.sin(),
+            ];
+            ward.extend(art::display(cx, WARD_ITEM, WARD_SCALE, WARD_GLOW, at, 2));
+        }
         Some(Self {
             tick: 0,
-            settings: Settings::load(),
+            settings,
             pivot,
             high,
+            ward,
             fired: false,
             hit: HashSet::new(),
         })
@@ -132,6 +150,21 @@ impl Attack for Skyfall {
             }
             if let Some(dragon) = cx.host.dragon(cx.entity) {
                 dragon.set_phase(cx.host, mod_api::DragonPhase::Hover);
+            }
+        }
+        // The ward of crystals rises around the safe ring as the dark closes in.
+        if t < charge && t % 2 == 0 {
+            let p = (t as f64 / charge.max(1) as f64).clamp(0.0, 1.0);
+            for i in 0..self.ward.len() {
+                let id = self.ward[i];
+                let a = i as f64 / self.ward.len().max(1) as f64 * std::f64::consts::TAU
+                    + t as f64 * 0.02;
+                let at = [
+                    self.pivot[0] + self.settings.safe_radius * a.cos(),
+                    self.pivot[1] + 0.8 + 2.2 * p + 0.25 * (t as f64 * 0.2 + i as f64).sin(),
+                    self.pivot[2] + self.settings.safe_radius * a.sin(),
+                ];
+                art::place(cx, id, at, (t * 9 + i as i32 * 30) as f32, 0.0);
             }
         }
         // The safe ring stays drawn in pale light for the whole charge.
@@ -181,6 +214,9 @@ impl Attack for Skyfall {
         }
         if t >= charge + DIVE && !self.fired {
             self.fired = true;
+            for id in self.ward.drain(..) {
+                fx::discard_helper(cx.host, id);
+            }
             cx.entity
                 .teleport_to(cx.host, lift(self.pivot, 3.0), None);
             if let Some(dragon) = cx.host.dragon(cx.entity) {
@@ -247,7 +283,9 @@ impl Attack for Skyfall {
         }
     }
 
-    fn clean_up(&mut self, _host: &mut dyn mod_api::ServerHost) {
-        // It summons nothing.
+    fn clean_up(&mut self, host: &mut dyn mod_api::ServerHost) {
+        for id in self.ward.drain(..) {
+            fx::discard_helper(host, id);
+        }
     }
 }

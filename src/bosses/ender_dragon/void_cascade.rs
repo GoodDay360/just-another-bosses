@@ -1,9 +1,11 @@
 //! Void Cascade: the sky opens over the players and drops shards of the End on them.
 //!
-//! Every shard's ring is exactly its blast, and the ring turns from violet to pale light when
-//! the shard is on its way (the last `LOCK` ticks of its fall). A shard may hang and shudder
-//! before it drops fast, a rhythm breaker with its own tell. Soul damage: armor does not help,
-//! a shield cannot stop it; move out of the ring.
+//! The dragon calls a shard out of the dark for each target: it orbits the dragon while the sky
+//! gathers, then flies out to hang above its ring before it falls. Every shard's ring is exactly
+//! its blast, and the ring turns from violet to pale light when the shard is on its way (the last
+//! `LOCK` ticks of its fall). A shard may hang and shudder before it drops fast, a rhythm breaker
+//! with its own tell. Soul damage: armor does not help, a shield cannot stop it; move out of
+//! the ring.
 //!
 //! It is the first ability the dragon shows (phase 1, sparingly) and stays through the fight.
 use std::collections::HashSet;
@@ -23,6 +25,10 @@ const FALL: i32 = 15;
 const FALL_DELAYED: i32 = 6;
 const HANG: i32 = 16;
 const DROP_HEIGHT: f64 = 30.0;
+/// Ticks a called shard takes to fly from the dragon's orbit to above its ring.
+const LEAD: i32 = 12;
+/// The ring a herald shard circles the dragon on.
+const ORBIT_RADIUS: f64 = 2.4;
 /// Ticks before the landing that the ring turns pale (its shard committing).
 const ARMED: i32 = 10;
 /// The danger zone: the ring, the damage and the drawn mark all use it.
@@ -87,6 +93,9 @@ struct Spot {
     delayed: bool,
     shard: Option<u32>,
     landed: bool,
+    /// The last shard on each target is called from the dragon's orbit.
+    herald: bool,
+    phase: f64,
     hit: HashSet<u32>,
 }
 
@@ -100,9 +109,20 @@ impl Spot {
     }
 }
 
+/// A called shard's place in its orbit around the dragon.
+fn orbit(center: [f64; 3], t: i32, phase: f64) -> [f64; 3] {
+    let a = t as f64 * 0.28 + phase;
+    [
+        center[0] + ORBIT_RADIUS * a.cos(),
+        center[1] - 0.8 + 0.5 * (t as f64 * 0.21 + phase).sin(),
+        center[2] + ORBIT_RADIUS * a.sin(),
+    ]
+}
+
 pub struct VoidCascade {
     tick: i32,
     settings: Settings,
+    center: [f64; 3],
     spots: Vec<Spot>,
 }
 
@@ -114,12 +134,17 @@ impl VoidCascade {
         }
         let settings = Settings::load();
         let per_target = settings.per_target(targets.len());
+        let center = cx
+            .eyes()
+            .or_else(|| cx.position())
+            .unwrap_or(targets[0]);
         let mut spots = Vec::with_capacity(per_target * targets.len());
         let mut drop_at = settings.charge;
         for (index, &target) in targets.iter().enumerate() {
             let start = rng.range(0.0, std::f64::consts::TAU);
             for k in 0..per_target {
-                // The last shard of each target falls where it stood.
+                // The last shard of each target falls where it stood, and is called from the
+                // dragon's orbit: a visible flight from its body to the ring.
                 let last = k + 1 == per_target;
                 let at = if last {
                     target
@@ -131,12 +156,27 @@ impl VoidCascade {
                 };
                 let at = art::ground(cx, at);
                 let delayed = rng.unit() < settings.delayed;
+                let phase = index as f64 * 1.9 + k as f64 * 0.7;
+                let shard = if last {
+                    art::display(
+                        cx,
+                        art::SHARD,
+                        art::SHARD_SCALE,
+                        art::SHARD_GLOW,
+                        orbit(center, 0, phase),
+                        2,
+                    )
+                } else {
+                    None
+                };
                 spots.push(Spot {
                     at,
                     drop_at,
                     delayed,
-                    shard: None,
+                    shard,
                     landed: false,
+                    herald: last,
+                    phase,
                     hit: HashSet::new(),
                 });
                 drop_at += STAGGER / per_target.max(1) as i32
@@ -161,6 +201,7 @@ impl VoidCascade {
         Some(Self {
             tick: 0,
             settings,
+            center,
             spots,
         })
     }
@@ -204,14 +245,37 @@ impl Attack for VoidCascade {
                 1.4,
             );
         }
+        let center = self.center;
         let settings = &self.settings;
         for spot in self.spots.iter_mut() {
             let elapsed = t - spot.drop_at;
+            // The called shard circles the dragon, then flies out to its ring.
+            if spot.herald && !spot.landed && elapsed < 0
+                && let Some(id) = spot.shard
+            {
+                let launch = spot.drop_at - LEAD;
+                if t < launch {
+                    let at = orbit(center, t, spot.phase);
+                    art::place(cx, id, at, (t * 13 % 360) as f32, 0.0);
+                } else {
+                    let p = (t - launch) as f64 / LEAD as f64;
+                    let from = orbit(center, launch, spot.phase);
+                    let to = lift(spot.at, DROP_HEIGHT);
+                    let at = [
+                        from[0] + (to[0] - from[0]) * p,
+                        from[1] + (to[1] - from[1]) * p + 3.0 * p * (1.0 - p),
+                        from[2] + (to[2] - from[2]) * p,
+                    ];
+                    art::place(cx, id, at, (t * 29 % 360) as f32, 0.0);
+                }
+            }
             if spot.landed || elapsed < 0 {
                 continue;
             }
             if elapsed == 0 {
-                spot.shard = art::shard(cx, spot.at, DROP_HEIGHT);
+                if spot.shard.is_none() {
+                    spot.shard = art::shard(cx, spot.at, DROP_HEIGHT);
+                }
                 if let Some(sparks) = sparks() {
                     effects::burst(
                         cx.host,
