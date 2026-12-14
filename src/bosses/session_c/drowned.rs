@@ -22,7 +22,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "drowned",
-    title: "Captain of the Wreck",
+    title: "The Drowned Captain",
     description: "Lay the captain of the wreck to rest",
     icon: "minecraft:trident",
     head: None,

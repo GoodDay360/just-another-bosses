@@ -24,7 +24,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "iron_golem",
-    title: "Warden of the Graves",
+    title: "The Iron Warden",
     description: "Release the guardian from its oath",
     icon: "minecraft:iron_block",
     head: None,
@@ -55,7 +55,7 @@ const PHASES: [PhaseSpec; 2] = [
     },
     PhaseSpec {
         key: "phase_2",
-        name: "The Unbound Warden",
+        name: "The Iron Warden",
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(4.0),

@@ -22,7 +22,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "cave_spider",
-    title: "The Buried Nest",
+    title: "The Deep Stalker",
     description: "Silence the spider in the deep shaft",
     icon: "minecraft:fermented_spider_eye",
     head: None,

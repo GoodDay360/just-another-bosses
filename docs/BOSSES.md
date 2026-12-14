@@ -918,11 +918,11 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Blaze: **First Flame**.
   - Bogged: **Fen Archer**.
   - Breeze: **The Restless Gale**.
-  - Cave Spider: **The Buried Nest**.
+  - Cave Spider: **The Deep Stalker**.
   - Copper Golem: **The Final Hour**.
   - Creeper: **The Unlit Fuse**.
-  - Drowned: **Captain of the Wreck**.
-  - Enderman: **Eyes of the Rift**.
+  - Drowned: **The Drowned Captain**.
+  - Enderman: **The Rift Seer**.
   - Endermite: **Pearl Spawn**.
   - Ghast: **Nether Tears**.
   - Guardian: **Drowned Sentinel**.
@@ -938,20 +938,20 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Slime: **The Devouring Slime**.
   - Sniffer: **The Long Sleep**.
   - Snow Golem: **The Buried Watch**.
-  - Spider: **The Web of Souls**.
+  - Spider: **The Silk Widow**.
   - Stray: **The Rimebound Archer**.
   - Vex: **The Unbidden Vex**.
   - Vindicator: **The Last Vindicator**.
   - Witch: **The Coven Matriarch**.
   - Wither Skeleton: **The Cinder Knight**.
-  - Wolf: **The Tireless Pack**.
+  - Wolf: **The Grey Alpha**.
   - Zombie Villager: **The Rotting Villager**.
   - Zombified Piglin: **Rest for the Wrathful**.
 - **Mini-bosses:**
   - Creaking: **The Heartless Tree**.
   - Elder Guardian: **Deep Tyrant**.
   - Evoker: **The Rift's Voice**.
-  - Iron Golem: **Warden of the Graves**.
+  - Iron Golem: **The Iron Warden**.
   - Piglin Brute: **The Gilded Warden**.
   - Polar Bear: **Winter's End**.
   - Ravager: **The Unyoked Ravager**.

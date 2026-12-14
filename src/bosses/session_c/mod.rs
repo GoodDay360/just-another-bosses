@@ -210,6 +210,25 @@ mod tests {
     }
 
     #[test]
+    fn every_boss_has_one_name_everywhere() {
+        for profile in PROFILES {
+            let name = profile.advancement.title;
+            assert_eq!(
+                profile.own_name, name,
+                "{}: own name differs from its advancement title",
+                profile.name
+            );
+            for phase in profile.phases {
+                assert_eq!(
+                    phase.name, name,
+                    "{}: phase {} uses a name other than {:?}",
+                    profile.name, phase.key, name
+                );
+            }
+        }
+    }
+
+    #[test]
     fn every_boss_has_its_own_shapes_and_cues() {
         use std::collections::HashSet;
 

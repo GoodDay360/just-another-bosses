@@ -75,17 +75,17 @@ its center.*
   It came back from the Rift without the sense to be afraid.
 - [x] **The Rotting Villager** (Zombie Villager), *The Rotting Villager*.
   The rot kept the body standing, and it still waits to trade.
-- [x] **The Iron Warden** (Iron Golem), *Warden of the Graves*.
+- [x] **The Iron Warden** (Iron Golem).
   It guards the village graves, though no villagers are left.
-- [x] **The Rift Seer** (Enderman), *Eyes of the Rift*.
+- [x] **The Rift Seer** (Enderman).
   It saw what lies behind the Rift, and cannot look away.
-- [x] **The Silk Widow** (Spider), *The Web of Souls*.
+- [x] **The Silk Widow** (Spider).
   She keeps the souls of the dead in her web.
-- [x] **The Deep Stalker** (Cave Spider), *The Buried Nest*.
+- [x] **The Deep Stalker** (Cave Spider).
   Its venom carries what the dead miners left behind.
-- [x] **The Drowned Captain** (Drowned), *Captain of the Wreck*.
+- [x] **The Drowned Captain** (Drowned).
   He went down with his ship, and the sea would not let him rest.
-- [x] **The Grey Alpha** (Wolf), *The Tireless Pack*.
+- [x] **The Grey Alpha** (Wolf).
   It found the Rift's power in the snow, and now the pack never tires.
 
 ### The old lords

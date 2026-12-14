@@ -24,7 +24,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "enderman",
-    title: "Eyes of the Rift",
+    title: "The Rift Seer",
     description: "Slay the seer that cannot look away",
     icon: "minecraft:ender_eye",
     head: None,
