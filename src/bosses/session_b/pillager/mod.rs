@@ -247,7 +247,7 @@ pub struct Pillager {
 }
 
 impl Pillager {
-    fn new(id: u32) -> Self {
+    fn new(_id: u32) -> Self {
         Self {
             last: None,
             adds: Vec::new(),

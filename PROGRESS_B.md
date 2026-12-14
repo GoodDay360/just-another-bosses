@@ -50,11 +50,11 @@ partial work to preserve.
 
 | # | Mob | Status |
 |---|-----|--------|
-| 1 | Piglin Brute | missing |
-| 2 | Pillager | missing |
-| 3 | Ravager | missing |
-| 4 | Shulker | missing |
-| 5 | Silverfish | missing |
+| 1 | Piglin Brute | done |
+| 2 | Pillager | done |
+| 3 | Ravager | done |
+| 4 | Shulker | done |
+| 5 | Silverfish | done |
 | 6 | Slime | missing |
 | 7 | Stray | missing |
 | 8 | Vex | missing |
@@ -151,3 +151,7 @@ Zombie Villager → docs/table/advancements check → build + tests.
 
 ## Commit log
 - (setup) worktree + this file.
+- `a26220e` Session B foundation (variant driver, rites, move kit) + Piglin Brute + Pillager.
+- `a3c54af` Ravager: The Unyoked, a two-phase mini-boss.
+- `779a48b` Shulker: The Sealed Choir, a one-phase End boss.
+- Silverfish: The Quiet Swarm, a one-phase stone boss (built; commit pending).

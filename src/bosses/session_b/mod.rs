@@ -6,6 +6,7 @@ pub mod piglin_brute;
 pub mod pillager;
 pub mod ravager;
 pub mod shulker;
+pub mod silverfish;
 
 use mod_api::{Host, ServerHost};
 
@@ -21,6 +22,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         pillager::KIND if pillager::is_marked(host, id) => Some(pillager::new(id)),
         ravager::KIND if ravager::is_marked(host, id) => Some(ravager::new(id)),
         shulker::KIND if shulker::is_marked(host, id) => Some(shulker::new(id)),
+        silverfish::KIND if silverfish::is_marked(host, id) => Some(silverfish::new(id)),
         _ => None,
     }
 }
@@ -32,17 +34,10 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         pillager::KIND => Some(&pillager::ADVANCEMENT),
         ravager::KIND => Some(&ravager::ADVANCEMENT),
         shulker::KIND => Some(&shulker::ADVANCEMENT),
+        silverfish::KIND => Some(&silverfish::ADVANCEMENT),
         _ => None,
     }
 }
-
-/// Every Session B boss's entry in the mod's advancement tab, appended after the existing ones.
-pub const ADVANCEMENTS: &[BossAdvancement] = &[
-    piglin_brute::ADVANCEMENT,
-    pillager::ADVANCEMENT,
-    ravager::ADVANCEMENT,
-    shulker::ADVANCEMENT,
-];
 
 /// Every Session B boss's config file and default text.
 pub fn configs() -> Vec<(&'static str, String)> {
@@ -51,11 +46,18 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (pillager::NAME, pillager::config_text()),
         (ravager::NAME, ravager::config_text()),
         (shulker::NAME, shulker::config_text()),
+        (silverfish::NAME, silverfish::config_text()),
     ]
 }
 
 /// Every Session B rite.
-pub static RITES: [RiteSpec; 4] = [piglin_brute::RITE, pillager::RITE, ravager::RITE, shulker::RITE];
+pub static RITES: [RiteSpec; 5] = [
+    piglin_brute::RITE,
+    pillager::RITE,
+    ravager::RITE,
+    shulker::RITE,
+    silverfish::RITE,
+];
 
 /// A dropped offering joined a level: watch it for a rite.
 pub fn on_item(host: &mut dyn ServerHost, id: u32, dimension: &str) {
