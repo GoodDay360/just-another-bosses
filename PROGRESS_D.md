@@ -1,0 +1,79 @@
+# Session D — Wither upgrade + neutral/passive mob bosses
+
+Branch `session-d`, worktree `D:\Code\just-another-bosses-session-d` (based on `main` @ 02bb974).
+Shared-file edits are append/bottom only and listed below.
+
+## Inventory at start
+
+| Mob | Existing state | Session D result |
+| --- | --- | --- |
+| Wither | **complete** two-phase overhaul (25/75, six abilities, false end, rebirth, vault rite) | kept; added its final-death nether-star burst |
+| Piglin | missing | **The Gilded**, 1 phase, 5 abilities, rite, advancement |
+| Zombified Piglin | missing | **The Unquiet**, 1 phase, 5 abilities, rite, advancement |
+| Polar Bear | missing | **The Long Cold**, 2-phase mini-boss, 5 abilities, rite, advancement |
+| Snow Golem | missing | **The Snowbound Sentinel**, 1 phase, 5 abilities, rite, advancement |
+| Copper Golem | missing | **The Hourkeeper**, 1 phase, 5 abilities, rite, advancement |
+| Sniffer | missing | **The First Root**, 1 phase, 5 abilities, rite, advancement (built: its ancient-earth-keeper theme holds) |
+
+No Session D mob existed in the advancement tab or the `/boss` chest menu before this session.
+
+## Status
+
+| Work | Status |
+| --- | --- |
+| `src/bosses/session_d/` framework (profile, brain, attacks, fx, rites, death bursts) | done |
+| Wither final-death burst | done |
+| Piglin / Zombified Piglin / Polar Bear / Snow Golem / Copper Golem / Sniffer | done |
+| Advancements + `/boss` registrations | done (rites open their page) |
+| Config files (default text, every number configurable) | done |
+| `docs/BOSSES.md` + README + LORE entries | done |
+| `cargo horizon-mod check` / `cargo test --lib` / wasm build | passing (49 tests) |
+| In-game play-test | not run in this session (do not touch the shared dev instance while A/B/C/E build) |
+
+## Design decisions
+
+- **Polar Bear: mini-boss (2 phases).** It is rare, large and neutral rather than common hostile
+  filler; 25% / 75% with a 9 s (+2 s jitter) transition suits it. Phase 1 is only Maul + Ice
+  Charge at a slower cadence; phase 2 carries the full kit, with the above/below-half split.
+- **Sniffer: built.** Theme: an ancient earth-keeper that rooted up what the Dragon's seal had
+  buried; slow, huge, ground-based abilities. Strong enough to include.
+- **Piglin vs Zombified Piglin** stay distinct: gold/debt (rings, coin rain, greed pull, axe,
+  charge, gold gear) vs rot/rage (cleave, leap, rot ring, flurry, roar, corroded gear).
+- **Encounters:** all six new bosses are summoned variants with rites. Their kinds spawn
+  naturally (piglin, zombified piglin, polar bear) or are player-built (golems) / hatched
+  (sniffer), so a normal spawn never becomes a boss. The Wither keeps its vanilla summon.
+- **Stats:** normal bosses start from 400–500 effective HP (vanilla HP × a tuned scale, never a
+  blind multiplier); Polar Bear is 900 like the Wither's mini-boss reference. Full table in
+  `docs/BOSSES.md` and in each boss's config header.
+- **Gear:** only the two piglins carry gear, and its armor is part of the documented base armor.
+  Drop chances are zeroed on the entity, so a weapon never drops. No new drop system.
+- **Size:** 1.35 (snow/copper), 1.7–2.2 (piglins, bear, sniffer); the mini-boss grows from 1.8
+  to 2.1. Hitbox scales with the model (`minecraft:scale`); attacks read eyes/positions, so
+  reaches and particle origins follow.
+- **Aggression:** these vanilla mobs are neutral/passive, so the brain adds a nearest-player
+  target goal and a melee goal on load, and keeps the mob's target on a player. They hunt from
+  the first tick after the rite.
+- **Environment safety:** every Session D boss extinguishes fire each tick; the snow golem has
+  fire resistance (no melting); the copper golem's weathering tick is frozen (no statue).
+
+## Shared files touched (append/bottom only)
+
+- `src/bosses/mod.rs`: `pub(crate) mod session_d;`, delegations in `create` and
+  `advancement_for_kind`, six `ADVANCEMENTS` entries after `ENDER_DRAGON`, `configs.extend`.
+- `src/lib.rs`: `session_d::register`, `session_d::on_item`, `session_d::tick`,
+  `session_d::forget` (four lines).
+- `src/bosses/wither/mod.rs`: one final-death burst call.
+- `docs/BOSSES.md`, `README.md`, `LORE.md`, `AGENT_COMMS.md`: Session D entries; the existing
+  "drank" wording was changed to "took" at the user's request.
+- `common/`: no edits.
+
+## Known issues / follow-ups
+
+- `common::compendium` shows at most 28 entries. All sessions together exceed it; Session D is
+  appended last, so its six will be off the visible page until someone adds pagination. Flagged
+  in `AGENT_COMMS.md`.
+- No in-game play-test yet. Suggested checks: rite completion for each altar; phase 2 rise keeps
+  the marker (Session D accepts the phase tag on a raised entity); gear stays on death; ripening
+  ritual across a server stop (`rite::forget` flushes it); no leftover `just_another_bosses.fx`
+  displays after a quit mid-attack or mid-rite.
+- Wither phase 1 still uses only the barrage plus vanilla attacks, by the existing design.
