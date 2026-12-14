@@ -211,6 +211,14 @@ Until then, it does not even notice you.
 
 Then, at last, face the keeper of the Rift.
 
+The Dragon has held the door longer than anything alive can remember. It has watched the dead
+gather on the wrong side of it, and it has not let go. Whatever it was when the vigil began, it
+is tired now.
+
+When its strength is nearly gone it does not fight on. It comes to rest, opens its guard, and
+waits for the blow that ends its watch. It is the only mercy left to it — for the dead, and for
+itself.
+
 When the Dragon falls, its grip on the door fails. The Rift opens. The dead cross over, and lie
 down, and stay down.
 
