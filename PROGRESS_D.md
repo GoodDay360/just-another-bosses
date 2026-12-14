@@ -94,6 +94,7 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
 - `65243b3` aggression-goal guard + profile invariant test
 - `8e95735` charges break breakable walls
 - `3f6309c` graph refresh
+- `46ce17f` merge main again (Session A's recovery and balance pass)
 
 Final checks on the merged tree: `cargo horizon-mod check` passes, `cargo test --lib` 53/53,
 `cargo horizon-mod build --wasm` succeeds.
