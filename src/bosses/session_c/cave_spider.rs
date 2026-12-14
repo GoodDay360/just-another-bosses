@@ -1,6 +1,6 @@
-//! The Deep Brood, the cave spiders of an old mineshaft that grew fat on the Rift's leak.
+//! The Deep Stalker, a cave spider of an old mineshaft grown strong on the Rift's leak.
 //!
-//! A normal boss, and deliberately smaller than the Widow: it stays near vanilla size and fights
+//! A normal boss, and deliberately smaller than the Silk Widow: it stays near vanilla size and fights
 //! from above and with venom. Its kit is a cone of venom, the ceiling drop, spore eruptions,
 //! a collapsing ring (the outer ring first, then the safe core) and falling stalactites.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -22,8 +22,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "cave_spider",
-    title: "What Waits Below",
-    description: "Silence the brood beneath the mine",
+    title: "The Buried Nest",
+    description: "Silence the spider in the deep shaft",
     icon: "minecraft:fermented_spider_eye",
     head: None,
     tier: Tier::MobBoss,
@@ -39,14 +39,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
-    name: "The Deep Brood",
+    name: "The Deep Stalker",
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The tunnels are quiet now.",
+    death_line: "The mine is quiet again.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "Down here, nothing has to die.",
+    rise_line: "The miners died down here, and my venom carries what they left behind.",
     text_color: "dark_green",
     size: 1.15,
 }];
@@ -178,7 +178,7 @@ const ABILITIES: [Ability; 5] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Deep Brood",
+    own_name: "The Deep Stalker",
     marker: MARKER,
     reach: 40.0,
     first_cooldown: 60,

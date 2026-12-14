@@ -1,4 +1,4 @@
-//! The Grey Hunt, a wolf who found the Rift's leak and brought its pack with it.
+//! The Grey Alpha, a wolf who found the Rift's leak and brought its pack with it.
 //!
 //! A normal boss whose identity is the hunt: bites, pounce and the pack howl above half health;
 //! below it a bounding pursuit that chases a fighter across the ground and a blood ring. Fast,
@@ -22,8 +22,8 @@ const RITE: [[Option<&'static str>; 3]; 3] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "wolf",
-    title: "The Long Hunt",
-    description: "End the hunt that never ends",
+    title: "The Tireless Pack",
+    description: "End the pack's endless hunt",
     icon: "minecraft:bone",
     head: None,
     tier: Tier::MobBoss,
@@ -39,14 +39,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
-    name: "The Grey Hunt",
+    name: "The Grey Alpha",
     bar_color: "white",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The hunt is over.",
+    death_line: "The pack can rest now, and the hunt is over.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The pack remembers your scent.",
+    rise_line: "We found the Rift's power in the snow, and now we never tire.",
     text_color: "gray",
     size: 1.45,
 }];
@@ -178,7 +178,7 @@ const ABILITIES: [Ability; 5] = [
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
-    own_name: "The Grey Hunt",
+    own_name: "The Grey Alpha",
     marker: MARKER,
     reach: 40.0,
     first_cooldown: 60,

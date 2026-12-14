@@ -76,52 +76,59 @@ longer touches it.
 
 > *"The dead are patient. It kept its last arrow for you."*
 
-### The Iron Oath, Warden of the Hearth
+### The Iron Warden
 
-A village raised an iron golem to keep its walls. It stood where the Rift's leak seeped into
-the soil, and the power settled in its iron. The village died out; the golem did not. It still
-walks its rounds, and it takes anyone who comes near the graves for a thief.
+A village built an iron golem to guard its walls and its graves. It stood where a leak from
+the Rift seeped into the soil, and the leaked power settled in its iron. The villagers died
+out long ago, but the golem never stopped walking its rounds. It still guards the graves, and
+it treats anyone who comes near them as a thief.
 
-> *"The village is gone. The oath is not."*
+> *"I guard this village still, though only the graves are left."*
 
-### The Long Look, Unblinking Enderman
+### The Rift Seer
 
-Endermen slip between places. One slipped through a crack in the seal and saw the far side of
-the Rift. It came back with a shard of that sight in its eyes. It cannot stop looking, and
-anyone who meets its gaze is pulled into the hunt.
+Endermen slip between places, and one of them slipped through a gap in the Dragon's seal. It
+crossed to the far side of the Rift and saw what is held back there. Part of that sight stuck
+in its eyes: it can no longer look away, and anyone who meets its gaze is pulled into its
+hunt.
 
-> *"You looked. It begins with a look."*
+> *"I saw what lies behind the Rift, and I cannot look away."*
 
-### The Widow, Weaver of Caught Souls
+### The Silk Widow
 
-In a hollow where the dead could not cross, a spider spun its web and caught what was left of
-them. The souls could neither cross nor leave her threads, and she grew large on them.
+In a hollow where the dead could not cross the Rift, a spider spun her web. The souls of the
+dead caught in the threads, and because they could not cross, they could not leave either.
+The spider fed on them where they hung, and her body grew to match the size of her catch. She
+still waits in the web, keeping every soul that touches it.
 
-> *"The dead come to my web. They stay."*
+> *"The dead cannot pass on here, so I keep them in my web."*
 
-### The Deep Brood, what the mine buried
+### The Deep Stalker
 
-The miners of an old shaft died when the Rift was sealed, and none of them could pass on. Cave
-spiders nested in the dark above them, and the venom they carry is thick with what the dead
-shed. The nest is quiet until something steps into it.
+When the Dragon sealed the Rift, the miners of an old shaft died in the dark and none of them
+could pass on. Cave spiders nested in the tunnels above the bodies, and the venom they carry
+is thick with what the dead left behind. The nest lies quiet until something steps into the
+shaft.
 
-> *"Down here, nothing has to die."*
+> *"The miners died down here, and my venom carries what they left behind."*
 
-### The Drowned Admiral, captain of the last crew
+### The Drowned Captain
 
-A captain went down with his ship after the seal was closed. He could not drown and could not
-leave, and his crew rose with him. They still man the wreck, and he still gives orders to
-anyone who comes near.
+A captain went down with his ship after the Rift was sealed, and the sea could not drown him.
+He could not leave the wreck either, and his crew rose from the water with him. They still
+keep to their posts on the sunken ship, and the captain still gives orders to anyone who
+comes near.
 
-> *"The sea keeps what it takes. It kept me."*
+> *"I went down with my ship, and the sea would not let me rest."*
 
-### The Grey Hunt, the pack that does not tire
+### The Grey Alpha
 
-A wolf found a seep of the Rift's power in the snow and brought the taste of it back to its
-pack. They no longer hunger, and they no longer stop. The hunt runs the same ground it always
-did, and everything that crosses it is prey.
+A wolf found a leak of the Rift's power in the snow and carried the taste of it back to its
+pack. The whole pack fed on it. They no longer go hungry and they no longer tire, so they
+hunt the same ground without stopping, and everything that crosses it is prey.
 
-> *"The pack remembers your scent."*
+> *"We found the Rift's power in the snow, and now we never tire."*
+
 ### The Cinder Sovereign (Blaze)
 
 The first blaze to take from the Rift did not become a lord of the Nether. It became a lord of
