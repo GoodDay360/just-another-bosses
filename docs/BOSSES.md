@@ -6,45 +6,50 @@
 Numbers are the defaults. Server owners can change all of them in
 `config/just_another_bosses/<boss>.toml`.
 
-## Session A: hostile mob bosses
+## How to read this page
 
-These are boss versions of ordinary hostile mobs. Their health is the Zombie's ~500 effective
-HP baseline (a mini-boss the Wither's ~900), adjusted down for mobs whose vanilla body is
-already large. Every one has a configurable chance to be the boss when the world spawns it.
-Most roll only for world spawning (spawners, summons and conversions do not count); the
-Endermite, Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking also roll for
-the other ways their mob enters the world (pearls, trial spawners, insomnia, raids, monuments and
-creaking hearts). Each also has a deterministic **rite**, so a fight can be called on purpose:
-the same 3x3 shape every time, with a themed block and offering. Lay the eight blocks flat
-around the center, then drop the offering into the middle; `/boss` draws the exact pattern.
-Above half health each normal boss uses a smaller subset of its kit on a slower cadence; below
-half it uses everything, faster, with a short enrage. A mini-boss's first phase has 25% of the
-fight and only a few moves; its second rises after a jittered transition with the rest. Every
-attack is marked on the ground before it lands. A raised shield facing a physical blow blocks the
-hits noted below: no damage is dealt and the shield wears. All numbers below are defaults and
-live in the boss's config file.
+- **Mob bosses** are boss versions of ordinary mobs. Normal bosses sit around 360–600
+  effective HP (the Zombie's ~500 is the baseline; mobs whose vanilla body is already large
+  are adjusted down). Mini-bosses sit around 720–960. Many also have a chance to be the boss
+  when the world spawns their mob (listed per boss); every one can also be called on purpose
+  with its **rite**. Only the summoned one is a boss; natural mobs of the same kind are left
+  alone.
+- **Mini-bosses** fight in two phases: the first is a quarter of the health with a
+  near-vanilla or plain moveset; after a jittered transition (about 2–6 s) the second phase
+  rises larger with the rest of its kit.
+- **Major bosses** (Wither, Warden, Hollow, Bonewright) and the **final boss** (Ender Dragon)
+  have their own rules, described in their sections.
+- **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
+  follow-up. Above half health a normal boss keeps to a smaller, slower kit; below half it
+  uses everything, faster (often with a short enrage) and, where noted, puts on armor.
+  Mini-boss "above half" lists are similarly the opening kit; the rest joins in below half.
+- **Telegraphs.** Every attack is marked on the ground before it lands. The marker follows
+  you until it locks, then turns orange just before the hit; the marked zone is the zone that
+  hurts.
+- **Openings.** After an attack the boss rests for a moment — that pause is your window to
+  hit it.
+- **Damage.**
+  - **Physical:** armor reduces it, and a raised shield facing the blow blocks it.
+  - **Soul:** ignores armor (Protection still reduces it) and a shield can't stop it unless
+    noted; step out of the marked zone.
+  - **Shields:** a raised shield facing a physical hit blocks it — no damage is dealt and the
+    shield wears. Area bursts, clouds and falling sky strikes are not blocked unless the
+    entry says otherwise. The Warden's Resonant Wave is a Soul wave a raised shield can stop.
+- **Rites.** A 3×3 altar laid flat on the ground: eight blocks around an empty center
+  (corners and edges as listed), then the offering dropped into the middle. The altar and the
+  offering are consumed as the boss rises. `/boss` draws the exact pattern and the offering.
+  The Hollow has its own larger altar; the Bonewright is summoned by command for now.
+- **Gear** is for look and armor only: it never drops, and it is counted inside the boss's
+  armor stat, never on top of it. A bracketed armor value is the one it has below half health.
+- **Scaling.** Unless an entry says otherwise, each extra player nearby adds 12.5% health,
+  counting up to 6 players.
 
-| Boss | Rite blocks (8) | Offering |
-| --- | --- | --- |
-| Blaze | magma blocks | 8 blaze powder |
-| Bogged | moss blocks | 8 brown mushrooms |
-| Breeze | tuff bricks | 4 wind charges |
-| Creaking | pale oak logs | 4 resin bricks |
-| Creeper | mossy cobblestone | 4 gunpowder |
-| Elder Guardian | prismarine bricks | 4 prismarine shards |
-| Endermite | obsidian | 4 ender pearls |
-| Evoker | dark oak logs | 8 emeralds |
-| Ghast | nether bricks | 4 ghast tears |
-| Guardian | prismarine | 4 prismarine shards |
-| Hoglin | crimson stems | 8 crimson fungi |
-| Husk | cut sandstone | 8 sand |
-| Magma Cube | blackstone | 4 magma cream |
-| Parched | smooth sandstone | 4 bones |
-| Phantom | cobbled deepslate | 4 phantom membranes |
+## Mob bosses
 
 ### Blaze: The Cinder Sovereign
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
 - **Spawn:** 3% of world-spawned Blazes. Fireproof.
+- **Rite:** a ring of 8 magma blocks; offering 8 blaze powder.
 - **Cinder Nova:** a 6-block ring, 34-tick wind-up, orange for the last 10; 10 soul damage.
 - **Ember Volley:** 4 ember shots, 8 ticks apart; 6 soul each.
 - **Flame Column:** 3 marked columns fall from 24 blocks; 12 soul each.
@@ -57,6 +62,7 @@ live in the boss's config file.
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
+- **Rite:** a ring of 8 moss blocks; offering 8 brown mushrooms.
 - **Mire Volley:** 3 arrows, 5 physical each — a raised shield facing it blocks it.
 - **Spore Bloom:** a 6-block poison cloud, 5 s.
 - **Bog Grasp:** drags everything within 7 blocks in.
@@ -67,6 +73,7 @@ live in the boss's config file.
 ### Breeze: The Hollow Gale
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
 - **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
+- **Rite:** a ring of 8 tuff bricks; offering 4 wind charges.
 - **Wind Burst:** a 5-block burst, 8 physical.
 - **Gale Leap:** 2 marked landings from 20 blocks up, 9 physical each.
 - **Vortex:** drags everything within 7 blocks toward it.
@@ -74,24 +81,35 @@ live in the boss's config file.
 - **Tempest:** a 9-block edge expands; 6 physical, jump or leave.
 - Above half health: Wind Burst and Gale Leap.
 
-### Creaking: The Heartless Wood (mini-boss)
-- **Health:** 900 effective HP; 25% in phase 1, 75% in phase 2.
-- **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
-- **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
-  summoned without a heart link so it can be hurt, and the heart is a display, not a block.
-- **Phase 1:** Root Snare (slowness II in a 6-block ring) and Pale Stare (blindness), plus its
-  vanilla attacks.
-- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
-  wood rises again.
-- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane —
-  a raised shield facing it blocks that hit — and 12 at the crash) and Root
-  Eruption (3 falls, 11); below half it adds Pale Wail, a 10-block soul wave (9).
-- **Death:** the wood goes still.
+### Cave Spider: Deep Brood, what the mine buried
+- **Health:** 40× a Cave Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:**
+  1.15×. **Gear:** none.
+- **Rite:** cobweb at the corners, deepslate tiles at the edges; offering 3 fermented
+  spider eyes.
+- Kept near vanilla size by choice; it wins with numbers and venom, not size.
+- **Above half health:** Venom Spit (three soul marks, poison), Ceiling Drop (it vanishes,
+  hangs above the mark, and drops), Toxic Veil (three poison marks).
+- **Below half health:** adds Frenzy (a quick lane dash; a raised shield facing it blocks
+  it) and Brood Call (four temporary cave spiders).
+
+### Copper Golem: The Hourkeeper
+- **Health:** 12 × 35 = 420 effective HP. **Armor:** 6 (12 below half health). **Size:**
+  1.35×. **Gear:** none.
+- **Rite:** a ring of 8 cut copper; offering 1 lightning rod.
+Clockwork and charge. Its copper never oxidizes during the fight.
+- **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up.
+- **Copper Lance:** a 12-block line, 1.8 blocks wide, 9 soul.
+- **Magnet Pull:** an 8-block pull toward it, 3 soul, then its next move.
+- **Clockwork Spin:** an expanding ring to 6 blocks, 6 physical, 0.8 blocks a tick.
+- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash. A raised
+  shield facing the lane blocks the path and the crash.
+- **Below 50%:** the full kit, faster, with a thunder crack.
 
 ### Creeper: The Last Fuse
 - **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
+- **Rite:** a ring of 8 mossy cobblestone; offering 4 gunpowder.
 - **Blast Ring:** a 7-block ring, 40-tick wind-up, 18 physical.
 - **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path — a raised shield
   facing it blocks the path hit.
@@ -100,22 +118,31 @@ live in the boss's config file.
 - **Charged Core:** a 10-block electric edge; 12 physical, jump or leave.
 - Above half health: Blast Ring and Fuse Charge.
 
-### Elder Guardian: Tyrant of the Deep (mini-boss)
-- **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
-- **Spawn:** 50% of Elder Guardians entering the world (monument or summon). **Advancement:**
-  Tyrant of the Deep.
-- **Phase 1:** Tide Pull and Prismarine Lance (a 16-block line, 9 soul), plus its vanilla beam.
-- **Transition:** about 5 s plus up to 2 s of jitter.
-- **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
-  edge, 7 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
-  8 soul) and Abyssal Wave (a 12-block edge, 9 soul).
-- **Death:** the deep falls silent.
+### Drowned: Drowned Admiral, captain of the last crew
+- **Health:** 24× a Drowned (480 effective HP). **Armor:** 8, toughness 3. **Size:** 1.55×.
+- **Gear:** a trident (Impaling III, Unbreaking II).
+- **Rite:** prismarine bricks at the corners, dark prismarine at the edges; offering 4
+  prismarine shards.
+- **Above half health:** Trident Volley (three physical marks; a raised shield facing the
+  admiral stops them), Anchor Slam (a wide marked slam).
+- **Below half health:** adds Undertow (a wide pull, then a slam), Brine Geyser (three soul
+  marks, weakness) and Drowned Crew (three temporary drowned).
+
+### Enderman: Long Look, Unblinking Enderman
+- **Health:** 12× an Enderman (480 effective HP). **Armor:** 6, toughness 2. **Size:** 1.45×.
+  **Gear:** none.
+- **Rite:** obsidian at the corners, crying obsidian at the edges; offering 4 ender pearls.
+- **Above half health:** Void Cleave (two quick arcs; a raised shield facing it blocks it),
+  Rift Step (a lane dash; a raised shield facing it blocks it), Ender Volley (four soul
+  marks).
+- **Below half health:** adds Gravity Well (a wide soul pull) and Void Nova (a ring of soul
+  damage).
 
 ### Endermite: The Pearl's Debt
 - **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
 - **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
   spawns.
+- **Rite:** a ring of 8 obsidian; offering 4 ender pearls.
 - **Burrow:** 3 marked strikes, 8 physical each.
 - **Blink Bite:** a 6-block blink and bite, 7 on the path — a raised shield facing it blocks
   that hit — and 9 at the end.
@@ -124,22 +151,10 @@ live in the boss's config file.
 - **Molt:** 4 s of nausea in a 5-block cloud.
 - Above half health: Burrow and Blink Bite.
 
-### Evoker: The Rite Unspoken (mini-boss)
-- **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
-- **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
-  the offhand; no armor.
-- **Spawn:** 40% of Evokers entering the world (mansion, raid or summon).
-- **Phase 1:** Fang Line and its vanilla fangs.
-- **Transition:** about 5 s plus up to 2 s of jitter.
-- **Phase 2:** above half health it uses Fang Line, Fang Cage (4 falls, 12) and Rift Bolt
-  (3 soul shots, 9); below half it adds Vex Swarm (3 vexes), Wololo Pulse (a 9-block soul edge,
-  8) and Fang Storm (3 pulses, 9 physical).
-- **Death:** the words are spent.
-
 ### Ghast: The Weeping Sky
 - **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
+- **Rite:** a ring of 8 nether bricks; offering 4 ghast tears.
 - **Fireball Barrage:** 4 fireballs, 9 soul each.
 - **Soul Scream:** a 12-block edge, 8 soul; jump or leave.
 - **Tear Rain:** 4 marked tears fall from 40 blocks; 8 soul each.
@@ -150,6 +165,7 @@ live in the boss's config file.
 ### Guardian: The Drowned Watch
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
+- **Rite:** a ring of 8 prismarine; offering 4 prismarine shards.
 - **Beam Sweep:** a 14-block line, 7 soul.
 - **Spike Ring:** 2 pulses of a 5-block ring, 8 physical.
 - **Tide Pull:** drags everything within 7 blocks in.
@@ -160,6 +176,7 @@ live in the boss's config file.
 ### Hoglin: The Blooded Herd
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
+- **Rite:** a ring of 8 crimson stems; offering 8 crimson fungi.
 - **Tusk Charge:** a 16-block dash, 12 on the path — a raised shield facing it blocks that hit —
   and 14 at the crash.
 - **Stampede:** 2 hoglins.
@@ -173,6 +190,7 @@ live in the boss's config file.
 - **Size:** 2×. **Gear:** sand-dyed leather helm, coat, legs and boots (Protection II) and the
   sword **The Last Drought** (Sharpness III, Knockback I).
 - **Spawn:** 3% of world-spawned Husks.
+- **Rite:** a ring of 8 cut sandstone; offering 8 sand.
 - **Sandstorm:** 5 s of blindness in a 7-block cloud.
 - **Burrow Strike:** 3 marked strikes, 9 physical each.
 - **Dry Grasp:** drags everything within 7 blocks in.
@@ -184,6 +202,7 @@ live in the boss's config file.
 ### Magma Cube: The Molten Heart
 - **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
+- **Rite:** a ring of 8 blackstone; offering 4 magma cream.
 - **Lava Leap:** 2 marked landings, 12 soul each.
 - **Split:** 2 smaller magma cubes.
 - **Molten Wave:** a 9-block edge, 9 soul.
@@ -197,6 +216,7 @@ live in the boss's config file.
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Parched entering the world.
+- **Rite:** a ring of 8 smooth sandstone; offering 4 bones.
 - **Withering Volley:** 3 arrows, 6 physical each — a raised shield facing it blocks it.
 - **Sand Shroud:** 4 s of blindness in a 6-block cloud.
 - **Bone Shards:** a 14-block line, 8 physical — a raised shield facing it blocks it.
@@ -208,6 +228,7 @@ live in the boss's config file.
 ### Phantom: The Wings in the Dark
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
+- **Rite:** a ring of 8 cobbled deepslate; offering 4 phantom membranes.
 - **Swoop:** a 14-block dive, 10 on the path — a raised shield facing it blocks that hit — and 12
   at the crash.
 - **Screech:** a 10-block edge, 7 soul.
@@ -217,32 +238,20 @@ live in the boss's config file.
 - **Midnight Hunt:** 2 pulses of a 5-block ring, 11 physical.
 - Above half health: Swoop, Screech and Talon Storm.
 
-## Session B: hostile mob bosses
-
-Boss versions of the mobs the rest of the roster left. None of these rolls on a natural spawn:
-each is called at a rite, a 3×3 block pattern laid flat on the ground with an offering dropped at
-its center. Only the summoned one is a boss; natural mobs of the same kind are left alone. Normal
-bosses sit around 360–600 effective HP, mini-bosses 720–850. Every number is a default in
-`config/just_another_bosses/<boss>.toml`. Above half health each normal boss keeps to a smaller,
-slower kit; below half it uses everything, faster. A mini-boss fights its first 25% of health with
-a near-vanilla moveset, then a jittered transition brings the second phase and the rest of its
-kit. Every attack is marked on the ground before it lands. A raised shield facing the boss stops
-direct physical blows — melee cuts, bites and cleaves, charges along their lane, and the archers'
-aimed volleys; area bursts, falling strikes and soul damage are not blocked. Gear is for look and
-armour only: it never drops, and it is counted inside the boss's armour stat, never on top of it.
-
-### Piglin Brute: The Gilded Brute (mini-boss)
-- **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 16, toughness 4. **Size:** 1.3× then 1.7×.
-- **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
-- **Rite:** 3 gold blocks across the top row, nether bricks elsewhere; offering 1 golden axe.
-- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
-  the crash; a raised shield facing it blocks it).
-- **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
-- **Phase 2:** above half, Gore Charge or Axe Combo (2 cuts, 12 each; a raised shield facing it
-  blocks it). Below half it adds Ground
-  Slam (an 8-block ring around it, 16), War Cry (a 10-block burst, 8, and speed and strength for
-  it), Gold Toss (2 golden axes fall from 24 blocks, 10 each) and calls 2 more brutes.
+### Piglin: The Gilded
+- **Health:** 16 × 25 = 400 effective HP. **Armor:** 8 (16 below half health). **Size:** 1.7×.
+  **Gear:** gold helm, gold chest, golden axe.
+- **Rite:** a ring of 8 gilded blackstone; offering 8 gold ingots.
+Gold and debt. Above half health it only tolls and rains coins; below half it uses everything.
+- **Golden Toll:** two rings of gold burst from it, 5.5 blocks, 9 physical each. 1.5 s wind-up;
+  the ring turns orange for the last half second.
+- **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold falls onto them a beat apart.
+- **Greed Pull:** 1.2 s wind-up, then an 8-block pull toward it, 4 soul. It sets up the axe.
+- **Axe Cleave:** a 6.5-block strip, 3.4 blocks wide, 12 physical. 1.1 s wind-up, locked 0.4 s.
+  A raised shield facing it blocks it.
+- **Midas Charge:** a 14-block dash along a marked strip, 8 physical on the path, 10 in the
+  3.2-block crash at the end. A raised shield facing the lane blocks the path and the crash.
+- **Below 50%:** the full kit, faster, with a short roar and a gold burst.
 
 ### Pillager: The Red Hand
 - **Health:** 21× a Pillager (504 effective HP). **Armor:** 10, toughness 3. **Size:** 1.25×.
@@ -256,17 +265,6 @@ armour only: it never drops, and it is counted inside the boss's armour stat, ne
 - **Smoke Step:** vanishes 10 blocks back in powder; no damage, it resets the range.
 - **The horn:** calls 2 pillagers.
 - Above half health: Volley, Raider's Mark and Smoke Step.
-
-### Ravager: The Unyoked (mini-boss)
-- **Health:** 8.5× a Ravager (850 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 12, toughness 5. **Size:** 1.15× then 1.35×. **Gear:** none.
-- **Rite:** hay at the corners, dark oak logs at the edges; offering 1 saddle.
-- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the
-  crash; a raised shield facing it blocks it).
-- **Transition:** about 6 s, jittered; the road shakes and it rises larger.
-- **Phase 2:** above half, Gore Charge or Leap (a 6-block landing, 14). Below half it adds Quake
-  (a 9-block ring around it, 16), Bellow (a 12-block burst, 8) and Tusk Frenzy (3 hits, 12 each;
-  a raised shield facing it blocks it), and 2 pillagers ride out with it.
 
 ### Shulker: The Sealed Choir
 - **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
@@ -305,6 +303,43 @@ armour only: it never drops, and it is counted inside the boss's armour stat, ne
 - **Brood:** splits off 3 small slimes.
 - Above half health: Quake and Brood.
 
+### Sniffer: The First Root
+- **Health:** 14 × 32 = 448 effective HP. **Armor:** 5 (11 below half health). **Size:** 2.2×.
+  **Gear:** none.
+- **Rite:** a ring of 8 mud bricks; offering 8 rooted dirt.
+Old ground given a body. Slow, huge and concrete: it makes the earth move.
+- **Root Eruption:** three marked spots, 9 physical, roots breaking upward.
+- **Ancient Stomp:** a 6-block stomp, 10 physical. 1.7 s wind-up, the longest telegraph.
+- **Seed Volley:** six seeds thrown, 5 physical each. A raised shield facing the volley blocks
+  it.
+- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash. A
+  raised shield facing the lane blocks the path and the crash.
+- **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
+- **Below 50%:** the full kit, faster, with a ground-shaking roar.
+
+### Snow Golem: The Snowbound Sentinel
+- **Health:** 4 × 100 = 400 effective HP. **Armor:** 2 (6 below half health). **Size:** 1.35×.
+  **Gear:** none.
+- **Rite:** a ring of 8 snow blocks; offering 1 carved pumpkin.
+Small, patient, and entirely snow. Above half health it only throws and lances.
+- **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second. A
+  raised shield facing the volley blocks it.
+- **Ice Lance:** a 10-block strip, 2 blocks wide, 8 physical. 1.3 s wind-up.
+- **Whiteout:** an expanding ring to 7 blocks, 5 soul, 0.6 blocks a tick.
+- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash. A raised
+  shield facing the lane blocks the path and the crash.
+- **Frost Nova:** two pulses, 5 blocks, 6 soul each.
+- **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
+
+### Spider: Widow, Weaver of Caught Souls
+- **Health:** 30× a Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:** 1.8×.
+  **Gear:** none.
+- **Rite:** cobweb at the corners, mossy cobblestone at the edges; offering 3 spider eyes.
+- **Above half health:** Venom Fang (two bites, poison; a raised shield facing it blocks it),
+  Pounce (a leap onto the mark).
+- **Below half health:** adds Web Storm (three slow marks), Brood Call (three temporary
+  spiders) and Skitter (a lane dash; a raised shield facing it blocks it).
+
 ### Stray: The Rimebound
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
 - **Gear:** leather hood, coat, wraps and boots; the bow **The Long Watch**, and a quiver display.
@@ -342,7 +377,7 @@ armour only: it never drops, and it is counted inside the boss's armour stat, ne
 ### Witch: The Unbound Hex
 - **Health:** 16× a Witch (416 effective HP). **Armor:** 6, toughness 2. **Size:** 1.2×.
 - **Gear:** the splash potion **The Unbound Brew** and a potion in the off hand, display only.
-- **Rite:** 8 nether wart blocks; offering 8 nether wart.
+- **Rite:** a ring of 8 nether wart blocks; offering 8 nether wart.
 - **Volley:** 4 waves of 4 thrown potions, 5 soul each.
 - **Hex:** a 3.5-block soul ring, 6.
 - **Brew:** a 7-block soul burst, 6.
@@ -363,17 +398,14 @@ armour only: it never drops, and it is counted inside the boss's armour stat, ne
 - **The burned watch:** calls 2 wither skeletons.
 - Above half health: Cleave, Rush and the watch.
 
-### Zoglin: The Fearless (mini-boss)
-- **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
-- **Armor:** 10, toughness 4. **Size:** 1.2× then 1.45x. **Gear:** none. Fireproof.
-- **Rite:** crimson stems at the corners, netherrack at the edges; offering 8 rotten flesh.
-- **Phase 1:** its vanilla attacks; 40% of picks are Gore Charge (14 on the path, 12 at the
-  crash; a raised shield facing it blocks it).
-- **Transition:** about 2 s, jittered; it snorts, shakes and rises larger.
-- **Phase 2:** Gore Charge (a raised shield facing it blocks it), Leap Gore (a 4.5-block landing,
-  14), Slam (a 4-block ring, 12), Tusk Frenzy (3 hits, 10 each; a raised shield facing it blocks
-  it) and Bellow (an 8-block burst, 10). It starts slower at full health and presses harder as it
-  falls.
+### Wolf: Grey Hunt, the pack that does not tire
+- **Health:** 60× a Wolf (480 effective HP). **Armor:** 2, toughness 0. **Size:** 1.45×.
+  **Gear:** none.
+- **Rite:** bone blocks at the corners, white wool at the edges; offering 6 bones.
+- **Above half health:** Savage Bite (a three-blow combo; a raised shield facing it blocks
+  it), Pounce, Pack Howl (speed and strength for itself; three temporary wolves).
+- **Below half health:** adds Frenzy (a lane dash; a raised shield facing it blocks it) and
+  Blood Nova (a ring shockwave).
 
 ### Zombie Villager: The Quiet Plague
 - **Health:** 22× a Zombie Villager (440 effective HP). **Armor:** 4, toughness 1.
@@ -388,30 +420,141 @@ armour only: it never drops, and it is counted inside the boss's armour stat, ne
 - **The taken:** calls 2 zombie villagers.
 - Above half health: Lurch, Rot and the taken.
 
-### Rites and stats at a glance
+### Zombified Piglin: The Unquiet
+- **Health:** 20 × 25 = 500 effective HP. **Armor:** 9 (19 below half health). **Size:** 1.9×.
+  **Gear:** gold helm, gold chest, golden sword.
+- **Rite:** a ring of 8 nether bricks; offering 8 rotten flesh.
+Rot and anger. It keeps the golden blade it died with.
+- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up. A raised shield
+  facing it blocks it.
+- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash. A raised
+  shield facing the lane blocks the path and the crash.
+- **Grave Rot:** an expanding ring to 7 blocks, 6 soul, 0.75 blocks a tick.
+- **Butcher Flurry:** three swipes around it, 4.5 blocks, 5 physical each, 0.5 s apart.
+- **Dread Roar:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
+- **Below 50%:** the full kit, faster, with a ragged roar.
 
-| Boss | Rite pattern / offering | Stats and gear |
-| --- | --- | --- |
-| The Gilded Brute (mini) | 3 gold blocks / nether bricks; 1 golden axe | 800 HP, armor 16, 1.3×/1.7×, gold gear + Goldtooth |
-| The Red Hand | cobblestone / dark oak logs; 1 crossbow | 504 HP, armor 10, 1.25×, leather + The Long Toll |
-| The Unyoked (mini) | hay / dark oak logs; 1 saddle | 850 HP, armor 12, 1.15×/1.35×, no gear |
-| The Sealed Choir | deepslate tiles / amethyst blocks; 2 ender pearls | 510 HP, armor 14, 1.4×, no gear |
-| The Quiet Swarm | stone bricks / mossy stone bricks; 8 stone bricks | 400 HP, armor 4, 1.8×, no gear |
-| The Swallowing Mire | slime blocks / moss blocks; 8 slime balls | 400 HP, armor 2, 3.4×, no gear |
-| The Rimebound | packed ice / snow blocks; 8 tipped arrows | 400 HP, armor 8, 1.15×, leather + The Long Watch |
-| The Uninvited | crying obsidian / soul lanterns; 8 emeralds | 364 HP, armor 4, 2×, The Grudge |
-| The Last Order | dark oak planks / cobblestone; 1 iron axe | 600 HP, armor 15, 1.35×, iron plate + The Verdict |
-| The Unbound Hex | 8 nether wart blocks; 8 nether wart | 416 HP, armor 6, 1.2×, held potions |
-| The Cinder Oath | soul sand / blackstone; 1 wither skeleton skull | 500 HP, armor 12, 1.25×, chainmail + The Blight |
-| The Fearless (mini) | crimson stems / netherrack; 8 rotten flesh | 720 HP, armor 10, 1.2×/1.45×, no gear |
-| The Quiet Plague | dirt / gravel; 8 emeralds | 440 HP, armor 4, 1.15×, emerald talisman |
+## Mini-bosses
 
-## Wither
+### Creaking: The Heartless Wood (mini-boss)
+- **Health:** 900 effective HP; 25% in phase 1, 75% in phase 2.
+- **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
+- **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
+  summoned without a heart link so it can be hurt, and the heart is a display, not a block.
+- **Rite:** a ring of 8 pale oak logs; offering 4 resin bricks.
+- **Phase 1:** Root Snare (slowness II in a 6-block ring) and Pale Stare (blindness), plus its
+  vanilla attacks.
+- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the
+  wood rises again.
+- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane —
+  a raised shield facing it blocks that hit — and 12 at the crash) and Root
+  Eruption (3 falls, 11); below half it adds Pale Wail, a 10-block soul wave (9).
+- **Death:** the wood goes still.
+
+### Elder Guardian: Tyrant of the Deep (mini-boss)
+- **Health:** 12× an Elder Guardian (960 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 10, toughness 4. **Size:** 2.2× then 2.4×. **Gear:** none. Water breathing.
+- **Spawn:** 50% of Elder Guardians entering the world (monument or summon).
+- **Rite:** a ring of 8 prismarine bricks; offering 4 prismarine shards.
+- **Phase 1:** Tide Pull and Prismarine Lance (a 16-block line, 9 soul), plus its vanilla beam.
+- **Transition:** about 5 s plus up to 2 s of jitter.
+- **Phase 2:** above half health it uses Prismarine Lance and Whirlpool (an expanding 9-block
+  edge, 7 soul); below half it adds Guardian Call (2 guardians), Laser Sweep (an 18-block line,
+  8 soul) and Abyssal Wave (a 12-block edge, 9 soul).
+- **Death:** the deep falls silent.
+
+### Evoker: The Rite Unspoken (mini-boss)
+- **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 8, toughness 4. **Size:** 1.9× then 2×.
+- **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
+  the offhand; no armor.
+- **Spawn:** 40% of Evokers entering the world (mansion, raid or summon).
+- **Rite:** a ring of 8 dark oak logs; offering 8 emeralds.
+- **Phase 1:** Fang Line and its vanilla fangs.
+- **Transition:** about 5 s plus up to 2 s of jitter.
+- **Phase 2:** above half health it uses Fang Line, Fang Cage (4 falls, 12) and Rift Bolt
+  (3 soul shots, 9); below half it adds Vex Swarm (3 vexes), Wololo Pulse (a 9-block soul edge,
+  8) and Fang Storm (3 pulses, 9 physical).
+- **Death:** the words are spent.
+
+### Iron Golem: Iron Oath, Warden of the Hearth (mini-boss)
+- **Health:** 8× an Iron Golem (800 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 14, toughness 8, and +12 armor / +6 toughness below half health in either phase.
+  **Size:** 1.35× then 1.55×. **Gear:** none.
+- **Rite:** iron blocks at the corners, carved pumpkins at the edges; offering 8 iron ingots.
+- **Phase 1 (25%):** one telegraphed **Sweep** (a raised shield facing it blocks it); otherwise
+  its vanilla walking and fists.
+- **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
+  iron pulling back together; then phase 2 rises 1.55× with a title and a chat line.
+- **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (a marked circle), **Iron Volley**
+  (four marked impacts landing in turn).
+- **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down; a raised shield
+  facing it blocks it) and
+  **Magnetic Nova** (a wide pull, then a close slam). Armor goes on below half.
+
+### Piglin Brute: The Gilded Brute (mini-boss)
+- **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 16, toughness 4. **Size:** 1.3× then 1.7×.
+- **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
+- **Rite:** 3 gold blocks across the top row, nether bricks elsewhere; offering 1 golden axe.
+- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
+  the crash; a raised shield facing it blocks it).
+- **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
+- **Phase 2:** above half, Gore Charge or Axe Combo (2 cuts, 12 each; a raised shield facing it
+  blocks it). Below half it adds Ground
+  Slam (an 8-block ring around it, 16), War Cry (a 10-block burst, 8, and speed and strength for
+  it), Gold Toss (2 golden axes fall from 24 blocks, 10 each) and calls 2 more brutes.
+
+### Polar Bear: The Long Cold (mini-boss)
+- **Health:** 30 × 30 = 900 effective HP; 25% in phase 1, 75% in phase 2. **Armor:** 4 (12
+  below half health). **Size:** 1.8× then 2.1×. **Gear:** none.
+- **Rite:** a ring of 8 packed ice; offering 8 cod.
+Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
+winter comes back larger.
+- **Phase 1 (25% health):** **Maul** (two swipes, 4 blocks, 10 physical each) and **Ice Charge**
+  (a 13-block dash, 8 + 11 in a 3.5-block crash; a raised shield facing the lane blocks both),
+  with a slower rhythm.
+- **The false end:** it dies for real (no loot), and the cold gathers for 9 s plus up to 2 s of
+  jitter. It is untouchable and attacks nothing during the silence.
+- **Phase 2 (75% health, size 2.1):** the title and line land as it rises. Above half its own bar
+  it uses Maul, Ice Charge and **Glacial Roar** (an expanding 8-block ring, 6 soul); below half
+  the rest joins in:
+  - **Avalanche:** three marked spots, 11 physical, 26-block fall.
+  - **Ice Shards:** six shards thrown at the players, 6 physical each. A raised shield facing
+    the volley blocks it.
+- **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
+
+### Ravager: The Unyoked (mini-boss)
+- **Health:** 8.5× a Ravager (850 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 12, toughness 5. **Size:** 1.15× then 1.35×. **Gear:** none.
+- **Rite:** hay at the corners, dark oak logs at the edges; offering 1 saddle.
+- **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the
+  crash; a raised shield facing it blocks it).
+- **Transition:** about 6 s, jittered; the road shakes and it rises larger.
+- **Phase 2:** above half, Gore Charge or Leap (a 6-block landing, 14). Below half it adds Quake
+  (a 9-block ring around it, 16), Bellow (a 12-block burst, 8) and Tusk Frenzy (3 hits, 12 each;
+  a raised shield facing it blocks it), and 2 pillagers ride out with it.
+
+### Zoglin: The Fearless (mini-boss)
+- **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
+- **Armor:** 10, toughness 4. **Size:** 1.2× then 1.45x. **Gear:** none. Fireproof.
+- **Rite:** crimson stems at the corners, netherrack at the edges; offering 8 rotten flesh.
+- **Phase 1:** its vanilla attacks; 40% of picks are Gore Charge (14 on the path, 12 at the
+  crash; a raised shield facing it blocks it).
+- **Transition:** about 2 s, jittered; it snorts, shakes and rises larger.
+- **Phase 2:** Gore Charge (a raised shield facing it blocks it), Leap Gore (a 4.5-block landing,
+  14), Slam (a 4-block ring, 12), Tusk Frenzy (3 hits, 10 each; a raised shield facing it blocks
+  it) and Bellow (an 8-block burst, 10). It starts slower at full health and presses harder as it
+  falls.
+
+## Major bosses
+
+### Wither: Devourer of Souls
 
 A two-phase fight. Between its signature attacks it still does everything a vanilla Wither
 does (skull volleys, its armored half).
 
-### The fight
+#### The fight
 - **Health:** 3× a vanilla Wither, shared by both phases.
   - Phase 1 has 25% of it, phase 2 has 75%.
   - Each extra player nearby adds 12.5%, counting up to 6 players.
@@ -430,8 +573,13 @@ does (skull volleys, its armored half).
   (souls stream in). Killing a mob gives it nothing extra.
 - **Armor:** below 50% health, in both phases, it puts on armor (a heavy clank) and takes
   less damage. It sheds the armor if it heals back above 50%.
+- **Damage kinds:** Soul Rend, Soul Blade and Soul Whirl are physical; the meteors and the
+  rebirth's soul-fire ring are soul.
+- **Blocking:** face the Wither against Soul Rend and Soul Whirl, and face the hilt (or look up
+  at the falling blade) against the Soul Blade. A blocked hit does no damage but wears the
+  shield.
 
-### Phase 1: Wither
+#### Phase 1: Wither
 - **Greeting:** it speaks once when summoned.
 - **Soul Meteor Barrage**, its only attack:
   - Rings of soul fire mark spots on the ground around every player.
@@ -446,7 +594,7 @@ does (skull volleys, its armored half).
   - It rests about 10–17 s after a barrage before calling another.
 - **The false end:** when its health runs out, it dies for real (no loot) and goes silent.
 
-### The rebirth
+#### The rebirth
 - **Silence:** about 4.5 s of nothing.
 - **Rebuilding:** for about 14.5 s it rebuilds itself from soul sand and skulls.
   - The skulls circle, then hover and tremble, then slam into place.
@@ -456,7 +604,7 @@ does (skull volleys, its armored half).
   - It never kills in one hit. Step out of the ring to be safe.
 - **The rise:** a roar and a shockwave, and it's back.
 
-### Phase 2: Wither, Devourer of Souls
+#### Phase 2: Wither, Devourer of Souls
 - **Bigger:** 1.5× its normal size.
 - **Soul Meteor Barrage:** same as phase 1, a little more often.
 - **Soul Tether**, once, when its health first reaches 60%:
@@ -512,18 +660,40 @@ does (skull volleys, its armored half).
   - It spins 2–3 times. The pauses between spins vary, and sometimes it waits longer to
     catch anyone who walks back in early.
   - After the last spin the sword shatters.
-- **Death:** it speaks its last words and drops its loot.
+- **Death:** it speaks its last words and drops its loot; the nether stars it kept implode and
+  scatter first.
 
-### Damage types
-- **Physical** (Soul Blade, Soul Whirl, Soul Rend): armor reduces it, and a raised shield
-  facing the blow blocks it.
-- **Soul** (meteors, the rebirth's soul-fire ring): ignores armor, though Protection still
-  reduces it. A shield can't stop it, so get out of the marked zone.
-- Blocking with a shield: face the Wither against Soul Rend and Soul Whirl, and face the hilt
-  (or look up at the falling blade) against the Soul Blade. A blocked hit does no damage but
-  wears the shield.
+### Warden
 
-## The Hollow (zombie), Undead Lord
+- **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.
+- **Armor:** it keeps its vanilla armor until it reaches **60% health in either phase**; then
+  the shell breaks off completely (armor and toughness to 0).
+- **Phase 1:** fights with its vanilla attacks (sonic boom, melee), scaled to the boss fight,
+  with its own blue bar.
+- **Resonant Wave (phase 2 only):** it charges for 1.5 s, drawing its reach (16 blocks) on the
+  ground, red for the last moment; then a sonic ring bursts out from it. The edge is the danger:
+  **jump over it, get outside, or raise a shield toward it**. 8 soul damage (a raised shield
+  blocks the hit); it spends **0.75% of its health** per wave (a real cost, nothing heals it
+  back); after it, it stands exposed for 2 s.
+- **The false end:** when it falls it dies for real (no loot) and goes silent for about 6 s.
+- **Phase 2:** it rises **bigger (1.5×)**, with its own purple bar, at **1 health**, and roars.
+  The sculk answers: **3 mini Wardens** tear out of the ground around it — each has 15% of the
+  Warden's health, a quarter of its armor and damage, is smaller than a vanilla Warden, and
+  drops nothing.
+- **Tether:** while the mini Wardens live they tether to it, healing it **7.5% of its maximum
+  health each second**. It **can't attack** while they live, and while it is below 50% health
+  it **can't be hurt by anything** (bar `/kill` and the void). Kill them all to break the
+  tether; or let it take its fill — at full health it kills them itself.
+- **Soul drain:** below 60% health it can drain the **nearest Warden** near it — any the sculk
+  shriekers woke. A 1–5 s wind-up, then that Warden dies and it heals **25% of its maximum
+  health**. One at a time; it can drain again while still below 60%.
+- **No traps:** every other tick it breaks any solid block its body is inside — never
+  **unbreakable** blocks (bedrock, barriers, portal frames, command blocks), which it may get
+  stuck inside but never deletes. A wall it only leans against stays. Suffocation does not hurt
+  it while it breaks out.
+- **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
+
+### Zombie: The Hollow, Undead Lord
 
 A giant zombie in old diamond armor, the undead lord of a court that cannot rest. One phase;
 it fights with the zombie's own blows, and with its sword.
@@ -554,7 +724,7 @@ it fights with the zombie's own blows, and with its sword.
   the impact; the landing is a huge, loud physical blast (40 at the centre, half at the edge)
   and a crater. This happens only once.
 
-### The sword throw
+#### The sword throw
 - It tears the diamond sword out of its hand, and a **giant blade falls out of the sky** toward
   a player — **two or three times**, each onto a fresh marked ring.
 - Each ring follows the target until it locks, then turns orange just before impact. Anything
@@ -563,7 +733,7 @@ it fights with the zombie's own blows, and with its sword.
   through the air into its hand, its remaining durability with it.
 - It cannot throw while its sword is broken.
 
-### The dash
+#### The dash
 - It rears back, and a path and a crash ring are drawn on the ground. Once the aim locks they
   turn orange.
 - It tears along the path at its target: whatever stands on the path is hit once, hard, the
@@ -575,7 +745,7 @@ it fights with the zombie's own blows, and with its sword.
   forces a dash to tear itself free. If its target keeps running out of reach for about 4 s,
   it also forces a dash to close the gap.
 
-### The stomp
+#### The stomp
 - It crouches inside a **wide** ring around itself for about **two seconds** — wider than the
   sword throw's ring. That ring is exactly the impact zone, and turns orange just before the
   leap.
@@ -585,13 +755,13 @@ it fights with the zombie's own blows, and with its sword.
 - The ground answers: closing charge rings rooted by a soul column, then expanding shockwave
   rings, eight cracks thrown across the ground, a soul pillar and a high sonic ring at the slam.
 
-### The arrival
+#### The arrival
 - The altar and the offering are spent first. Rotten flesh tears out of the bare ground and
   pulls itself into the shape of a giant body — helm, chest, arms, legs — while a storm cracks
   around it, then the lord tears in between the pieces.
 - **Death:** its body implodes, then bursts apart into scattered rotten flesh and is gone.
 
-## The Bonewright (skeleton), the Last Archer
+### Skeleton: The Bonewright, the Last Archer
 
 A skeleton lord in old diamond armor, its bow already drawn. One phase. It fights with the
 skeleton's own bow, made a boss's bow, and with one move of its own: an arrow rain.
@@ -610,7 +780,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   from burning the dead.
 - **Breaking:** every piece that breaks says its own line in chat.
 
-### Arrow Rain
+#### Arrow Rain
 - The lord plants its feet, turns its bow to the sky and looses a **signal arrow**; a raid horn
   and a drawn string announce it. It stays still for the whole rain, an opening to hit it.
 - About **1.5 s** after the shot, arrows begin to fall in a **3×3** patch.
@@ -622,37 +792,9 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   it. A target is hit at most once per wave, so **step out of the patch**.
 - After the last wave it stands exposed for **1 s**.
 
-## Warden
+## The final boss
 
-- **Health:** 1.5× a vanilla Warden. Phase 1 has 25% of it, phase 2 75%.
-- **Armor:** it keeps its vanilla armor until it reaches **60% health in either phase**; then
-  the shell breaks off completely (armor and toughness to 0).
-- **Phase 1:** fights with its vanilla attacks (sonic boom, melee), scaled to the boss fight,
-  with its own blue bar.
-- **Resonant Wave (phase 2 only):** it charges for 1.5 s, drawing its reach (16 blocks) on the
-  ground, red for the last moment; then a sonic ring bursts out from it. The edge is the danger:
-  **jump over it, get outside, or raise a shield toward it**. 8 soul damage (a raised shield
-  blocks the hit); it spends **0.75% of its health** per wave (a real cost, nothing heals it
-  back); after it, it stands exposed for 2 s.
-- **The false end:** when it falls it dies for real (no loot) and goes silent for about 6 s.
-- **Phase 2:** it rises **bigger (1.5×)**, with its own purple bar, at **1 health**, and roars.
-  The sculk answers: **3 mini Wardens** tear out of the ground around it — each has 15% of the
-  Warden's health, a quarter of its armor and damage, is smaller than a vanilla Warden, and
-  drops nothing.
-- **Tether:** while the mini Wardens live they tether to it, healing it **7.5% of its maximum
-  health each second**. It **can't attack** while they live, and while it is below 50% health
-  it **can't be hurt by anything** (bar `/kill` and the void). Kill them all to break the
-  tether; or let it take its fill — at full health it kills them itself.
-- **Soul drain:** below 60% health it can drain the **nearest Warden** near it — any the sculk
-  shriekers woke. A 1–5 s wind-up, then that Warden dies and it heals **25% of its maximum
-  health**. One at a time; it can drain again while still below 60%.
-- **No traps:** every other tick it breaks any solid block its body is inside — never
-  **unbreakable** blocks (bedrock, barriers, portal frames, command blocks), which it may get
-  stuck inside but never deletes. A wall it only leans against stays. Suffocation does not hurt
-  it while it breaks out.
-- **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
-
-## The Ender Dragon, the Last Guardian (final boss)
+### Ender Dragon: The Last Guardian (final boss)
 
 - **Health:** vanilla 200 (its own bar), about **1200 effective** at one player (`health_scale`
   6.0), **+12.5% per extra player** (up to 6). Its phases take **20%, 35% and 45%** of that.
@@ -690,148 +832,61 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   Storm, Crystal Lance and Breath of the End. Phase 3 uses the full kit, faster.
 - Its vanilla bar keeps its name; the mod adds no second one.
 
-## Session D: the summoned
-
-These are neutral or passive mobs given a boss's body, and the Wither's finished fight. Every
-one but the Wither is called by a rite. The rite page in `/boss` shows the altar and what to drop
-in the middle. Numbers are defaults, tunable in each boss's config file.
-
-### Stats
-
-| Boss | Health (vanilla × scale) | Armor (below 50%) | Size | Gear | Rite |
-|---|---|---|---|---|---|
-| Wither | 300 × 3 = 900, 25%/75% | vanilla + 12 (both phases) | 1.0 / 1.5 | none | vanilla soul sand + skulls |
-| The Gilded (piglin) | 16 × 25 = 400 | 8 (16) | 1.7 | gold helm, gold chest, golden axe | 8 gilded blackstone, 8 gold ingots |
-| The Unquiet (zombified piglin) | 20 × 25 = 500 | 9 (19) | 1.9 | gold helm, gold chest, golden sword | 8 nether bricks, 8 rotten flesh |
-| The Long Cold (polar bear) | 30 × 30 = 900, 25%/75% | 4 (12) | 1.8 / 2.1 | none | 8 packed ice, 8 cod |
-| The Snowbound Sentinel (snow golem) | 4 × 100 = 400 | 2 (6) | 1.35 | none | 8 snow blocks, 1 carved pumpkin |
-| The Hourkeeper (copper golem) | 12 × 35 = 420 | 6 (12) | 1.35 | none | 8 cut copper, 1 lightning rod |
-| The First Root (sniffer) | 14 × 32 = 448 | 5 (11) | 2.2 | none | 8 mud bricks, 8 rooted dirt |
-
-Armor is base armor at full health; the value in brackets is what it has below half health
-(`common::armor`). Gear is part of the base value, not added on top. A boss's weapon never drops.
-
-### The Gilded (piglin)
-Gold and debt. Above half health it only tolls and rains coins; below half it uses everything.
-- **Golden Toll:** two rings of gold burst from it, 5.5 blocks, 9 physical each. 1.5 s wind-up;
-  the ring turns orange for the last half second.
-- **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold falls onto them a beat apart.
-- **Greed Pull:** 1.2 s wind-up, then an 8-block pull toward it, 4 soul. It sets up the axe.
-- **Axe Cleave:** a 6.5-block strip, 3.4 blocks wide, 12 physical. 1.1 s wind-up, locked 0.4 s.
-  A raised shield facing it blocks it.
-- **Midas Charge:** a 14-block dash along a marked strip, 8 physical on the path, 10 in the
-  3.2-block crash at the end. A raised shield facing the lane blocks the path and the crash.
-- **Below 50%:** the full kit, faster, with a short roar and a gold burst.
-
-### The Unquiet (zombified piglin)
-Rot and anger. It keeps the golden blade it died with.
-- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up. A raised shield
-  facing it blocks it.
-- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash. A raised
-  shield facing the lane blocks the path and the crash.
-- **Grave Rot:** an expanding ring to 7 blocks, 6 soul, 0.75 blocks a tick.
-- **Butcher Flurry:** three swipes around it, 4.5 blocks, 5 physical each, 0.5 s apart.
-- **Dread Roar:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
-- **Below 50%:** the full kit, faster, with a ragged roar.
-
-### The Long Cold (polar bear, mini-boss)
-Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
-winter comes back larger.
-- **Phase 1 (25% health):** **Maul** (two swipes, 4 blocks, 10 physical each) and **Ice Charge**
-  (a 13-block dash, 8 + 11 in a 3.5-block crash; a raised shield facing the lane blocks both),
-  with a slower rhythm.
-- **The false end:** it dies for real (no loot), and the cold gathers for 9 s plus up to 2 s of
-  jitter. It is untouchable and attacks nothing during the silence.
-- **Phase 2 (75% health, size 2.1):** the title and line land as it rises. Above half its own bar
-  it uses Maul, Ice Charge and **Glacial Roar** (an expanding 8-block ring, 6 soul); below half
-  the rest joins in:
-  - **Avalanche:** three marked spots, 11 physical, 26-block fall.
-  - **Ice Shards:** six shards thrown at the players, 6 physical each. A raised shield facing
-    the volley blocks it.
-- **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
-
-### The Snowbound Sentinel (snow golem)
-Small, patient, and entirely snow. Above half health it only throws and lances.
-- **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second. A
-  raised shield facing the volley blocks it.
-- **Ice Lance:** a 10-block strip, 2 blocks wide, 8 physical. 1.3 s wind-up.
-- **Whiteout:** an expanding ring to 7 blocks, 5 soul, 0.6 blocks a tick.
-- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash. A raised
-  shield facing the lane blocks the path and the crash.
-- **Frost Nova:** two pulses, 5 blocks, 6 soul each.
-- **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
-
-### The Hourkeeper (copper golem)
-Clockwork and charge. Its copper never oxidizes during the fight.
-- **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up.
-- **Copper Lance:** a 12-block line, 1.8 blocks wide, 9 soul.
-- **Magnet Pull:** an 8-block pull toward it, 3 soul, then its next move.
-- **Clockwork Spin:** an expanding ring to 6 blocks, 6 physical, 0.8 blocks a tick.
-- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash. A raised
-  shield facing the lane blocks the path and the crash.
-- **Below 50%:** the full kit, faster, with a thunder crack.
-
-### The First Root (sniffer, optional)
-Old ground given a body. Slow, huge and concrete: it makes the earth move.
-- **Root Eruption:** three marked spots, 9 physical, roots breaking upward.
-- **Ancient Stomp:** a 6-block stomp, 10 physical. 1.7 s wind-up, the longest telegraph.
-- **Seed Volley:** six seeds thrown, 5 physical each. A raised shield facing the volley blocks
-  it.
-- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash. A
-  raised shield facing the lane blocks the path and the crash.
-- **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
-- **Below 50%:** the full kit, faster, with a ground-shaking roar.
-
-### Wither upgrade
-The existing two-phase fight is unchanged except for its last moment: when the final phase dies,
-the nether stars it kept implode and scatter before its loot drops.
-
 ## Advancements
+
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
   it, however far away, and to those nearby at its fall.
-  - Session A mob bosses:
-    - Blaze: **Heart of the Furnace**.
-    - Bogged: **The Drowned Wood**.
-    - Breeze: **What the Wind Left**.
-    - Creaking: **The Wood Remembers** (mini-boss).
-    - Creeper: **The Last Spark**.
-    - Elder Guardian: **Tyrant of the Deep** (mini-boss).
-    - Endermite: **The Unwelcome Guest**.
-    - Evoker: **The Rite Unspoken** (mini-boss).
-    - Ghast: **The Weeping Sky**.
-    - Guardian: **The Drowned Watch**.
-    - Hoglin: **The Blooded Herd**.
-    - Husk: **The Thirst That Remains**.
-    - Magma Cube: **The Molten Heart**.
-    - Parched: **The Sun's Debt**.
-    - Phantom: **The Wings in the Dark**.
-  - Session B mob bosses:
-    - Piglin Brute: **The Gilded Brute** (mini-boss).
-    - Pillager: **The Red Hand**.
-    - Ravager: **The Unyoked** (mini-boss).
-    - Shulker: **The Sealed Choir**.
-    - Silverfish: **The Quiet Swarm**.
-    - Slime: **The Swallowing Mire**.
-    - Stray: **The Rimebound**.
-    - Vex: **The Uninvited**.
-    - Vindicator: **The Last Order**.
-    - Witch: **The Unbound Hex**.
-    - Wither Skeleton: **The Cinder Oath**.
-    - Zoglin: **The Fearless** (mini-boss).
-    - Zombie Villager: **The Quiet Plague**.
+- **Mob bosses:**
+  - Blaze: **Heart of the Furnace**.
+  - Bogged: **The Drowned Wood**.
+  - Breeze: **What the Wind Left**.
+  - Cave Spider: **What Waits Below**.
+  - Copper Golem: **The Last Stroke**.
+  - Creeper: **The Last Spark**.
+  - Drowned: **The Last Voyage**.
+  - Enderman: **The Long Look**.
+  - Endermite: **The Unwelcome Guest**.
+  - Ghast: **The Weeping Sky**.
+  - Guardian: **The Drowned Watch**.
+  - Hoglin: **The Blooded Herd**.
+  - Husk: **The Thirst That Remains**.
+  - Magma Cube: **The Molten Heart**.
+  - Parched: **The Sun's Debt**.
+  - Phantom: **The Wings in the Dark**.
+  - Piglin: **The Gilded Debt**.
+  - Pillager: **The Red Hand**.
+  - Shulker: **The Sealed Choir**.
+  - Silverfish: **The Quiet Swarm**.
+  - Slime: **The Swallowing Mire**.
+  - Sniffer: **The First Root**.
+  - Snow Golem: **The Buried Crown**.
+  - Spider: **The Widow's Web**.
+  - Stray: **The Rimebound**.
+  - Vex: **The Uninvited**.
+  - Vindicator: **The Last Order**.
+  - Witch: **The Unbound Hex**.
+  - Wither Skeleton: **The Cinder Oath**.
+  - Wolf: **The Long Hunt**.
+  - Zombie Villager: **The Quiet Plague**.
+  - Zombified Piglin: **What Wrath Leaves**.
+- **Mini-bosses:**
+  - Creaking: **The Wood Remembers**.
+  - Elder Guardian: **Tyrant of the Deep**.
+  - Evoker: **The Rite Unspoken**.
+  - Iron Golem: **Warden of the Hearth**.
+  - Piglin Brute: **The Gilded Brute**.
+  - Polar Bear: **The Long Cold**.
+  - Ravager: **The Unyoked**.
+  - Zoglin: **The Fearless**.
+- **Major bosses:**
   - Wither: **Devourer of Souls**.
-  - The Hollow: **Undead Lord**.
-  - The Bonewright: **The Last Archer**.
   - Warden: **What the Silence Hid**.
-  - Ender Dragon: **The Last Flight** (final boss).
-  - Session D:
-    - The Gilded (piglin): **The Gilded Debt**.
-    - The Unquiet (zombified piglin): **What Wrath Leaves**.
-    - The Long Cold (polar bear): **The Long Cold** (mini-boss).
-    - The Snowbound Sentinel (snow golem): **The Buried Crown**.
-    - The Hourkeeper (copper golem): **The Last Stroke**.
-    - The First Root (sniffer): **The First Root**.
+  - Hollow: **Undead Lord**.
+  - Bonewright: **The Last Archer**.
+- **Final boss:**
+  - Ender Dragon: **The Last Flight**.
+- All boss advancements are earnable and count toward the End's seal.
 
 ## Souls Power
 - Every unique boss you defeat for the first time adds a **permanent damage bonus** to every
@@ -853,73 +908,3 @@ the nether stars it kept implode and scatter before its loot drops.
 
 ## Coming later
 - Frostbite (no such entity exists in game 26.3 yet)
-
-
-## Mob bosses (Session C)
-
-Six mobs, each called by its own rite: a 3×3 altar laid flat, an offering dropped in the middle.
-The altar is spent as the boss rises. Only the summoned one is a boss; natural mobs of the same
-kind are left alone. Every one of them fights above/below half health the same way: fewer
-abilities and a slower cadence above half, the full kit and a faster cadence below.
-
-### Stats
-
-| Boss | Tier | Effective health | Armor / toughness | Size | Summon offering | Gear |
-| --- | --- | --- | --- | --- | --- | --- |
-| Iron Oath (Iron Golem) | mini, 2 phases | 8× vanilla = 800 (phase 1: 200, phase 2: 600) | 14 / 8, +12 / +6 below half in either phase | 1.35× → 1.55× | 8 iron ingots | none |
-| Long Look (Enderman) | normal | 12× vanilla = 480 | 6 / 2 | 1.45× | 4 ender pearls | none |
-| Widow (Spider) | normal | 30× vanilla = 480 | 4 / 1 | 1.8× | 3 spider eyes | none |
-| Deep Brood (Cave Spider) | normal | 40× vanilla = 480 | 4 / 1 | 1.15× | 3 fermented spider eyes | none |
-| Drowned Admiral (Drowned) | normal | 24× vanilla = 480 | 8 / 3 | 1.55× | 4 prismarine shards | trident (Impaling III, Unbreaking II) |
-| Grey Hunt (Wolf) | normal | 60× vanilla = 480 | 2 / 0 | 1.45× | 6 bones | none |
-
-Every altar: two iron blocks + carved pumpkins; obsidian + crying obsidian; cobweb + mossy cobblestone;
-cobweb + deepslate tiles; prismarine bricks + dark prismarine; bone blocks + white wool. The
-`/boss` page shows the pattern and the offering.
-
-### Iron Oath, Warden of the Hearth (Iron Golem, mini-boss)
-- **Phase 1 (25%):** one telegraphed **Sweep** (a raised shield facing it blocks it); otherwise
-  its vanilla walking and fists.
-- **Phase 2 (75%), above half:** Sweep, **Seismic Slam** (a marked circle), **Iron Volley**
-  (four marked impacts landing in turn).
-- **Phase 2, below half:** adds **Iron Charge** (a locked lane it rushes down; a raised shield
-  facing it blocks it) and
-  **Magnetic Nova** (a wide pull, then a close slam). Armor goes on below half.
-- **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
-  iron pulling back together; then phase 2 rises 1.55× with a title and a chat line.
-
-### Long Look, Unblinking Enderman (normal)
-- **Above half:** Void Cleave (two quick arcs; a raised shield facing it blocks it), Rift Step (a
-  lane dash; a raised shield facing it blocks it), Ender Volley (four soul marks).
-- **Below half:** adds Gravity Well (a wide soul pull) and Void Nova (a ring of soul damage).
-
-### Widow, Weaver of Caught Souls (Spider, normal)
-- **Above half:** Venom Fang (two bites, poison; a raised shield facing it blocks it), Pounce (a
-  leap onto the mark).
-- **Below half:** adds Web Storm (three slow marks), Brood Call (three temporary spiders) and
-  Skitter (a lane dash; a raised shield facing it blocks it).
-
-### Deep Brood, what the mine buried (Cave Spider, normal)
-- Kept near vanilla size by choice; it wins with numbers and venom, not size.
-- **Above half:** Venom Spit (three soul marks, poison), Ceiling Drop (it vanishes, hangs
-  above the mark, and drops), Toxic Veil (three poison marks).
-- **Below half:** adds Frenzy (a quick lane dash; a raised shield facing it blocks it) and Brood
-  Call (four temporary cave spiders).
-
-### Drowned Admiral, captain of the last crew (Drowned, normal)
-- **Above half:** Trident Volley (three physical marks; a raised shield facing the admiral stops
-  them), Anchor Slam (a wide marked slam).
-- **Below half:** adds Undertow (a wide pull, then a slam), Brine Geyser (three soul marks,
-  weakness) and Drowned Crew (three temporary drowned).
-
-### Grey Hunt, the pack that does not tire (Wolf, normal)
-- **Above half:** Savage Bite (a three-blow combo; a raised shield facing it blocks it), Pounce,
-  Pack Howl (speed and strength for itself; three temporary wolves).
-- **Below half:** adds Frenzy (a lane dash; a raised shield facing it blocks it) and Blood Nova
-  (a ring shockwave).
-
-### Advancements
-- Iron Oath: **Warden of the Hearth**. Long Look: **The Long Look**. Widow: **The Widow's
-  Web**. Deep Brood: **What Waits Below**. Drowned Admiral: **The Last Voyage**. Grey Hunt:
-  **The Long Hunt**.
-- All six are earnable, so all six now count in the Ender Dragon's seal.
