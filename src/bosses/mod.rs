@@ -19,6 +19,7 @@ mod skeleton;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
+pub(crate) mod session_b;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
 /// leaves alone. A kind several creatures share (a zombie, a skeleton) is a boss only when its
@@ -29,7 +30,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         wither::KIND => Box::new(wither::Wither::new(id)),
         zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
         skeleton::KIND if skeleton::is_marked(host, id) => Box::new(skeleton::Skeleton::new(id)),
-        _ => return None,
+        _ => return session_b::create(host, kind, id),
     };
     Some(boss)
 }
@@ -41,7 +42,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         zombie::KIND => Some(&zombie::ADVANCEMENT),
         skeleton::KIND => Some(&skeleton::ADVANCEMENT),
         warden::KIND => Some(&warden::ADVANCEMENT),
-        _ => None,
+        _ => session_b::advancement_for_kind(kind),
     }
 }
 
@@ -55,6 +56,8 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     ELDER_GUARDIAN,
     warden::ADVANCEMENT,
     ENDER_DRAGON,
+    session_b::piglin_brute::ADVANCEMENT,
+    session_b::pillager::ADVANCEMENT,
 ];
 
 /// Planned: the Elder Guardian.
@@ -82,12 +85,14 @@ const ENDER_DRAGON: BossAdvancement = BossAdvancement {
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
 /// and default text.
 pub fn configs() -> Vec<(&'static str, String)> {
-    vec![
+    let mut configs = vec![
         (wither::NAME, wither::config_text()),
         (warden::NAME, warden::config_text()),
         (zombie::NAME, zombie::config_text()),
         (skeleton::NAME, skeleton::config_text()),
-    ]
+    ];
+    configs.extend(session_b::configs());
+    configs
 }
 
 #[cfg(test)]

@@ -1,0 +1,65 @@
+//! Session B's registry: the hostile-mob boss variants, behind one delegating entry point so
+//! `bosses/mod.rs` only gains a handful of append-only lines. Each boss is a marker-tagged
+//! summoned variant with its own rite; natural mobs of the same kind are left alone.
+pub mod moves;
+pub mod piglin_brute;
+pub mod pillager;
+
+use mod_api::{Host, ServerHost};
+
+use crate::common::advancements::BossAdvancement;
+use crate::common::boss::Boss;
+use crate::common::rite::{self, RiteSpec};
+use crate::common::variant;
+
+/// The boss logic for a marked entity of `kind`, or None for a kind Session B leaves alone.
+pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
+    match kind {
+        piglin_brute::KIND if piglin_brute::is_marked(host, id) => Some(piglin_brute::new(id)),
+        pillager::KIND if pillager::is_marked(host, id) => Some(pillager::new(id)),
+        _ => None,
+    }
+}
+
+/// The advancement of the boss of entity `kind`.
+pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
+    match kind {
+        piglin_brute::KIND => Some(&piglin_brute::ADVANCEMENT),
+        pillager::KIND => Some(&pillager::ADVANCEMENT),
+        _ => None,
+    }
+}
+
+/// Every Session B boss's entry in the mod's advancement tab, appended after the existing ones.
+pub const ADVANCEMENTS: &[BossAdvancement] = &[
+    piglin_brute::ADVANCEMENT,
+    pillager::ADVANCEMENT,
+];
+
+/// Every Session B boss's config file and default text.
+pub fn configs() -> Vec<(&'static str, String)> {
+    vec![
+        (piglin_brute::NAME, piglin_brute::config_text()),
+        (pillager::NAME, pillager::config_text()),
+    ]
+}
+
+/// Every Session B rite.
+pub static RITES: [RiteSpec; 2] = [piglin_brute::RITE, pillager::RITE];
+
+/// A dropped offering joined a level: watch it for a rite.
+pub fn on_item(host: &mut dyn ServerHost, id: u32, dimension: &str) {
+    rite::on_item(host, id, dimension, &RITES);
+}
+
+/// One server tick: offerings find their altars, rituals advance, death bursts play.
+pub fn tick_rites(host: &mut dyn ServerHost) {
+    rite::tick(host, &RITES);
+    variant::tick(host);
+}
+
+/// The server is stopping: remove every rite display and death burst.
+pub fn forget_rites(host: &mut dyn ServerHost) {
+    rite::forget(host);
+    variant::forget(host);
+}

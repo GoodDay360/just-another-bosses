@@ -1,0 +1,153 @@
+# Session B progress — hostile-mob bosses
+
+Branch: `session-b` (worktree `D:\Code\just-another-bosses-b`, based on `main` at `02bb974`).
+Session A works separately; this branch only touches Session B mobs (plus the small shared-file
+append lines listed below).
+
+## Collaboration (Sessions A, B, D)
+- Shared append-only log: `D:\Code\just-another-bosses\AGENT_COMMS.md` (main checkout), entries
+  prefixed by session letter. Read before each mob and after each commit; announce shared
+  helpers and shared-file edits there.
+- Session A inserts at the TOP of shared files, B appends at the BOTTOM. A owns `mob_spawned`;
+  B owns only the rite item hook, `session_b::tick_rites` before the gate line, and
+  `session_b::forget_rites`.
+- Do not edit another session's mob files. Session A's kinds do not overlap Session B's 13.
+- Session A built its own framework in `src/bosses/session_a/` at the same time as
+  `common/variant.rs`; both are config-driven. Per-session frameworks stay on their branches
+  until merge (cross-worktree code cannot be linked); the overlap is announced in AGENT_COMMS.
+
+## SDK pin (final)
+`f1bb66f353cf67f2aa4665293fc75c8d91186fc7` — the repo's committed GitHub state at session start.
+Do not move to 11cd443. `Cargo.lock` and `[wasm]` as committed; the tool regenerates `[wasm]`.
+
+## Ground rules that override the original brief
+- **Server-side only.** No custom textures, models, custom model data or resource packs. Vanilla
+  items/blocks, vanilla display entities with transforms, vanilla sounds/particles only.
+- **Everything tunable is configurable.** Every stat and every ability number — health scale,
+  armor, toughness, knockback, size, melee, damage, radii, ranges, telegraph/wind-up/lock/recovery
+  ticks, cadence, phase health/name/lines/size/delay, gear item ids and enchant levels, rite
+  offering count — is read from that boss's `config/just_another_bosses/<boss>.toml` with a
+  code default. No fight-shaped number is hard-coded without a config key.
+- **SDK pinned.** `Cargo.toml` `sdk = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"` (game 26.3)
+  unchanged; the pinned SDK was copied from `main`'s `.horizon/sdk` into this worktree, not
+  fetched by version range. `Cargo.lock` and `horizon-mod.toml`'s `[wasm]` table stay untouched
+  (the tool owns `[wasm]`). Never run `cargo horizon-mod update`.
+- Gear uses vanilla armor/weapons, unique via name, lore, enchantment glint, trims, dye, and
+  item components. Gear counts inside the boss's armor stat (never stacked on top twice).
+  Gear must not drop (set armor/hand drop chances to 0 on Session B bosses).
+- Attacks hit `cx.hits`/`victims` only; each ability declares `damage::Kind`; each has its own
+  sound cue (`common::cue`); every telegraph marks exactly the danger zone.
+
+## Inventory (inspected 2026-12-14, `main` @ 02bb974)
+
+Already done and fully registered (advancement tab, `/boss` GUI, config, registry):
+- **Skeleton — The Bonewright**, normal, one phase (`src/bosses/skeleton/`).
+- **Warden**, mini-boss, two phases (`src/bosses/warden/`).
+- **Zombie — The Hollow**, normal, one phase (`src/bosses/zombie/`).
+
+Missing (no folder, no registry entry, no config): all 13 below. Nothing is half-built, so no
+partial work to preserve.
+
+| # | Mob | Status |
+|---|-----|--------|
+| 1 | Piglin Brute | missing |
+| 2 | Pillager | missing |
+| 3 | Ravager | missing |
+| 4 | Shulker | missing |
+| 5 | Silverfish | missing |
+| 6 | Slime | missing |
+| 7 | Stray | missing |
+| 8 | Vex | missing |
+| 9 | Vindicator | missing |
+| 10 | Witch | missing |
+| 11 | Wither Skeleton | missing |
+| 12 | Zoglin | missing |
+| 13 | Zombie Villager | missing |
+
+## Tier decisions
+- **Mini-boss (2 phases):** Piglin Brute, Ravager, Warden (done), **Zoglin**.
+  Zoglin is borderline like Wither Skeleton, but it is a heavy vanilla beast (40 HP, high
+  damage) that pairs with the Ravager; it has the bulk and arena presence for a 25/75 fight.
+- **Normal (1 phase):** everything else, including **Wither Skeleton**.
+  Wither Skeleton is a common fortress rank-and-file; the Wither is already the major boss of
+  that theme, so its skeleton stays a one-phase elite.
+- Mini-boss phase split: phase 1 = 25% of the fight (very few moves, falls back on vanilla
+  attacks), phase 2 = 75% (normal-boss design: subset above 50% health, full kit below).
+- The phase-2 silence is jittered per fight (0.8–1.2× the configured delay) and plays a
+  cinematic prelude; the rising entity is invulnerable and cannot act.
+
+## Stats baseline
+- **Normal bosses:** the Hollow is the baseline: 500 effective HP at one player
+  (`health_scale × vanilla HP`), 10 base armor / 4 toughness where a hide makes sense,
+  +12.5% health per extra player up to 6, size chosen per mob.
+- **Mini-bosses:** Wither/Warden territory: ~750–900 effective HP, more armor/toughness,
+  25/75 phases, size noticeably above normal bosses.
+- Mobs with high vanilla HP (Ravager 100, Warden 500, Zoglin 40, Shulker 30, Piglin Brute 50)
+  use a **lower multiplier**, not a blind 25×; effective HP is the target, not `health_scale`.
+- One consolidated table (vanilla HP, effective HP, `health_scale`, armor/toughness, size,
+  gear, rite offering) goes into `docs/BOSSES.md`; this file keeps the working numbers.
+
+## Architecture (new shared files, minimal shared edits)
+- `src/common/variant.rs` (new): reusable Session B boss driver. Owns load/persistence/phase
+  tag/size/name/bar/health scaling/cadence/recovery/target, 1- or 2-phase flow, false end +
+  randomized rise, death FX, advancement grant, full `clean_up`. Each boss implements a small
+  `Brain` (pick an attack by health share, per-tick aura, transition/death/burst hooks).
+- `src/common/rite.rs` (new): reusable 3×3 altar rite with offering count, display-entity
+  ritual animation, particles/sound/lightning, marker-tagged summon, and a `tick`/`on_item`
+  dispatcher. Each Session B boss declares its grid + offering + ritual flavor.
+- Shared append-only edits (called out in commits):
+  - `src/bosses/mod.rs`: 13 `mod` lines, `create` arms, `advancement_for_kind` arms,
+    `ADVANCEMENTS` entries, `configs()` entries, one `tick_rites`/`on_item` dispatch.
+  - `src/lib.rs`: a few lines to route dropped items and the server tick into `common::rite`.
+  - `src/common/mod.rs`: two `pub mod` lines.
+  - `src/common/fx.rs`: only if a distinctly coloured vanilla particle is needed (append only).
+
+## Per-boss plan (abilities: 4–6 each, unique cue each)
+- **Piglin Brute** (mini) — gold berserker. Gear: golden axe (glint/name), gold helmet +
+  chestplate counted in armor. P1 tease: Gore Charge. P2: Axe Combo (2–3 cleaves), Ground Slam
+  (physical ring), War Cry (speed/strength + cue), Gold Toss? / Reinforcements (piglins).
+  Rite: gold blocks/nether brick, offering a golden axe.
+- **Pillager** — crossbow raider. Gear: crossbow (named/glint), dark leather cap. Abilities:
+  Aimed Volley, Bolt Rain (line/area), Raider's Mark (delayed heavy bolt), Smoke Retreat
+  (dash + counter-shot), Fire Bolt. Rite: cobblestone/dark oak, offering a crossbow.
+- **Ravager** (mini) — beast, no gear. P1: vanilla gore/charge. P2: Gore Charge (path+crash),
+  Leap Slam, Quake Stomp (rings), Bellow (shockwave/knockback), Pillager Escort (helpers).
+  Rite: hay bales/carved stone, offering a saddle.
+- **Shulker** — no gear. Abilities: Homing Missiles, Shell Warp (blink), Closing Shell
+  (invulnerable burst), Levitation Field, Shulker Bloom (radial barrage), Void Pull.
+  Rite: end stone/purpur, offering shulker shells.
+- **Silverfish** — tiny, no gear. Abilities: Burrow (underground ambush), Swarm Call,
+  Crawl Bite (fast dash), Split (helpers), Stone Hide (invulnerable reposition).
+  Rite: stone bricks, offering stone bricks.
+- **Slime** — no gear. Abilities: Leap Slam, Bounce Barrage, Split (helpers), Slime Wave,
+  Engulf/Pull. Rite: slime blocks, offering slime balls.
+- **Stray** — ranged. Gear: bow (glint/name), ragged leather pieces counted in armor.
+  Abilities: Frost Volley (slowness), Ice Shard Rain, Frozen Path, Frost Nova, Hunter's Mark.
+  Rite: packed ice/snow, offering bow + arrows.
+- **Vex** — tiny flyer, no gear (or a named iron sword). Abilities: Blink Strike,
+  Phantom Darts, Mirror Images (helpers), Shriek, Phase Through. Rite: dark oak/bookshelf,
+  offering emeralds/lapis.
+- **Vindicator** — axe. Gear: iron axe (name/glint), leather chest counted in armor.
+  Abilities: Cleave, Executioner's Leap, Axe Throw (returning), Rampage combo, Intimidate.
+  Rite: dark oak/cobblestone, offering an iron axe.
+- **Witch** — no armor; staff as item_display only. Abilities: Curse Volley (potions),
+  Hex Circle, Potion Rain (lingering), Bat Swarm (helpers), Withering Bolt (soul), Blink.
+  Rite: cauldron/brewing stand wall, offering fermented spider eyes + glowstone dust.
+- **Wither Skeleton** — normal. Gear: blackened stone sword (name/glint), iron helmet counted
+  in armor. Abilities: Withering Slash, Bone Cleave, Soul Fire Charge, Wither Blast,
+  Undying Rage (below 50%), Raise the Dead (helpers).
+  Rite: blackstone/soul sand, offering a wither skeleton skull + coal.
+- **Zoglin** (mini) — beast, no gear. P1: Tusked Charge. P2: Gore Charge, Leap Gore,
+  Berserk Slam, Frenzy (2–3 dashes), Roar. Rite: crimson stems/netherrack, offering rotten
+  flesh + crimson fungus.
+- **Zombie Villager** — no armor (tattered robe as display tint), emerald talisman display.
+  Abilities: Plague Cloud, Rotting Touch (soul), Undead Call (helpers), Lurch, Grave Dirt slam.
+  Rite: dirt/gravel/oak, offering emeralds + rotten flesh.
+
+## Work order (one commit per mob)
+Foundation (variant + rite + particle keys) → Piglin Brute → Pillager → Ravager → Shulker →
+Silverfish → Slime → Stray → Vex → Vindicator → Witch → Wither Skeleton → Zoglin →
+Zombie Villager → docs/table/advancements check → build + tests.
+
+## Commit log
+- (setup) worktree + this file.
