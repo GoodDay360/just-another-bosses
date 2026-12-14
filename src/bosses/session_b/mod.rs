@@ -13,6 +13,7 @@ pub mod vex;
 pub mod vindicator;
 pub mod witch;
 pub mod wither_skeleton;
+pub mod zoglin;
 
 use mod_api::{Host, ServerHost};
 
@@ -35,6 +36,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         vindicator::KIND if vindicator::is_marked(host, id) => Some(vindicator::new(id)),
         witch::KIND if witch::is_marked(host, id) => Some(witch::new(id)),
         wither_skeleton::KIND if wither_skeleton::is_marked(host, id) => Some(wither_skeleton::new(id)),
+        zoglin::KIND if zoglin::is_marked(host, id) => Some(zoglin::new(id)),
         _ => None,
     }
 }
@@ -53,6 +55,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         vindicator::KIND => Some(&vindicator::ADVANCEMENT),
         witch::KIND => Some(&witch::ADVANCEMENT),
         wither_skeleton::KIND => Some(&wither_skeleton::ADVANCEMENT),
+        zoglin::KIND => Some(&zoglin::ADVANCEMENT),
         _ => None,
     }
 }
@@ -71,11 +74,12 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (vindicator::NAME, vindicator::config_text()),
         (witch::NAME, witch::config_text()),
         (wither_skeleton::NAME, wither_skeleton::config_text()),
+        (zoglin::NAME, zoglin::config_text()),
     ]
 }
 
 /// Every Session B rite.
-pub static RITES: [RiteSpec; 11] = [
+pub static RITES: [RiteSpec; 12] = [
     piglin_brute::RITE,
     pillager::RITE,
     ravager::RITE,
@@ -87,6 +91,7 @@ pub static RITES: [RiteSpec; 11] = [
     vindicator::RITE,
     witch::RITE,
     wither_skeleton::RITE,
+    zoglin::RITE,
 ];
 
 /// A dropped offering joined a level: watch it for a rite.
