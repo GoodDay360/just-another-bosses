@@ -13,7 +13,7 @@ Shared-file edits are append/bottom only and listed below.
 | Polar Bear | missing | **The Long Cold**, 2-phase mini-boss, 5 abilities, rite, advancement |
 | Snow Golem | missing | **The Snowbound Sentinel**, 1 phase, 5 abilities, rite, advancement |
 | Copper Golem | missing | **The Hourkeeper**, 1 phase, 5 abilities, rite, advancement |
-| Sniffer | missing | **The First Root**, 1 phase, 5 abilities, rite, advancement (built: its ancient-earth-keeper theme holds) |
+| Sniffer | missing | **The First Root**, 1 phase, 5 abilities, rite (8 rooted dirt), advancement (built: its ancient-earth-keeper theme holds) |
 
 No Session D mob existed in the advancement tab or the `/boss` chest menu before this session.
 

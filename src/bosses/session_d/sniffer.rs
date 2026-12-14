@@ -16,7 +16,7 @@ pub const NAME: &str = "sniffer";
 const TITLE: &str = "The First Root";
 
 const MUD_BRICK: &str = "minecraft:mud_bricks";
-const EGG: &str = "minecraft:sniffer_egg";
+const ROOTED_DIRT: &str = "minecraft:rooted_dirt";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "sniffer",
@@ -31,8 +31,8 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
             [Some(MUD_BRICK), None, Some(MUD_BRICK)],
             [Some(MUD_BRICK); 3],
         ],
-        note: &["Lay it flat on the ground", "Drop 1 sniffer egg in the middle"],
-        offering: Some((EGG, 1)),
+        note: &["Lay it flat on the ground", "Drop 8 rooted dirt in the middle"],
+        offering: Some((ROOTED_DIRT, 8)),
     },
 };
 
@@ -182,10 +182,10 @@ pub static PROFILE: Profile = Profile {
             [Some(MUD_BRICK), None, Some(MUD_BRICK)],
             [Some(MUD_BRICK); 3],
         ],
-        offering: EGG,
-        count: 1,
-        note: &["Lay it flat on the ground", "Drop 1 sniffer egg in the middle"],
-        display: "minecraft:sniffer_egg",
+        offering: ROOTED_DIRT,
+        count: 8,
+        note: &["Lay it flat on the ground", "Drop 8 rooted dirt in the middle"],
+        display: "minecraft:rooted_dirt",
         particle: P::Mycelium,
         sound: "minecraft:entity.sniffer.ambient",
     },

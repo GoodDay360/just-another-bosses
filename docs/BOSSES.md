@@ -451,7 +451,7 @@ in the middle. Numbers are defaults, tunable in each boss's config file.
 | The Long Cold (polar bear) | 30 × 30 = 900, 25%/75% | 4 (12) | 1.8 / 2.1 | none | 8 packed ice, 8 cod |
 | The Snowbound Sentinel (snow golem) | 4 × 100 = 400 | 2 (6) | 1.35 | none | 8 snow blocks, 1 carved pumpkin |
 | The Hourkeeper (copper golem) | 12 × 35 = 420 | 6 (12) | 1.35 | none | 8 cut copper, 1 lightning rod |
-| The First Root (sniffer) | 14 × 32 = 448 | 5 (11) | 2.2 | none | 8 mud bricks, 1 sniffer egg |
+| The First Root (sniffer) | 14 × 32 = 448 | 5 (11) | 2.2 | none | 8 mud bricks, 8 rooted dirt |
 
 Armor is base armor at full health; the value in brackets is what it has below half health
 (`common::armor`). Gear is part of the base value, not added on top. A boss's weapon never drops.

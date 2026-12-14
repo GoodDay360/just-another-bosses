@@ -178,3 +178,11 @@ Checks on the merged tree: `cargo horizon-mod check`, `cargo test --lib` (53/53)
 No edits to `common/`. Shared-file changes remain the bottom/append lines listed above. Session
 D kinds: wither (upgrade), piglin, zombified_piglin, polar_bear, snow_golem, copper_golem,
 sniffer. No in-game play-test was run by D (left the shared dev instance to the other sessions).
+
+## 2026-12-14 — D — Sniffer rite lowered to a medium offering
+
+Per integrator review, The First Root's rite now takes **8 rooted dirt** (lush caves / azalea
+roots, any tool) instead of a sniffer egg, keeping the 8 mud bricks. The ritual display and the
+rite page were updated; docs and `PROGRESS_D.md` follow. Snow Golem's rite stays 8 snow blocks +
+1 carved pumpkin intentionally: it is the earliest-tier Session D boss and its summon should be
+easy to reach.
