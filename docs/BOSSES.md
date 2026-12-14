@@ -106,13 +106,18 @@ Numbers are the defaults. Server owners can change all of them in
 - **Health:** 12 × 35 = 420 effective HP. **Armor:** 6 (12 below half health). **Size:**
   1.35×. **Gear:** none.
 - **Rite:** a ring of 8 cut copper; offering 1 lightning rod.
-Clockwork and charge. Its copper never oxidizes during the fight.
-- **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up.
-- **Copper Lance:** a 12-block line, 1.8 blocks wide, 9 soul.
+Clockwork and lightning. Its copper never oxidizes during the fight. Above half health it only
+discharges and pulls; below half the clockwork joins in.
+- **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up; the rings turn orange for
+  the last 0.4 s.
 - **Magnet Pull:** an 8-block pull toward it, 3 soul, then its next move.
-- **Clockwork Spin:** an expanding ring to 6 blocks, 6 physical, 0.8 blocks a tick.
-- **Copper Charge:** a 12-block dash, 7 physical on the path, 9 in a 3-block crash. A raised
-  shield facing the lane blocks the path and the crash.
+- **Hour Hand:** a clock hand sweeps a 180° arc around it to 7 blocks, 8 physical, after a 1.4 s
+  wind-up and a 0.4 s lock; the marked lane turns orange for the last 0.4 s, then the hand sweeps
+  it around in 1.7 s. A raised shield facing it blocks it.
+- **Twelve Strokes:** four marked 2.4-block zones strike one after another half a second apart,
+  6 physical each. A zone is safe once it has struck.
+- **Lightning Rods:** three lightning rods rise in a 4.6-block ring around it and discharge in
+  2.4-block bursts, 6 soul each. 1.3 s wind-up.
 - **Below 50%:** the full kit, faster, with a thunder crack.
 
 ### Creeper: The Last Fuse
@@ -275,15 +280,19 @@ Clockwork and charge. Its copper never oxidizes during the fight.
 - **Health:** 16 × 25 = 400 effective HP. **Armor:** 8 (16 below half health). **Size:** 1.7×.
   **Gear:** gold helm, gold chest, golden axe.
 - **Rite:** a ring of 8 gilded blackstone; offering 8 gold ingots.
-Gold and debt. Above half health it only tolls and rains coins; below half it uses everything.
-- **Golden Toll:** two rings of gold burst from it, 5.5 blocks, 9 physical each. 1.5 s wind-up;
-  the ring turns orange for the last half second.
-- **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold falls onto them a beat apart.
-- **Greed Pull:** 1.2 s wind-up, then an 8-block pull toward it, 4 soul. It sets up the axe.
+Gold and debt. Above half health it only tolls and rains coins; below half it wants the rest.
+- **Golden Toll:** a bell tolls above it and eight gold lanes burst outward 5.5 blocks, 9
+  physical each; the gaps between the lanes are safe. 1.5 s wind-up; the lanes turn orange for
+  the last half second.
+- **Coin Rain:** three marked spots, 7 physical, 2.2 blocks. Gold blocks fall onto them a beat
+  apart.
+- **Chain of Debt:** a gold chain locks onto one player within 14 blocks after a 1.2 s wind-up,
+  then hauls them toward it for 4 soul. Outrunning the chain's reach snaps it; a shield cannot
+  stop soul.
+- **Gilded Cage:** twelve gold ingots rise around the marked spot, close in and slam shut, 10
+  physical in a 2.6-block ring. 1.4 s wind-up, locked 0.4 s.
 - **Axe Cleave:** a 6.5-block strip, 3.4 blocks wide, 12 physical. 1.1 s wind-up, locked 0.4 s.
   A raised shield facing it blocks it.
-- **Midas Charge:** a 14-block dash along a marked strip, 8 physical on the path, 10 in the
-  3.2-block crash at the end. A raised shield facing the lane blocks the path and the crash.
 - **Below 50%:** the full kit, faster, with a short roar and a gold burst.
 
 ### Pillager: The Red Hand
@@ -342,12 +351,16 @@ Gold and debt. Above half health it only tolls and rains coins; below half it us
   **Gear:** none.
 - **Rite:** a ring of 8 mud bricks; offering 8 rooted dirt.
 Old ground given a body. Slow, huge and concrete: it makes the earth move.
-- **Root Eruption:** three marked spots, 9 physical, roots breaking upward.
-- **Ancient Stomp:** a 6-block stomp, 10 physical. 1.7 s wind-up, the longest telegraph.
-- **Seed Volley:** six seeds thrown, 5 physical each. A raised shield facing the volley blocks
-  it.
-- **Burrow Charge:** a 14-block burrow-dash, 8 physical on the path, 11 in a 4-block crash. A
-  raised shield facing the lane blocks the path and the crash.
+- **Root Eruption:** three mud-and-root clusters rise in a 4.4-block ring around it, then burst
+  in 2.6-block circles for 9 physical each. 1.5 s wind-up, locked 0.4 s.
+- **Ancient Stomp:** the ground splits along a 12-block, 2.8-block-wide lane toward the marked
+  player; the fissure races out over half a second and erupts for 10 physical as it passes.
+  1.7 s wind-up, locked 0.5 s; step out of the lane.
+- **Seed Pods:** three seed pods are lobbed onto marked 2.2-block spots, sprout for 0.8 s and
+  burst for 6 physical each. 1 s wind-up.
+- **Burrow Charge:** a mound of mud races 14 blocks down the marked lane; the path is 8
+  physical, the 4-block eruption at the end is 11 physical, and the boss surfaces there. A
+  raised shield facing the lane blocks the path and the eruption.
 - **Primordial Wave:** an expanding ring to 8 blocks, 6 soul, 0.55 blocks a tick.
 - **Below 50%:** the full kit, faster, with a ground-shaking roar.
 
@@ -359,10 +372,14 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second. A
   raised shield facing the volley blocks it.
 - **Ice Lance:** a 10-block strip, 2 blocks wide, 8 physical. 1.3 s wind-up.
-- **Whiteout:** an expanding ring to 7 blocks, 5 soul, 0.6 blocks a tick.
-- **Powder Roll:** a 10-block roll, 6 physical on the path, 8 in a 3-block crash. A raised
-  shield facing the lane blocks the path and the crash.
-- **Frost Nova:** two pulses, 5 blocks, 6 soul each.
+- **Whiteout:** a 7-block, 76° fan of blinding snow in front of it, 5 soul. 1.4 s wind-up,
+  locked 0.5 s; step out of the fan or behind it.
+- **Powder Roll:** a snowball of snow blocks rolls 10 blocks down a marked lane, 6 physical on
+  the path and 8 in a 3-block shatter at the end. A raised shield facing the lane blocks the
+  path and the shatter.
+- **Snowbound Sentinels:** three snowmen rise in a 4.5-block ring around it and burst in
+  2.5-block frost circles after 1.5 s for 5 physical each. The snowmen mark the circles; step
+  out before they burst.
 - **Below 50%:** the full kit, faster. It never melts: fire resistance is part of the fight.
 
 ### Spider: Widow, Weaver of Caught Souls
@@ -475,13 +492,16 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
   **Gear:** gold helm, gold chest, golden sword.
 - **Rite:** a ring of 8 nether bricks; offering 8 rotten flesh.
 Rot and anger. It keeps the golden blade it died with.
-- **Rotting Cleave:** a 6-block strip, 3.6 blocks wide, 12 physical. 1 s wind-up. A raised shield
-  facing it blocks it.
-- **Frenzy Leap:** a 12-block leap, 8 physical on the path, 10 in a 3.5-block crash. A raised
-  shield facing the lane blocks the path and the crash.
-- **Grave Rot:** an expanding ring to 7 blocks, 6 soul, 0.75 blocks a tick.
-- **Butcher Flurry:** three swipes around it, 4.5 blocks, 5 physical each, 0.5 s apart.
-- **Dread Roar:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
+- **Reaping Arc:** a 5.2-block, 96° fan in front of it, 12 physical. 1 s wind-up, locked 0.4 s.
+  A raised shield facing it blocks it.
+- **Frenzy Leap:** it marks a 3.5-block circle under its target, crouches, then leaps and
+  crashes down for 10 physical. Step out of the circle; the leap takes half a second.
+- **Grave Miasma:** a 3.2-block rot circle gathers around it for 1.5 s, then leaves Wither and
+  deals 5 soul to anyone still inside.
+- **Butcher's Haunt:** three spectral swords circle it and dive one after another into marked
+  2.4-block circles, 6 physical each; each circle is marked for about a second before its sword
+  falls.
+- **Dread Bellow:** 1.1 s wind-up, then a 7-block push outward, 3 soul.
 - **Below 50%:** the full kit, faster, with a ragged roar.
 
 ## Mini-bosses
@@ -558,17 +578,18 @@ Rot and anger. It keeps the golden blade it died with.
 - **Rite:** a ring of 8 packed ice; offering 8 cod.
 Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
 winter comes back larger.
-- **Phase 1 (25% health):** **Maul** (two swipes, 4 blocks, 10 physical each) and **Ice Charge**
-  (a 13-block dash, 8 + 11 in a 3.5-block crash; a raised shield facing the lane blocks both),
-  with a slower rhythm.
+- **Phase 1 (25% health):** **Maul** (a 4-block, 100° swipe in front of it, 10 physical; a raised
+  shield facing it blocks it) and **Ice Charge** (a 13-block dash, 8 + 11 in a 3.5-block crash;
+  a raised shield facing the lane blocks both), with a slower rhythm.
 - **The false end:** it dies for real (no loot), and the cold gathers for 9 s plus up to 2 s of
   jitter. It is untouchable and attacks nothing during the silence.
 - **Phase 2 (75% health, size 2.1):** the title and line land as it rises. Above half its own bar
   it uses Maul, Ice Charge and **Glacial Roar** (an expanding 8-block ring, 6 soul); below half
   the rest joins in:
-  - **Avalanche:** three marked spots, 11 physical, 26-block fall.
-  - **Ice Shards:** six shards thrown at the players, 6 physical each. A raised shield facing
-    the volley blocks it.
+  - **Avalanche:** a wall of snow blocks rolls out 11 blocks from it across a 9-block width for
+    11 physical; the wall is the zone. 1.5 s wind-up, locked 0.4 s.
+  - **Glacial Breath:** an 8-block, 56° fan of freezing air in front of it, 6 soul. 1.4 s
+    wind-up, locked 0.5 s; step out of the fan or behind it.
 - **Below half of phase 2:** the full kit, faster, with a roar and a snow burst.
 
 ### Ravager: The Unyoked (mini-boss)

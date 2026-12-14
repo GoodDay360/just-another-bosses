@@ -12,8 +12,10 @@ use crate::common::fx;
 use crate::common::rng::Rng;
 
 use super::profile::{
-    Ability, DebuffSpec, Display, LineSpec, MarkSpec, NovaSpec, Pattern, PullSpec, SummonSpec,
-    VolleySpec, WaveSpec, display_id, is_block,
+    Ability, BladesSpec, BurrowSpec, CageSpec, ClockSpec, ConeSpec, ConstructSpec, DebuffSpec,
+    Display, FissureSpec, LeapSpec, LineSpec, MarkSpec, NovaSpec, Pattern, PodSpec, PullSpec,
+    RollSpec, SpokesSpec, SummonSpec, SweepSpec, TetherSpec, VolleySpec, WallSpec, WaveSpec,
+    display_id, is_block,
 };
 
 /// Start `ability`, reading its section from `values`.
@@ -35,6 +37,20 @@ pub fn start_with(
         Pattern::Summon(spec) => Box::new(SummonAttack::start(cx, spec, cue)?),
         Pattern::Debuff(spec) => Box::new(DebuffAttack::start(cx, spec, cue)),
         Pattern::Pull(spec) => Box::new(PullAttack::start(cx, spec, cue)?),
+        Pattern::Cage(spec) => Box::new(CageAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Spokes(spec) => Box::new(SpokesAttack::start(cx, spec, cue)?),
+        Pattern::Tether(spec) => Box::new(TetherAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Blades(spec) => Box::new(BladesAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Leap(spec) => Box::new(LeapAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Cone(spec) => Box::new(ConeAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Wall(spec) => Box::new(WallAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Sweep(spec) => Box::new(SweepAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Clock(spec) => Box::new(ClockAttack::start(cx, spec, cue, rng)?),
+        Pattern::Construct(spec) => Box::new(ConstructAttack::start(cx, spec, cue)?),
+        Pattern::Roll(spec) => Box::new(RollAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Pod(spec) => Box::new(PodAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Fissure(spec) => Box::new(FissureAttack::start(cx, spec, cue, rng, last)?),
+        Pattern::Burrow(spec) => Box::new(BurrowAttack::start(cx, spec, cue, rng, last)?),
     };
     Some(attack)
 }
@@ -69,6 +85,60 @@ fn ring(cx: &mut Ctx<'_>, particle: super::profile::P, center: [f64; 3], radius:
 fn horizontal(a: [f64; 3], b: [f64; 3]) -> f64 {
     ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
+
+fn flat_dir(from: [f64; 3], to: [f64; 3]) -> [f64; 3] {
+    normalize([to[0] - from[0], 0.0, to[2] - from[2]])
+}
+
+/// Whether `pos` lies in a lane from `center` along `dir` (unit, flat): `half_width` to either
+/// side, from `center` out to `length`.
+fn in_lane(center: [f64; 3], dir: [f64; 3], half_width: f64, length: f64, pos: [f64; 3]) -> bool {
+    let dx = pos[0] - center[0];
+    let dz = pos[2] - center[2];
+    let along = dx * dir[0] + dz * dir[2];
+    let lateral = (dx * dir[2] - dz * dir[0]).abs();
+    along >= 0.0 && along <= length && lateral <= half_width
+}
+
+/// Whether `pos` lies in an aimed fan from `center` along `dir` (unit, flat), within `radius`
+/// and `half_angle` (degrees) either side.
+fn in_fan(center: [f64; 3], dir: [f64; 3], half_angle: f64, radius: f64, pos: [f64; 3]) -> bool {
+    let dx = pos[0] - center[0];
+    let dz = pos[2] - center[2];
+    let d = (dx * dx + dz * dz).sqrt();
+    if d > radius {
+        return false;
+    }
+    if d < 0.05 {
+        return true;
+    }
+    let cos = (dx * dir[0] + dz * dir[2]) / d;
+    cos >= half_angle.to_radians().cos()
+}
+
+fn dir_at(angle: f64) -> [f64; 3] {
+    [angle.cos(), 0.0, angle.sin()]
+}
+
+/// Hits every victim inside a circle around `center` once, with its impact particle.
+fn hit_circle(
+    cx: &mut Ctx<'_>,
+    center: [f64; 3],
+    radius: f64,
+    from: Option<[f64; 3]>,
+    kind: Kind,
+    damage: f32,
+    particle: super::profile::P,
+) {
+    for entity in victims_near(cx, center, radius, 3.0) {
+        let Some(pos) = entity.position(&*cx.host) else { continue };
+        if horizontal(pos, center) > radius {
+            continue;
+        }
+        hurt(cx, entity, from, kind, damage, particle);
+    }
+}
+
 
 /// The living things in the attack's zone that it may hurt: the players in the fight and the
 /// mob the boss is after, never the boss's allies or nearby bystanders. Built from the player
@@ -1258,6 +1328,2127 @@ impl Attack for PullAttack {
     }
 
     fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Cage: gold bars close around marked ground.
+
+pub struct CageAttack {
+    spec: CageSpec,
+    cue: Playing,
+    focus: Option<u32>,
+    mark: [f64; 3],
+    tick: i32,
+    bars: Vec<u32>,
+}
+
+impl CageAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: CageSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let mark = target_ground(cx, focus)?;
+        let mut bars = Vec::new();
+        let n = spec.bars.max(1);
+        for i in 0..n {
+            let a = i as f64 / n as f64 * std::f64::consts::TAU;
+            let at = [
+                mark[0] + a.cos() * spec.radius,
+                mark[1] + 0.3,
+                mark[2] + a.sin() * spec.radius,
+            ];
+            if let Some(id) = spawn_display(cx, at, spec.display, 1.5, spec.glow, 2) {
+                bars.push(id);
+            }
+        }
+        Some(Self {
+            spec,
+            cue,
+            focus: Some(focus.id()),
+            mark,
+            tick: 0,
+            bars,
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let t = self.tick as f64;
+        ring(
+            cx,
+            particle,
+            lift(self.mark, 0.08),
+            self.spec.radius,
+            28,
+            t * 0.04,
+        );
+        ring(
+            cx,
+            self.spec.particle,
+            lift(self.mark, 0.3),
+            self.spec.radius * 0.55,
+            12,
+            -t * 0.08,
+        );
+    }
+}
+
+impl Attack for CageAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let t = self.tick;
+        let windup = self.spec.windup.max(1);
+        let warn = t + self.spec.lock >= windup;
+        let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+        if t < windup {
+            if t + self.spec.lock < windup
+                && let Some(id) = self.focus
+                && let Some(entity) = cx.host.entity(id)
+                && let Some(ground) = target_ground(cx, entity)
+            {
+                self.mark = ground;
+            }
+            self.paint(cx, particle);
+            let rise = (t as f64 / windup as f64).min(1.0);
+            let radius = self.spec.radius * (1.12 - 0.12 * rise);
+            let y = self.mark[1] + 0.25 + rise * 2.2;
+            let n = self.bars.len().max(1);
+            for (i, id) in self.bars.iter().enumerate() {
+                let a = i as f64 / n as f64 * std::f64::consts::TAU + t as f64 * 0.025;
+                teleport(
+                    cx,
+                    *id,
+                    [
+                        self.mark[0] + a.cos() * radius,
+                        y,
+                        self.mark[2] + a.sin() * radius,
+                    ],
+                    t as f32 * 14.0,
+                );
+            }
+            return Progress::Running;
+        }
+        self.paint(cx, super::profile::P::Flame);
+        let n = self.bars.len().max(1);
+        for (i, id) in self.bars.iter().enumerate() {
+            let a = i as f64 / n as f64 * std::f64::consts::TAU;
+            teleport(
+                cx,
+                *id,
+                [
+                    self.mark[0] + a.cos() * 0.3,
+                    self.mark[1] + 0.4,
+                    self.mark[2] + a.sin() * 0.3,
+                ],
+                0.0,
+            );
+        }
+        hit_circle(
+            cx,
+            self.mark,
+            self.spec.radius,
+            None,
+            self.spec.kind,
+            self.spec.damage,
+            self.spec.particle,
+        );
+        burst(cx, lift(self.mark, 0.8), self.spec.particle, 40, 1.6);
+        sound(cx, self.mark, "minecraft:block.anvil.land", 3.0, 0.7);
+        sound(cx, self.mark, "minecraft:entity.generic.explode", 2.5, 0.8);
+        discard(cx, &mut self.bars);
+        Progress::Done
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.bars.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Spokes: radial lanes from the boss, with safe wedges between them.
+
+pub struct SpokesAttack {
+    spec: SpokesSpec,
+    cue: Playing,
+    center: [f64; 3],
+    phase: f64,
+    tick: i32,
+    bell: Option<u32>,
+}
+
+impl SpokesAttack {
+    fn start(cx: &mut Ctx<'_>, spec: SpokesSpec, cue: Playing) -> Option<Self> {
+        let center = cx.position()?;
+        let phase = cx
+            .target()
+            .and_then(|target| target.entity().position(&*cx.host))
+            .map(|pos| (pos[2] - center[2]).atan2(pos[0] - center[0]))
+            .unwrap_or(0.0);
+        let bell = spec.display.and_then(|display| {
+            spawn_display(
+                cx,
+                lift(center, 4.2),
+                display,
+                spec.display_scale,
+                spec.glow,
+                2,
+            )
+        });
+        Some(Self {
+            spec,
+            cue,
+            center,
+            phase,
+            tick: 0,
+            bell,
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let n = self.spec.spokes.max(1);
+        let mut at = Vec::new();
+        for i in 0..n {
+            let angle = self.phase + i as f64 / n as f64 * std::f64::consts::TAU;
+            let dir = dir_at(angle);
+            let lateral = [dir[2], 0.0, -dir[0]];
+            for sign in [-1.0, 1.0] {
+                let off = self.spec.width * sign;
+                let a = [
+                    self.center[0] + lateral[0] * off,
+                    self.center[1] + 0.1,
+                    self.center[2] + lateral[2] * off,
+                ];
+                let b = [
+                    self.center[0] + dir[0] * self.spec.radius + lateral[0] * off,
+                    self.center[1] + 0.1,
+                    self.center[2] + dir[2] * self.spec.radius + lateral[2] * off,
+                ];
+                at.extend(fx::line(a, b, 4));
+            }
+        }
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for SpokesAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let t = self.tick;
+        let warn = t + self.spec.lock >= self.spec.windup;
+        let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+        self.paint(cx, particle);
+        if let Some(id) = self.bell {
+            let swing = (t as f64 * 0.25).sin() * 0.5;
+            teleport(
+                cx,
+                id,
+                [
+                    self.center[0] + swing,
+                    self.center[1] + 4.2 + (t as f64 * 0.4).cos() * 0.2,
+                    self.center[2],
+                ],
+                (t as f32 * 0.25).sin() * 25.0,
+            );
+        }
+        if t < self.spec.windup {
+            return Progress::Running;
+        }
+        let n = self.spec.spokes.max(1);
+        for i in 0..n {
+            let angle = self.phase + i as f64 / n as f64 * std::f64::consts::TAU;
+            let dir = dir_at(angle);
+            let end = [
+                self.center[0] + dir[0] * self.spec.radius,
+                self.center[1] + 0.5,
+                self.center[2] + dir[2] * self.spec.radius,
+            ];
+            burst(cx, end, self.spec.particle, 8, 0.6);
+        }
+        for entity in victims_near(cx, self.center, self.spec.radius, 3.0) {
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            let mut caught = false;
+            for i in 0..n {
+                let angle = self.phase + i as f64 / n as f64 * std::f64::consts::TAU;
+                if in_lane(self.center, dir_at(angle), self.spec.width, self.spec.radius, pos) {
+                    caught = true;
+                    break;
+                }
+            }
+            if caught {
+                hurt(
+                    cx,
+                    entity,
+                    None,
+                    self.spec.kind,
+                    self.spec.damage,
+                    self.spec.particle,
+                );
+            }
+        }
+        sound(cx, self.center, "minecraft:block.bell.resonate", 4.0, 0.6);
+        sound(cx, self.center, "minecraft:entity.generic.explode", 3.0, 0.7);
+        if let Some(id) = self.bell.take() {
+            fx::discard_helper(cx.host, id);
+        }
+        Progress::Done
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let Some(id) = self.bell.take() {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tether: a visible chain to one target, then a haul.
+
+pub struct TetherAttack {
+    spec: TetherSpec,
+    cue: Playing,
+    target: Option<u32>,
+    tick: i32,
+    links: Vec<u32>,
+}
+
+impl TetherAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: TetherSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let focus = cx.pick_target(rng, spec.range.max(8.0), last)?;
+        let from = cx.eyes().or_else(|| cx.position())?;
+        let mut links = Vec::new();
+        for _ in 0..spec.links.max(1) {
+            if let Some(id) = spawn_display(cx, from, spec.display, 0.9, spec.glow, 2) {
+                links.push(id);
+            }
+        }
+        Some(Self {
+            spec,
+            cue,
+            target: Some(focus.id()),
+            tick: 0,
+            links,
+        })
+    }
+}
+
+impl Attack for TetherAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let Some(id) = self.target else { return Progress::Done };
+        let Some(target) = cx.host.entity(id) else {
+            discard(cx, &mut self.links);
+            return Progress::Done;
+        };
+        let Some(tpos) = target.position(&*cx.host) else {
+            discard(cx, &mut self.links);
+            return Progress::Done;
+        };
+        let Some(from) = cx.eyes().or_else(|| cx.position()) else {
+            discard(cx, &mut self.links);
+            return Progress::Done;
+        };
+        if distance(from, tpos) > self.spec.range + 0.5 {
+            sound(cx, from, "minecraft:block.chain.break", 2.0, 0.9);
+            discard(cx, &mut self.links);
+            return Progress::Done;
+        }
+        let t = self.tick;
+        let windup = self.spec.windup.max(1);
+        let warn = t + self.spec.lock >= windup;
+        let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+        let a = lift(from, -0.4);
+        let b = lift(tpos, 1.0);
+        let line = fx::line(a, b, 10);
+        points(cx, particle, &line);
+        let p = (t as f64 / windup as f64).min(1.0);
+        let n = self.links.len().max(1);
+        for (i, link) in self.links.iter().enumerate() {
+            let f = (i as f64 + 0.5) / n as f64 * p;
+            let sag = (f * std::f64::consts::PI).sin() * 0.35;
+            let at = [
+                a[0] + (b[0] - a[0]) * f,
+                a[1] + (b[1] - a[1]) * f - sag,
+                a[2] + (b[2] - a[2]) * f,
+            ];
+            teleport(cx, *link, at, t as f32 * 24.0 + i as f32 * 31.0);
+        }
+        if t < windup {
+            return Progress::Running;
+        }
+        let dir = flat_dir(tpos, from);
+        let velocity = [
+            dir[0] * self.spec.strength,
+            self.spec.upward,
+            dir[2] * self.spec.strength,
+        ];
+        let players = cx.host.players().server_players();
+        if let Some(player) = players.iter().find(|player| player.entity().id() == id) {
+            player.set_velocity(cx.host, velocity);
+        } else {
+            target.set_velocity(cx.host, velocity);
+        }
+        hurt(
+            cx,
+            target,
+            None,
+            self.spec.kind,
+            self.spec.damage,
+            self.spec.particle,
+        );
+        sound(cx, from, "minecraft:block.chain.break", 3.0, 0.8);
+        sound(cx, tpos, "minecraft:entity.iron_golem.attack", 2.5, 0.7);
+        discard(cx, &mut self.links);
+        Progress::Done
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.links.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Blades: spectral swords orbit the boss, then dive at marked ground in turn.
+
+enum BladeState {
+    Aim { left: i32 },
+    Fall { left: i32 },
+    Wait { left: i32 },
+}
+
+pub struct BladesAttack {
+    spec: BladesSpec,
+    cue: Playing,
+    center: [f64; 3],
+    tick: i32,
+    index: i32,
+    focus: Option<u32>,
+    mark: [f64; 3],
+    swords: Vec<Option<u32>>,
+    state: BladeState,
+}
+
+impl BladesAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: BladesSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let mark = target_ground(cx, focus)?;
+        let n = spec.count.max(1) as usize;
+        let mut swords = Vec::new();
+        for i in 0..n {
+            let a = i as f64 / n as f64 * std::f64::consts::TAU;
+            let at = [
+                center[0] + a.cos() * 2.4,
+                center[1] + 2.2 + (i % 3) as f64 * 0.5,
+                center[2] + a.sin() * 2.4,
+            ];
+            swords.push(spawn_display(
+                cx,
+                at,
+                spec.display,
+                spec.display_scale,
+                spec.glow,
+                2,
+            ));
+        }
+        Some(Self {
+            spec,
+            cue,
+            center,
+            tick: 0,
+            index: 0,
+            focus: Some(focus.id()),
+            mark,
+            swords,
+            state: BladeState::Aim { left: spec.aim.max(1) },
+        })
+    }
+
+    fn discard_blades(&mut self, cx: &mut Ctx<'_>) {
+        for slot in &mut self.swords {
+            if let Some(id) = slot.take() {
+                fx::discard_helper(cx.host, id);
+            }
+        }
+    }
+
+    fn discard_one(&mut self, cx: &mut Ctx<'_>) {
+        if let Some(slot) = self.swords.get_mut(self.index as usize)
+            && let Some(id) = slot.take()
+        {
+            fx::discard_helper(cx.host, id);
+        }
+    }
+
+    fn orbit(&self, cx: &mut Ctx<'_>, skip_active: bool) {
+        let n = self.swords.len().max(1);
+        for (i, slot) in self.swords.iter().enumerate() {
+            let Some(id) = slot else { continue };
+            if skip_active && i as i32 == self.index {
+                continue;
+            }
+            let angle = i as f64 / n as f64 * std::f64::consts::TAU + self.tick as f64 * 0.11;
+            let radius = if i as i32 == self.index { 1.8 } else { 2.5 };
+            let at = [
+                self.center[0] + angle.cos() * radius,
+                self.center[1] + 2.2 + (i % 3) as f64 * 0.5
+                    + (self.tick as f64 * 0.16 + i as f64).sin() * 0.25,
+                self.center[2] + angle.sin() * radius,
+            ];
+            teleport(cx, *id, at, self.tick as f32 * 22.0 + i as f32 * 25.0);
+        }
+    }
+}
+
+impl Attack for BladesAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let diving = matches!(self.state, BladeState::Fall { .. });
+        self.orbit(cx, diving);
+        let state = std::mem::replace(&mut self.state, BladeState::Wait { left: 0 });
+        self.state = match state {
+            BladeState::Aim { left } => {
+                let mut left = left - 1;
+                if left > self.spec.lock
+                    && let Some(id) = self.focus
+                    && let Some(entity) = cx.host.entity(id)
+                    && let Some(ground) = target_ground(cx, entity)
+                {
+                    self.mark = ground;
+                }
+                let particle = if left <= self.spec.lock {
+                    super::profile::P::Flame
+                } else {
+                    self.spec.particle
+                };
+                ring(
+                    cx,
+                    particle,
+                    lift(self.mark, 0.08),
+                    self.spec.radius,
+                    20,
+                    self.tick as f64 * 0.05,
+                );
+                if left <= 0 {
+                    left = self.spec.fall.max(1);
+                    BladeState::Fall { left }
+                } else {
+                    BladeState::Aim { left }
+                }
+            }
+            BladeState::Fall { left } => {
+                let left = left - 1;
+                let fall = self.spec.fall.max(1);
+                let p = 1.0 - (left as f64 / fall as f64).clamp(0.0, 1.0);
+                let at = [
+                    self.mark[0],
+                    self.mark[1] + 3.8 * (1.0 - p) + 0.4,
+                    self.mark[2],
+                ];
+                if let Some(Some(id)) = self.swords.get(self.index as usize) {
+                    teleport(cx, *id, at, self.tick as f32 * 55.0);
+                }
+                ring(
+                    cx,
+                    super::profile::P::Flame,
+                    lift(self.mark, 0.08),
+                    self.spec.radius,
+                    20,
+                    self.tick as f64 * 0.05,
+                );
+                if left <= 0 {
+                    hit_circle(
+                        cx,
+                        self.mark,
+                        self.spec.radius,
+                        None,
+                        self.spec.kind,
+                        self.spec.damage,
+                        self.spec.particle,
+                    );
+                    burst(cx, lift(self.mark, 0.6), self.spec.particle, 22, 1.0);
+                    sound(cx, self.mark, "minecraft:entity.player.attack.sweep", 2.5, 0.5);
+                    self.discard_one(cx);
+                    self.index += 1;
+                    if self.index >= self.spec.count {
+                        self.discard_blades(cx);
+                        return Progress::Done;
+                    }
+                    let previous = self.focus;
+                    if let Some(next) = cx.pick_target(rng, 48.0, previous)
+                        && let Some(ground) = target_ground(cx, next)
+                    {
+                        self.focus = Some(next.id());
+                        self.mark = ground;
+                        BladeState::Wait { left: self.spec.spacing.max(1) }
+                    } else {
+                        self.discard_blades(cx);
+                        return Progress::Done;
+                    }
+                } else {
+                    BladeState::Fall { left }
+                }
+            }
+            BladeState::Wait { left } => {
+                let left = left - 1;
+                if left <= 0 {
+                    let previous = self.focus;
+                    if let Some(next) = cx.pick_target(rng, 48.0, previous)
+                        && let Some(ground) = target_ground(cx, next)
+                    {
+                        self.focus = Some(next.id());
+                        self.mark = ground;
+                        BladeState::Aim { left: self.spec.aim.max(1) }
+                    } else {
+                        self.discard_blades(cx);
+                        return Progress::Done;
+                    }
+                } else {
+                    BladeState::Wait { left }
+                }
+            }
+        };
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for slot in &mut self.swords {
+            if let Some(id) = slot.take() {
+                fx::discard_helper(host, id);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Leap: the boss arcs onto marked ground.
+
+enum LeapState {
+    Aim,
+    Flight { elapsed: i32 },
+}
+
+pub struct LeapAttack {
+    spec: LeapSpec,
+    cue: Playing,
+    start: [f64; 3],
+    focus: Option<u32>,
+    mark: [f64; 3],
+    tick: i32,
+    state: LeapState,
+}
+
+impl LeapAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: LeapSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let start = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let mark = target_ground(cx, focus)?;
+        Some(Self {
+            spec,
+            cue,
+            start,
+            focus: Some(focus.id()),
+            mark,
+            tick: 0,
+            state: LeapState::Aim,
+        })
+    }
+}
+
+impl Attack for LeapAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let state = std::mem::replace(&mut self.state, LeapState::Aim);
+        self.state = match state {
+            LeapState::Aim => {
+                let windup = self.spec.windup.max(1);
+                if self.tick + self.spec.lock < windup
+                    && let Some(id) = self.focus
+                    && let Some(entity) = cx.host.entity(id)
+                    && let Some(ground) = target_ground(cx, entity)
+                {
+                    self.mark = ground;
+                }
+                let warn = self.tick + self.spec.lock >= windup;
+                let particle = if warn {
+                    super::profile::P::Flame
+                } else {
+                    self.spec.particle
+                };
+                ring(
+                    cx,
+                    particle,
+                    lift(self.mark, 0.08),
+                    self.spec.radius,
+                    26,
+                    self.tick as f64 * 0.04,
+                );
+                if self.tick >= windup {
+                    LeapState::Flight { elapsed: 0 }
+                } else {
+                    LeapState::Aim
+                }
+            }
+            LeapState::Flight { elapsed } => {
+                let elapsed = elapsed + 1;
+                let flight = self.spec.flight.max(1);
+                let p = (elapsed as f64 / flight as f64).min(1.0);
+                let at = [
+                    self.start[0] + (self.mark[0] - self.start[0]) * p,
+                    self.start[1]
+                        + (self.mark[1] - self.start[1]) * p
+                        + (p * std::f64::consts::PI).sin() * self.spec.height,
+                    self.start[2] + (self.mark[2] - self.start[2]) * p,
+                ];
+                cx.entity.teleport_to(cx.host, at, None);
+                ring(
+                    cx,
+                    super::profile::P::Flame,
+                    lift(self.mark, 0.08),
+                    self.spec.radius,
+                    26,
+                    0.0,
+                );
+                if elapsed >= flight {
+                    hit_circle(
+                        cx,
+                        self.mark,
+                        self.spec.radius,
+                        None,
+                        self.spec.kind,
+                        self.spec.damage,
+                        self.spec.particle,
+                    );
+                    burst(cx, lift(self.mark, 0.6), self.spec.particle, 36, 1.4);
+                    sound(cx, self.mark, "minecraft:entity.generic.explode", 3.0, 0.8);
+                    sound(cx, self.mark, "minecraft:entity.iron_golem.attack", 2.0, 0.6);
+                    return Progress::Done;
+                }
+                LeapState::Flight { elapsed }
+            }
+        };
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cone: an aimed fan in front of the boss.
+
+pub struct ConeAttack {
+    spec: ConeSpec,
+    cue: Playing,
+    center: [f64; 3],
+    focus: Option<u32>,
+    direction: [f64; 3],
+    tick: i32,
+}
+
+impl ConeAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: ConeSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let direction = flat_dir(center, at);
+        Some(Self {
+            spec,
+            cue,
+            center,
+            focus: Some(focus.id()),
+            direction,
+            tick: 0,
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let base = self.direction[2].atan2(self.direction[0]);
+        let half = self.spec.half_angle.to_radians();
+        let a = lift(self.center, 0.1);
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let dir = dir_at(base + half * sign);
+            let b = [
+                self.center[0] + dir[0] * self.spec.radius,
+                self.center[1] + 0.1,
+                self.center[2] + dir[2] * self.spec.radius,
+            ];
+            at.extend(fx::line(a, b, 8));
+        }
+        for k in 0..=12 {
+            let angle = base - half + 2.0 * half * k as f64 / 12.0;
+            let dir = dir_at(angle);
+            at.push([
+                self.center[0] + dir[0] * self.spec.radius,
+                self.center[1] + 0.1,
+                self.center[2] + dir[2] * self.spec.radius,
+            ]);
+        }
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for ConeAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        let warn = self.tick + self.spec.lock >= windup;
+        if self.tick + self.spec.lock < windup
+            && let Some(id) = self.focus
+            && let Some(entity) = cx.host.entity(id)
+            && let Some(pos) = entity.position(&*cx.host)
+        {
+            self.direction = flat_dir(self.center, pos);
+        }
+        let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+        self.paint(cx, particle);
+        if self.tick < windup {
+            return Progress::Running;
+        }
+        let from = self.spec.blockable.then_some(self.center);
+        for entity in victims_near(cx, self.center, self.spec.radius, 3.0) {
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            if in_fan(self.center, self.direction, self.spec.half_angle, self.spec.radius, pos) {
+                hurt(cx, entity, from, self.spec.kind, self.spec.damage, self.spec.particle);
+            }
+        }
+        burst(cx, lift(self.center, 1.0), self.spec.particle, 30, self.spec.radius * 0.35);
+        if self.spec.kind.blockable() {
+            sound(cx, self.center, "minecraft:entity.player.attack.sweep", 3.0, 0.7);
+        } else {
+            sound(cx, self.center, "minecraft:entity.warden.sonic_boom", 2.5, 0.8);
+        }
+        Progress::Done
+    }
+
+    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+}
+
+// ---------------------------------------------------------------------------------------------
+// Wall: a wide snow wall rolls outward from the boss.
+
+const WALL_RUSH_TICKS: i32 = 8;
+
+pub struct WallAttack {
+    spec: WallSpec,
+    cue: Playing,
+    center: [f64; 3],
+    focus: Option<u32>,
+    direction: [f64; 3],
+    tick: i32,
+    released: bool,
+    elapsed: i32,
+    front: f64,
+    hit: Vec<u32>,
+    blocks: Vec<u32>,
+}
+
+impl WallAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: WallSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let direction = flat_dir(center, at);
+        Some(Self {
+            spec,
+            cue,
+            center,
+            focus: Some(focus.id()),
+            direction,
+            tick: 0,
+            released: false,
+            elapsed: 0,
+            front: 0.0,
+            hit: Vec::new(),
+            blocks: Vec::new(),
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let a = [
+                self.center[0] + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + lateral[2] * self.spec.width * sign,
+            ];
+            let b = [
+                self.center[0] + self.direction[0] * self.spec.length
+                    + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + self.direction[2] * self.spec.length
+                    + lateral[2] * self.spec.width * sign,
+            ];
+            at.extend(fx::line(a, b, 8));
+        }
+        let edge_a = [
+            self.center[0] + self.direction[0] * self.spec.length - lateral[0] * self.spec.width,
+            self.center[1] + 0.1,
+            self.center[2] + self.direction[2] * self.spec.length - lateral[2] * self.spec.width,
+        ];
+        let edge_b = [
+            self.center[0] + self.direction[0] * self.spec.length + lateral[0] * self.spec.width,
+            self.center[1] + 0.1,
+            self.center[2] + self.direction[2] * self.spec.length + lateral[2] * self.spec.width,
+        ];
+        at.extend(fx::line(edge_a, edge_b, 6));
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for WallAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        if !self.released {
+            if self.tick + self.spec.lock < windup
+                && let Some(id) = self.focus
+                && let Some(entity) = cx.host.entity(id)
+                && let Some(pos) = entity.position(&*cx.host)
+            {
+                self.direction = flat_dir(self.center, pos);
+            }
+            let warn = self.tick + self.spec.lock >= windup;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            self.paint(cx, particle);
+            if self.tick < windup {
+                return Progress::Running;
+            }
+            self.released = true;
+            self.elapsed = 0;
+            self.front = 0.0;
+            let lateral = [self.direction[2], 0.0, -self.direction[0]];
+            let n = ((self.spec.width * 2.0) / 1.0).ceil().clamp(5.0, 12.0) as usize;
+            for i in 0..n {
+                let off = -self.spec.width + (i as f64 + 0.5) / n as f64 * self.spec.width * 2.0;
+                let at = [
+                    self.center[0] + self.direction[0] * 0.8 + lateral[0] * off,
+                    self.center[1] + 0.5,
+                    self.center[2] + self.direction[2] * 0.8 + lateral[2] * off,
+                ];
+                if let Some(id) = spawn_display(
+                    cx,
+                    at,
+                    self.spec.display,
+                    self.spec.display_scale,
+                    self.spec.glow,
+                    2,
+                ) {
+                    self.blocks.push(id);
+                }
+            }
+            sound(cx, self.center, "minecraft:entity.ravager.roar", 3.5, 0.6);
+            return Progress::Running;
+        }
+        self.elapsed += 1;
+        let rush = WALL_RUSH_TICKS.max(1);
+        self.front = ((self.elapsed as f64 / rush as f64) * self.spec.length).min(self.spec.length);
+        let from = self.front;
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let n = self.blocks.len().max(1);
+        for (i, id) in self.blocks.iter().enumerate() {
+            let off = -self.spec.width + (i as f64 + 0.5) / n as f64 * self.spec.width * 2.0;
+            let bob = (self.tick as f64 * 0.5 + i as f64).sin() * 0.2;
+            teleport(
+                cx,
+                *id,
+                [
+                    self.center[0] + self.direction[0] * from + lateral[0] * off,
+                    self.center[1] + 0.5 + bob,
+                    self.center[2] + self.direction[2] * from + lateral[2] * off,
+                ],
+                self.tick as f32 * 18.0 + i as f32 * 12.0,
+            );
+        }
+        let particle = self.spec.particle;
+        burst(
+            cx,
+            [
+                self.center[0] + self.direction[0] * from,
+                self.center[1] + 0.5,
+                self.center[2] + self.direction[2] * from,
+            ],
+            particle,
+            10,
+            self.spec.width * 0.5,
+        );
+        for entity in victims_near(cx, self.center, self.spec.length + 0.5, 3.0) {
+            let id = entity.id();
+            if self.hit.contains(&id) {
+                continue;
+            }
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            let dx = pos[0] - self.center[0];
+            let dz = pos[2] - self.center[2];
+            let along = dx * self.direction[0] + dz * self.direction[2];
+            let side = (dx * self.direction[2] - dz * self.direction[0]).abs();
+            if along < 0.0 || along > self.front + 0.4 || side > self.spec.width {
+                continue;
+            }
+            self.hit.push(id);
+            hurt(cx, entity, None, self.spec.kind, self.spec.damage, particle);
+        }
+        if self.front >= self.spec.length {
+            burst(
+                cx,
+                [
+                    self.center[0] + self.direction[0] * self.spec.length,
+                    self.center[1] + 0.6,
+                    self.center[2] + self.direction[2] * self.spec.length,
+                ],
+                particle,
+                30,
+                1.5,
+            );
+            sound(cx, self.center, "minecraft:entity.generic.explode", 3.0, 0.7);
+            discard(cx, &mut self.blocks);
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.blocks.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Sweep: a clock hand sweeps an arc around the boss.
+
+pub struct SweepAttack {
+    spec: SweepSpec,
+    cue: Playing,
+    center: [f64; 3],
+    start_angle: f64,
+    angle: f64,
+    tick: i32,
+    sweeping: bool,
+    elapsed: i32,
+    face: Vec<u32>,
+    hand: Vec<u32>,
+    hit: Vec<u32>,
+}
+
+impl SweepAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: SweepSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let angle = (at[2] - center[2]).atan2(at[0] - center[0]);
+        let mut face = Vec::new();
+        for i in 0..8 {
+            let a = i as f64 / 8.0 * std::f64::consts::TAU;
+            let here = [
+                center[0] + a.cos() * 1.4,
+                center[1] + 0.25,
+                center[2] + a.sin() * 1.4,
+            ];
+            if let Some(id) = spawn_display(
+                cx,
+                here,
+                "block:minecraft:cut_copper",
+                0.22,
+                0xffaa55,
+                2,
+            ) {
+                face.push(id);
+            }
+        }
+        let mut hand = Vec::new();
+        for _ in 0..4 {
+            if let Some(id) = spawn_display(
+                cx,
+                lift(center, 0.5),
+                "block:minecraft:cut_copper",
+                0.4,
+                0xffdd77,
+                2,
+            ) {
+                hand.push(id);
+            }
+        }
+        Some(Self {
+            spec,
+            cue,
+            center,
+            start_angle: angle,
+            angle,
+            tick: 0,
+            sweeping: false,
+            elapsed: 0,
+            face,
+            hand,
+            hit: Vec::new(),
+        })
+    }
+
+    fn place_hand(&self, cx: &mut Ctx<'_>, angle: f64, spin: f32) {
+        let dir = dir_at(angle);
+        let n = self.hand.len().max(1);
+        for (i, id) in self.hand.iter().enumerate() {
+            let r = self.spec.radius * (i as f64 + 1.0) / n as f64;
+            teleport(
+                cx,
+                *id,
+                [
+                    self.center[0] + dir[0] * r,
+                    self.center[1] + 0.6,
+                    self.center[2] + dir[2] * r,
+                ],
+                spin,
+            );
+        }
+    }
+
+    fn paint_arc(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let arc = self.spec.arc.to_radians();
+        let mut at = Vec::new();
+        for k in 0..=12 {
+            let angle = self.start_angle + arc * k as f64 / 12.0;
+            let dir = dir_at(angle);
+            at.push([
+                self.center[0] + dir[0] * self.spec.radius,
+                self.center[1] + 0.1,
+                self.center[2] + dir[2] * self.spec.radius,
+            ]);
+        }
+        points(cx, particle, &at);
+    }
+
+    fn paint_line(&self, cx: &mut Ctx<'_>, angle: f64, particle: super::profile::P) {
+        let dir = dir_at(angle);
+        let lateral = [dir[2], 0.0, -dir[0]];
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let off = self.spec.width * sign;
+            let a = [
+                self.center[0] + lateral[0] * off,
+                self.center[1] + 0.1,
+                self.center[2] + lateral[2] * off,
+            ];
+            let b = [
+                self.center[0] + dir[0] * self.spec.radius + lateral[0] * off,
+                self.center[1] + 0.1,
+                self.center[2] + dir[2] * self.spec.radius + lateral[2] * off,
+            ];
+            at.extend(fx::line(a, b, 6));
+        }
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for SweepAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        if !self.sweeping {
+            let warn = self.tick + self.spec.lock >= windup;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            self.paint_arc(cx, particle);
+            self.paint_line(cx, self.start_angle, particle);
+            self.place_hand(cx, self.start_angle, 0.0);
+            if self.tick >= windup {
+                self.sweeping = true;
+                self.elapsed = 0;
+                self.angle = self.start_angle;
+            }
+            return Progress::Running;
+        }
+        self.elapsed += 1;
+        let sweep = self.spec.sweep.max(1);
+        let p = (self.elapsed as f64 / sweep as f64).min(1.0);
+        self.angle = self.start_angle + self.spec.arc.to_radians() * p;
+        self.paint_arc(cx, super::profile::P::Smoke);
+        self.paint_line(cx, self.angle, super::profile::P::Flame);
+        self.place_hand(
+            cx,
+            self.angle,
+            self.angle.to_degrees() as f32,
+        );
+        let dir = dir_at(self.angle);
+        for entity in victims_near(cx, self.center, self.spec.radius, 3.0) {
+            let id = entity.id();
+            if self.hit.contains(&id) {
+                continue;
+            }
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            if !in_lane(self.center, dir, self.spec.width, self.spec.radius, pos) {
+                continue;
+            }
+            self.hit.push(id);
+            let from = self.spec.blockable.then_some(self.center);
+            hurt(cx, entity, from, self.spec.kind, self.spec.damage, self.spec.particle);
+        }
+        if self.elapsed >= sweep {
+            sound(cx, self.center, "minecraft:block.bell.use", 3.0, 0.5);
+            for id in self.face.drain(..) {
+                fx::discard_helper(cx.host, id);
+            }
+            for id in self.hand.drain(..) {
+                fx::discard_helper(cx.host, id);
+            }
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.face.drain(..) {
+            fx::discard_helper(host, id);
+        }
+        for id in self.hand.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Clock: marked zones strike one after another.
+
+struct ClockZone {
+    at: [f64; 3],
+    hit: bool,
+    display: Option<u32>,
+}
+
+pub struct ClockAttack {
+    spec: ClockSpec,
+    cue: Playing,
+    tick: i32,
+    zones: Vec<ClockZone>,
+}
+
+impl ClockAttack {
+    fn start(cx: &mut Ctx<'_>, spec: ClockSpec, cue: Playing, rng: &mut Rng) -> Option<Self> {
+        let fighters = cx.fighters(48.0);
+        let count = spec.count.max(1) as usize;
+        let mut zones = Vec::new();
+        for i in 0..count {
+            let base = fighters.get(i % fighters.len().max(1)).copied().unwrap_or(cx.position()?);
+            let jitter = [
+                (rng.unit() - 0.5) * 2.4,
+                0.0,
+                (rng.unit() - 0.5) * 2.4,
+            ];
+            let at = cx
+                .ground_below([base[0] + jitter[0], base[1], base[2] + jitter[2]], 4.0, 14.0)
+                .unwrap_or(base);
+            let display = spawn_display(
+                cx,
+                lift(at, 0.35),
+                spec.display,
+                spec.display_scale,
+                spec.glow,
+                2,
+            );
+            zones.push(ClockZone { at, hit: false, display });
+        }
+        if zones.is_empty() {
+            return None;
+        }
+        Some(Self {
+            spec,
+            cue,
+            tick: 0,
+            zones,
+        })
+    }
+}
+
+impl Attack for ClockAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        let interval = self.spec.interval.max(1);
+        let mut remaining = false;
+        let count = self.zones.len();
+        for i in 0..count {
+            if self.zones[i].hit {
+                continue;
+            }
+            remaining = true;
+            let strike = windup + i as i32 * interval;
+            let warn = self.tick + self.spec.lock >= strike;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            let at = self.zones[i].at;
+            ring(
+                cx,
+                particle,
+                lift(at, 0.08),
+                self.spec.radius,
+                14,
+                self.tick as f64 * 0.04 + i as f64,
+            );
+            if self.tick >= strike {
+                self.zones[i].hit = true;
+                hit_circle(cx, at, self.spec.radius, None, self.spec.kind, self.spec.damage, self.spec.particle);
+                burst(cx, lift(at, 0.6), self.spec.particle, 24, 1.0);
+                sound(cx, at, "minecraft:entity.lightning_bolt.impact", 2.5, 0.8 + i as f32 * 0.05);
+                if let Some(id) = self.zones[i].display.take() {
+                    fx::discard_helper(cx.host, id);
+                }
+            }
+        }
+        if !remaining {
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for zone in &mut self.zones {
+            if let Some(id) = zone.display.take() {
+                fx::discard_helper(host, id);
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Construct: props rise at marked spots around the boss, then burst.
+
+pub struct ConstructAttack {
+    spec: ConstructSpec,
+    cue: Playing,
+    tick: i32,
+    spots: Vec<[f64; 3]>,
+    displays: Vec<u32>,
+}
+
+impl ConstructAttack {
+    fn start(cx: &mut Ctx<'_>, spec: ConstructSpec, cue: Playing) -> Option<Self> {
+        let center = cx.position()?;
+        let base = cx
+            .target()
+            .and_then(|target| target.entity().position(&*cx.host))
+            .map(|pos| (pos[2] - center[2]).atan2(pos[0] - center[0]))
+            .unwrap_or(0.0);
+        let count = spec.count.max(1);
+        let per = spec.pieces.max(1);
+        let mut spots = Vec::new();
+        let mut displays = Vec::new();
+        for i in 0..count {
+            let angle = base + i as f64 / count as f64 * std::f64::consts::TAU;
+            let spot = [
+                center[0] + angle.cos() * spec.ring,
+                center[1],
+                center[2] + angle.sin() * spec.ring,
+            ];
+            spots.push(spot);
+            for p in 0..per {
+                let display = if p == per - 1 && spec.top.is_some() {
+                    spec.top.unwrap_or(spec.display)
+                } else {
+                    spec.display
+                };
+                let at = [
+                    spot[0],
+                    spot[1] + 0.45 + p as f64 * spec.stack,
+                    spot[2],
+                ];
+                if let Some(id) = spawn_display(
+                    cx,
+                    at,
+                    display,
+                    spec.display_scale,
+                    spec.glow,
+                    2,
+                ) {
+                    displays.push(id);
+                }
+            }
+        }
+        Some(Self {
+            spec,
+            cue,
+            tick: 0,
+            spots,
+            displays,
+        })
+    }
+}
+
+impl Attack for ConstructAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        let warn = self.tick + self.spec.lock >= windup;
+        let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+        for (i, spot) in self.spots.iter().enumerate() {
+            ring(
+                cx,
+                particle,
+                lift(*spot, 0.08),
+                self.spec.radius,
+                16,
+                self.tick as f64 * 0.03 + i as f64,
+            );
+        }
+        let per = self.spec.pieces.max(1);
+        let rise = (self.tick as f64 / windup as f64).min(1.0);
+        for (i, id) in self.displays.iter().enumerate() {
+            let spot_i = i / per as usize;
+            let piece = i % per as usize;
+            let Some(spot) = self.spots.get(spot_i) else { continue };
+            let y = spot[1] + (0.45 + piece as f64 * self.spec.stack) * rise - (1.0 - rise) * 0.6;
+            teleport(cx, *id, [spot[0], y, spot[2]], self.tick as f32 * 16.0 + piece as f32 * 30.0);
+        }
+        if self.tick < windup {
+            return Progress::Running;
+        }
+        let mut hit: Vec<u32> = Vec::new();
+        for spot in &self.spots {
+            for entity in victims_near(cx, *spot, self.spec.radius, 3.0) {
+                let id = entity.id();
+                if hit.contains(&id) {
+                    continue;
+                }
+                let Some(pos) = entity.position(&*cx.host) else { continue };
+                if horizontal(pos, *spot) > self.spec.radius {
+                    continue;
+                }
+                hit.push(id);
+                hurt(
+                    cx,
+                    entity,
+                    None,
+                    self.spec.kind,
+                    self.spec.damage,
+                    self.spec.particle,
+                );
+            }
+            burst(cx, lift(*spot, 0.6), self.spec.particle, 26, 1.0);
+        }
+        sound(cx, self.spots.first().copied().unwrap_or([0.0; 3]), "minecraft:entity.generic.explode", 3.0, 0.7);
+        discard(cx, &mut self.displays);
+        Progress::Done
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.displays.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------------------------
+// Roll: a rolling construct travels down a lane.
+
+pub struct RollAttack {
+    spec: RollSpec,
+    cue: Playing,
+    center: [f64; 3],
+    focus: Option<u32>,
+    direction: [f64; 3],
+    tick: i32,
+    released: bool,
+    dist: f64,
+    hit: Vec<u32>,
+    balls: Vec<u32>,
+}
+
+impl RollAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: RollSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let direction = flat_dir(center, at);
+        Some(Self {
+            spec,
+            cue,
+            center,
+            focus: Some(focus.id()),
+            direction,
+            tick: 0,
+            released: false,
+            dist: 0.0,
+            hit: Vec::new(),
+            balls: Vec::new(),
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let a = [
+                self.center[0] + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + lateral[2] * self.spec.width * sign,
+            ];
+            let b = [
+                self.center[0] + self.direction[0] * self.spec.length + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + self.direction[2] * self.spec.length + lateral[2] * self.spec.width * sign,
+            ];
+            at.extend(fx::line(a, b, 8));
+        }
+        let end = [
+            self.center[0] + self.direction[0] * self.spec.length,
+            self.center[1],
+            self.center[2] + self.direction[2] * self.spec.length,
+        ];
+        at.extend(fx::ring(lift(end, 0.1), self.spec.radius, 16, 0.0));
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for RollAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        if !self.released {
+            if self.tick + self.spec.lock < windup
+                && let Some(id) = self.focus
+                && let Some(entity) = cx.host.entity(id)
+                && let Some(pos) = entity.position(&*cx.host)
+            {
+                self.direction = flat_dir(self.center, pos);
+            }
+            let warn = self.tick + self.spec.lock >= windup;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            self.paint(cx, particle);
+            if self.tick < windup {
+                return Progress::Running;
+            }
+            self.released = true;
+            self.dist = 0.0;
+            for i in 0..3 {
+                let lateral = [self.direction[2], 0.0, -self.direction[0]];
+                let at = [
+                    self.center[0] + self.direction[0] * 0.5 + lateral[0] * ((i as f64 - 1.0) * 0.4),
+                    self.center[1] + 0.55,
+                    self.center[2] + self.direction[2] * 0.5 + lateral[2] * ((i as f64 - 1.0) * 0.4),
+                ];
+                if let Some(id) = spawn_display(
+                    cx,
+                    at,
+                    self.spec.display,
+                    self.spec.display_scale,
+                    self.spec.glow,
+                    2,
+                ) {
+                    self.balls.push(id);
+                }
+            }
+            sound(cx, self.center, "minecraft:entity.snow_golem.shoot", 3.0, 0.6);
+            return Progress::Running;
+        }
+        self.dist = (self.dist + self.spec.speed).min(self.spec.length);
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let pos = [
+            self.center[0] + self.direction[0] * self.dist,
+            self.center[1] + 0.55,
+            self.center[2] + self.direction[2] * self.dist,
+        ];
+        let n = self.balls.len().max(1);
+        for (i, id) in self.balls.iter().enumerate() {
+            let lat = if n > 1 {
+                (i as f64 / (n - 1) as f64 - 0.5) * 1.0
+            } else {
+                0.0
+            };
+            let y = pos[1] + (i % 2) as f64 * 0.35;
+            teleport(
+                cx,
+                *id,
+                [pos[0] + lateral[0] * lat, y, pos[2] + lateral[2] * lat],
+                self.tick as f32 * 36.0 + i as f32 * 45.0,
+            );
+        }
+        burst(cx, lift(pos, -0.2), self.spec.particle, 8, 0.5);
+        for entity in victims_near(cx, self.center, self.spec.length + self.spec.radius + 1.0, 3.0) {
+            let id = entity.id();
+            if self.hit.contains(&id) {
+                continue;
+            }
+            let Some(epos) = entity.position(&*cx.host) else { continue };
+            let dx = epos[0] - self.center[0];
+            let dz = epos[2] - self.center[2];
+            let along = dx * self.direction[0] + dz * self.direction[2];
+            let side = (dx * self.direction[2] - dz * self.direction[0]).abs();
+            if along < 0.0 || along > self.dist + 0.4 || side > self.spec.width {
+                continue;
+            }
+            self.hit.push(id);
+            let from = self.spec.blockable.then_some(self.center);
+            hurt(cx, entity, from, self.spec.kind, self.spec.damage, self.spec.particle);
+        }
+        if self.dist >= self.spec.length {
+            let end = [
+                self.center[0] + self.direction[0] * self.spec.length,
+                self.center[1],
+                self.center[2] + self.direction[2] * self.spec.length,
+            ];
+            let from = self.spec.blockable.then_some(self.center);
+            hit_circle(cx, end, self.spec.radius, from, self.spec.kind, self.spec.crash_damage, self.spec.particle);
+            burst(cx, lift(end, 0.6), self.spec.particle, 32, 1.4);
+            sound(cx, end, "minecraft:entity.snow_golem.death", 2.5, 0.7);
+            sound(cx, end, "minecraft:entity.generic.explode", 2.5, 0.8);
+            discard(cx, &mut self.balls);
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.balls.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pod: lobbed seeds sprout and burst on marked ground.
+
+enum PodState {
+    Aim { left: i32 },
+    Travel { left: i32 },
+    Grow { left: i32 },
+    Wait { left: i32 },
+}
+
+pub struct PodAttack {
+    spec: PodSpec,
+    cue: Playing,
+    tick: i32,
+    fired: i32,
+    focus: Option<u32>,
+    from: [f64; 3],
+    mark: [f64; 3],
+    display: Option<u32>,
+    state: PodState,
+}
+
+impl PodAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: PodSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let mark = target_ground(cx, focus)?;
+        let from = cx.eyes().or_else(|| cx.position()).unwrap_or(mark);
+        Some(Self {
+            spec,
+            cue,
+            tick: 0,
+            fired: 0,
+            focus: Some(focus.id()),
+            from,
+            mark,
+            display: None,
+            state: PodState::Aim { left: spec.aim.max(1) },
+        })
+    }
+}
+
+impl Attack for PodAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let state = std::mem::replace(&mut self.state, PodState::Wait { left: 0 });
+        self.state = match state {
+            PodState::Aim { left } => {
+                let mut left = left - 1;
+                if left > self.spec.lock
+                    && let Some(id) = self.focus
+                    && let Some(entity) = cx.host.entity(id)
+                    && let Some(ground) = target_ground(cx, entity)
+                {
+                    self.mark = ground;
+                }
+                let particle = if left <= self.spec.lock {
+                    super::profile::P::Flame
+                } else {
+                    self.spec.particle
+                };
+                ring(cx, particle, lift(self.mark, 0.08), self.spec.radius, 22, self.tick as f64 * 0.04);
+                if left <= 0 {
+                    self.from = cx.eyes().or_else(|| cx.position()).unwrap_or(self.mark);
+                    self.display = spawn_display(
+                        cx,
+                        self.from,
+                        self.spec.display,
+                        self.spec.display_scale,
+                        self.spec.glow,
+                        2,
+                    );
+                    left = self.spec.travel.max(1);
+                    PodState::Travel { left }
+                } else {
+                    PodState::Aim { left }
+                }
+            }
+            PodState::Travel { left } => {
+                let left = left - 1;
+                let travel = self.spec.travel.max(1);
+                let p = 1.0 - (left as f64 / travel as f64).clamp(0.0, 1.0);
+                let target = lift(self.mark, 0.5);
+                let at = [
+                    self.from[0] + (target[0] - self.from[0]) * p,
+                    self.from[1] + (target[1] - self.from[1]) * p
+                        + (p * std::f64::consts::PI).sin() * 2.4,
+                    self.from[2] + (target[2] - self.from[2]) * p,
+                ];
+                if let Some(id) = self.display {
+                    teleport(cx, id, at, self.tick as f32 * 40.0);
+                }
+                ring(cx, super::profile::P::Flame, lift(self.mark, 0.08), self.spec.radius, 22, self.tick as f64 * 0.04);
+                if left <= 0 {
+                    PodState::Grow { left: self.spec.grow.max(1) }
+                } else {
+                    PodState::Travel { left }
+                }
+            }
+            PodState::Grow { left } => {
+                let left = left - 1;
+                let bob = (self.tick as f64 * 0.4).sin() * 0.15;
+                if let Some(id) = self.display {
+                    teleport(cx, id, lift(self.mark, 0.4 + bob), self.tick as f32 * 15.0);
+                }
+                ring(cx, super::profile::P::Flame, lift(self.mark, 0.08), self.spec.radius, 22, -self.tick as f64 * 0.08);
+                if left <= 0 {
+                    hit_circle(cx, self.mark, self.spec.radius, None, self.spec.kind, self.spec.damage, self.spec.particle);
+                    burst(cx, lift(self.mark, 0.6), self.spec.particle, 26, 1.0);
+                    sound(cx, self.mark, "minecraft:block.mud.break", 2.5, 0.7);
+                    if let Some(id) = self.display.take() {
+                        fx::discard_helper(cx.host, id);
+                    }
+                    self.fired += 1;
+                    if self.fired >= self.spec.count {
+                        return Progress::Done;
+                    }
+                    PodState::Wait { left: self.spec.spacing.max(1) }
+                } else {
+                    PodState::Grow { left }
+                }
+            }
+            PodState::Wait { left } => {
+                let left = left - 1;
+                if left <= 0 {
+                    let previous = self.focus;
+                    if let Some(next) = cx.pick_target(rng, 48.0, previous)
+                        && let Some(ground) = target_ground(cx, next)
+                    {
+                        self.focus = Some(next.id());
+                        self.mark = ground;
+                        PodState::Aim { left: self.spec.aim.max(1) }
+                    } else {
+                        return Progress::Done;
+                    }
+                } else {
+                    PodState::Wait { left }
+                }
+            }
+        };
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let Some(id) = self.display.take() {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fissure: a crack races down a lane from the boss.
+
+pub struct FissureAttack {
+    spec: FissureSpec,
+    cue: Playing,
+    center: [f64; 3],
+    focus: Option<u32>,
+    direction: [f64; 3],
+    tick: i32,
+    released: bool,
+    elapsed: i32,
+    front: f64,
+    hit: Vec<u32>,
+    display: Option<u32>,
+}
+
+impl FissureAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: FissureSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let direction = flat_dir(center, at);
+        Some(Self {
+            spec,
+            cue,
+            center,
+            focus: Some(focus.id()),
+            direction,
+            tick: 0,
+            released: false,
+            elapsed: 0,
+            front: 0.0,
+            hit: Vec::new(),
+            display: None,
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let a = [
+                self.center[0] + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + lateral[2] * self.spec.width * sign,
+            ];
+            let b = [
+                self.center[0] + self.direction[0] * self.spec.length + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + self.direction[2] * self.spec.length + lateral[2] * self.spec.width * sign,
+            ];
+            at.extend(fx::line(a, b, 8));
+        }
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for FissureAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        if !self.released {
+            if self.tick + self.spec.lock < windup
+                && let Some(id) = self.focus
+                && let Some(entity) = cx.host.entity(id)
+                && let Some(pos) = entity.position(&*cx.host)
+            {
+                self.direction = flat_dir(self.center, pos);
+            }
+            let warn = self.tick + self.spec.lock >= windup;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            self.paint(cx, particle);
+            if self.tick < windup {
+                return Progress::Running;
+            }
+            self.released = true;
+            self.elapsed = 0;
+            self.front = 0.0;
+            self.display = self.spec.display.and_then(|display| {
+                spawn_display(
+                    cx,
+                    lift(self.center, 0.4),
+                    display,
+                    self.spec.display_scale,
+                    self.spec.glow,
+                    2,
+                )
+            });
+            sound(cx, self.center, "minecraft:entity.ravager.step", 3.0, 0.6);
+            return Progress::Running;
+        }
+        self.elapsed += 1;
+        let travel = self.spec.travel.max(1);
+        let previous = self.front;
+        self.front = ((self.elapsed as f64 / travel as f64) * self.spec.length).min(self.spec.length);
+        let front_pos = [
+            self.center[0] + self.direction[0] * self.front,
+            self.center[1],
+            self.center[2] + self.direction[2] * self.front,
+        ];
+        let prev_pos = [
+            self.center[0] + self.direction[0] * previous,
+            self.center[1] + 0.1,
+            self.center[2] + self.direction[2] * previous,
+        ];
+        points(cx, super::profile::P::Flame, &fx::line(prev_pos, lift(front_pos, 0.1), 4));
+        burst(cx, lift(front_pos, 0.4), self.spec.particle, 8, 0.5);
+        if let Some(id) = self.display {
+            teleport(cx, id, lift(front_pos, 0.45), self.tick as f32 * 24.0);
+        }
+        for entity in victims_near(cx, self.center, self.spec.length + 1.0, 3.0) {
+            let id = entity.id();
+            if self.hit.contains(&id) {
+                continue;
+            }
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            let dx = pos[0] - self.center[0];
+            let dz = pos[2] - self.center[2];
+            let along = dx * self.direction[0] + dz * self.direction[2];
+            let side = (dx * self.direction[2] - dz * self.direction[0]).abs();
+            if along < previous - 0.5 || along > self.front + 0.5 || side > self.spec.width || along < 0.0 {
+                continue;
+            }
+            self.hit.push(id);
+            hurt(cx, entity, None, self.spec.kind, self.spec.damage, self.spec.particle);
+        }
+        if self.front >= self.spec.length {
+            burst(cx, lift(front_pos, 0.5), self.spec.particle, 28, 1.2);
+            sound(cx, front_pos, "minecraft:entity.generic.explode", 2.5, 0.7);
+            if let Some(id) = self.display.take() {
+                fx::discard_helper(cx.host, id);
+            }
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        if let Some(id) = self.display.take() {
+            fx::discard_helper(host, id);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Burrow: a mound races down a lane, then the boss erupts at the end.
+
+pub struct BurrowAttack {
+    spec: BurrowSpec,
+    cue: Playing,
+    center: [f64; 3],
+    focus: Option<u32>,
+    direction: [f64; 3],
+    tick: i32,
+    released: bool,
+    elapsed: i32,
+    front: f64,
+    hit: Vec<u32>,
+    displays: Vec<u32>,
+}
+
+impl BurrowAttack {
+    fn start(
+        cx: &mut Ctx<'_>,
+        spec: BurrowSpec,
+        cue: Playing,
+        rng: &mut Rng,
+        last: Option<u32>,
+    ) -> Option<Self> {
+        let center = cx.position()?;
+        let focus = cx.pick_target(rng, 48.0, last)?;
+        let at = focus.position(&*cx.host)?;
+        let direction = flat_dir(center, at);
+        Some(Self {
+            spec,
+            cue,
+            center,
+            focus: Some(focus.id()),
+            direction,
+            tick: 0,
+            released: false,
+            elapsed: 0,
+            front: 0.0,
+            hit: Vec::new(),
+            displays: Vec::new(),
+        })
+    }
+
+    fn paint(&self, cx: &mut Ctx<'_>, particle: super::profile::P) {
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        let mut at = Vec::new();
+        for sign in [-1.0, 1.0] {
+            let a = [
+                self.center[0] + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + lateral[2] * self.spec.width * sign,
+            ];
+            let b = [
+                self.center[0] + self.direction[0] * self.spec.length + lateral[0] * self.spec.width * sign,
+                self.center[1] + 0.1,
+                self.center[2] + self.direction[2] * self.spec.length + lateral[2] * self.spec.width * sign,
+            ];
+            at.extend(fx::line(a, b, 8));
+        }
+        let end = [
+            self.center[0] + self.direction[0] * self.spec.length,
+            self.center[1],
+            self.center[2] + self.direction[2] * self.spec.length,
+        ];
+        at.extend(fx::ring(lift(end, 0.1), self.spec.radius, 16, 0.0));
+        points(cx, particle, &at);
+    }
+}
+
+impl Attack for BurrowAttack {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        play_cue(&mut self.cue, cx);
+        self.tick += 1;
+        let windup = self.spec.windup.max(1);
+        if !self.released {
+            if self.tick + self.spec.lock < windup
+                && let Some(id) = self.focus
+                && let Some(entity) = cx.host.entity(id)
+                && let Some(pos) = entity.position(&*cx.host)
+            {
+                self.direction = flat_dir(self.center, pos);
+            }
+            let warn = self.tick + self.spec.lock >= windup;
+            let particle = if warn { super::profile::P::Flame } else { self.spec.particle };
+            self.paint(cx, particle);
+            if self.tick < windup {
+                return Progress::Running;
+            }
+            self.released = true;
+            self.elapsed = 0;
+            self.front = 0.0;
+            for _ in 0..3 {
+                if let Some(id) = spawn_display(
+                    cx,
+                    lift(self.center, 0.45),
+                    self.spec.display,
+                    self.spec.display_scale,
+                    self.spec.glow,
+                    2,
+                ) {
+                    self.displays.push(id);
+                }
+            }
+            sound(cx, self.center, "minecraft:entity.ravager.step", 3.5, 0.5);
+            return Progress::Running;
+        }
+        self.elapsed += 1;
+        let travel = self.spec.travel.max(1);
+        let previous = self.front;
+        self.front = ((self.elapsed as f64 / travel as f64) * self.spec.length).min(self.spec.length);
+        let lateral = [self.direction[2], 0.0, -self.direction[0]];
+        for (i, id) in self.displays.iter().enumerate() {
+            let back = i as f64 * 0.55;
+            let along = (self.front - back).max(0.0);
+            let side = if i == 0 {
+                0.0
+            } else if i % 2 == 1 {
+                0.35
+            } else {
+                -0.35
+            };
+            let at = [
+                self.center[0] + self.direction[0] * along + lateral[0] * side,
+                self.center[1] + 0.45 + (self.tick as f64 * 0.5 + i as f64).sin() * 0.12,
+                self.center[2] + self.direction[2] * along + lateral[2] * side,
+            ];
+            teleport(cx, *id, at, self.tick as f32 * 26.0 + i as f32 * 40.0);
+        }
+        let front_pos = [
+            self.center[0] + self.direction[0] * self.front,
+            self.center[1] + 0.45,
+            self.center[2] + self.direction[2] * self.front,
+        ];
+        burst(cx, front_pos, self.spec.particle, 8, 0.6);
+        for entity in victims_near(cx, self.center, self.spec.length + 1.0, 3.0) {
+            let id = entity.id();
+            if self.hit.contains(&id) {
+                continue;
+            }
+            let Some(pos) = entity.position(&*cx.host) else { continue };
+            let dx = pos[0] - self.center[0];
+            let dz = pos[2] - self.center[2];
+            let along = dx * self.direction[0] + dz * self.direction[2];
+            let side = (dx * self.direction[2] - dz * self.direction[0]).abs();
+            if along < previous - 0.5 || along > self.front + 0.5 || side > self.spec.width || along < 0.0 {
+                continue;
+            }
+            self.hit.push(id);
+            let from = self.spec.blockable.then_some(self.center);
+            hurt(cx, entity, from, self.spec.kind, self.spec.damage, self.spec.particle);
+        }
+        if self.front >= self.spec.length {
+            let end = [
+                self.center[0] + self.direction[0] * self.spec.length,
+                self.center[1],
+                self.center[2] + self.direction[2] * self.spec.length,
+            ];
+            cx.entity.teleport_to(cx.host, end, None);
+            let from = self.spec.blockable.then_some(self.center);
+            hit_circle(cx, end, self.spec.radius, from, self.spec.kind, self.spec.crash_damage, self.spec.particle);
+            burst(cx, lift(end, 0.6), self.spec.particle, 34, 1.6);
+            sound(cx, end, "minecraft:entity.generic.explode", 3.5, 0.6);
+            sound(cx, end, "minecraft:block.deepslate.break", 3.0, 0.5);
+            for id in self.displays.drain(..) {
+                fx::discard_helper(cx.host, id);
+            }
+            return Progress::Done;
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for id in self.displays.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
 }
 
 /// The cue of an ability, for a boss that wants to play it itself.

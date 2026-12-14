@@ -8,8 +8,8 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, GearPiece, LineSpec, NovaSpec, P, Pattern, Profile, PullSpec, RiteDef,
-    WaveSpec,
+    Ability, Aura, BladesSpec, ConeSpec, DeathFx, DebuffSpec, GearPiece, LeapSpec, P, Pattern,
+    Profile, PullSpec, RiteDef,
 };
 
 pub const KIND: &str = "minecraft:zombified_piglin";
@@ -51,10 +51,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 1.9,
 };
 
-const CUE_CLEAVE: Cue = &[
+const CUE_REAP: Cue = &[
     cue::layer(0, "entity.zombified_piglin.angry", 0.7, 4.0),
-    cue::layer(4, "entity.player.attack.sweep", 0.6, 2.5),
-    cue::layer(10, "entity.piglin.angry", 0.5, 2.0),
+    cue::layer(2, "entity.player.attack.sweep", 0.6, 2.5),
+    cue::layer(8, "block.anvil.use", 0.5, 2.0),
 ];
 const CUE_LEAP: Cue = &[
     cue::layer(0, "entity.ravager.roar", 0.6, 4.0),
@@ -66,10 +66,11 @@ const CUE_ROT: Cue = &[
     cue::layer(0, "entity.warden.heartbeat", 0.6, 4.0),
     cue::layer(12, "block.soul_sand.place", 0.5, 3.0),
 ];
-const CUE_FLURRY: Cue = &[
-    cue::layer(0, "entity.zombified_piglin.angry", 0.6, 4.0),
+const CUE_HAUNT: Cue = &[
+    cue::layer(0, "entity.zombified_piglin.ambient", 0.7, 4.0),
+    cue::layer(0, "block.soul_sand.place", 0.6, 3.5),
     cue::layer(6, "entity.player.attack.sweep", 0.5, 2.0),
-    cue::layer(12, "entity.player.attack.sweep", 0.6, 2.2),
+    cue::layer(12, "entity.player.attack.sweep", 0.7, 2.4),
 ];
 const CUE_ROAR: Cue = &[
     cue::layer(0, "entity.zombified_piglin.angry", 0.8, 5.0),
@@ -79,82 +80,67 @@ const CUE_ROAR: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "rotting_cleave",
-        cue: CUE_CLEAVE,
-        pattern: Pattern::Line(LineSpec {
+        name: "reaping_arc",
+        cue: CUE_REAP,
+        pattern: Pattern::Cone(ConeSpec {
             damage: 12.0,
-            length: 6.0,
-            width: 1.8,
+            radius: 5.2,
+            half_angle: 48.0,
             windup: 20,
             lock: 8,
             kind: Kind::Physical,
             particle: P::Witch,
-            display: Some("minecraft:golden_sword"),
-            display_scale: 2.2,
-            glow: 0xaa3355,
-            dash: false,
-            dash_speed: 0.0,
-            crash_damage: 0.0,
-            crash_radius: 1.0,
             blockable: true,
         }),
     },
     Ability {
         name: "frenzy_leap",
         cue: CUE_LEAP,
-        pattern: Pattern::Line(LineSpec {
-            damage: 8.0,
-            length: 12.0,
-            width: 1.2,
+        pattern: Pattern::Leap(LeapSpec {
+            damage: 10.0,
+            radius: 3.5,
             windup: 24,
             lock: 8,
+            flight: 10,
+            height: 4.5,
             kind: Kind::Physical,
             particle: P::Sculk,
-            display: Some("minecraft:rotten_flesh"),
-            display_scale: 1.8,
-            glow: 0x7a3355,
-            dash: true,
-            dash_speed: 1.0,
-            crash_damage: 10.0,
-            crash_radius: 3.5,
-            blockable: true,
         }),
     },
     Ability {
-        name: "grave_rot",
+        name: "grave_miasma",
         cue: CUE_ROT,
-        pattern: Pattern::Wave(WaveSpec {
-            damage: 6.0,
-            radius: 7.0,
-            speed: 0.75,
-            band: 0.7,
-            height: 1.2,
-            charge: 30,
-            lock: 10,
+        pattern: Pattern::Debuff(DebuffSpec {
+            effect: "minecraft:wither",
+            duration: 50,
+            amplifier: 1,
+            radius: 3.2,
+            windup: 30,
+            damage: 5.0,
             kind: Kind::Soul,
-            particle: P::Sculk,
-            inner_particle: P::Witch,
+            particle: P::Witch,
         }),
     },
     Ability {
-        name: "butcher_flurry",
-        cue: CUE_FLURRY,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 5.0,
-            radius: 4.5,
-            windup: 18,
-            warn: 6,
-            pulses: 3,
-            pulse_every: 10,
+        name: "butchers_haunt",
+        cue: CUE_HAUNT,
+        pattern: Pattern::Blades(BladesSpec {
+            damage: 6.0,
+            radius: 2.4,
+            count: 3,
+            aim: 22,
+            lock: 8,
+            fall: 8,
+            spacing: 8,
             kind: Kind::Physical,
             particle: P::Witch,
-            display: Some("minecraft:golden_sword"),
-            display_scale: 1.8,
+            display: "minecraft:golden_sword",
+            display_scale: 2.2,
             glow: 0xaa3355,
         }),
     },
     Ability {
-        name: "dread_roar",
+        name: "dread_bellow",
         cue: CUE_ROAR,
         pattern: Pattern::Pull(PullSpec {
             radius: 7.0,
