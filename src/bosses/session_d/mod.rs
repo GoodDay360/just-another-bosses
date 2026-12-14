@@ -146,3 +146,40 @@ pub fn config_text(profile: &Profile) -> String {
     }
     text
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_profile_is_distinct_and_fully_described() {
+        let mut kinds = Vec::new();
+        let mut names = Vec::new();
+        let mut keys = Vec::new();
+        for profile in PROFILES {
+            assert!(!kinds.contains(&profile.kind), "{}", profile.kind);
+            assert!(!names.contains(&profile.name), "{}", profile.name);
+            assert!(!keys.contains(&profile.advancement.key), "{}", profile.advancement.key);
+            kinds.push(profile.kind);
+            names.push(profile.name);
+            keys.push(profile.advancement.key);
+            assert!(
+                (4..=6).contains(&profile.abilities.len()),
+                "{} has {} abilities",
+                profile.name,
+                profile.abilities.len()
+            );
+            assert!(profile.rite.grid[1][1].is_none(), "{} rite middle", profile.name);
+            assert!(profile.health_scale > 0.0);
+            for index in profile.half_pool.iter().chain(profile.phase1_pool) {
+                assert!(*index < profile.abilities.len(), "{} pool", profile.name);
+            }
+            let shares: f64 = profile
+                .phases
+                .iter()
+                .map(|phase| phase.health_percent)
+                .sum();
+            assert!((shares - 100.0).abs() < 1e-9, "{} phase shares", profile.name);
+        }
+    }
+}

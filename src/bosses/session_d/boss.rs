@@ -256,22 +256,33 @@ impl MobBoss {
     }
 
     /// The mob's vanilla brain is neutral or passive; give it prey and a melee it will use.
+    /// A reload keeps what a previous load already added.
     fn make_aggressive(&mut self, cx: &mut Ctx<'_>) {
         let Some(mob) = cx.host.mob(cx.entity) else {
             return;
         };
-        let target = GoalSpec::NearestTarget {
-            prey: MobFilter::Player,
-            must_see: false,
-            must_reach: false,
-            interval: 10,
-        };
-        let _ = mob.add_target_goal(cx.host, 1, &target);
-        let melee = GoalSpec::MeleeAttack {
-            speed: 1.0,
-            follow_unseen: true,
-        };
-        let _ = mob.add_goal(cx.host, 2, &melee);
+        let has_target = mob
+            .target_goals(cx.host)
+            .is_some_and(|goals| goals.iter().any(|goal| goal.id == "nearest_target"));
+        if !has_target {
+            let target = GoalSpec::NearestTarget {
+                prey: MobFilter::Player,
+                must_see: false,
+                must_reach: false,
+                interval: 10,
+            };
+            let _ = mob.add_target_goal(cx.host, 1, &target);
+        }
+        let has_melee = mob
+            .goals(cx.host)
+            .is_some_and(|goals| goals.iter().any(|goal| goal.id == "melee_attack"));
+        if !has_melee {
+            let melee = GoalSpec::MeleeAttack {
+                speed: 1.0,
+                follow_unseen: true,
+            };
+            let _ = mob.add_goal(cx.host, 2, &melee);
+        }
     }
 
     /// Puts on its vanilla gear, once per fresh boss.
