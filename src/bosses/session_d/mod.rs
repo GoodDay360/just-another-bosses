@@ -17,12 +17,13 @@ pub mod fx;
 pub mod profile;
 pub mod rite;
 
+pub mod piglin;
 
 use profile::Profile;
 
 /// Every Session D boss, in the order the tab lists them.
 pub static PROFILES: &[&Profile] = &[
-
+    &piglin::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session D marker
