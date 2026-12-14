@@ -33,6 +33,12 @@ use mod_api::{
 use crate::common::boss::{Ctx, distance};
 use crate::common::config;
 
+/// Revision of the phase text defaults (the boss name and its speech lines). A saved file
+/// written before it has no `text_revision` key and takes those fields from the code's current
+/// defaults, so a rewrite of names or lines reaches worlds that already have a config file.
+/// The numbers and colours from the old file still apply.
+pub const TEXT_REVISION: i32 = 2;
+
 /// One phase's defaults; its config section overrides them.
 pub struct PhaseSpec {
     /// Its config section, `phase_1`, `phase_2`...
@@ -85,6 +91,10 @@ impl PhaseSpec {
     pub fn config(&self) -> String {
         let mut text = format!(
             "[{}]\n\
+             # Revision of the name and speech defaults this file was written with. A file from\n\
+             # an older version keeps its numbers but takes the current names and lines from\n\
+             # the mod; delete the file to write the current defaults in.\n\
+             text_revision = {}\n\
              # Its name, on the boss and its bars. \"\": the entity's own name.\n\
              name = \"{}\"\n\
              # Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,\n\
@@ -104,6 +114,7 @@ impl PhaseSpec {
              # How big it is, in times vanilla (its hitbox too).\n\
              size = {:.2}\n",
             self.key,
+            TEXT_REVISION,
             self.name,
             self.bar_color,
             self.health_percent,
@@ -142,16 +153,26 @@ impl PhaseSpec {
             0.0,
             600.0,
         );
+        // A file written before the current text revision keeps its old name and lines: take
+        // the current defaults for those until the file is refreshed.
+        let current_text = values.number(&key("text_revision"), 0.0) as i32 >= TEXT_REVISION;
+        let words = |field: &str, default: &str| {
+            if current_text {
+                values.text(&key(field), default)
+            } else {
+                default.to_owned()
+            }
+        };
         Phase {
-            name: values.text(&key("name"), self.name),
+            name: words("name", self.name),
             bar_color,
             health_share: values.ranged(&key("health_percent"), self.health_percent, 0.0, 100.0)
                 / 100.0,
             delay: (delay * 20.0).round() as i32,
-            death_line: values.text(&key("death_line"), self.death_line),
-            rise_title: values.text(&key("rise_title"), self.rise_title),
-            rise_subtitle: values.text(&key("rise_subtitle"), self.rise_subtitle),
-            rise_line: values.text(&key("rise_line"), self.rise_line),
+            death_line: words("death_line", self.death_line),
+            rise_title: words("rise_title", self.rise_title),
+            rise_subtitle: words("rise_subtitle", self.rise_subtitle),
+            rise_line: words("rise_line", self.rise_line),
             text_color: values.text(&key("text_color"), self.text_color),
             size: values.ranged(&key("size"), self.size, 0.1, 10.0),
         }
@@ -669,6 +690,21 @@ mod tests {
         assert_eq!(phase.death_line, "Ow");
         assert_eq!(phase.rise_title, "Again");
         config::unload("phase_test");
+    }
+
+    #[test]
+    fn an_old_config_file_takes_the_current_name_and_lines() {
+        config::load(
+            "phase_old",
+            "[phase_9]\nname = \"Old: Name\"\nrise_line = \"Old line\"\ndeath_line = \"Old death\"\nhealth_percent = 40\n",
+        );
+        let phase = spec().load("phase_old");
+        assert_eq!(phase.name, "Thing: Test");
+        assert_eq!(phase.death_line, "Ow");
+        assert_eq!(phase.rise_title, "Again");
+        assert_eq!(phase.rise_line, "");
+        assert_eq!(phase.health_share, 0.4);
+        config::unload("phase_old");
     }
 
     #[test]
