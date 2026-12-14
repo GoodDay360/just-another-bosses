@@ -15,8 +15,8 @@ take back their power, and only then can the Dragon bleed.
 
 ### Hostile mob bosses
 
-*The mobs you knew, swollen with stolen souls. One in many is the Corrupted; you will know it
-when it turns.*
+*The mobs you knew, heavy with stolen souls. Some kinds are more often Corrupted than others;
+you will know it when it turns.*
 
 - [x] **The Cinder Sovereign** (Blaze), *Heart of the Furnace*.
   The fire that has burned since before the world.

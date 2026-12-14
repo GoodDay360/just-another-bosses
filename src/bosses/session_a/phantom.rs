@@ -7,12 +7,17 @@ use crate::common::phases::PhaseSpec;
 
 use super::profile::{
     Ability, Aura, DeathFx, DebuffSpec, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile,
-    SummonSpec, WaveSpec,
+    RiteDef, SummonSpec, WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:phantom";
 pub const NAME: &str = "phantom";
 const TITLE: &str = "The Wings in the Dark";
+
+const RITE_BLOCK: &str = "minecraft:cobbled_deepslate";
+const OFFERING: &str = "minecraft:phantom_membrane";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "phantom",
@@ -21,7 +26,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:phantom_membrane",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted circles where the sleepless lie awake"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -184,6 +193,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.wings_in_the_dark",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 5.0,

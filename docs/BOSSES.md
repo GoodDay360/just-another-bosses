@@ -14,11 +14,32 @@ already large. Every one has a configurable chance to be the boss when the world
 Most roll only for world spawning (spawners, summons and conversions do not count); the
 Endermite, Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking also roll for
 the other ways their mob enters the world (pearls, trial spawners, insomnia, raids, monuments and
-creaking hearts). None needs a rite. Above half health each normal boss uses a smaller subset of
-its kit on a slower cadence; below half it uses everything, faster, with a short enrage. A
-mini-boss's first phase has 25% of the fight and only a few moves; its second rises after a
-jittered transition with the rest. Every attack is marked on the ground before it lands. All
-numbers below are defaults and live in the boss's config file.
+creaking hearts). Each also has a deterministic **rite**, so a fight can be called on purpose:
+the same 3x3 shape every time, with a themed block and offering. Lay the eight blocks flat
+around the center, then drop the offering into the middle; `/boss` draws the exact pattern.
+Above half health each normal boss uses a smaller subset of its kit on a slower cadence; below
+half it uses everything, faster, with a short enrage. A mini-boss's first phase has 25% of the
+fight and only a few moves; its second rises after a jittered transition with the rest. Every
+attack is marked on the ground before it lands. All numbers below are defaults and live in the
+boss's config file.
+
+| Boss | Rite blocks (8) | Offering |
+| --- | --- | --- |
+| Blaze | magma blocks | 8 blaze powder |
+| Bogged | moss blocks | 8 brown mushrooms |
+| Breeze | tuff bricks | 4 wind charges |
+| Creaking | pale oak logs | 4 resin bricks |
+| Creeper | mossy cobblestone | 4 gunpowder |
+| Elder Guardian | prismarine bricks | 4 prismarine shards |
+| Endermite | obsidian | 4 ender pearls |
+| Evoker | dark oak logs | 8 emeralds |
+| Ghast | nether bricks | 4 ghast tears |
+| Guardian | prismarine | 4 prismarine shards |
+| Hoglin | crimson stems | 8 crimson fungi |
+| Husk | cut sandstone | 8 sand |
+| Magma Cube | blackstone | 4 magma cream |
+| Parched | smooth sandstone | 4 bones |
+| Phantom | cobbled deepslate | 4 phantom membranes |
 
 ### Blaze: The Cinder Sovereign
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.

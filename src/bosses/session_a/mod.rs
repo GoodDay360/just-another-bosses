@@ -11,6 +11,7 @@ pub mod boss;
 pub mod effects;
 pub mod profile;
 pub mod promote;
+pub mod rite;
 
 pub mod blaze;
 pub mod bogged;
@@ -84,14 +85,21 @@ pub fn on_spawned(
     Some((event.dimension.to_owned(), id, boss))
 }
 
-/// Ticks Session A's fight effects (the death bursts). Called once per server tick.
+/// Ticks Session A's fight effects (the death bursts and the rites). Called once per server tick.
 pub fn tick(host: &mut dyn ServerHost) {
     effects::tick(host);
+    rite::tick(host);
 }
 
-/// The server is stopping: remove what a fight still has out.
+/// The server is stopping: remove what a fight or a rite still has out.
 pub fn forget(host: &mut dyn ServerHost) {
     effects::forget(host);
+    rite::forget(host);
+}
+
+/// Watches a dropped item that could be a Session A offering.
+pub fn on_item(host: &mut dyn ServerHost, entity: mod_api::EntityRef, dimension: &str) {
+    rite::on_item(host, entity, dimension);
 }
 
 /// Whether entity `id` carries `marker`.
@@ -171,6 +179,17 @@ mod tests {
                 profile.abilities.len()
             );
             assert!(profile.phases.len() <= 2, "{}", profile.name);
+            assert!(profile.rite.count > 0, "{}", profile.name);
+            assert!(!profile.rite.block.is_empty(), "{}", profile.name);
+            assert!(!profile.rite.offering.is_empty(), "{}", profile.name);
+            assert!(
+                matches!(
+                    profile.advancement.encounter,
+                    crate::common::advancements::Encounter::Rite { .. }
+                ),
+                "{}",
+                profile.name
+            );
             assert!(
                 profile.half_pool.iter().all(|i| *i < profile.abilities.len()),
                 "{}",
@@ -188,6 +207,34 @@ mod tests {
                 assert_ne!(profile.kind, other.kind);
                 assert_ne!(profile.name, other.name);
                 assert_ne!(profile.advancement.key, other.advancement.key);
+            }
+        }
+    }
+
+    #[test]
+    fn every_ritual_is_the_same_ring_and_matches_its_advancement() {
+        for profile in PROFILES {
+            let grid = profile::rite_grid(profile.rite.block);
+            assert_eq!(
+                grid.iter().flatten().filter(|cell| cell.is_some()).count(),
+                8,
+                "{}",
+                profile.name
+            );
+            assert!(grid[1][1].is_none(), "{}", profile.name);
+            if let crate::common::advancements::Encounter::Rite {
+                grid: shown,
+                offering,
+                ..
+            } = profile.advancement.encounter
+            {
+                assert_eq!(shown, grid, "{}", profile.name);
+                assert_eq!(
+                    offering,
+                    Some((profile.rite.offering, profile.rite.count)),
+                    "{}",
+                    profile.name
+                );
             }
         }
     }

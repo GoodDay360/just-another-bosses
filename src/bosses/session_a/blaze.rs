@@ -6,12 +6,17 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, NovaSpec, P, Pattern, Profile,
+    Ability, Aura, DeathFx, NovaSpec, P, Pattern, Profile, RiteDef,
 };
 
 pub const KIND: &str = "minecraft:blaze";
 pub const NAME: &str = "blaze";
 const TITLE: &str = "The Cinder Sovereign";
+
+const RITE_BLOCK: &str = "minecraft:magma_block";
+const OFFERING: &str = "minecraft:blaze_powder";
+const OFFERING_COUNT: u32 = 8;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "blaze",
@@ -20,9 +25,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:blaze_rod",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering(
-        "The Corrupted burns where the Nether's forges never cool",
-    ),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -170,6 +177,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.03,
     natural_only: true,
     marker: "just_another_bosses.cinder_sovereign",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 6.0,

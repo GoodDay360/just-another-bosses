@@ -9,12 +9,17 @@ use crate::common::phases::PhaseSpec;
 
 use super::profile::{
     Ability, Aura, DeathFx, DebuffSpec, GearPiece, LineSpec, MarkSpec, P, Pattern, Profile,
-    VolleySpec,
+    RiteDef, VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:parched";
 pub const NAME: &str = "parched";
 const TITLE: &str = "The Sun's Debt";
+
+const RITE_BLOCK: &str = "minecraft:smooth_sandstone";
+const OFFERING: &str = "minecraft:bone";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "parched",
@@ -23,7 +28,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:bone",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted walks where the desert keeps its dead"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -212,6 +221,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.suns_debt",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 2.0,
     base_toughness: 1.0,
     melee_damage: 4.0,

@@ -7,12 +7,17 @@ use crate::common::phases::PhaseSpec;
 
 use super::profile::{
     Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec,
-    VolleySpec,
+    RiteDef, VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:guardian";
 pub const NAME: &str = "guardian";
 const TITLE: &str = "The Drowned Watch";
+
+const RITE_BLOCK: &str = "minecraft:prismarine";
+const OFFERING: &str = "minecraft:prismarine_shard";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "guardian",
@@ -21,7 +26,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:prismarine_shard",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted keeps its watch in the drowned halls"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -168,6 +177,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.03,
     natural_only: true,
     marker: "just_another_bosses.drowned_watch",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 4.0,
     base_toughness: 2.0,
     melee_damage: 6.0,

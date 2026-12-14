@@ -6,12 +6,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, WaveSpec,
+    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef,
+    WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:creeper";
 pub const NAME: &str = "creeper";
 const TITLE: &str = "The Last Fuse";
+
+const RITE_BLOCK: &str = "minecraft:mossy_cobblestone";
+const OFFERING: &str = "minecraft:gunpowder";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creeper",
@@ -20,7 +26,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:gunpowder",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted waits where the night is quiet enough"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -173,6 +183,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.02,
     natural_only: true,
     marker: "just_another_bosses.last_fuse",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 0.0,
     base_toughness: 0.0,
     melee_damage: 4.0,

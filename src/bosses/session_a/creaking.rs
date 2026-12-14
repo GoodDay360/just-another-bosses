@@ -10,12 +10,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, DebuffSpec, LineSpec, MarkSpec, P, Pattern, Profile, WaveSpec,
+    Ability, Aura, DeathFx, DebuffSpec, LineSpec, MarkSpec, P, Pattern, Profile, RiteDef,
+    WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:creaking";
 pub const NAME: &str = "creaking";
 const TITLE: &str = "The Heartless Wood";
+
+const RITE_BLOCK: &str = "minecraft:pale_oak_log";
+const OFFERING: &str = "minecraft:resin_brick";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creaking",
@@ -24,7 +30,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:resin_brick",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Lingering("The Corrupted stands where the pale garden keeps its watch"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -183,6 +193,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.heartless_wood",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 6.0,
     base_toughness: 3.0,
     melee_damage: 6.0,

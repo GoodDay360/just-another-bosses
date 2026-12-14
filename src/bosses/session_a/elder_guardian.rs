@@ -9,12 +9,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, P, Pattern, Profile, PullSpec, SummonSpec, WaveSpec,
+    Ability, Aura, DeathFx, LineSpec, P, Pattern, Profile, PullSpec, RiteDef, SummonSpec,
+    WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:elder_guardian";
 pub const NAME: &str = "elder_guardian";
 const TITLE: &str = "Tyrant of the Deep";
+
+const RITE_BLOCK: &str = "minecraft:prismarine_bricks";
+const OFFERING: &str = "minecraft:prismarine_shard";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "elder_guardian",
@@ -23,7 +29,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:heart_of_the_sea",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Lingering("The Corrupted lingers beneath the drowned halls"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -201,6 +211,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.tyrant_of_the_deep",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 10.0,
     base_toughness: 4.0,
     melee_damage: 8.0,

@@ -8,12 +8,17 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, DeathFx, DebuffSpec, GearPiece, P, Pattern, Profile, PullSpec, VolleySpec,
+    Ability, DeathFx, DebuffSpec, GearPiece, P, Pattern, Profile, PullSpec, RiteDef, VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:bogged";
 pub const NAME: &str = "bogged";
 const TITLE: &str = "The Mirebound";
+
+const RITE_BLOCK: &str = "minecraft:moss_block";
+const OFFERING: &str = "minecraft:brown_mushroom";
+const OFFERING_COUNT: u32 = 8;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "bogged",
@@ -22,7 +27,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:brown_mushroom",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted wades where the drowned wood still breathes"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -207,6 +216,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.mirebound",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 1.0,
     base_toughness: 1.0,
     melee_damage: 4.0,

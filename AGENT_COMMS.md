@@ -169,3 +169,15 @@ build exit 0.
 
 Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
 (no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
+
+## 2026-12-14 — A — follow-up branch: deterministic rites for every A boss
+
+Branch `session-a-rites` (off main) adds `src/bosses/session_a/rite.rs` and a `RiteDef` to every
+A profile. Every boss now has an `Encounter::Rite`: the same 3x3 shape, eight themed blocks
+around a dropped offering (4–8 items, all obtainable in normal play, no boss drops, no End
+materials). The rite consumes the altar and summons the boss after an 80-tick arrival; natural
+promotion remains an extra path, so the End seal is deterministic. `lib.rs` gained one
+`session_a::on_item` line in `entity_join_level`; `session_a::tick`/`forget` now also tick and
+clean the rites. `docs/BOSSES.md` and `PROGRESS_A.md` carry the block/offering table. README's
+"One in many" line was corrected. Tests 53/53; wasm build exit 0.
+Session E merges this branch before the release.

@@ -7,13 +7,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, SummonSpec, VolleySpec,
-    WaveSpec,
+    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef, SummonSpec,
+    VolleySpec, WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:magma_cube";
 pub const NAME: &str = "magma_cube";
 const TITLE: &str = "The Molten Heart";
+
+const RITE_BLOCK: &str = "minecraft:blackstone";
+const OFFERING: &str = "minecraft:magma_cream";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "magma_cube",
@@ -22,7 +27,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:magma_cream",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted burns in the Nether's deepest cracks"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -161,6 +170,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.molten_heart",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 4.0,
     base_toughness: 2.0,
     melee_damage: 6.0,

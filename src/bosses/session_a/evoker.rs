@@ -12,12 +12,17 @@ use crate::common::phases::PhaseSpec;
 
 use super::profile::{
     Ability, Aura, DeathFx, GearPiece, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile,
-    SummonSpec, VolleySpec, WaveSpec,
+    RiteDef, SummonSpec, VolleySpec, WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:evoker";
 pub const NAME: &str = "evoker";
 const TITLE: &str = "The Rite Unspoken";
+
+const RITE_BLOCK: &str = "minecraft:dark_oak_log";
+const OFFERING: &str = "minecraft:emerald";
+const OFFERING_COUNT: u32 = 8;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "evoker",
@@ -26,7 +31,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:totem_of_undying",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Lingering("The Corrupted speaks where the illagers keep their mansions"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -225,6 +234,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.4,
     natural_only: false,
     marker: "just_another_bosses.rite_unspoken",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 8.0,
     base_toughness: 4.0,
     melee_damage: 4.0,

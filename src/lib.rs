@@ -147,6 +147,7 @@ impl Hooks for Mod {
             && let Some(entity) = host.entity(event.entity)
         {
             bosses::zombie::on_item(host, entity, event.dimension);
+            bosses::session_a::on_item(host, entity, event.dimension);
         }
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.

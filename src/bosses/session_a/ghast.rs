@@ -6,13 +6,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec, VolleySpec,
-    WaveSpec,
+    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec, RiteDef,
+    VolleySpec, WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:ghast";
 pub const NAME: &str = "ghast";
 const TITLE: &str = "The Weeping Sky";
+
+const RITE_BLOCK: &str = "minecraft:nether_bricks";
+const OFFERING: &str = "minecraft:ghast_tear";
+const OFFERING_COUNT: u32 = 4;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "ghast",
@@ -21,7 +26,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:ghast_tear",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted drifts where the Nether's sky never clears"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -164,6 +173,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.weeping_sky",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 0.0,
     base_toughness: 0.0,
     melee_damage: 0.0,

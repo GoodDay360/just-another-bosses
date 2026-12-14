@@ -6,13 +6,18 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use super::profile::{
-    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, SummonSpec,
-    WaveSpec,
+    Ability, Aura, DeathFx, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef,
+    SummonSpec, WaveSpec,
 };
 
 pub const KIND: &str = "minecraft:hoglin";
 pub const NAME: &str = "hoglin";
 const TITLE: &str = "The Blooded Herd";
+
+const RITE_BLOCK: &str = "minecraft:crimson_stem";
+const OFFERING: &str = "minecraft:crimson_fungus";
+const OFFERING_COUNT: u32 = 8;
+const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOCK);
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "hoglin",
@@ -21,7 +26,11 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:crimson_fungus",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Lingering("The Corrupted leads the crimson wood's hunt"),
+    encounter: Encounter::Rite {
+        grid: RITE,
+        note: super::profile::RITE_NOTE,
+        offering: Some((OFFERING, OFFERING_COUNT)),
+    },
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -164,6 +173,11 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.blooded_herd",
+    rite: RiteDef {
+        block: RITE_BLOCK,
+        offering: OFFERING,
+        count: OFFERING_COUNT,
+    },
     base_armor: 8.0,
     base_toughness: 4.0,
     melee_damage: 8.0,

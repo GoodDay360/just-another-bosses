@@ -181,3 +181,29 @@ the full EntityTypeIds list); Stray belongs to Session B.
   packs or custom model data.
 - Shared-file insertions are at the TOP of `bosses/mod.rs` / `ADVANCEMENTS` / `configs`, and
   `lib.rs` owns `mob_spawned` + `session_a::tick`/`forget`.
+
+## Follow-up: deterministic rites (integrator request)
+
+Every Session A boss now has a rite as well as its natural chance, so the End seal is not gated
+behind RNG. The shape is the same 3x3 for all: eight themed blocks around the center, with the
+offering dropped in the middle. `/boss` draws the exact pattern and item. The rite consumes the
+eight blocks and the offering, plays an 80-tick arrival of the boss's icon pieces, then summons
+the boss with its marker. Natural promotion remains an extra path.
+
+| Boss | Rite block (8) | Offering |
+| --- | --- | --- |
+| Blaze | magma block | 8 blaze powder |
+| Bogged | moss block | 8 brown mushrooms |
+| Breeze | tuff bricks | 4 wind charges |
+| Creaking | pale oak log | 4 resin bricks |
+| Creeper | mossy cobblestone | 4 gunpowder |
+| Elder Guardian | prismarine bricks | 4 prismarine shards |
+| Endermite | obsidian | 4 ender pearls |
+| Evoker | dark oak log | 8 emeralds |
+| Ghast | nether bricks | 4 ghast tears |
+| Guardian | prismarine | 4 prismarine shards |
+| Hoglin | crimson stem | 8 crimson fungi |
+| Husk | cut sandstone | 8 sand |
+| Magma Cube | blackstone | 4 magma cream |
+| Parched | smooth sandstone | 4 bones |
+| Phantom | cobbled deepslate | 4 phantom membranes |
