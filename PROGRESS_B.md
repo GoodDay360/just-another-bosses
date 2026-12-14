@@ -1,8 +1,13 @@
 # Session B progress — hostile-mob bosses
 
-Branch: `session-b` (worktree `D:\Code\just-another-bosses-b`, based on `main` at `02bb974`).
-Session A works separately; this branch only touches Session B mobs (plus the small shared-file
-append lines listed below).
+> **Status: complete.** All 13 Session B bosses are built, configured, documented and merged
+> into `main`; they ship in release **0.2.0**. Rites were revised after review so every altar is
+> survival-reachable. The final kits and numbers are in `docs/BOSSES.md`; this file keeps the
+> working notes and history.
+
+Branch: `session-b` (worktree `D:\Code\just-another-bosses-b`, based on `main` at `02bb974`,
+merged into `main` for 0.2.0). Session A worked separately; this branch only touched Session B
+mobs (plus the small shared-file append lines listed below).
 
 ## Collaboration (Sessions A, B, D)
 - Shared append-only log: `D:\Code\just-another-bosses\AGENT_COMMS.md` (main checkout), entries
@@ -38,18 +43,21 @@ Do not move to 11cd443. `Cargo.lock` and `[wasm]` as committed; the tool regener
 - Attacks hit `cx.hits`/`victims` only; each ability declares `damage::Kind`; each has its own
   sound cue (`common::cue`); every telegraph marks exactly the danger zone.
 
-## Inventory (inspected 2026-12-14, `main` @ 02bb974)
+## Inventory before Session B (historical)
+
+*At the start (`main` @ 02bb974) the three bosses below existed and all 13 Session B mobs were
+missing. The State column records how each one ended.*
 
 Already done and fully registered (advancement tab, `/boss` GUI, config, registry):
 - **Skeleton — The Bonewright**, normal, one phase (`src/bosses/skeleton/`).
 - **Warden**, mini-boss, two phases (`src/bosses/warden/`).
 - **Zombie — The Hollow**, normal, one phase (`src/bosses/zombie/`).
 
-Missing (no folder, no registry entry, no config): all 13 below. Nothing is half-built, so no
-partial work to preserve.
+At the start, none of the 13 below had a folder, registry entry or config. Nothing was
+half-built, so there was no partial work to preserve.
 
-| # | Mob | Status |
-|---|-----|--------|
+| # | Mob | Final state |
+|---|-----|--------------|
 | 1 | Piglin Brute | done |
 | 2 | Pillager | done |
 | 3 | Ravager | done |
@@ -102,7 +110,7 @@ partial work to preserve.
   - `src/common/mod.rs`: two `pub mod` lines.
   - `src/common/fx.rs`: only if a distinctly coloured vanilla particle is needed (append only).
 
-## Per-boss plan (abilities: 4–6 each, unique cue each)
+## Per-boss plan (written before building; final kits are in `docs/BOSSES.md`)
 - **Piglin Brute** (mini) — gold berserker. Gear: golden axe (glint/name), gold helmet +
   chestplate counted in armor. P1 tease: Gore Charge. P2: Axe Combo (2–3 cleaves), Ground Slam
   (physical ring), War Cry (speed/strength + cue), Gold Toss? / Reinforcements (piglins).
@@ -167,3 +175,8 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Docs: Session B section and rites/stats table in `docs/BOSSES.md`; 13 README entries; 13
   `LORE.md` entries; Session B advancements listed. Merged `origin/main` (A's 15 bosses,
   paginated `/boss`); anchors re-verified; 52 tests pass.
+- Rites revised for survival obtainability: Shulker now deepslate tiles + amethyst blocks + 2
+  ender pearls (no End deadlock), Silverfish uses mossy stone bricks, Wither Skeleton 1 skull,
+  Slime 4 slime blocks + moss + 8 balls, Piglin Brute 3 gold blocks.
+- Final integration: merged into `main` with Sessions A/C/D/E; release **0.2.0** built as a draft
+  (57/57 tests).
