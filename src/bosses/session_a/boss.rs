@@ -50,6 +50,8 @@ pub struct MobBoss {
     last_health: f32,
     fraction: f32,
     refresh_in: i32,
+    /// A Magma Cube's vanilla size, put back in `clean_up`.
+    original_size: Option<i32>,
 }
 
 enum State {
@@ -131,6 +133,7 @@ impl MobBoss {
             last_health: 0.0,
             fraction: 1.0,
             refresh_in: 0,
+            original_size: None,
         }
     }
 
@@ -168,6 +171,21 @@ impl MobBoss {
             phases::mark_phase(cx.host, cx.entity, 0);
         }
         let rising = phases::take_rising(cx.host, cx.entity);
+        // A Magma Cube must not split into ordinary cubes when the boss dies: keep it small
+        // (the phase size scales its model and hitbox), and put its vanilla size back on
+        // clean-up. Its health is divided by the profile's own scale.
+        if self.profile.kind == "minecraft:magma_cube" {
+            self.original_size = cx.entity.nbt(cx.host).and_then(|nbt| {
+                match nbt.get(&"Size".into()) {
+                    Some(Tag::Int(size)) => Some(*size),
+                    _ => None,
+                }
+            });
+            let Tag::Compound(nbt) = fx::compound(vec![("Size", Tag::Int(1))]) else {
+                unreachable!()
+            };
+            cx.entity.merge_nbt(cx.host, nbt);
+        }
         self.attributes(cx);
         self.dress(cx);
         let phase = self.phase();
@@ -578,6 +596,13 @@ impl Boss for MobBoss {
             );
             living.set_attribute_base(host, "minecraft:attack_damage", self.profile.vanilla_melee);
         }
+        if let (Some(size), Some(entity)) = (self.original_size, host.entity(self.id)) {
+            let Tag::Compound(nbt) = fx::compound(vec![("Size", Tag::Int(size))]) else {
+                unreachable!()
+            };
+            entity.merge_nbt(host, nbt);
+        }
+        self.original_size = None;
         self.loaded = false;
     }
 }
