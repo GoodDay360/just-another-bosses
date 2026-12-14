@@ -396,7 +396,7 @@ impl Hooks for Mod {
         if let Some(scaled) = common::health::scaled_damage(id, event.source.damage_type, damage) {
             // A phase of the dragon ends by its transition, never by a real death: the bar's
             // last sliver is kept (`bosses::ender_dragon::guard`).
-            let scaled = bosses::ender_dragon::clamp_damage(id, scaled).unwrap_or(scaled);
+            let scaled = bosses::ender_dragon::adjust_damage(id, scaled).unwrap_or(scaled);
             event.container.set_new_damage(scaled);
         }
     }

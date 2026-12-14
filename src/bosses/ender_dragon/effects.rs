@@ -19,12 +19,7 @@ pub struct Sparks {
     pub dragon_breath: ParticleKey,
     pub portal: ParticleKey,
     pub dust: ParticleKey,
-    pub reverse_portal: ParticleKey,
-    pub electric_spark: ParticleKey,
-    pub soul_fire_flame: ParticleKey,
     pub explosion: ParticleKey,
-    pub large_smoke: ParticleKey,
-    pub flame: ParticleKey,
 }
 
 static SPARKS: OnceLock<Sparks> = OnceLock::new();
@@ -36,12 +31,7 @@ pub fn register(r: &mut dyn Registrar) {
         dragon_breath: r.particle_key("minecraft:dragon_breath"),
         portal: r.particle_key("minecraft:portal"),
         dust: r.particle_key("minecraft:dust"),
-        reverse_portal: r.particle_key("minecraft:reverse_portal"),
-        electric_spark: r.particle_key("minecraft:electric_spark"),
-        soul_fire_flame: r.particle_key("minecraft:soul_fire_flame"),
         explosion: r.particle_key("minecraft:explosion"),
-        large_smoke: r.particle_key("minecraft:large_smoke"),
-        flame: r.particle_key("minecraft:flame"),
     });
 }
 
@@ -52,7 +42,6 @@ pub fn sparks() -> Option<&'static Sparks> {
 /// The End's palette: pale violet light, void purple, and the cold white of end rods.
 pub const LIGHT: [f32; 4] = [0.78, 0.66, 1.0, 1.0];
 pub const VOID: [f32; 4] = [0.42, 0.16, 0.72, 1.0];
-pub const PALE: [f32; 4] = [0.92, 0.88, 1.0, 1.0];
 
 pub fn burst(
     host: &mut dyn ServerHost,
@@ -92,19 +81,6 @@ pub fn dust(
     level.send_particles(host, &options, None, at, spread, speed, count);
 }
 
-/// A beam of end-rod light from `from` to `to`, `n` motes long.
-pub fn beam(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    from: [f64; 3],
-    to: [f64; 3],
-    n: usize,
-) {
-    let Some(sparks) = sparks() else {
-        return;
-    };
-    points(host, level, sparks.end_rod, &fx::line(from, to, n));
-}
 
 /// `entity`'s health set through its NBT (`LivingEntity.setHealth` via `/data merge`): the
 /// `living` API's `set_health` and `heal` answer false for the dragon, so this is how a phase

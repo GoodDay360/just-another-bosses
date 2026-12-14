@@ -12,7 +12,7 @@
 //!    `common::advancements::grant` with its entry when it's beaten for good.
 use mod_api::Host;
 
-use crate::common::advancements::{BossAdvancement, Encounter, Tier};
+use crate::common::advancements::BossAdvancement;
 use crate::common::boss::Boss;
 
 pub(crate) mod ender_dragon;

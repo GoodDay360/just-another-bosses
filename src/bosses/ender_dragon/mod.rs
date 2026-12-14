@@ -34,20 +34,33 @@ use std::sync::Arc;
 use mod_api::{Registrar, ServerHost, Tag};
 
 use crate::common::advancements::{self, BossAdvancement};
-use crate::common::boss::{Boss, Ctx};
+use crate::common::boss::{Attack, Boss, Ctx, Progress};
 use crate::common::cadence::{self, Cadence};
 use crate::common::config;
+use crate::common::cue;
 use crate::common::fx;
 use crate::common::health;
 use crate::common::phases::{self, Phase, PhaseSpec};
 use crate::common::rng::Rng;
 use crate::common::speech;
 
+mod art;
+mod breath;
+mod crystal_lance;
 mod effects;
+mod ender_storm;
+mod finale;
 pub mod guard;
+mod skyfall;
+mod skyhammer;
+mod starless;
 mod transition;
+mod turning_eye;
+mod void_cascade;
+mod wing_gale;
+mod yielding;
 
-pub use guard::{clamp_damage, holds_death, note_damage};
+pub use guard::{adjust_damage, holds_death, note_damage};
 
 pub const KIND: &str = "minecraft:ender_dragon";
 
@@ -63,6 +76,10 @@ const REACH: f64 = 100.0;
 const FIRST_COOLDOWN: i32 = 180;
 /// The tag that keeps a reload from greeting the players again.
 const GREETED_TAG: &str = "just_another_bosses.dragon_greeted";
+/// It has already brought the sky down once: it does not do it again.
+const SKYFALL_DONE_TAG: &str = "just_another_bosses.dragon_skyfall_done";
+/// On a dragon that has already yielded once (`yielding`): it does not offer again.
+const YIELDED_TAG: &str = "just_another_bosses.dragon_yielded";
 /// The rekindled crystals: where they hang above the fountain, and how often they heal.
 const CRYSTAL_RADIUS: f64 = 13.0;
 const CRYSTAL_HEIGHT: f64 = 76.0;
@@ -153,6 +170,21 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
+    for section in [
+        void_cascade::CONFIG,
+        wing_gale::CONFIG,
+        ender_storm::CONFIG,
+        breath::CONFIG,
+        skyhammer::CONFIG,
+        crystal_lance::CONFIG,
+        starless::CONFIG,
+        turning_eye::CONFIG,
+        skyfall::CONFIG,
+        yielding::CONFIG,
+    ] {
+        text.push('\n');
+        text.push_str(section);
+    }
     text
 }
 
@@ -191,9 +223,93 @@ struct Anchor {
     id: u32,
 }
 
+/// Its signature abilities. Each has its own cue (`common::cue`): a layering of vanilla
+/// sounds played as it starts, so a player knows which one is coming by ear.
+#[derive(Clone, Copy, PartialEq)]
+enum Move {
+    VoidCascade,
+    WingGale,
+    EnderStorm,
+    Breath,
+    Skyhammer,
+    CrystalLance,
+    Starless,
+    TurningEye,
+    Skyfall,
+}
+
+const VOID_CASCADE_CUE: cue::Cue = &[
+    cue::layer(0, "entity.ender_dragon.growl", 0.6, 5.0),
+    cue::layer(3, "block.respawn_anchor.charge", 0.7, 3.0),
+    cue::layer(9, "entity.ender_dragon.ambient", 0.7, 4.0),
+];
+const WING_GALE_CUE: cue::Cue = &[
+    cue::layer(0, "entity.ender_dragon.flap", 0.5, 6.0),
+    cue::layer(4, "item.goat_horn.sound.4", 0.7, 4.0),
+    cue::layer(12, "entity.ender_dragon.flap", 0.6, 6.0),
+];
+const ENDER_STORM_CUE: cue::Cue = &[
+    cue::layer(0, "entity.ender_dragon.shoot", 0.6, 5.0),
+    cue::layer(6, "entity.lightning_bolt.throw", 0.6, 4.0),
+    cue::layer(16, "entity.lightning_bolt.thunder", 0.5, 5.0),
+];
+const BREATH_CUE: cue::Cue = &[
+    cue::layer(0, "entity.ender_dragon.shoot", 0.5, 5.0),
+    cue::layer(5, "block.fire.ambient", 0.6, 3.0),
+    cue::layer(14, "entity.ender_dragon.ambient", 0.6, 5.0),
+];
+const SKYHAMMER_CUE: cue::Cue = &[
+    cue::layer(0, "entity.ender_dragon.flap", 0.5, 6.0),
+    cue::layer(7, "entity.lightning_bolt.throw", 0.7, 4.0),
+    cue::layer(18, "entity.lightning_bolt.thunder", 0.5, 6.0),
+];
+const CRYSTAL_LANCE_CUE: cue::Cue = &[
+    cue::layer(0, "block.beacon.activate", 0.8, 4.0),
+    cue::layer(6, "entity.enderman.teleport", 0.7, 3.0),
+    cue::layer(14, "block.amethyst_block.chime", 0.7, 4.0),
+];
+const STARLESS_CUE: cue::Cue = &[
+    cue::layer(0, "block.respawn_anchor.set_spawn", 0.7, 4.0),
+    cue::layer(5, "entity.enderman.scream", 0.6, 4.0),
+    cue::layer(13, "block.amethyst_block.chime", 0.6, 4.0),
+];
+const TURNING_EYE_CUE: cue::Cue = &[
+    cue::layer(0, "block.beacon.activate", 0.7, 5.0),
+    cue::layer(8, "entity.warden.sonic_charge", 0.6, 5.0),
+    cue::layer(20, "entity.warden.sonic_boom", 0.6, 5.0),
+];
+const SKYFALL_CUE: cue::Cue = &[
+    cue::layer(0, "item.goat_horn.sound.0", 0.6, 6.0),
+    cue::layer(4, "entity.ender_dragon.growl", 0.5, 7.0),
+    cue::layer(20, "entity.lightning_bolt.thunder", 0.5, 7.0),
+    cue::layer(52, "entity.lightning_bolt.thunder", 0.45, 8.0),
+];
+
+impl Move {
+    fn cue(self) -> cue::Cue {
+        match self {
+            Move::VoidCascade => VOID_CASCADE_CUE,
+            Move::WingGale => WING_GALE_CUE,
+            Move::EnderStorm => ENDER_STORM_CUE,
+            Move::Breath => BREATH_CUE,
+            Move::Skyhammer => SKYHAMMER_CUE,
+            Move::CrystalLance => CRYSTAL_LANCE_CUE,
+            Move::Starless => STARLESS_CUE,
+            Move::TurningEye => TURNING_EYE_CUE,
+            Move::Skyfall => SKYFALL_CUE,
+        }
+    }
+}
+
 enum State {
     Idle {
         cooldown: i32,
+    },
+    /// One of its signature abilities.
+    Attacking(Box<dyn Attack>),
+    /// The opening after an ability: punish it.
+    Recovering {
+        left: i32,
     },
     /// The dragon is remaking itself (`transition`).
     Transition(transition::Transition),
@@ -211,6 +327,16 @@ pub struct EnderDragon {
     loaded: bool,
     /// It has greeted the players of this fight (kept in a tag).
     greeted: bool,
+    /// It has already yielded once (kept in a tag).
+    yielded: bool,
+    /// It has already brought the sky down once (kept in a tag).
+    skyfall_done: bool,
+    /// The last signature ability it chose: less likely to come again at once.
+    last_move: Option<Move>,
+    /// The current ability's cue, while it plays.
+    cue: Option<cue::Playing>,
+    /// The last light, while the vanilla death plays out.
+    finale: Option<finale::Finale>,
     /// Its damage scale, from the phase and the players in the fight (`common::health`).
     scaling: health::Scaling,
     /// Its rhythm between attacks.
@@ -235,6 +361,11 @@ impl EnderDragon {
             phase: 0,
             loaded: false,
             greeted: false,
+            yielded: false,
+            skyfall_done: false,
+            last_move: None,
+            cue: None,
+            finale: None,
             scaling: health::Scaling::new(NAME, REACH),
             cadence: Cadence::default(),
             crystals: Vec::new(),
@@ -268,6 +399,12 @@ impl EnderDragon {
         self.loaded = true;
         self.greeted = cx.entity.tags(&*cx.host).is_some_and(|tags| {
             tags.iter().any(|tag| tag == GREETED_TAG)
+        });
+        self.yielded = cx.entity.tags(&*cx.host).is_some_and(|tags| {
+            tags.iter().any(|tag| tag == YIELDED_TAG)
+        });
+        self.skyfall_done = cx.entity.tags(&*cx.host).is_some_and(|tags| {
+            tags.iter().any(|tag| tag == SKYFALL_DONE_TAG)
         });
         match phases::saved_phase(&*cx.host, cx.entity) {
             Some(saved) => self.phase = saved.min(PHASES.len() - 1),
@@ -341,6 +478,10 @@ impl EnderDragon {
     fn after_transition(&mut self, cx: &mut Ctx<'_>) {
         self.scaling.refresh();
         phases::mark_phase(cx.host, cx.entity, self.phase);
+        if self.phase + 1 >= PHASES.len() {
+            // The last phase can die for real: the bar's guard goes with the phase before it.
+            guard::forget(self.id);
+        }
         let settings = Settings::load();
         let count = match self.phase {
             1 => settings.crystals_phase_2,
@@ -453,15 +594,162 @@ impl EnderDragon {
         }
     }
 
+    /// Its rhythm's opening: at most `recovery_seconds`, often less.
+    fn recovery(&mut self) -> i32 {
+        let base = config::current(NAME).ranged("boss.recovery_seconds", 2.5, 0.0, 60.0) * 20.0;
+        ((base * self.rng.range(0.6, 1.0)).round() as i32).max(10)
+    }
+
+    /// The next signature ability, or None when nothing applies. In the last phase, below half
+    /// its bar, once, it yields instead: its own mercy, the opening to end the fight.
+    fn choose_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
+        if self.phase + 1 >= PHASES.len() && yielding::Yielding::due(cx, self.yielded) {
+            self.yielded = true;
+            cx.entity.add_tag(cx.host, YIELDED_TAG);
+            return Some(Box::new(yielding::Yielding::start(
+                cx,
+                &mut self.rng,
+                REACH,
+            )));
+        }
+        let fraction = cx.health_fraction();
+        let values = config::current(NAME);
+        let weight = |section: &str| values.ranged(&format!("{section}.weight"), 1.0, 0.0, 100.0);
+        let below_breath =
+            values.ranged("breath_of_the_end.below_health", 0.5, 0.0, 1.0) as f32;
+        let below_skyfall = values.ranged("skyfall.below_health", 0.5, 0.0, 1.0) as f32;
+        // The phase's own health decides how much it brings out: above half of its bar it
+        // holds some back, below half it uses everything it has.
+        let mut moves: Vec<(Move, f64)> = Vec::new();
+        let offer = |offered: &mut Vec<(Move, f64)>, m: Move, w: f64| {
+            if w > 0.0 {
+                offered.push((m, w));
+            }
+        };
+        match self.phase {
+            0 => offer(&mut moves, Move::VoidCascade, weight("void_cascade")),
+            1 => {
+                offer(&mut moves, Move::VoidCascade, weight("void_cascade"));
+                offer(&mut moves, Move::WingGale, weight("wing_gale"));
+                if fraction <= 0.5 {
+                    offer(&mut moves, Move::EnderStorm, weight("ender_storm"));
+                    offer(&mut moves, Move::CrystalLance, weight("crystal_lance"));
+                    if fraction <= below_breath {
+                        offer(&mut moves, Move::Breath, weight("breath_of_the_end"));
+                    }
+                }
+            }
+            _ => {
+                offer(&mut moves, Move::VoidCascade, weight("void_cascade"));
+                offer(&mut moves, Move::WingGale, weight("wing_gale"));
+                offer(&mut moves, Move::EnderStorm, weight("ender_storm"));
+                offer(&mut moves, Move::CrystalLance, weight("crystal_lance"));
+                offer(&mut moves, Move::Skyhammer, weight("skyhammer"));
+                offer(&mut moves, Move::Starless, weight("starless_barrage"));
+                offer(&mut moves, Move::TurningEye, weight("turning_eye"));
+                if fraction <= below_breath {
+                    offer(&mut moves, Move::Breath, weight("breath_of_the_end"));
+                }
+                if fraction <= below_skyfall && !self.skyfall_done {
+                    offer(&mut moves, Move::Skyfall, weight("skyfall"));
+                }
+            }
+        }
+        if moves.is_empty() {
+            return None;
+        }
+        // Not the same move twice in a row unless it is the only one left.
+        for entry in moves.iter_mut() {
+            if Some(entry.0) == self.last_move {
+                entry.1 *= 0.4;
+            }
+        }
+        // Pick one by weight; an ability with nothing to do right now (nobody in reach) is
+        // dropped and the rest are tried, so a quiet moment stays quiet.
+        while !moves.is_empty() {
+            let total: f64 = moves.iter().map(|entry| entry.1).sum();
+            if total <= 0.0 {
+                break;
+            }
+            let mut roll = self.rng.range(0.0, total);
+            let mut chosen = moves.len() - 1;
+            for (index, entry) in moves.iter().enumerate() {
+                if roll < entry.1 {
+                    chosen = index;
+                    break;
+                }
+                roll -= entry.1;
+            }
+            let (chosen_move, _) = moves.swap_remove(chosen);
+            if let Some(attack) = self.start_move(cx, chosen_move) {
+                self.last_move = Some(chosen_move);
+                self.cue = Some(cue::Playing::new(chosen_move.cue()));
+                return Some(attack);
+            }
+        }
+        None
+    }
+
+    /// Begins one ability, if it has something to work with; the cue follows in `choose_attack`.
+    fn start_move(&mut self, cx: &mut Ctx<'_>, chosen: Move) -> Option<Box<dyn Attack>> {
+        let focus = cx.pick_target(&mut self.rng, REACH, None).map(|entity| entity.id());
+        let targets = cx.fighters(REACH);
+        match chosen {
+            Move::VoidCascade => Some(Box::new(void_cascade::VoidCascade::start(
+                cx,
+                &mut self.rng,
+                &targets,
+            )?)),
+            Move::WingGale => Some(Box::new(wing_gale::WingGale::start(cx, &mut self.rng)?)),
+            Move::EnderStorm => Some(Box::new(ender_storm::EnderStorm::start(
+                cx,
+                &mut self.rng,
+                &targets,
+            )?)),
+            Move::Breath => Some(Box::new(breath::Breath::start(
+                cx,
+                &mut self.rng,
+                focus,
+            )?)),
+            Move::Skyhammer => Some(Box::new(skyhammer::Skyhammer::start(
+                cx,
+                &mut self.rng,
+                focus,
+            )?)),
+            Move::CrystalLance => Some(Box::new(crystal_lance::CrystalLance::start(
+                cx,
+                &mut self.rng,
+                focus,
+            )?)),
+            Move::Starless => Some(Box::new(starless::Starless::start(cx, &mut self.rng)?)),
+            Move::TurningEye => Some(Box::new(turning_eye::TurningEye::start(
+                cx,
+                &mut self.rng,
+                focus,
+            )?)),
+            Move::Skyfall => {
+                let attack = skyfall::Skyfall::start(cx, &mut self.rng)?;
+                self.skyfall_done = true;
+                cx.entity.add_tag(cx.host, SKYFALL_DONE_TAG);
+                Some(Box::new(attack))
+            }
+        }
+    }
+
     /// It is dead for good: its last words, the advancement when it was a fair fight, and the
     /// death the vanilla fight runs (beams, experience, exit portal, egg). Our extras follow
     /// from the dead body's tick until the game takes it away.
     fn die(&mut self, cx: &mut Ctx<'_>) {
-        if let State::Transition(transition) = &mut self.state {
-            transition.clean_up(cx.host);
+        let state = std::mem::replace(&mut self.state, State::Dead);
+        match state {
+            State::Attacking(mut attack) => attack.clean_up(cx.host),
+            State::Transition(mut transition) => transition.clean_up(cx.host),
+            _ => {}
         }
         self.clear_crystals(cx.host);
         self.state = State::Dead;
+        self.cue = None;
+        self.finale = Some(finale::Finale::start(cx));
         health::clear(self.id);
         guard::forget(self.id);
         let phase = self.current_phase();
@@ -489,22 +777,38 @@ impl Boss for EnderDragon {
         if !self.loaded {
             self.load(cx);
         }
+        if let Some(finale) = &mut self.finale {
+            if !finale.tick(cx) {
+                self.finale = None;
+            }
+        }
         let Some(health) = cx.living.health(&*cx.host) else {
             return;
         };
         let last = self.phase + 1 >= PHASES.len();
-        // The last phase's death is the real one: the vanilla fight takes it from here.
-        if health <= 0.0 && last {
-            if !matches!(self.state, State::Dead) {
-                self.die(cx);
+        // A death: the last phase's, `/kill` or the void (whose deaths the guard does not
+        // hold). A phase that was emptied anyway (a hit the guard's estimate missed) is
+        // revived into its change instead.
+        if health <= 0.0 {
+            if last || !guard::take_held_death(self.id) {
+                if !matches!(self.state, State::Dead) {
+                    self.die(cx);
+                }
+                return;
             }
+            self.begin_transition(cx, health);
             return;
         }
         if matches!(self.state, State::Dead) {
             return;
         }
-        guard::observe(self.id, health);
-        guard::hold(self.id, !last);
+        if last {
+            // The real end: its bar may be emptied, and its death is its own.
+            guard::hold(self.id, false);
+        } else {
+            guard::hold(self.id, true);
+            guard::observe(self.id, health);
+        }
         self.greet(cx);
         // A phase's bar is empty: the change begins. (A phase change already running is left
         // alone; so is one whose body was somehow emptied, which the guard has already held.)
@@ -534,22 +838,55 @@ impl Boss for EnderDragon {
         let phase = self.current_phase();
         self.scaling.tick(cx, phase.health_share);
         self.crystals_tick(cx);
-        if let State::Idle { cooldown } = &mut self.state {
-            *cooldown -= 1;
+        if let (Some(at), Some(playing)) = (cx.eyes(), &mut self.cue) {
+            playing.tick(cx.host, cx.level, at);
         }
-        let expired = matches!(self.state, State::Idle { cooldown } if cooldown <= 0);
-        if expired {
-            // No abilities yet: it keeps its vanilla flight until the rest are built.
-            let next = self.cooldown();
-            self.state = State::Idle { cooldown: next };
-        }
+        let state = std::mem::replace(&mut self.state, State::Dead);
+        self.state = match state {
+            State::Attacking(mut attack) => {
+                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.cue = None;
+                    State::Recovering {
+                        left: self.recovery(),
+                    }
+                } else {
+                    State::Attacking(attack)
+                }
+            }
+            State::Recovering { left } => {
+                if left <= 0 {
+                    let next = self.cooldown();
+                    State::Idle { cooldown: next }
+                } else {
+                    State::Recovering { left: left - 1 }
+                }
+            }
+            State::Idle { cooldown } => {
+                if cooldown > 0 {
+                    State::Idle {
+                        cooldown: cooldown - 1,
+                    }
+                } else if let Some(attack) = self.choose_attack(cx) {
+                    State::Attacking(attack)
+                } else {
+                    // Nothing applies (nobody near): look again shortly.
+                    State::Idle { cooldown: 20 }
+                }
+            }
+            other => other,
+        };
     }
 
     fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        if let State::Transition(transition) = &mut self.state {
-            transition.clean_up(host);
+        let state = std::mem::replace(&mut self.state, State::Dead);
+        match state {
+            State::Attacking(mut attack) => attack.clean_up(host),
+            State::Transition(mut transition) => transition.clean_up(host),
+            _ => {}
         }
         self.clear_crystals(host);
+        self.cue = None;
+        self.finale = None;
         health::clear(self.id);
         guard::forget(self.id);
         phases::forget(self.id);

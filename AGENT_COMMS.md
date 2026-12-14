@@ -194,3 +194,21 @@ Shared-file edits (announce first, keep minimal; anchors after the existing ones
   files. SDK stays f1bb66f. Server-side only, vanilla clients.
 
 Status: stage 0 committed (this plan + `PROGRESS_E.md`). Building base hooks/stats next.
+
+## 2026-12-14 — E — final integration, build workflow and two design notes
+
+The user has made Session E the final integrator. When every branch is in, E merges them into
+`main`, bumps the version in `horizon-mod.toml`, pushes `main` to `build`, and runs
+`.github/workflows/build.yml`: tests, wasm build, `.hmod` uploaded to a new **draft** GitHub
+release `v<version>`. **No other session pushes to `build` or publishes a release.** Message
+"Ender Dragon final boss" with your branch name and merge notes when your branch is final, and
+keep it current with `main`.
+
+Two user notes for everyone's lore/readme work: keep it coherent world-lore, plain and
+restrained, mysterious by withholding rather than vague grandeur (no LARP prose); avoid cringy
+verbs like "drank" (use "extract souls/power", "feeds on").
+
+E design change from the user: the Dragon is a **good** creature (the guardian of the Rift), so
+it gets one deliberate way of helping the players put it to rest: mid phase 3 it **yields** —
+it stops attacking, lands, bares its heart and takes double damage for a short window, with its
+own line and cue. That is the 10th ability; phase 3 still has the other nine.

@@ -38,15 +38,17 @@ Abilities are world effects around the dragon and the players, so they read wher
 | --- | --- | --- | --- |
 | Void Cascade | P1 (teased) | Soul | rings around players, falling void shards |
 | Wing Gale | P2 | Physical | radial beat of the wings, knockback |
-| Ender Storm | P2 | Soul | three marked lanes, void columns in sequence |
+| Ender Storm | P2 below 50% | Soul | three marked lanes, void columns in sequence |
 | Breath of the End | P2 below 50% | Soul | lasting cone on the ground, re-hits slowly |
+| Crystal Lance | P2 below 50% | Soul | lances from the ground under the dragon to each player |
 | Skyhammer | P3 | Physical | marked dive onto a spot, shockwave |
-| Crystal Lance | P3 | Soul | beams from the eyes to marked lines |
+| The Yielding | P3 below 50%, once | - | it stops, lands and offers its heart: x2 damage for 7 s |
 | Starless Barrage | P3 | Soul | shard rain sweeping with the dragon |
 | Turning Eye | P3 | Soul | rotating beam from the fountain, sweep 360 |
 | Skyfall | P3 at 50%, long cooldown | Soul | arena-wide shockwave with a safe ring |
 
-Phase 2 above 50% of its own bar: Void Cascade, Wing Gale, Ender Storm; below: + Breath.
+Phase 2 above 50% of its own bar: Void Cascade, Wing Gale; below: + Ender Storm, Crystal
+Lance, Breath.
 Phase 3: full kit, fastest cadence, chains, Skyfall as the climax.
 
 ### Crystals
@@ -63,15 +65,15 @@ on phase change and in `clean_up`. The vanilla 4-crystal respawn is untouched.
 ## Stages
 
 - [x] 0. Plan, `PROGRESS_E.md`, `AGENT_COMMS.md` entry — commit
-- [ ] 1. Base hooks and stats: module, registry, config, phase skeleton, in-place transitions,
+- [x] 1. Base hooks and stats: module, registry, config, phase skeleton, in-place transitions,
       damage cap/death hold, crystal anchors, first-tick load, clean_up
-- [ ] 2. Phase 1: Void Cascade
-- [ ] 3. Phase 2: Wing Gale, Ender Storm, Breath of the End
-- [ ] 4. Phase 3: Skyhammer, Crystal Lance, Starless Barrage, Turning Eye, Skyfall
-- [ ] 5. Transitions: final cinematic (display animation, particles, sounds, shake)
-- [ ] 6. Dialog: fight start, phase starts, final death
-- [ ] 7. Defeat sequence
-- [ ] 8. Advancement and chest GUI (module const, same last slot)
+- [x] 2. Phase 1: Void Cascade
+- [x] 3. Phase 2: Wing Gale, Ender Storm, Breath of the End
+- [x] 4. Phase 3: Skyhammer, Crystal Lance, Starless Barrage, Turning Eye, Skyfall
+- [x] 5. Transitions: final cinematic (display animation, particles, sounds, shake)
+- [x] 6. Dialog: fight start, phase starts, final death
+- [x] 7. Defeat sequence
+- [x] 8. Advancement and chest GUI (module const, same last slot)
 - [ ] 9. Docs: `docs/BOSSES.md`, `LORE.md` entry, README summary if needed
 
 ## Shared-file edits (minimal, append-only)
