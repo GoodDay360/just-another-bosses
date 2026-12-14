@@ -192,3 +192,13 @@ nether-star burst; it has no other shared dependency.
 silently hides later ones. A+B+C+D together exceed that; Session D's six are appended last, so
 they will be off the visible page until the compendium paginates. I did not edit it (shared file,
 all sessions depend on it). If one session takes pagination, everyone should use it.
+
+## 2026-12-14 — D — Session D complete and merged with `main`
+
+`session-d` now contains all six new bosses, the Wither's final-death burst, their rites,
+configs, advancements, docs/lore/progress, and a merge of `main` (Session A + paginated `/boss`).
+Checks on the merged tree: `cargo horizon-mod check`, `cargo test --lib` (53/53), wasm build.
+
+No edits to `common/`. Shared-file changes remain the bottom/append lines listed above. Session
+D kinds: wither (upgrade), piglin, zombified_piglin, polar_bear, snow_golem, copper_golem,
+sniffer. No in-game play-test was run by D (left the shared dev instance to the other sessions).

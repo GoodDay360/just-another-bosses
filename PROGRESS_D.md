@@ -79,3 +79,21 @@ No Session D mob existed in the advancement tab or the `/boss` chest menu before
   ritual across a server stop (`rite::forget` flushes it); no leftover `just_another_bosses.fx`
   displays after a quit mid-attack or mid-rite.
 - Wither phase 1 still uses only the barrage plus vanilla attacks, by the existing design.
+
+## Commits
+
+- `b6c2e4b` Session D framework
+- `34a7029` Wither final-death burst
+- `36ca69b` The Gilded (piglin)
+- `eaf7e73` The Unquiet (zombified piglin)
+- `ab2e60b` The Long Cold (polar bear mini-boss)
+- `670b271` The Snowbound Sentinel (snow golem)
+- `83536a8` The Hourkeeper (copper golem)
+- `8ff5f28` The First Root (sniffer) + docs/progress
+- `0e6bf8e` merge main (Session A + paginated `/boss`)
+- `65243b3` aggression-goal guard + profile invariant test
+- `8e95735` charges break breakable walls
+- `3f6309c` graph refresh
+
+Final checks on the merged tree: `cargo horizon-mod check` passes, `cargo test --lib` 53/53,
+`cargo horizon-mod build --wasm` succeeds.
