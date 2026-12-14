@@ -22,6 +22,7 @@ pub mod endermite;
 pub mod evoker;
 pub mod ghast;
 pub mod guardian;
+pub mod hoglin;
 
 use profile::Profile;
 
@@ -37,6 +38,7 @@ pub static PROFILES: &[&Profile] = &[
     &evoker::PROFILE,
     &ghast::PROFILE,
     &guardian::PROFILE,
+    &hoglin::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
