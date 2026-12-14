@@ -150,6 +150,9 @@ impl Hooks for Mod {
             bosses::zombie::on_item(host, entity, event.dimension);
             bosses::session_a::on_item(host, entity, event.dimension);
         }
+        if event.kind == "minecraft:item" {
+            bosses::session_b::on_item(host, event.entity, event.dimension);
+        }
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
         if common::fx::is_fx(host, event.entity) {
@@ -254,6 +257,7 @@ impl Hooks for Mod {
         common::compendium::forget_all();
         // A rite still waiting to summon belongs to the world being closed.
         bosses::zombie::forget_rites(host);
+        bosses::session_b::forget_rites(host);
         // Session A's death bursts still playing.
         bosses::session_a::forget(host);
     }
@@ -491,6 +495,8 @@ impl Hooks for Mod {
         bosses::zombie::tick_rites(host);
         bosses::zombie::tick_spawning(host);
         bosses::zombie::tick_deaths(host);
+        // Session B's rites and death bursts.
+        bosses::session_b::tick_rites(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // Session A: a world-spawned mob's boss death burst.

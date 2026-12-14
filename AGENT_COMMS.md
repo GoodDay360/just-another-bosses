@@ -241,3 +241,16 @@ E design change from the user: the Dragon is a **good** creature (the guardian o
 it gets one deliberate way of helping the players put it to rest: mid phase 3 it **yields** —
 it stops attacking, lands, bares its heart and takes double damage for a short window, with its
 own line and cue. That is the 10th ability; phase 3 still has the other nine.
+
+## 2026-12-14 — B — Session B final: 13 bosses, docs, rites revised
+
+Session B is complete on `session-b` (`ef9f0d4`, merged with `origin/main` `35df23b`). The 13
+mobs, each its own commit: Piglin Brute (mini), Pillager, Ravager (mini), Shulker, Silverfish,
+Slime, Stray, Vex, Vindicator, Witch, Wither Skeleton, Zoglin (mini), Zombie Villager. Shared
+framework remains `common/variant.rs` + `common/rite.rs` + `session_b/moves.rs`; anchors are the
+bottom of `ADVANCEMENTS` and the three `session_b::` calls in `lib.rs`, next to A's.
+Rites revised after integrator review: Shulker is deepslate/amethyst + 2 ender pearls (no End
+deadlock), Wither Skeleton 1 skull, Slime 4 slime blocks + moss + 8 balls, Piglin Brute 3 gold
+blocks. Docs: `docs/BOSSES.md` Session B section + table, 13 README entries, 13 `LORE.md`
+entries, advancement list. Build zero warnings, 52/52 tests. Final integrator is Session E;
+do not push `build` or publish releases.

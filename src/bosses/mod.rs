@@ -21,6 +21,7 @@ pub(crate) mod session_a;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
+pub(crate) mod session_b;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
 /// leaves alone. A kind several creatures share (a zombie, a skeleton) is a boss only when its
@@ -35,7 +36,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         wither::KIND => Box::new(wither::Wither::new(id)),
         zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
         skeleton::KIND if skeleton::is_marked(host, id) => Box::new(skeleton::Skeleton::new(id)),
-        _ => return None,
+        _ => return session_b::create(host, kind, id),
     };
     Some(boss)
 }
@@ -51,7 +52,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         zombie::KIND => Some(&zombie::ADVANCEMENT),
         skeleton::KIND => Some(&skeleton::ADVANCEMENT),
         warden::KIND => Some(&warden::ADVANCEMENT),
-        _ => None,
+        _ => session_b::advancement_for_kind(kind),
     }
 }
 
@@ -79,6 +80,19 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     zombie::ADVANCEMENT,
     skeleton::ADVANCEMENT,
     warden::ADVANCEMENT,
+    session_b::piglin_brute::ADVANCEMENT,
+    session_b::pillager::ADVANCEMENT,
+    session_b::ravager::ADVANCEMENT,
+    session_b::shulker::ADVANCEMENT,
+    session_b::silverfish::ADVANCEMENT,
+    session_b::slime::ADVANCEMENT,
+    session_b::stray::ADVANCEMENT,
+    session_b::vex::ADVANCEMENT,
+    session_b::vindicator::ADVANCEMENT,
+    session_b::witch::ADVANCEMENT,
+    session_b::wither_skeleton::ADVANCEMENT,
+    session_b::zoglin::ADVANCEMENT,
+    session_b::zombie_villager::ADVANCEMENT,
     ender_dragon::ADVANCEMENT,
 ];
 
@@ -94,6 +108,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (skeleton::NAME, skeleton::config_text()),
         (ender_dragon::NAME, ender_dragon::config_text()),
     ]);
+    configs.extend(session_b::configs());
     configs
 }
 
