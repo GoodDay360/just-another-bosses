@@ -1,5 +1,5 @@
-//! The Sealed Choir: a shulker grown into a small End fortress. It keeps its distance, sings
-//! homing shells out of the air, and opens a field that lifts what stands in it. One phase.
+//! The Sealed Choir: a shulker grown into a small End fortress. It keeps its distance, sends
+//! shells circling before loosing them one by one, and opens a field that lifts what stands in it.
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -12,7 +12,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Rain, RainDefaults, Style, Sweep, SweepDefaults};
+use super::moves::{self, Burst, BurstDefaults, Style, Sweep, SweepDefaults};
+use super::specials::{self, Orbit, OrbitDefaults};
 
 mod field;
 mod warp;
@@ -80,18 +81,17 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.shulker.open",
 };
 
-const HOMING: RainDefaults = RainDefaults {
-    waves: 4.0,
-    per_wave: 2.0,
-    spread: 6.0,
-    interval: 0.7,
-    fall: 1.2,
-    warn: 0.45,
-    radius: 2.0,
-    damage: 5.0,
-    height: 26.0,
-    scale: 0.9,
+const CHOIR: OrbitDefaults = OrbitDefaults {
+    shots: 4.0,
+    wind_up: 0.6,
+    interval: 0.55,
+    fall: 0.75,
+    warn: 0.35,
+    radius: 2.4,
+    damage: 7.0,
+    scale: 1.1,
     range: 46.0,
+    blocks: true,
 };
 
 const BLOOM: BurstDefaults = BurstDefaults {
@@ -113,10 +113,10 @@ const SHARDS: SweepDefaults = SweepDefaults {
     warn: 0.35,
 };
 
-const HOMING_CUE: Cue = &[
-    cue::layer(0, "entity.shulker.shoot", 0.6, 2.0),
-    cue::layer(0, "entity.shulker.ambient", 0.7, 1.5),
-    cue::layer(4, "entity.shulker_bullet.hit", 0.8, 1.5),
+const CHOIR_CUE: Cue = &[
+    cue::layer(0, "block.amethyst_block.chime", 0.8, 1.6),
+    cue::layer(0, "entity.shulker.ambient", 0.7, 1.6),
+    cue::layer(5, "entity.shulker.shoot", 0.8, 1.9),
 ];
 const BLOOM_CUE: Cue = &[
     cue::layer(0, "entity.shulker.open", 0.6, 2.5),
@@ -174,7 +174,7 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::rain_config("homing_barrage", &HOMING));
+    text.push_str(&specials::orbit_config("choir", &CHOIR));
     text.push_str(&moves::burst_config("shell_bloom", &BLOOM));
     text.push_str(&moves::sweep_config("shell_shards", &SHARDS));
     text.push_str(
@@ -228,8 +228,8 @@ impl Brain for Choir {
         self.last = Some(target.id());
         let kind = Kind::Physical;
 
-        let homing = Style {
-            cue: HOMING_CUE,
+        let choir = Style {
+            cue: CHOIR_CUE,
             ground: particles.reverse_portal,
             warn: particles.flame,
             air: particles.reverse_portal,
@@ -245,8 +245,8 @@ impl Brain for Choir {
             air: particles.reverse_portal,
             impact_sound: "minecraft:entity.shulker.open",
             kind,
-            icon: "",
-            glow: 0,
+            icon: SHELL,
+            glow: 0x9A4DBB,
         };
         let shards = Style {
             cue: SHARDS_CUE,
@@ -263,9 +263,9 @@ impl Brain for Choir {
         let roll = rng.unit();
         if !low {
             if roll < 0.45 {
-                Rain::start(cx, rng, target.id(), NAME, "homing_barrage", &HOMING, homing)
+                Orbit::start(cx, rng, target.id(), NAME, "choir", &CHOIR, choir)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.75 {
+            } else if roll < 0.72 {
                 Burst::start(cx, NAME, "shell_bloom", &BLOOM, bloom)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
@@ -273,7 +273,7 @@ impl Brain for Choir {
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             }
         } else if roll < 0.28 {
-            Rain::start(cx, rng, target.id(), NAME, "homing_barrage", &HOMING, homing)
+            Orbit::start(cx, rng, target.id(), NAME, "choir", &CHOIR, choir)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else if roll < 0.46 {
             Burst::start(cx, NAME, "shell_bloom", &BLOOM, bloom)

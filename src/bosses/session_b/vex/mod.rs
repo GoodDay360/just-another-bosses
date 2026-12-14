@@ -1,5 +1,6 @@
 //! The Uninvited: a vex that was called once and never sent back. One phase.
-//! It flickers in, slashes, screams, and brings the rest of the summons with it.
+//! Its blades circle it before diving, it flickers in to slash, screams, and brings the rest of
+//! the summons with it.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,7 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Charge, ChargeDefaults, Ring, RingDefaults, Style};
+use super::moves::{self, Burst, BurstDefaults, Ring, RingDefaults, Style};
+use super::specials::{self, Orbit, OrbitDefaults};
 
 pub const KIND: &str = "minecraft:vex";
 pub const NAME: &str = "vex";
@@ -78,18 +80,17 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.vex.ambient",
 };
 
-const RUSH: ChargeDefaults = ChargeDefaults {
-    wind_up: 0.6,
-    jitter: 0.35,
-    lock: 0.2,
-    lunge: 0.25,
-    path_half: 1.0,
-    crash_radius: 2.5,
-    damage: 12.0,
-    crash_damage: 10.0,
-    crash_edge_damage: 5.0,
-    max_lunge: 14.0,
-    range: 28.0,
+const BLADES: OrbitDefaults = OrbitDefaults {
+    shots: 4.0,
+    wind_up: 0.5,
+    interval: 0.45,
+    fall: 0.55,
+    warn: 0.3,
+    radius: 2.0,
+    damage: 6.0,
+    scale: 1.2,
+    range: 34.0,
+    blocks: true,
 };
 
 const IRE: RingDefaults = RingDefaults {
@@ -112,10 +113,10 @@ const WAIL: BurstDefaults = BurstDefaults {
     damage: 7.0,
 };
 
-const RUSH_CUE: Cue = &[
-    cue::layer(0, "entity.vex.charge", 1.0, 1.8),
-    cue::layer(0, "entity.vex.ambient", 0.8, 1.5),
-    cue::layer(2, "entity.vex.attack", 0.8, 1.5),
+const BLADES_CUE: Cue = &[
+    cue::layer(0, "entity.vex.charge", 0.9, 1.7),
+    cue::layer(0, "item.trident.throw", 0.7, 2.0),
+    cue::layer(4, "entity.player.attack.sweep", 0.6, 1.8),
 ];
 const FLICKER_CUE: Cue = &[
     cue::layer(0, "entity.vex.ambient", 0.9, 1.8),
@@ -183,7 +184,7 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::charge_config("rush", &RUSH));
+    text.push_str(&specials::orbit_config("blades", &BLADES));
     text.push_str(
         "\n[flicker]\n\
          # Seconds it hangs in the air before the blink, and how far from its mark it appears.\n\
@@ -443,15 +444,15 @@ impl Brain for Summons {
         self.last = Some(target.id());
         let kind = Kind::Physical;
 
-        let rush = Style {
-            cue: RUSH_CUE,
+        let blades = Style {
+            cue: BLADES_CUE,
             ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.vex.attack",
             kind,
-            icon: "",
-            glow: 0,
+            icon: SWORD,
+            glow: 0x8FA8D8,
         };
         let ire = Style {
             cue: IRE_CUE,
@@ -460,8 +461,8 @@ impl Brain for Summons {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.soul_sand.break",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:soul_lantern",
+            glow: 0x8FA8D8,
         };
         let wail = Style {
             cue: WAIL_CUE,
@@ -470,8 +471,8 @@ impl Brain for Summons {
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.vex.ambient",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:ghast_tear",
+            glow: 0x8FA8D8,
         };
         let brood = Style {
             cue: BROOD_CUE,
@@ -488,7 +489,7 @@ impl Brain for Summons {
         let roll = rng.unit();
         if !low {
             if roll < 0.45 {
-                Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+                Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else if roll < 0.8 {
                 Flicker::start(cx, rng, target.id())
@@ -498,12 +499,12 @@ impl Brain for Summons {
                 if self.adds.is_empty() {
                     self.call(cx, brood)
                 } else {
-                    Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+                    Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
         } else if roll < 0.24 {
-            Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+            Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else if roll < 0.46 {
             Flicker::start(cx, rng, target.id())

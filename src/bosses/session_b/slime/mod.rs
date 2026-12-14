@@ -1,5 +1,6 @@
 //! The Swallowing Mire: a slime that has eaten too much and kept all of it. One phase.
-//! It leaps, splits off brood, and leaves the ground soft and burning where it lands.
+//! It leaps, splits off brood, looses globs that circle before they drop, and leaves the ground
+//! soft and burning wherever it pools.
 use mod_api::{Compound, Host, ServerHost, Tag};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,9 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{
-    self, Burst, BurstDefaults, Leap, LeapDefaults, Rain, RainDefaults, Ring, RingDefaults, Style,
-};
+use super::moves::{self, Burst, BurstDefaults, Leap, LeapDefaults, Style};
+use super::specials::{self, Orbit, OrbitDefaults, Zone, ZoneDefaults};
 
 pub const KIND: &str = "minecraft:slime";
 pub const NAME: &str = "slime";
@@ -100,28 +100,27 @@ const NOVA: BurstDefaults = BurstDefaults {
     damage: 9.0,
 };
 
-const DOWNPOUR: RainDefaults = RainDefaults {
-    waves: 4.0,
-    per_wave: 4.0,
-    spread: 5.0,
-    interval: 0.6,
-    fall: 0.7,
-    warn: 0.6,
-    radius: 2.2,
+const GLOBS: OrbitDefaults = OrbitDefaults {
+    shots: 4.0,
+    wind_up: 0.5,
+    interval: 0.5,
+    fall: 0.65,
+    warn: 0.35,
+    radius: 2.4,
     damage: 6.0,
-    height: 7.0,
-    scale: 1.2,
+    scale: 1.6,
     range: 30.0,
+    blocks: false,
 };
 
-const MIRE: RingDefaults = RingDefaults {
+const MIRE: ZoneDefaults = ZoneDefaults {
     wind_up: 1.0,
     jitter: 0.4,
     warn: 0.5,
-    radius: 4.0,
-    damage: 8.0,
-    ground: 1.2,
-    height: 1.2,
+    radius: 4.5,
+    duration: 4.5,
+    pulse: 0.9,
+    damage: 4.0,
     scale: 1.0,
 };
 
@@ -135,10 +134,10 @@ const NOVA_CUE: Cue = &[
     cue::layer(0, "block.slime_block.break", 0.8, 1.8),
     cue::layer(5, "entity.generic.explode", 0.7, 1.5),
 ];
-const DOWNPOUR_CUE: Cue = &[
-    cue::layer(0, "entity.slime.attack", 0.9, 2.0),
-    cue::layer(0, "block.slime_block.place", 0.7, 1.5),
-    cue::layer(4, "entity.slime.jump", 0.8, 1.5),
+const GLOBS_CUE: Cue = &[
+    cue::layer(0, "entity.slime.attack", 0.9, 1.9),
+    cue::layer(0, "block.slime_block.fall", 0.8, 1.4),
+    cue::layer(4, "entity.slime.squish", 0.8, 1.5),
 ];
 const MIRE_CUE: Cue = &[
     cue::layer(0, "entity.slime.squish", 0.9, 2.0),
@@ -203,8 +202,8 @@ pub fn config_text() -> String {
     );
     text.push_str(&moves::leap_config("quake", &QUAKE));
     text.push_str(&moves::burst_config("nova", &NOVA));
-    text.push_str(&moves::rain_config("downpour", &DOWNPOUR));
-    text.push_str(&moves::ring_config("mire", &MIRE));
+    text.push_str(&specials::orbit_config("globs", &GLOBS));
+    text.push_str(&specials::zone_config("mire", &MIRE));
     text.push_str(
         "\n[brood]\n\
          # How many small slimes it splits off at once.\n\
@@ -327,11 +326,11 @@ impl Brain for Mire {
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.slime.squish",
             kind,
-            icon: "",
-            glow: 0,
+            icon: SLIME_BLOCK,
+            glow: 0x6FA85F,
         };
-        let downpour = Style {
-            cue: DOWNPOUR_CUE,
+        let globs = Style {
+            cue: GLOBS_CUE,
             ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
@@ -347,8 +346,8 @@ impl Brain for Mire {
             air: particles.smoke,
             impact_sound: "minecraft:block.slime_block.step",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: SLIME_BLOCK,
+            glow: 0x6FA85F,
         };
         let brood = Style {
             cue: BROOD_CUE,
@@ -379,15 +378,15 @@ impl Brain for Mire {
         } else if roll < 0.22 {
             Leap::start(cx, rng, target.id(), NAME, "quake", &QUAKE, quake)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.42 {
+        } else if roll < 0.38 {
             Burst::start(cx, NAME, "nova", &NOVA, nova)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.61 {
-            Rain::start(cx, rng, target.id(), NAME, "downpour", &DOWNPOUR, downpour)
+        } else if roll < 0.56 {
+            Orbit::start(cx, rng, target.id(), NAME, "globs", &GLOBS, globs)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.78 {
+        } else if roll < 0.74 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "mire", &MIRE, mire)
+            Zone::start(cx, rng, aim, NAME, "mire", &MIRE, mire)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
             self.adds.retain(|id| Self::alive(cx, *id));

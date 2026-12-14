@@ -1,5 +1,6 @@
 //! The Cinder Oath: a wither skeleton that swore to hold a gate long after the gate burned.
-//! One phase. It carries black flame and does not tire.
+//! One phase. It sweeps its blade, looses a wave of black fire down a lane, calls the flame down
+//! on its mark, and does not tire.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,10 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{
-    self, Burst, BurstDefaults, Charge, ChargeDefaults, Ring, RingDefaults, Style, Sweep,
-    SweepDefaults,
-};
+use super::moves::{self, Burst, BurstDefaults, Ring, RingDefaults, Style, Sweep, SweepDefaults};
+use super::specials::{self, Line, LineDefaults};
 
 pub const KIND: &str = "minecraft:wither_skeleton";
 pub const NAME: &str = "wither_skeleton";
@@ -91,18 +90,16 @@ const CLEAVE: SweepDefaults = SweepDefaults {
     warn: 0.3,
 };
 
-const RUSH: ChargeDefaults = ChargeDefaults {
-    wind_up: 0.8,
-    jitter: 0.4,
-    lock: 0.3,
-    lunge: 0.3,
-    path_half: 1.3,
-    crash_radius: 2.8,
-    damage: 13.0,
-    crash_damage: 11.0,
-    crash_edge_damage: 6.0,
-    max_lunge: 16.0,
-    range: 28.0,
+const CINDER: LineDefaults = LineDefaults {
+    wind_up: 1.0,
+    jitter: 0.35,
+    lock: 0.35,
+    width: 2.0,
+    range: 26.0,
+    damage: 10.0,
+    travel: 0.35,
+    scale: 2.2,
+    blocks: false,
 };
 
 const FLAME: RingDefaults = RingDefaults {
@@ -130,10 +127,10 @@ const CLEAVE_CUE: Cue = &[
     cue::layer(0, "entity.player.attack.sweep", 0.8, 1.5),
     cue::layer(3, "block.bone_block.break", 0.6, 1.5),
 ];
-const RUSH_CUE: Cue = &[
-    cue::layer(0, "entity.wither_skeleton.ambient", 0.9, 2.0),
-    cue::layer(0, "entity.wither_skeleton.step", 0.8, 1.8),
-    cue::layer(4, "entity.wither_skeleton.hurt", 0.6, 1.5),
+const CINDER_CUE: Cue = &[
+    cue::layer(0, "entity.blaze.shoot", 0.9, 1.4),
+    cue::layer(0, "entity.wither_skeleton.step", 0.7, 1.5),
+    cue::layer(5, "entity.wither_skeleton.ambient", 0.9, 1.8),
 ];
 const FLAME_CUE: Cue = &[
     cue::layer(0, "entity.wither_skeleton.ambient", 1.0, 2.0),
@@ -197,7 +194,7 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(&moves::sweep_config("cleave", &CLEAVE));
-    text.push_str(&moves::charge_config("rush", &RUSH));
+    text.push_str(&specials::line_config("cinder_wave", &CINDER));
     text.push_str(&moves::ring_config("flame", &FLAME));
     text.push_str(&moves::burst_config("roar", &ROAR));
     text.push_str(
@@ -304,15 +301,15 @@ impl Brain for Oath {
             icon: "",
             glow: 0,
         };
-        let rush = Style {
-            cue: RUSH_CUE,
-            ground: particles.smoke,
+        let cinder = Style {
+            cue: CINDER_CUE,
+            ground: particles.soul_fire_flame,
             warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.wither_skeleton.step",
-            kind,
-            icon: "",
-            glow: 0,
+            air: particles.soul_fire_flame,
+            impact_sound: "minecraft:entity.wither.shoot",
+            kind: Kind::Soul,
+            icon: SKULL,
+            glow: 0x606060,
         };
         let flame = Style {
             cue: FLAME_CUE,
@@ -321,8 +318,8 @@ impl Brain for Oath {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.soul_sand.break",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:soul_campfire",
+            glow: 0x606060,
         };
         let roar = Style {
             cue: ROAR_CUE,
@@ -331,8 +328,8 @@ impl Brain for Oath {
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.wither_skeleton.ambient",
             kind: Kind::Soul,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:blaze_powder",
+            glow: 0x606060,
         };
         let guard = Style {
             cue: GUARD_CUE,
@@ -348,11 +345,11 @@ impl Brain for Oath {
         let low = cx.health_fraction() <= 0.5;
         let roll = rng.unit();
         if !low {
-            if roll < 0.5 {
+            if roll < 0.45 {
                 Sweep::start(cx, NAME, "cleave", &CLEAVE, cleave)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.85 {
-                Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+            } else if roll < 0.80 {
+                Line::start(cx, rng, target.id(), NAME, "cinder_wave", &CINDER, cinder)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
                 self.adds.retain(|id| Self::alive(cx, *id));
@@ -363,17 +360,17 @@ impl Brain for Oath {
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
-        } else if roll < 0.24 {
+        } else if roll < 0.22 {
             Sweep::start(cx, NAME, "cleave", &CLEAVE, cleave)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.46 {
-            Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+        } else if roll < 0.42 {
+            Line::start(cx, rng, target.id(), NAME, "cinder_wave", &CINDER, cinder)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.66 {
+        } else if roll < 0.62 {
             let aim = cx.aim_at(Some(target.id()), REACH)?;
             Ring::start(cx, rng, aim, NAME, "flame", &FLAME, flame)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.84 {
+        } else if roll < 0.82 {
             Burst::start(cx, NAME, "roar", &ROAR, roar)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {

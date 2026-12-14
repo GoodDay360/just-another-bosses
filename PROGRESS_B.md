@@ -1,9 +1,10 @@
 # Session B progress — hostile-mob bosses
 
-> **Status: complete.** All 13 Session B bosses are built, configured, documented and merged
-> into `main`; they ship in release **0.2.0**. Rites were revised after review so every altar is
-> survival-reachable. The final kits and numbers are in `docs/BOSSES.md`; this file keeps the
-> working notes and history.
+> **Status: complete; 0.2.2 rework on branch `session-b-rework`.** All 13 Session B bosses are
+> built, configured, documented and merged into `main`; they ship in release **0.2.0**. Rites
+> were revised after review so every altar is survival-reachable. The 0.2.2 rework gives every
+> boss a distinct kit and showpiece (see the last section). The final kits and numbers are in
+> `docs/BOSSES.md`; this file keeps the working notes and history.
 
 Branch: `session-b` (worktree `D:\Code\just-another-bosses-b`, based on `main` at `02bb974`,
 merged into `main` for 0.2.0). Session A worked separately; this branch only touched Session B
@@ -180,3 +181,49 @@ Zombie Villager → docs/table/advancements check → build + tests.
   Slime 4 slime blocks + moss + 8 balls, Piglin Brute 3 gold blocks.
 - Final integration: merged into `main` with Sessions A/C/D/E; release **0.2.0** built as a draft
   (57/57 tests).
+
+## 0.2.2 rework: distinct kits and showpieces (branch `session-b-rework`)
+
+Reworked all 13 Session B bosses' abilities so no two share a kit skeleton. Kept the tuned
+baseline (health scaling, cadence, phase shares, armor/toughness, sizes, gear, rites,
+advancements, recovery, half-health structure) and the damage band; changed what each ability
+*is*, looks like and sounds like.
+
+New shared shapes in `src/bosses/session_b/specials.rs` (budgeted painting, display props via
+`fx::summon_helper` and removed in `clean_up`):
+- **Line** — a locked, orange-warned lane the boss fires a prop down; optional shield block
+  from the lane's start.
+- **Steps** — a sequence of targeted marks, each struck by a prop falling from the sky.
+- **Zone** — a marked circle that lingers and pulses on anything inside it.
+- **OrbitVolley** — props circling the boss, loosed one by one onto marked spots.
+`moves::Burst` now shows the style's icon hovering/spinning overhead while it charges.
+
+Per boss (new identity):
+- **Piglin Brute:** Gore Charge, Goldtooth (axe lane), Tribute (falling gold blocks), War Cry
+  (bell prop, speed/strength), reinforcements.
+- **Pillager:** Volley (shielded), Raider's Mark, Barrage (falling arrows), Firebomb (lingering
+  fire zone), Smoke Step, reinforcements.
+- **Ravager:** Gore Charge, Tusk Frenzy, Earthbreak (falling rubble), Bellow (bone prop), escort.
+- **Shulker:** Choir (orbiting shells), Shell Bloom (shell prop), Shell Shards, Levitation Field,
+  Shell Warp.
+- **Silverfish:** Burrow, Crawl, Gnaw, Stonefall (falling stone bricks), Swarm.
+- **Slime:** Quake, Gel Nova (slime block prop), Globs (orbiting slime balls), Mire (lingering
+  soul pool), Brood.
+- **Stray:** Glacial Shot (arrow lane, shieldable), Icicle Fall (pointed dripstone), Rime
+  (lingering soul frost), Cold Snap (snowball prop), the watch.
+- **Vex:** Blades (orbiting swords, shieldable), Flicker, Ire (soul lantern prop), Wail (ghast
+  tear prop), brood.
+- **Vindicator:** Cleave, Verdict (thrown axe lane, shieldable), Sentence (falling axes), Quake
+  (anvil prop), household.
+- **Witch:** Flasks (orbiting potions), Hex (nether wart prop), Overboil (cauldron soul zone),
+  Vanish, coven.
+- **Wither Skeleton:** Cleave, Cinder Wave (skull soul lane), Black Flame (soul campfire prop),
+  Roar (blaze powder prop), burned watch.
+- **Zoglin:** Phase 1 Gore Charge; Phase 2 adds Leap Gore, Stampede (falling netherrack), Tusk
+  Frenzy, Bellow (rotten flesh prop).
+- **Zombie Villager:** Lurch, Rot (emerald prop), Plague Cloud (lingering soul cloud, rotten
+  flesh prop), Grave Dirt (falling dirt), the taken.
+
+Every new ability has its own layered cue; every new prop/telegraph is budgeted and removed on
+death, phase change, unload, stop or cleanup. `docs/BOSSES.md` entries updated for every changed
+ability/default. `cargo horizon-mod build --wasm` and `cargo test --lib` pass.

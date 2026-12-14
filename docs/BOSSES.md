@@ -259,24 +259,25 @@ Gold and debt. Above half health it only tolls and rains coins; below half it us
   quiver display.
 - **Rite:** cobblestone at the corners, dark oak logs at the edges; offering 1 crossbow.
 - **Volley:** 3 arrows, 6 each; a raised shield facing the Pillager blocks it.
-  **Arrow Storm:** 5 arrows, 4 each.
 - **Raider's Mark:** a 2.5-block ring under its mark, 12.
-- **Firebolt:** 3 waves of 2 bolts, 5 each.
+- **Barrage:** 5 marked spots falling in quick succession, 5 physical each, 2.2 blocks.
+- **Firebomb:** a 4-block fire zone; lingers 4 s, pulsing every 0.8 s for 5 physical.
 - **Smoke Step:** vanishes 10 blocks back in powder; no damage, it resets the range.
 - **The horn:** calls 2 pillagers.
-- Above half health: Volley, Raider's Mark and Smoke Step.
+- Above half health: Volley, Raider's Mark, Barrage and Smoke Step.
 
 ### Shulker: The Sealed Choir
 - **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
 - **Gear:** none.
 - **Rite:** deepslate tiles at the corners, amethyst blocks at the edges; offering 2 ender
   pearls.
-- **Homing Barrage:** 4 waves of 2 bullets, 5 each.
+- **Choir:** 4 shells circle it, then drop one by one onto 2.4-block marks, 7 physical each;
+  a raised shield facing the Shulker blocks them.
 - **Shell Bloom:** a 10-block burst, 7.
 - **Shell Shards:** 2 rings of shards, 9 each; a raised shield facing it blocks it.
 - **Levitation Field:** a marked field, 6 soul damage, and it lifts what it catches.
 - **Shell Warp:** closes 7 blocks, no damage; it resets the range.
-- Above half health: Homing Barrage, Shell Bloom and Shell Warp.
+- Above half health: Choir, Shell Bloom and Shell Warp.
 
 ### Silverfish: The Quiet Swarm
 - **Health:** 50× a Silverfish (400 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
@@ -286,8 +287,8 @@ Gold and debt. Above half health it only tolls and rains coins; below half it us
 - **Burrow:** digs out of sight, marks a 3-block ring, bites for 12 where it comes up.
 - **Crawl:** a dash, 10 on the path, 10 at the crash, 5 at the edge; a raised shield facing
   the lane blocks it.
-- **Shatter:** a 7-block burst, 6.
 - **Gnaw:** 3 bites, 6 each; a raised shield facing it blocks it.
+- **Stonefall:** 4 marked spots, 8 physical each, 2.2 blocks; stone drops onto them in turn.
 - **Swarm:** calls 5 silverfish.
 - Above half health: Burrow and Crawl.
 
@@ -298,8 +299,8 @@ Gold and debt. Above half health it only tolls and rains coins; below half it us
 - **Rite:** slime blocks at the corners, moss blocks at the edges; offering 8 slime balls.
 - **Quake:** leaps to a marked spot, 14 in a 5-block landing.
 - **Gel Nova:** an 8-block burst, 9.
-- **Downpour:** 4 waves of 4 falling slime, 6 each.
-- **Mire:** a soul ring of 4 blocks, 8; armour does not help, step out.
+- **Globs:** 4 globs circle it, then drop one by one onto 2.4-block marks, 6 physical each.
+- **Mire:** a 4.5-block soul zone; lingers 4.5 s, pulsing every 0.9 s for 4 soul.
 - **Brood:** splits off 3 small slimes.
 - Above half health: Quake and Brood.
 
@@ -344,46 +345,49 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
 - **Gear:** leather hood, coat, wraps and boots; the bow **The Long Watch**, and a quiver display.
 - **Rite:** packed ice at the corners, snow blocks at the edges; offering 8 tipped arrows.
-- **Hail:** 4 waves of 4 arrows, 6 each; a raised shield facing the Stray blocks it.
-- **Frost Mark:** a 3.5-block ring under its mark, 8.
+- **Glacial Shot:** a 2.4-block-wide lane, 40 blocks long, 12 physical; a raised shield facing
+  the Stray blocks it.
+- **Icicle Fall:** 4 marked spots, 8 physical each, 2 blocks; icicles fall from 16 blocks.
+- **Rime:** a 4.5-block soul zone; lingers 4.5 s, pulsing every 0.9 s for 3 soul.
 - **Cold Snap:** a 7-block soul burst, 7; armour does not help.
 - **The watch:** calls 2 strays.
-- Above half health: Hail, Frost Mark and the watch.
+- Above half health: Glacial Shot, Icicle Fall, Rime and the watch.
 
 ### Vex: The Uninvited
 - **Health:** 26× a Vex (364 effective HP). **Armor:** 4, toughness 1. **Size:** 2×.
 - **Gear:** the iron sword **The Grudge**.
 - **Rite:** crying obsidian at the corners, soul lanterns at the edges; offering 8 emeralds.
-- **Rush:** a dash, 12 on the path, 10 at the crash; a raised shield facing the lane blocks
-  it.
+- **Blades:** 4 swords circle it, then dive one by one onto 2-block marks, 6 physical each; a
+  raised shield facing the Vex blocks them.
 - **Flicker:** marks a 2.5-block ring, vanishes, and slashes for 6 where it appears; a raised
   shield facing it blocks it.
 - **Ire:** a 3.5-block soul ring, 7.
 - **Wail:** a 7-block soul burst, 7.
 - **Brood:** calls 3 vexes.
-- Above half health: Rush, Flicker and the brood.
+- Above half health: Blades, Flicker and the brood.
 
 ### Vindicator: The Last Order
 - **Health:** 25× a Vindicator (600 effective HP). **Armor:** 15, toughness 4. **Size:** 1.35×.
 - **Gear:** a full suit of iron plate and the axe **The Verdict**.
 - **Rite:** dark oak planks at the corners, cobblestone at the edges; offering 1 iron axe.
 - **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
-- **Rush:** a dash, 14 on the path, 12 at the crash; a raised shield facing the lane blocks it.
-- **Hurl:** throws the axe into a 3-block landing, 10.
+- **Verdict:** a 3-block-wide lane, 30 blocks long, 14 physical; a raised shield facing the
+  Vindicator blocks it.
+- **Sentence:** 3 marked spots, 10 physical each, 2.2 blocks; axes fall onto them in turn.
 - **Quake:** a 7.5-block burst, 10.
 - **The household:** calls 2 vindicators.
-- Above half health: Cleave, Rush and the household.
+- Above half health: Cleave, Verdict and the household.
 
 ### Witch: The Unbound Hex
 - **Health:** 16× a Witch (416 effective HP). **Armor:** 6, toughness 2. **Size:** 1.2×.
 - **Gear:** the splash potion **The Unbound Brew** and a potion in the off hand, display only.
 - **Rite:** a ring of 8 nether wart blocks; offering 8 nether wart.
-- **Volley:** 4 waves of 4 thrown potions, 5 soul each.
+- **Flasks:** 4 flasks circle her, then fly one by one onto 2.4-block marks, 5 soul each.
 - **Hex:** a 3.5-block soul ring, 6.
-- **Brew:** a 7-block soul burst, 6.
+- **Overboil:** a 4-block soul zone; lingers 4.5 s, pulsing every 0.8 s for 4 soul.
 - **Vanish:** slips 8 blocks away; no damage, it resets the range.
 - **Coven:** calls 2 witches.
-- Above half health: Volley, Vanish and the coven.
+- Above half health: Flasks, Vanish and the coven.
 
 ### Wither Skeleton: The Cinder Oath
 - **Health:** 25x a Wither Skeleton (500 effective HP). **Armor:** 12, toughness 3.
@@ -392,11 +396,11 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Rite:** soul sand at the corners, blackstone at the edges; offering a wither skeleton
   skull.
 - **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
-- **Rush:** a dash, 13 on the path, 11 at the crash; a raised shield facing the lane blocks it.
+- **Cinder Wave:** a 4-block-wide lane, 26 blocks long, 10 soul; armour does not help.
 - **Black Flame:** a 3.5-block soul ring, 8.
 - **Roar:** a 7-block soul burst, 8.
 - **The burned watch:** calls 2 wither skeletons.
-- Above half health: Cleave, Rush and the watch.
+- Above half health: Cleave, Cinder Wave and the watch.
 
 ### Wolf: Grey Hunt, the pack that does not tire
 - **Health:** 60× a Wolf (480 effective HP). **Armor:** 2, toughness 0. **Size:** 1.45×.
@@ -415,8 +419,8 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Lurch:** a dash, 10 on the path, 9 at the crash; a raised shield facing the lane blocks
   it.
 - **Rot:** a 3.5-block soul ring, 6.
-- **Plague:** a 7.5-block soul burst, 6.
-- **Grave:** 3 hits, 8 each; a raised shield facing it blocks it.
+- **Plague Cloud:** a 4.5-block soul zone; lingers 5 s, pulsing every 0.9 s for 4 soul.
+- **Grave Dirt:** 4 marked spots, 8 physical each, 2.4 blocks; dirt falls onto them in turn.
 - **The taken:** calls 2 zombie villagers.
 - Above half health: Lurch, Rot and the taken.
 
@@ -500,10 +504,10 @@ Rot and anger. It keeps the golden blade it died with.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
   the crash; a raised shield facing it blocks it).
 - **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
-- **Phase 2:** above half, Gore Charge or Axe Combo (2 cuts, 12 each; a raised shield facing it
-  blocks it). Below half it adds Ground
-  Slam (an 8-block ring around it, 16), War Cry (a 10-block burst, 8, and speed and strength for
-  it), Gold Toss (2 golden axes fall from 24 blocks, 10 each) and calls 2 more brutes.
+- **Phase 2:** above half, Gore Charge or Goldtooth (a 3.6-block-wide lane, 34 blocks long, 14
+  physical; a raised shield facing it blocks it). Below half it adds Tribute (4 gold blocks fall
+  on marked spots, 12 physical each, 2.8 blocks), War Cry (a 10-block burst, 8, and speed and
+  strength for it) and calls 2 more brutes.
 
 ### Polar Bear: The Long Cold (mini-boss)
 - **Health:** 30 × 30 = 900 effective HP; 25% in phase 1, 75% in phase 2. **Armor:** 4 (12
@@ -531,9 +535,9 @@ winter comes back larger.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the
   crash; a raised shield facing it blocks it).
 - **Transition:** about 6 s, jittered; the road shakes and it rises larger.
-- **Phase 2:** above half, Gore Charge or Leap (a 6-block landing, 14). Below half it adds Quake
-  (a 9-block ring around it, 16), Bellow (a 12-block burst, 8) and Tusk Frenzy (3 hits, 12 each;
-  a raised shield facing it blocks it), and 2 pillagers ride out with it.
+- **Phase 2:** above half, Gore Charge or Tusk Frenzy (3 hits, 12 each; a raised shield facing it
+  blocks it). Below half it adds Earthbreak (4 marked spots, 12 physical each, 3.2 blocks; rubble
+  falls onto them in turn) and Bellow (a 12-block burst, 8), and 2 pillagers ride out with it.
 
 ### Zoglin: The Fearless (mini-boss)
 - **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
@@ -543,9 +547,9 @@ winter comes back larger.
   crash; a raised shield facing it blocks it).
 - **Transition:** about 2 s, jittered; it snorts, shakes and rises larger.
 - **Phase 2:** Gore Charge (a raised shield facing it blocks it), Leap Gore (a 4.5-block landing,
-  14), Slam (a 4-block ring, 12), Tusk Frenzy (3 hits, 10 each; a raised shield facing it blocks
-  it) and Bellow (an 8-block burst, 10). It starts slower at full health and presses harder as it
-  falls.
+  14), Stampede (4 marked spots, 10 physical each, 2.8 blocks; the ground bursts under them in
+  turn), Tusk Frenzy (3 hits, 10 each; a raised shield facing it blocks it) and Bellow (an 8-block
+  burst, 10). It starts slower at full health and presses harder as it falls.
 
 ## Major bosses
 

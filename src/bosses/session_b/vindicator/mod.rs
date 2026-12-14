@@ -1,5 +1,6 @@
 //! The Last Order: a vindicator whose orders outlived the one who gave them. One phase.
-//! It closes the distance behind an axe, splits the ground, and brings the household guard.
+//! It carves a lane with its thrown axe, sweeps its blade, drops sentence on marked spots,
+//! splits the ground, and brings the household guard.
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -13,10 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{
-    self, Burst, BurstDefaults, Charge, ChargeDefaults, Ring, RingDefaults, Style, Sweep,
-    SweepDefaults,
-};
+use super::moves::{self, Burst, BurstDefaults, Style, Sweep, SweepDefaults};
+use super::specials::{self, Line, LineDefaults, Steps, StepsDefaults};
 
 pub const KIND: &str = "minecraft:vindicator";
 pub const NAME: &str = "vindicator";
@@ -87,28 +86,27 @@ const CLEAVE: SweepDefaults = SweepDefaults {
     warn: 0.3,
 };
 
-const RUSH: ChargeDefaults = ChargeDefaults {
-    wind_up: 0.8,
-    jitter: 0.4,
-    lock: 0.3,
-    lunge: 0.3,
-    path_half: 1.4,
-    crash_radius: 3.0,
+const VERDICT: LineDefaults = LineDefaults {
+    wind_up: 1.0,
+    jitter: 0.35,
+    lock: 0.35,
+    width: 1.5,
+    range: 30.0,
     damage: 14.0,
-    crash_damage: 12.0,
-    crash_edge_damage: 6.0,
-    max_lunge: 16.0,
-    range: 26.0,
+    travel: 0.25,
+    scale: 2.4,
+    blocks: true,
 };
 
-const HURL: RingDefaults = RingDefaults {
-    wind_up: 0.9,
-    jitter: 0.3,
-    warn: 0.45,
-    radius: 3.0,
+const SENTENCE: StepsDefaults = StepsDefaults {
+    count: 3.0,
+    interval: 0.65,
+    wind_up: 0.8,
+    jitter: 0.25,
+    warn: 0.35,
+    radius: 2.2,
     damage: 10.0,
-    ground: 1.2,
-    height: 1.2,
+    drop_height: 14.0,
     scale: 1.2,
 };
 
@@ -126,15 +124,15 @@ const CLEAVE_CUE: Cue = &[
     cue::layer(0, "entity.player.attack.sweep", 0.8, 1.5),
     cue::layer(3, "block.wood.break", 0.6, 1.5),
 ];
-const RUSH_CUE: Cue = &[
-    cue::layer(0, "entity.vindicator.ambient", 0.9, 2.0),
-    cue::layer(0, "entity.vindicator.attack", 0.8, 1.8),
-    cue::layer(4, "entity.vindicator.celebrate", 0.6, 1.5),
+const VERDICT_CUE: Cue = &[
+    cue::layer(0, "entity.vindicator.celebrate", 0.8, 1.5),
+    cue::layer(0, "item.trident.throw", 0.8, 1.6),
+    cue::layer(5, "entity.vindicator.attack", 0.8, 1.7),
 ];
-const HURL_CUE: Cue = &[
-    cue::layer(0, "entity.vindicator.attack", 0.8, 1.5),
-    cue::layer(0, "entity.arrow.shoot", 0.7, 1.5),
-    cue::layer(4, "entity.vindicator.ambient", 0.7, 1.5),
+const SENTENCE_CUE: Cue = &[
+    cue::layer(0, "block.anvil.place", 0.7, 1.5),
+    cue::layer(0, "entity.vindicator.ambient", 0.8, 1.6),
+    cue::layer(6, "block.wood.break", 0.8, 1.2),
 ];
 const QUAKE_CUE: Cue = &[
     cue::layer(0, "entity.vindicator.ambient", 1.0, 2.0),
@@ -193,8 +191,8 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(&moves::sweep_config("cleave", &CLEAVE));
-    text.push_str(&moves::charge_config("rush", &RUSH));
-    text.push_str(&moves::ring_config("hurl", &HURL));
+    text.push_str(&specials::line_config("verdict", &VERDICT));
+    text.push_str(&specials::steps_config("sentence", &SENTENCE));
     text.push_str(&moves::burst_config("quake", &QUAKE));
     text.push_str(
         "\n[guard]\n\
@@ -300,22 +298,22 @@ impl Brain for Verdict {
             icon: "",
             glow: 0,
         };
-        let rush = Style {
-            cue: RUSH_CUE,
+        let verdict = Style {
+            cue: VERDICT_CUE,
             ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
             impact_sound: "minecraft:entity.vindicator.attack",
             kind,
-            icon: "",
-            glow: 0,
+            icon: AXE,
+            glow: 0xB8B8B8,
         };
-        let hurl = Style {
-            cue: HURL_CUE,
+        let sentence = Style {
+            cue: SENTENCE_CUE,
             ground: particles.smoke,
             warn: particles.flame,
             air: particles.large_smoke,
-            impact_sound: "minecraft:entity.arrow.shoot",
+            impact_sound: "minecraft:block.wood.break",
             kind,
             icon: AXE,
             glow: 0xB8B8B8,
@@ -327,8 +325,8 @@ impl Brain for Verdict {
             air: particles.large_smoke,
             impact_sound: "minecraft:block.stone.break",
             kind,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:anvil",
+            glow: 0xA84030,
         };
         let guard = Style {
             cue: GUARD_CUE,
@@ -344,11 +342,11 @@ impl Brain for Verdict {
         let low = cx.health_fraction() <= 0.5;
         let roll = rng.unit();
         if !low {
-            if roll < 0.5 {
+            if roll < 0.45 {
                 Sweep::start(cx, NAME, "cleave", &CLEAVE, cleave)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.85 {
-                Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+            } else if roll < 0.80 {
+                Line::start(cx, rng, target.id(), NAME, "verdict", &VERDICT, verdict)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
                 self.adds.retain(|id| Self::alive(cx, *id));
@@ -359,17 +357,16 @@ impl Brain for Verdict {
                         .map(|move_| Box::new(move_) as Box<dyn Attack>)
                 }
             }
-        } else if roll < 0.26 {
+        } else if roll < 0.22 {
             Sweep::start(cx, NAME, "cleave", &CLEAVE, cleave)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.48 {
-            Charge::start(cx, rng, target.id(), NAME, "rush", &RUSH, rush)
+        } else if roll < 0.44 {
+            Line::start(cx, rng, target.id(), NAME, "verdict", &VERDICT, verdict)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.67 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "hurl", &HURL, hurl)
+        } else if roll < 0.62 {
+            Steps::start(cx, rng, target.id(), NAME, "sentence", &SENTENCE, sentence)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.85 {
+        } else if roll < 0.82 {
             Burst::start(cx, NAME, "quake", &QUAKE, quake)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {

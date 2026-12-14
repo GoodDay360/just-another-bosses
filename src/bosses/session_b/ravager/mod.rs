@@ -1,6 +1,6 @@
 //! The Unyoked, a ravager that tore its own reins and kept the raid: a two-phase mini-boss.
-//! Phase 1 is the beast with one gore charge; phase 2 adds leaps, a quake, a bellow and its
-//! pillager escort.
+//! Phase 1 is the beast with one gore charge; phase 2 adds a bellow, an earth-breaking stampede
+//! and its pillager escort.
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -14,8 +14,8 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use super::moves::{self, Burst, BurstDefaults, Charge, ChargeDefaults, Leap, LeapDefaults, Ring,
-    RingDefaults, Style, Sweep, SweepDefaults};
+use super::moves::{self, Burst, BurstDefaults, Charge, ChargeDefaults, Style, Sweep, SweepDefaults};
+use super::specials::{self, Steps, StepsDefaults};
 
 pub const KIND: &str = "minecraft:ravager";
 pub const NAME: &str = "ravager";
@@ -108,26 +108,16 @@ const CHARGE: ChargeDefaults = ChargeDefaults {
     range: 40.0,
 };
 
-const LEAP: LeapDefaults = LeapDefaults {
-    wind_up: 1.0,
-    jitter: 0.4,
-    jump: 0.7,
-    height: 8.0,
-    radius: 6.0,
-    damage: 14.0,
-    ground: 1.5,
-    range: 28.0,
-};
-
-const QUAKE: RingDefaults = RingDefaults {
-    wind_up: 1.7,
-    jitter: 0.5,
-    warn: 0.5,
-    radius: 9.0,
-    damage: 16.0,
-    ground: 1.2,
-    height: 0.0,
-    scale: 1.0,
+const EARTHBREAK: StepsDefaults = StepsDefaults {
+    count: 4.0,
+    interval: 0.55,
+    wind_up: 0.95,
+    jitter: 0.3,
+    warn: 0.4,
+    radius: 3.2,
+    damage: 12.0,
+    drop_height: 14.0,
+    scale: 1.6,
 };
 
 const BELLOW: BurstDefaults = BurstDefaults {
@@ -154,15 +144,10 @@ const CHARGE_CUE: Cue = &[
     cue::layer(0, "entity.ravager.step", 0.6, 1.5),
     cue::layer(4, "block.anvil.land", 0.6, 1.2),
 ];
-const LEAP_CUE: Cue = &[
-    cue::layer(0, "entity.ravager.roar", 0.6, 2.5),
-    cue::layer(0, "entity.ravager.attack", 1.0, 1.5),
-    cue::layer(5, "block.anvil.land", 0.7, 1.0),
-];
-const QUAKE_CUE: Cue = &[
-    cue::layer(0, "entity.ravager.step", 0.5, 2.5),
-    cue::layer(0, "block.anvil.land", 0.5, 2.5),
-    cue::layer(6, "entity.generic.explode", 0.7, 1.5),
+const EARTHBREAK_CUE: Cue = &[
+    cue::layer(0, "block.stone.break", 0.8, 1.2),
+    cue::layer(0, "entity.ravager.step", 0.7, 0.9),
+    cue::layer(6, "block.anvil.land", 0.9, 1.1),
 ];
 const BELLOW_CUE: Cue = &[
     cue::layer(0, "entity.ravager.roar", 0.7, 3.0),
@@ -225,8 +210,7 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(&moves::charge_config("gore_charge", &CHARGE));
-    text.push_str(&moves::leap_config("leap", &LEAP));
-    text.push_str(&moves::ring_config("quake", &QUAKE));
+    text.push_str(&specials::steps_config("earthbreak", &EARTHBREAK));
     text.push_str(&moves::burst_config("bellow", &BELLOW));
     text.push_str(&moves::sweep_config("tusk_frenzy", &FRENZY));
     text.push_str(
@@ -318,25 +302,15 @@ impl Brain for Ravager {
             icon: "",
             glow: 0,
         };
-        let leap = Style {
-            cue: LEAP_CUE,
+        let earthbreak = Style {
+            cue: EARTHBREAK_CUE,
             ground: particles.large_smoke,
             warn: particles.flame,
             air: particles.large_smoke,
-            impact_sound: "minecraft:entity.ravager.attack",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-        let quake = Style {
-            cue: QUAKE_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.explosion,
             impact_sound: "minecraft:entity.ravager.step",
             kind,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:stone",
+            glow: 0x8B8B8B,
         };
         let bellow = Style {
             cue: BELLOW_CUE,
@@ -345,8 +319,8 @@ impl Brain for Ravager {
             air: particles.soul,
             impact_sound: "minecraft:entity.ravager.roar",
             kind,
-            icon: "",
-            glow: 0,
+            icon: "minecraft:bone",
+            glow: 0xDDDCCC,
         };
         let frenzy = Style {
             cue: FRENZY_CUE,
@@ -383,26 +357,22 @@ impl Brain for Ravager {
                 Charge::start(cx, rng, target.id(), NAME, "gore_charge", &CHARGE, charge)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             } else {
-                Leap::start(cx, rng, target.id(), NAME, "leap", &LEAP, leap)
+                Sweep::start(cx, NAME, "tusk_frenzy", &FRENZY, frenzy)
                     .map(|move_| Box::new(move_) as Box<dyn Attack>)
             };
         }
         let roll = rng.unit();
-        if roll < 0.18 {
+        if roll < 0.16 {
             Charge::start(cx, rng, target.id(), NAME, "gore_charge", &CHARGE, charge)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.36 {
-            Leap::start(cx, rng, target.id(), NAME, "leap", &LEAP, leap)
+        } else if roll < 0.34 {
+            Steps::start(cx, rng, target.id(), NAME, "earthbreak", &EARTHBREAK, earthbreak)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.54 {
-            let spot = cx.position()?;
-            Ring::start(cx, rng, spot, NAME, "quake", &QUAKE, quake)
+        } else if roll < 0.52 {
+            Sweep::start(cx, NAME, "tusk_frenzy", &FRENZY, frenzy)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else if roll < 0.70 {
             Burst::start(cx, NAME, "bellow", &BELLOW, bellow)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.86 {
-            Sweep::start(cx, NAME, "tusk_frenzy", &FRENZY, frenzy)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>)
         } else {
             self.adds.retain(|id| Self::alive(cx, *id));
