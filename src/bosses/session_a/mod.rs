@@ -20,6 +20,7 @@ pub mod creeper;
 pub mod elder_guardian;
 pub mod endermite;
 pub mod evoker;
+pub mod ghast;
 
 use profile::Profile;
 
@@ -33,6 +34,7 @@ pub static PROFILES: &[&Profile] = &[
     &elder_guardian::PROFILE,
     &endermite::PROFILE,
     &evoker::PROFILE,
+    &ghast::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
