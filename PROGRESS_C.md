@@ -95,10 +95,11 @@ Everything Session C owns is under `src/bosses/session_c/`:
 - `25fc007` lore, spoiler docs and progress notes
 - `956e308` Merge `main` (Session A) into `session-c`
 - `41b564a` ability sigils, jittered wind-ups, held blows
+- `3afe3a6` rites use only materials reachable before the End (integrator review)
 
 ## Verified
 
-- `cargo test --lib`: 53 passed after the merge (includes
+- `cargo test --lib`: 54 passed after the merge (includes
   `every_default_config_parses_cleanly` for the six new configs, Session A's config test and a
   Session C registry/rite test).
 - `cargo horizon-mod build --wasm`: builds `just_another_bosses.hmod` with no warnings.

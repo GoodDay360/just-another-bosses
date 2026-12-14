@@ -231,3 +231,16 @@ no vanilla-only identity that isn't already the Creeper's).
 Still not play-tested in-game (compile + unit tests only): first things to check are ritual
 alignment, the golem's randomized phase-2 rise, and the Cave Spider's ceiling drop in a low
 tunnel.
+
+## 2026-12-14 — C — rite fix after integrator review (`session-c` @ 3afe3a6)
+
+- **Enderman rite no longer uses end stone.** The End is sealed until every earnable boss
+  advancement is held, and the Long Look's own advancement is one of them, so an end-stone
+  altar could never be built. Grid is now obsidian corners and sides of crying obsidian
+  (both reachable before the End); the four ender pearls offering is unchanged.
+- **Iron Golem rite is cheaper:** two iron blocks + six carved pumpkins + 8 iron ingots = 26
+  ingots in all (was 44), still a village-recipe shape.
+- Other rites were already in the medium band (cobweb/mossy cobblestone/spider eyes,
+  cobweb/deepslate tiles/fermented spider eyes, prismarine/4 shards, bone blocks/wool/6 bones).
+- New registry test `no_rite_needs_the_end_it_helps_seal` fails if any Session C rite uses an
+  End-only material. `cargo test --lib` 54 passed; `cargo horizon-mod build --wasm` clean.
