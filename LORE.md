@@ -36,12 +36,12 @@ The Dragon knows this. It holds the Rift shut anyway.
 
 The Dragon's seal is not perfect. Power leaks through its cracks, and some creatures found it.
 
-They drank. They grew. They learned. Swollen with souls that were never theirs, they became
-**the Corrupted**: creatures you thought you knew, now stronger and smarter than before, and
-hungry for more.
+They took it. It changed them. Heavy with souls that were never theirs, they became the
+**Corrupted**: creatures you thought you knew, now stronger and smarter than before, and hungry
+for more.
 
 The strongest of them can even tear the Rift open for a moment, and drag back out the dead who
-crossed before it was sealed, only to devour their souls.
+crossed before it was sealed, only to consume their souls.
 
 ### The Wither, Devourer of Souls
 
@@ -58,7 +58,7 @@ When it finally falls, the souls it was made of are set free.
 
 ### The Hollow, Undead Lord
 
-The first lord to drink from the Rift was already dead. His armor had outlived him, and the
+The first lord to take from the Rift was already dead. His armor had outlived him, and the
 Rift would not let him rest: while the Dragon holds it shut, the dead cannot cross. He keeps
 his court in the dark, and tests those who come for him. Prove yourself, and you may lay him
 to rest. Gold and soul sand hold his altar; a heap of rotten flesh calls him home.
@@ -76,9 +76,120 @@ longer touches it.
 
 > *"The dead are patient. It kept its last arrow for you."*
 
+### The Cinder Sovereign (Blaze)
+
+The first blaze to take from the Rift did not become a lord of the Nether. It became a lord of
+the fire itself: a flame that remembers being one of many, and has spent centuries teaching the
+others to bow. It keeps no court, only a circle of embers that never cools.
+
+> *"Every fire you lit was mine."*
+
+### The Mirebound (Bogged)
+
+A bogged archer sank in the fen with its bow still drawn. The Rift would not let it drown, and the
+roots would not let it rise. It keeps a quiver of spores now, and it remembers every step that led
+it into the water.
+
+> *"The fen keeps what it is given."*
+
+### The Hollow Gale (Breeze)
+
+A breeze once tried to hold still, and the Rift filled the hollow it left. It has circled the
+same patch of air since, and the wind it carries sounds like a door closing.
+
+> *"You cannot hold what was never yours."*
+
+### The Heartless Wood (Creaking)
+
+A creaking whose heart was cut out and replaced with something that had crossed the Rift. The
+pale garden still keeps it; it keeps the garden. When the heart breaks, the thing beneath does not
+die. It simply stops pretending to be a tree.
+
+> *"There was never a heart. Only the shape of one."*
+
+### The Last Fuse (Creeper)
+
+A creeper understood what it was made for, and refused. The fuse never lights. The hunger is
+still there, patient, waiting in the quiet places for someone to stand close enough.
+
+> *"I was made to end. I chose to wait."*
+
+### The Drowned Watch (Guardian)
+
+A guardian watched a drowned hall until the hall forgot it was watched. The Rift offered it
+something older than duty, and it accepted. It still stands where the sentinel stood, and it still
+does not let anything pass.
+
+> *"Nothing passes. Not even time."*
+
+### The Pearl's Debt (Endermite)
+
+Something came through a pearl and found a world it liked. It goes back, and returns, and each
+time it is more certain that the debt belongs to the one who opened the door.
+
+> *"You opened it. I only stayed."*
+
+### The Rite Unspoken (Evoker)
+
+An evoker spoke a word the Rift answered. The word outlived the mouth that said it; the totem
+holds what is left. It walks the mansions it once served, still finishing the rite, still
+speaking to a congregation that is no longer there.
+
+> *"The words are not mine. They never were."*
+
+### The Weeping Sky (Ghast)
+
+A ghast wept for something it lost before the Rift was sealed. The Rift heard it and gave the
+grief a place to live. It has not stopped crying since, and the fire it throws is only the grief
+finding somewhere to go.
+
+> *"I do not cry for you. I cry for what I was."*
+
+### The Blooded Herd (Hoglin)
+
+A hoglin led its herd through a crack in the Rift and came back leading something else. The herd
+follows. It has not noticed that it is no longer the one choosing the road.
+
+> *"The herd knows the way. The herd has always known."*
+
+### The Thirst That Remains (Husk)
+
+A husk walked out of the dunes and kept walking. The desert took the water, the skin, and the
+name; it did not take the debt. Now it walks the edges of the world where the sand runs thin,
+asking the dead for what the living owe.
+
+> *"The desert owes me. I am here to collect."*
+
+### The Molten Heart (Magma Cube)
+
+A magma cube found a soul in the fire and kept it. It is not a heart, exactly; it is what a heart
+becomes when it has burned long enough. It has never been cold, and it means to keep it that way.
+
+> *"I have been burning since the first stone. Do not ask me to stop."*
+
+### The Sun's Debt (Parched)
+
+A parched archer was left in the dunes until the sun took everything but the debt. It draws a bow
+of dry bone and keeps its quiver full. Somewhere under the sand is the person it used to be, and
+it has stopped looking.
+
+> *"The sun takes. The sand keeps. I remember."*
+
+### The Wings in the Dark (Phantom)
+
+A phantom hunted the sleepless until it forgot sleep itself. The Rift gave it a sky with no
+dawn, and it has circled that sky ever since. It hunts the ones who still remember how to close
+their eyes.
+
+> *"You close your eyes. I am still here."*
+
 ### The Elder Guardian, Tyrant of the Deep
 
-*Its story is yet to be told.*
+The oldest sentinel of the drowned halls took from the Rift and the halls bowed to it. It has not
+bowed since. It keeps its watch over a throne that was never built, in water that has never
+warmed, and it counts every soul that passes its light.
+
+> *"The deep does not forgive. The deep remembers."*
 
 ### The Warden, What the Silence Hid
 
@@ -89,7 +200,7 @@ longer touches it.
 The Dragon is wrapped in the power of the Rift. No blade, arrow or blast can wound it.
 
 But the Corrupted stole that same power, and power can be taken back. Each one that falls gives
-up what it drank. Defeat them all, and you will carry enough of the Rift's strength to break the
+up what it took. Defeat them all, and you will carry enough of the Rift's strength to break the
 Dragon's guard.
 
 Until then, it does not even notice you.

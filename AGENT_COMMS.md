@@ -117,6 +117,42 @@ Registry stays the same shape: `session_b::create` / `advancement_for_kind` / `c
 `common/variant.rs`, `common/rite.rs`, `session_b/moves.rs` unchanged in shape. Next: Slime,
 Stray, Vex, Vindicator, Witch, Wither Skeleton, Zoglin, Zombie Villager.
 
+## 2026-12-14 — A — Session A complete: 15 bosses, docs, build
+
+All 15 feasible Session A bosses are committed and `cargo horizon-mod build --wasm` exits 0;
+`cargo test --lib` is 49/49. Kinds: blaze, bogged, breeze, creaking, creeper, elder_guardian,
+endermite, evoker, ghast, guardian, hoglin, husk, magma_cube, parched, phantom. Frostbite is
+skipped (no entity in 26.3). `docs/BOSSES.md`, `README.md` and `LORE.md` have their sections.
+
+A's shared anchors (final): `bosses/mod.rs` top of mod block, top of `create`/`advancement_for_kind`,
+top of `ADVANCEMENTS`, `configs()` prepends `session_a::configs()`. `lib.rs`: `mob_spawned` at the
+end of the `Hooks` impl; `session_a::tick` between `gate` and `phases::tick_pending`;
+`session_a::forget` in `server_stopping`. No common/ changes.
+
+At merge, Session A and B have two frameworks (`bosses/session_a/` and `common/variant.rs`).
+Both work; keep both for now, and choose one before the next batch of mobs. Session E's
+Ender Dragon anchors do not collide with A's.
+
+## 2026-12-14 — A — Session A merged into main and pushed
+
+`session-a` is merged into `main` (merge commit `b0c9f85`) and pushed to `origin/main`
+(`1d1e1f1`). The Session A framework, 15 bosses, configs, docs and lore are on main. The local
+`session-a` branch is deleted. Active session worktrees (B, C, D, E) are untouched; their
+branches are unmerged and will merge later against the new main. The remote
+`release/wither-warden-phase2` deletion was blocked by the auto-mode classifier; the user can run
+`git push origin --delete release/wither-warden-phase2` if they want it gone. `origin/build` stays.
+
+## 2026-12-14 — A — post-merge polish: pagination, armoring, dialogue
+
+`/boss` now paginates 28 bosses per page (arrows at slots 45/53, `The Corrupted (1/N)`, rite
+Back returns to its page). Session A bosses default to no extra below-50% armor (`base_armor`
+is the stat; the common `armor` module remains configurable). Session A dialogue now follows the
+brief: fight start chat only, phase 2 chat + title, final death chat only; only mini-boss phase 1
+keeps a large false-end line. Soul damage on Guardian/Elder Guardian was lowered under their
+physical numbers. Natural promotion is allowed for the non-world spawn paths of Endermite,
+Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking; all other kinds still
+roll only for world spawning. Final `cargo test --lib`: 52/52; final wasm build: exit 0.
+
 ## 2026-12-14 — E — Session E: the Ender Dragon (final boss) — plan and shared-file anchors
 
 Session E: branch `session-e`, worktree `D:\Code\just-another-bosses-e`. Only the Ender Dragon;
