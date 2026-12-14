@@ -447,7 +447,7 @@ impl Variant {
         }
         if tick < RISE_SHOCKWAVE {
             let radius = 6.0 * (1.0 - tick as f64 / RISE_SHOCKWAVE as f64) + 0.5;
-            let ring = fx::ring([at[0], at[1] - 0.5, at[2]], radius, 18, tick as f64 * 0.3);
+            let ring = fx::ring([at[0], at[1] - 0.5, at[2]], radius, 10, tick as f64 * 0.3);
             fx::points(cx.host, cx.level, particles.sculk_soul, &ring);
         }
         if tick == RISE_SHOCKWAVE {
@@ -746,7 +746,7 @@ impl Prelude for Transition {
             }
         }
         if t % 5 == 0 {
-            let ring = fx::ring([at[0], at[1] + 0.1, at[2]], radius, 20, -t as f64 * 0.2);
+            let ring = fx::ring([at[0], at[1] + 0.1, at[2]], radius, 12, -t as f64 * 0.2);
             fx::points(host, level, particles.soul, &ring);
         }
         if t + 1 >= self.ticks() {

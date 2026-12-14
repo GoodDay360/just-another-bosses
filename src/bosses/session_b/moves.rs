@@ -5,7 +5,7 @@
 //!
 //! Every number comes from the boss's own config section (`[slam]`, `[charge]`, ...), with the
 //! defaults the boss passes in. The boss only picks a move and a target.
-use mod_api::{Compound, ParticleKey, ServerHost, Tag};
+use mod_api::{Compound, LevelRef, ParticleKey, ServerHost, Tag};
 
 use crate::common::boss::{Attack, Ctx, Progress, block, break_path, guarding_against, lift};
 use crate::common::config;
@@ -27,6 +27,37 @@ pub struct Style {
     pub icon: &'static str,
     /// Its glow colour (0xRRGGBB), for the display.
     pub glow: i32,
+}
+
+/// Paints at most `budget` of `points` this tick, stepping to the next slice on the following
+/// tick. `fx::points` is one host call per point, so painting a sixty-point ring whole every tick
+/// is sixty host calls inside one server tick; cycling keeps a moving mark visible while bounding
+/// an attack's work per tick.
+pub fn paint(
+    host: &mut dyn ServerHost,
+    level: LevelRef,
+    kind: ParticleKey,
+    points: &[[f64; 3]],
+    budget: usize,
+    tick: i32,
+) {
+    const MAX_BUDGET: usize = 16;
+    let n = points.len();
+    if n == 0 {
+        return;
+    }
+    let take = budget.max(1).min(MAX_BUDGET).min(n);
+    if take == n {
+        fx::points(host, level, kind, points);
+        return;
+    }
+    let slices = (n + take - 1) / take;
+    let start = (tick.rem_euclid(slices as i32) as usize) * take;
+    let mut run = [[0.0; 3]; MAX_BUDGET];
+    for (i, slot) in run.iter_mut().enumerate().take(take) {
+        *slot = points[(start + i) % n];
+    }
+    fx::points(host, level, kind, &run[..take]);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -176,10 +207,10 @@ impl Ring {
         let ring = fx::ring(
             center,
             self.settings.radius,
-            (self.settings.radius * 8.0) as usize,
+            ((self.settings.radius * 4.0) as usize).clamp(12, 28),
             self.tick as f64 * 0.03,
         );
-        fx::points(
+        paint(
             cx.host,
             cx.level,
             if warning {
@@ -188,24 +219,26 @@ impl Ring {
                 self.style.ground
             },
             &ring,
+            14,
+            self.tick,
         );
         let left = (self.left as f64 / self.total as f64).max(0.0);
         if left > 0.15 {
             let inner = fx::ring(
                 lift(center, 0.3),
                 self.settings.radius * left,
-                24,
+                10,
                 -self.tick as f64 * 0.1,
             );
-            fx::points(cx.host, cx.level, particles.soul_fire_flame, &inner);
+            paint(cx.host, cx.level, particles.soul_fire_flame, &inner, 6, self.tick);
         }
         if self.display.is_some() {
             let column = fx::line(
                 lift(center, 0.3),
                 lift(center, self.settings.height * left),
-                14,
+                8,
             );
-            fx::points(cx.host, cx.level, particles.smoke, &column);
+            paint(cx.host, cx.level, particles.smoke, &column, 4, self.tick);
         }
     }
 
@@ -480,12 +513,17 @@ impl Charge {
             self.from[2],
         ];
         let end = [self.to[0], self.to[1] + 0.1, self.to[2]];
-        let path = fx::line(ground, end, 40);
-        fx::points(cx.host, cx.level, color, &path);
-        let crash = fx::ring(end, self.settings.crash_radius, 48, self.tick as f64 * 0.05);
-        fx::points(cx.host, cx.level, color, &crash);
-        let inner = fx::ring(end, self.settings.crash_radius * 0.5, 24, -self.tick as f64 * 0.08);
-        fx::points(cx.host, cx.level, particles.soul_fire_flame, &inner);
+        let path = fx::line(ground, end, 16);
+        paint(cx.host, cx.level, color, &path, 10, self.tick);
+        let crash = fx::ring(
+            end,
+            self.settings.crash_radius,
+            ((self.settings.crash_radius * 4.0) as usize).clamp(14, 28),
+            self.tick as f64 * 0.05,
+        );
+        paint(cx.host, cx.level, color, &crash, 12, self.tick);
+        let inner = fx::ring(end, self.settings.crash_radius * 0.5, 12, -self.tick as f64 * 0.08);
+        paint(cx.host, cx.level, particles.soul_fire_flame, &inner, 6, self.tick);
     }
 
     fn aim(&mut self, cx: &mut Ctx<'_>) {
@@ -507,7 +545,7 @@ impl Charge {
         break_path(cx, at);
         if let Some(particles) = fx::particles() {
             fx::burst(cx.host, cx.level, particles.large_smoke, at, [0.7; 3], 0.05, 8);
-            let trail = fx::line(self.from, at, 12);
+            let trail = fx::line(self.from, at, 8);
             fx::points(cx.host, cx.level, self.style.ground, &trail);
         }
         for entity in cx.victims(self.settings.path_half + 2.0) {
@@ -768,10 +806,10 @@ impl Burst {
         let ring = fx::ring(
             lift(at, 0.1),
             self.settings.radius,
-            64,
+            ((self.settings.radius * 4.0) as usize).clamp(16, 28),
             self.tick as f64 * 0.03,
         );
-        fx::points(
+        paint(
             cx.host,
             cx.level,
             if locked {
@@ -780,11 +818,13 @@ impl Burst {
                 self.style.ground
             },
             &ring,
+            14,
+            self.tick,
         );
         let left = 1.0 - self.tick as f64 / self.settings.charge as f64;
         if left > 0.2 {
-            let inner = fx::ring(lift(at, 0.4), self.settings.radius * left, 40, -self.tick as f64 * 0.1);
-            fx::points(cx.host, cx.level, particles.soul_fire_flame, &inner);
+            let inner = fx::ring(lift(at, 0.4), self.settings.radius * left, 12, -self.tick as f64 * 0.1);
+            paint(cx.host, cx.level, particles.soul_fire_flame, &inner, 6, self.tick);
         }
     }
 
@@ -798,10 +838,10 @@ impl Burst {
             return Progress::Done;
         }
         if step > 0 {
-            let n = ((radius * 6.0) as usize).clamp(16, 160);
-            for height in [0.2, 0.7, 1.2] {
+            let n = ((radius * 3.0) as usize).clamp(10, 24);
+            for (layer, height) in [0.2, 0.7, 1.2].into_iter().enumerate() {
                 let ring = fx::ring(lift(self.at, height), radius, n, step as f64 * 0.15);
-                fx::points(
+                paint(
                     cx.host,
                     cx.level,
                     if height < 0.5 {
@@ -810,6 +850,8 @@ impl Burst {
                         particles.soul
                     },
                     &ring,
+                    8,
+                    step + layer as i32 * 5,
                 );
             }
         }
@@ -1034,7 +1076,7 @@ impl Rain {
                 aim[1],
                 aim[2] + angle.sin() * distance,
             ];
-            let spot = cx.ground_below(spot, 3.0, 12.0).unwrap_or(spot);
+            let spot = cx.ground_below(spot, 2.0, 6.0).unwrap_or(spot);
             let display = if self.style.icon.is_empty() {
                 None
             } else {
@@ -1064,15 +1106,19 @@ impl Rain {
         let Some(particles) = fx::particles() else {
             return;
         };
-        for shot in &self.shots {
+        let count = self.shots.len().max(1) as usize;
+        // A shared budget across every shot in the air keeps a wave from multiplying host calls.
+        let ring_budget = (18 / count).max(2);
+        let column_budget = (6 / count).max(1);
+        for (index, shot) in self.shots.iter().enumerate() {
             let warning = shot.left <= self.settings.warn;
             let ring = fx::ring(
                 [shot.spot[0], shot.spot[1] + 0.05, shot.spot[2]],
                 self.settings.radius,
-                (self.settings.radius * 10.0) as usize,
+                ((self.settings.radius * 4.0) as usize).clamp(8, 14),
                 self.tick as f64 * 0.04,
             );
-            fx::points(
+            paint(
                 cx.host,
                 cx.level,
                 if warning {
@@ -1081,6 +1127,8 @@ impl Rain {
                     self.style.ground
                 },
                 &ring,
+                ring_budget,
+                self.tick + index as i32 * 3,
             );
             let column = fx::line(
                 [shot.spot[0], shot.spot[1] + 0.2, shot.spot[2]],
@@ -1089,9 +1137,16 @@ impl Rain {
                     shot.spot[1] + self.settings.height,
                     shot.spot[2],
                 ],
-                10,
+                4,
             );
-            fx::points(cx.host, cx.level, particles.smoke, &column);
+            paint(
+                cx.host,
+                cx.level,
+                particles.smoke,
+                &column,
+                column_budget,
+                self.tick + index as i32 * 2,
+            );
         }
     }
 
@@ -1309,10 +1364,10 @@ impl Sweep {
         let ring = fx::ring(
             [at[0], at[1] + 0.1, at[2]],
             self.settings.radius,
-            (self.settings.radius * 10.0) as usize,
+            ((self.settings.radius * 4.0) as usize).clamp(12, 24),
             self.tick as f64 * 0.05,
         );
-        fx::points(
+        paint(
             cx.host,
             cx.level,
             if warning {
@@ -1321,14 +1376,16 @@ impl Sweep {
                 self.style.ground
             },
             &ring,
+            14,
+            self.tick,
         );
         let inner = fx::ring(
             [at[0], at[1] + 0.4, at[2]],
             self.settings.radius * 0.6,
-            20,
+            8,
             -self.tick as f64 * 0.1,
         );
-        fx::points(cx.host, cx.level, particles.soul_fire_flame, &inner);
+        paint(cx.host, cx.level, particles.soul_fire_flame, &inner, 6, self.tick);
     }
 
     fn blow(&self, cx: &mut Ctx<'_>) {
@@ -1359,7 +1416,7 @@ impl Sweep {
             );
         }
         if let Some(particles) = fx::particles() {
-            let ring = fx::ring([at[0], at[1] + 0.4, at[2]], self.settings.radius, 56, 0.0);
+            let ring = fx::ring([at[0], at[1] + 0.4, at[2]], self.settings.radius, 24, 0.0);
             fx::points(cx.host, cx.level, self.style.air, &ring);
             fx::burst(cx.host, cx.level, particles.soul, at, [1.0; 3], 0.05, 20);
         }
@@ -1522,10 +1579,10 @@ impl Leap {
         let ring = fx::ring(
             [self.spot[0], self.spot[1] + 0.05, self.spot[2]],
             self.settings.radius,
-            (self.settings.radius * 10.0) as usize,
+            ((self.settings.radius * 4.0) as usize).clamp(12, 28),
             self.tick as f64 * 0.05,
         );
-        fx::points(
+        paint(
             cx.host,
             cx.level,
             if warning {
@@ -1534,14 +1591,16 @@ impl Leap {
                 self.style.ground
             },
             &ring,
+            14,
+            self.tick,
         );
         let inner = fx::ring(
             [self.spot[0], self.spot[1] + 0.3, self.spot[2]],
             self.settings.radius * 0.5,
-            20,
+            10,
             -self.tick as f64 * 0.1,
         );
-        fx::points(cx.host, cx.level, particles.soul_fire_flame, &inner);
+        paint(cx.host, cx.level, particles.soul_fire_flame, &inner, 6, self.tick);
     }
 
     fn land(&self, cx: &mut Ctx<'_>) {

@@ -49,6 +49,11 @@ static DROPS: Mutex<Vec<Drop>> = Mutex::new(Vec::new());
 
 /// How long a dropped offering is watched (30 s).
 const WATCH_TICKS: i32 = 600;
+/// How many dropped offerings are watched at once, so a stream of matching items (a farm, a
+/// dropped stack after a death) cannot turn the per-tick scan into thousands of host calls.
+const MAX_DROPS: usize = 48;
+/// How many rites may be running at once.
+const MAX_RITUALS: usize = 12;
 
 /// The ritual's length, and its display pieces.
 const RITUAL_TICKS: i32 = 110;
@@ -84,7 +89,7 @@ pub fn on_item(host: &mut dyn ServerHost, id: u32, dimension: &str, rites: &'sta
         return;
     }
     let mut drops = drops();
-    if drops.iter().any(|drop| drop.entity == id) {
+    if drops.len() >= MAX_DROPS || drops.iter().any(|drop| drop.entity == id) {
         return;
     }
     drops.push(Drop {
@@ -105,6 +110,11 @@ pub fn tick(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
     for mut drop in watching {
         drop.ticks -= 1;
         if drop.ticks <= 0 {
+            continue;
+        }
+        // Every other tick is plenty for a resting item and halves the scan's host calls.
+        if drop.ticks % 2 == 0 {
+            keep.push(drop);
             continue;
         }
         let Some(entity) = host.entity(drop.entity) else {
@@ -141,6 +151,14 @@ pub fn tick(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
             ) as u32;
             let (have, items) = offering_at(host, level, pos, &offering);
             if have < need {
+                continue;
+            }
+            if RITUALS
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner())
+                .len()
+                >= MAX_RITUALS
+            {
                 continue;
             }
             start(host, &drop.dimension, pos, index, rites, items);
@@ -373,7 +391,7 @@ fn tick_rituals(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
                     let ring = fx::ring(
                         [center[0], center[1] + 0.2, center[2]],
                         3.5 * (1.0 - pull * 0.7),
-                        28,
+                        12,
                         ritual.tick as f64 * 0.2,
                     );
                     fx::points(host, level, particles.sculk_soul, &ring);

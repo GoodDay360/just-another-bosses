@@ -90,10 +90,10 @@ impl Field {
         let ring = fx::ring(
             center,
             self.settings.radius,
-            (self.settings.radius * 10.0) as usize,
+            ((self.settings.radius * 4.0) as usize).clamp(12, 28),
             self.tick as f64 * 0.04,
         );
-        fx::points(
+        super::super::moves::paint(
             cx.host,
             cx.level,
             if warning {
@@ -102,18 +102,20 @@ impl Field {
                 particles.sculk_soul
             },
             &ring,
+            14,
+            self.tick,
         );
         let left = (self.left as f64 / self.total as f64).max(0.0);
         let inner = fx::ring(
             lift(center, 0.4),
             self.settings.radius * (0.2 + left * 0.8),
-            24,
+            12,
             -self.tick as f64 * 0.12,
         );
-        fx::points(cx.host, cx.level, particles.reverse_portal, &inner);
+        super::super::moves::paint(cx.host, cx.level, particles.reverse_portal, &inner, 6, self.tick);
         // The field's rising column.
-        let column = fx::line(lift(center, 0.3), lift(center, 5.0), 14);
-        fx::points(cx.host, cx.level, particles.soul, &column);
+        let column = fx::line(lift(center, 0.3), lift(center, 5.0), 8);
+        super::super::moves::paint(cx.host, cx.level, particles.soul, &column, 4, self.tick);
     }
 
     fn impact(&mut self, cx: &mut Ctx<'_>) {
