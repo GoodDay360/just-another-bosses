@@ -68,6 +68,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_b::witch::ADVANCEMENT,
     session_b::wither_skeleton::ADVANCEMENT,
     session_b::zoglin::ADVANCEMENT,
+    session_b::zombie_villager::ADVANCEMENT,
 ];
 
 /// Planned: the Elder Guardian.

@@ -62,7 +62,7 @@ partial work to preserve.
 | 10 | Witch | done |
 | 11 | Wither Skeleton | done |
 | 12 | Zoglin | done |
-| 13 | Zombie Villager | missing |
+| 13 | Zombie Villager | done |
 
 ## Tier decisions
 - **Mini-boss (2 phases):** Piglin Brute, Ravager, Warden (done), **Zoglin**.
@@ -163,3 +163,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Witch: The Unbound Hex, a one-phase caster (soul damage, vanish, coven summons; held potions).
 - Wither Skeleton: The Cinder Oath, a one-phase black-flame swordsman (chainmail + named stone sword).
 - Zoglin: The Fearless, a two-phase mini-boss (25/75, beast then frenzy).
+- Zombie Villager: The Quiet Plague, a one-phase caster (soul plague, emerald talisman).
