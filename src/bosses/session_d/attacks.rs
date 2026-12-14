@@ -93,15 +93,26 @@ fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec
     victims
 }
 
-/// Applies `kind`'s harm to `entity`, with a shield check and a small impact.
-fn hurt(cx: &mut Ctx<'_>, entity: EntityRef, center: [f64; 3], kind: Kind, damage: f32, particle: super::profile::P) {
+/// Applies `kind`'s harm to `entity` and a small impact. When `from` is given, a raised shield
+/// facing that point blocks the blow (`Kind::Soul` is never blockable); area, falling and pull
+/// blows pass `None`.
+fn hurt(
+    cx: &mut Ctx<'_>,
+    entity: EntityRef,
+    from: Option<[f64; 3]>,
+    kind: Kind,
+    damage: f32,
+    particle: super::profile::P,
+) {
     if damage <= 0.0 {
         return;
     }
     let Some(pos) = entity.position(&*cx.host) else {
         return;
     };
-    if let Some(slot) = guarding_against(&*cx.host, entity, center, kind) {
+    if let Some(from) = from
+        && let Some(slot) = guarding_against(&*cx.host, entity, from, kind)
+    {
         block(cx.host, cx.level, entity, slot, damage);
         return;
     }
@@ -228,7 +239,7 @@ impl NovaAttack {
                 continue;
             }
             self.hit.push(entity.id());
-            hurt(cx, entity, center, self.spec.kind, self.spec.damage, self.spec.particle);
+            hurt(cx, entity, None, self.spec.kind, self.spec.damage, self.spec.particle);
         }
         if let Some(key) = self.spec.particle.key() {
             fx::burst(
@@ -469,7 +480,7 @@ impl MarkAttack {
                 continue;
             }
             self.hit.push(entity.id());
-            hurt(cx, entity, center, self.spec.kind, self.spec.damage, self.spec.particle);
+            hurt(cx, entity, None, self.spec.kind, self.spec.damage, self.spec.particle);
         }
         if let Some(key) = self.spec.particle.key() {
             fx::burst(
@@ -495,6 +506,8 @@ pub struct LineAttack {
     spec: LineSpec,
     cue: Playing,
     from: [f64; 3],
+    /// Where the lane began (the boss's place at release); the shield turns to block toward it.
+    origin: [f64; 3],
     target: Option<u32>,
     direction: [f64; 3],
     end: [f64; 3],
@@ -521,6 +534,7 @@ impl LineAttack {
             spec,
             cue,
             from,
+            origin: from,
             target: Some(target.id()),
             direction,
             end,
@@ -552,6 +566,7 @@ impl LineAttack {
 
     fn release(&mut self, cx: &mut Ctx<'_>) {
         self.released = true;
+        self.origin = self.from;
         let end = self.end_of_line();
         if let Some(display) = self.spec.display {
             let start = [
@@ -586,7 +601,8 @@ impl LineAttack {
                 continue;
             }
             self.hit.push(entity.id());
-            hurt(cx, entity, from, self.spec.kind, self.spec.damage, self.spec.particle);
+            let guard_from = self.spec.blockable.then_some(self.origin);
+            hurt(cx, entity, guard_from, self.spec.kind, self.spec.damage, self.spec.particle);
         }
     }
 }
@@ -725,7 +741,8 @@ impl LineAttack {
             if horizontal(pos, end) > self.spec.radius_for_end() {
                 continue;
             }
-            hurt(cx, entity, end, self.spec.kind, self.spec.crash_damage, self.spec.particle);
+            let guard_from = self.spec.blockable.then_some(self.origin);
+            hurt(cx, entity, guard_from, self.spec.kind, self.spec.crash_damage, self.spec.particle);
         }
         if let Some(key) = self.spec.particle.key() {
             fx::burst(
@@ -835,7 +852,7 @@ impl Attack for WaveAttack {
                 continue;
             }
             self.hit.push(id);
-            hurt(cx, entity, self.center, self.spec.kind, self.spec.damage, self.spec.particle);
+            hurt(cx, entity, None, self.spec.kind, self.spec.damage, self.spec.particle);
         }
         Progress::Running
     }
@@ -929,7 +946,7 @@ impl VolleyAttack {
             if horizontal(pos, at) > self.spec.radius {
                 continue;
             }
-            hurt(cx, entity, at, self.spec.kind, self.spec.damage, self.spec.particle);
+            hurt(cx, entity, Some(self.source), self.spec.kind, self.spec.damage, self.spec.particle);
         }
         if let Some(key) = self.spec.particle.key() {
             fx::burst(
@@ -1135,7 +1152,7 @@ impl Attack for DebuffAttack {
                 hurt(
                     cx,
                     entity,
-                    self.center,
+                    None,
                     self.spec.kind,
                     self.spec.damage,
                     self.spec.particle,
@@ -1220,7 +1237,7 @@ impl Attack for PullAttack {
             hurt(
                 cx,
                 entity,
-                self.center,
+                None,
                 self.spec.kind,
                 self.spec.damage,
                 self.spec.particle,
