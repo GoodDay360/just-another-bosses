@@ -634,7 +634,6 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   it while it breaks out.
 - **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
 
-<<<<<<< HEAD
 ## The Ender Dragon, the Last Guardian (final boss)
 
 - **Health:** vanilla 200 (its own bar), about **1200 effective** at one player (`health_scale`
@@ -672,7 +671,7 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - Phase 2 above half **its own** bar brings Void Cascade and Wing Gale; below half it adds Ender
   Storm, Crystal Lance and Breath of the End. Phase 3 uses the full kit, faster.
 - Its vanilla bar keeps its name; the mod adds no second one.
-=======
+
 ## Session D: the summoned
 
 These are neutral or passive mobs given a boss's body, and the Wither's finished fight. Every
@@ -758,7 +757,6 @@ Old ground given a body. Slow, huge and concrete: it makes the earth move.
 ### Wither upgrade
 The existing two-phase fight is unchanged except for its last moment: when the final phase dies,
 the nether stars it kept implode and scatter before its loot drops.
->>>>>>> session-d
 
 ## Advancements
 - The **Just Another Bosses** tab lists every boss, each locked until you beat it.
@@ -798,10 +796,7 @@ the nether stars it kept implode and scatter before its loot drops.
   - The Hollow: **Undead Lord**.
   - The Bonewright: **The Last Archer**.
   - Warden: **What the Silence Hid**.
-<<<<<<< HEAD
   - Ender Dragon: **The Last Flight** (final boss).
-=======
-  - Ender Dragon: **The Last Flight** (coming later).
   - Session D:
     - The Gilded (piglin): **The Gilded Debt**.
     - The Unquiet (zombified piglin): **What Wrath Leaves**.
@@ -809,7 +804,6 @@ the nether stars it kept implode and scatter before its loot drops.
     - The Snowbound Sentinel (snow golem): **The Buried Crown**.
     - The Hourkeeper (copper golem): **The Last Stroke**.
     - The First Root (sniffer): **The First Root**.
->>>>>>> session-d
 
 ## Souls Power
 - Every unique boss you defeat for the first time adds a **permanent damage bonus** to every

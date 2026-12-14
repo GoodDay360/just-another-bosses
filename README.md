@@ -75,6 +75,18 @@ its center.*
   It came back from the Rift without the sense to be afraid.
 - [x] **The Quiet Plague** (Zombie Villager), *The Quiet Plague*.
   The rot kept the body standing, and the body kept its trade.
+- [x] **The Iron Oath** (Iron Golem), *Warden of the Hearth*.
+  The village is gone. The oath is not.
+- [x] **The Long Look** (Enderman), *The Long Look*.
+  It saw the far side of the Rift, and cannot stop looking.
+- [x] **The Widow** (Spider), *The Widow's Web*.
+  The dead come to her web. They stay.
+- [x] **The Deep Brood** (Cave Spider), *What Waits Below*.
+  Down here, nothing has to die.
+- [x] **The Drowned Admiral** (Drowned), *The Last Voyage*.
+  The sea keeps what it takes. It kept him.
+- [x] **The Grey Hunt** (Wolf), *The Long Hunt*.
+  The pack remembers your scent.
 
 ### The old lords
 

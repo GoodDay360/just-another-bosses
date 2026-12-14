@@ -241,7 +241,6 @@ warmed, and it counts every soul that passes its light.
 
 *Its story is yet to be told.*
 
-<<<<<<< HEAD
 ### The Gilded Brute (Piglin Brute)
 
 The hall had a warden before it had a lord. When the gold ran out and the others left, the warden
@@ -333,7 +332,7 @@ The rot took its village, then took its voice. It kept the emerald it was paid w
 waits for a customer who will never come.
 
 > *"I have what you need."*
-=======
+
 ### The Gilded, a Piglin That Kept Counting
 
 When the bastion fell, its last piglin did not. The Rift would not let it cross, so it stayed
@@ -383,7 +382,6 @@ old bone. Some of it is older than the Dragon's seal, and came up with the Rift'
 it. The sniffer that found it did not stay a sniffer. It stayed a keeper.
 
 > *"You walk on what I buried."*
->>>>>>> session-d
 
 ## The Seal
 

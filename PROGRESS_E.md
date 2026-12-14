@@ -74,7 +74,7 @@ on phase change and in `clean_up`. The vanilla 4-crystal respawn is untouched.
 - [x] 6. Dialog: fight start, phase starts, final death
 - [x] 7. Defeat sequence
 - [x] 8. Advancement and chest GUI (module const, same last slot)
-- [ ] 9. Docs: `docs/BOSSES.md`, `LORE.md` entry, README summary if needed
+- [x] 9. Docs: `docs/BOSSES.md`, `LORE.md` entry, README summary if needed
 
 ## Shared-file edits (minimal, append-only)
 - `bosses/mod.rs`: mod/create/advancement/config lines; `ENDER_DRAGON` const replaced by

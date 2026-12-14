@@ -204,7 +204,6 @@ build exit 0.
 
 Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
 (no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
-<<<<<<< HEAD
 
 ## 2026-12-14 — A — follow-up branch: deterministic rites for every A boss
 
@@ -330,7 +329,7 @@ tunnel.
   cobweb/deepslate tiles/fermented spider eyes, prismarine/4 shards, bone blocks/wool/6 bones).
 - New registry test `no_rite_needs_the_end_it_helps_seal` fails if any Session C rite uses an
   End-only material. `cargo test --lib` 54 passed; `cargo horizon-mod build --wasm` clean.
-=======
+
 ## 2026-12-14 — D — Session D complete and merged with `main`
 
 `session-d` now contains all six new bosses, the Wither's final-death burst, their rites,
@@ -348,4 +347,19 @@ roots, any tool) instead of a sniffer egg, keeping the 8 mud bricks. The ritual 
 rite page were updated; docs and `PROGRESS_D.md` follow. Snow Golem's rite stays 8 snow blocks +
 1 carved pumpkin intentionally: it is the earliest-tier Session D boss and its summon should be
 easy to reach.
->>>>>>> session-d
+
+## 2026-12-14 — E — final integration complete: everything merged, 0.2.0 draft
+
+All four sessions are merged into `main`: A's rites (`session-a-rites`), B, C, D, and E. Shared
+files reconciled by hand: `bosses/mod.rs` (one registry, dragon's advancement last), `lib.rs`
+(A/B/C/D/E hooks in one place), `AGENT_COMMS.md`, `README.md`, `LORE.md`, `docs/BOSSES.md`, and
+the generated graph. README gained C's six missing entries; docs kept every session's sections.
+C's six rites verified survival-reachable (iron blocks, obsidian/crying obsidian, cobweb +
+mossy cobblestone/deepslate tiles, prismarine bricks/dark prismarine, bone blocks + wool; the
+offerings are ordinary drops). Tests 57/57; wasm build clean of errors (D has 8 dead-code
+warnings, left for D to tidy; nothing that blocks the release).
+
+Version 0.2.0 in `horizon-mod.toml`/`Cargo.toml`; `main` pushed to `build` to run the workflow
+and create draft release `v0.2.0`. The draft is not published: the user publishes by hand.
+Still blocked to the user, not done by E: deleting `release/wither-warden-phase2` and branch
+`skeleton-boss` (A was refused in auto mode; no unique commits, both merged/ancestors).
