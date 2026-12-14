@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "blaze",
-    title: "First Flame",
+    title: "Cinder Blaze",
     description: "Put out the fire that stole from the Rift.",
     icon: "minecraft:blaze_rod",
     head: None,

@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "phantom",
-    title: "Sleepless Hunter",
+    title: "Night Phantom",
     description: "Ground the phantom that hunts the sleepless.",
     icon: "minecraft:phantom_membrane",
     head: None,

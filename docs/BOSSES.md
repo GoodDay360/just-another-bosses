@@ -915,22 +915,22 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
 - Beating a boss for good (its last phase) awards its advancement to every player who hurt
   it, however far away, and to those nearby at its fall.
 - **Mob bosses:**
-  - Blaze: **First Flame**.
-  - Bogged: **Fen Archer**.
-  - Breeze: **The Restless Gale**.
+  - Blaze: **Cinder Blaze**.
+  - Bogged: **Bogged Archer**.
+  - Breeze: **Gale Breeze**.
   - Cave Spider: **The Buried Nest**.
   - Copper Golem: **The Final Hour**.
-  - Creeper: **The Unlit Fuse**.
+  - Creeper: **Fuse Creeper**.
   - Drowned: **Captain of the Wreck**.
   - Enderman: **Eyes of the Rift**.
-  - Endermite: **Pearl Spawn**.
-  - Ghast: **Nether Tears**.
-  - Guardian: **Drowned Sentinel**.
-  - Hoglin: **The Crimson Herd**.
-  - Husk: **Endless Thirst**.
-  - Magma Cube: **Molten Core**.
-  - Parched: **The Long Drought**.
-  - Phantom: **Sleepless Hunter**.
+  - Endermite: **Pearl Endermite**.
+  - Ghast: **Wailing Ghast**.
+  - Guardian: **Tide Guardian**.
+  - Hoglin: **Crimson Hoglin**.
+  - Husk: **Dune Husk**.
+  - Magma Cube: **Molten Cube**.
+  - Parched: **Desert Parched**.
+  - Phantom: **Night Phantom**.
   - Piglin: **Master of the Vault**.
   - Pillager: **The Raid Captain**.
   - Shulker: **The Shulker Choir**.
@@ -948,9 +948,9 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Zombie Villager: **The Rotting Villager**.
   - Zombified Piglin: **Rest for the Wrathful**.
 - **Mini-bosses:**
-  - Creaking: **The Heartless Tree**.
-  - Elder Guardian: **Deep Tyrant**.
-  - Evoker: **The Rift's Voice**.
+  - Creaking: **Pale Creaking**.
+  - Elder Guardian: **Ancient Guardian**.
+  - Evoker: **Rift Evoker**.
   - Iron Golem: **Warden of the Graves**.
   - Piglin Brute: **The Gilded Warden**.
   - Polar Bear: **Winter's End**.

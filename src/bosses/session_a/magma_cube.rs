@@ -19,7 +19,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "magma_cube",
-    title: "Molten Core",
+    title: "Molten Cube",
     description: "Cool the fire beneath the world",
     icon: "minecraft:magma_cream",
     head: None,

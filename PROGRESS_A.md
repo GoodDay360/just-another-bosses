@@ -136,21 +136,21 @@ entity; Stray belongs to Session B.
 
 | Key | Title | Description | Icon | Head | Tier | Encounter |
 | --- | --- | --- | --- | --- | --- | --- |
-| blaze | First Flame | Put out the fire that stole from the Rift. | blaze_rod | — | MobBoss | Rite |
-| bogged | Fen Archer | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Rite |
-| breeze | The Restless Gale | Scatter the gale that will not settle | wind_charge | — | MobBoss | Rite |
-| creaking | The Heartless Tree | Fell the guardian of the pale garden. | resin_brick | — | MiniBoss | Rite |
-| creeper | The Unlit Fuse | End the creeper that chose its own end. | gunpowder | — | MobBoss | Rite |
-| elder_guardian | Deep Tyrant | Break the ancient guardian beneath the waves. | heart_of_the_sea | — | MiniBoss | Rite |
-| endermite | Pearl Spawn | Crush what the pearl let through | ender_pearl | — | MobBoss | Rite |
-| evoker | The Rift's Voice | Silence the voice that speaks for the Rift. | totem_of_undying | — | MiniBoss | Rite |
-| ghast | Nether Tears | End the grief that haunts the Nether. | ghast_tear | — | MobBoss | Rite |
-| guardian | Drowned Sentinel | End the watch kept beneath the tide. | prismarine_shard | — | MobBoss | Rite |
-| hoglin | The Crimson Herd | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Rite |
-| husk | Endless Thirst | Lay the desert's debt to rest | dead_bush | — | MobBoss | Rite |
-| magma_cube | Molten Core | Cool the fire beneath the world | magma_cream | — | MobBoss | Rite |
-| parched | The Long Drought | Settle the debt the desert left behind. | bone | — | MobBoss | Rite |
-| phantom | Sleepless Hunter | Ground the phantom that hunts the sleepless. | phantom_membrane | — | MobBoss | Rite |
+| blaze | Cinder Blaze | Put out the fire that stole from the Rift. | blaze_rod | — | MobBoss | Rite |
+| bogged | Bogged Archer | Lay the fen's archer to rest | brown_mushroom | — | MobBoss | Rite |
+| breeze | Gale Breeze | Scatter the gale that will not settle | wind_charge | — | MobBoss | Rite |
+| creaking | Pale Creaking | Fell the guardian of the pale garden. | resin_brick | — | MiniBoss | Rite |
+| creeper | Fuse Creeper | End the creeper that chose its own end. | gunpowder | — | MobBoss | Rite |
+| elder_guardian | Ancient Guardian | Break the ancient guardian beneath the waves. | heart_of_the_sea | — | MiniBoss | Rite |
+| endermite | Pearl Endermite | Crush what the pearl let through | ender_pearl | — | MobBoss | Rite |
+| evoker | Rift Evoker | Silence the voice that speaks for the Rift. | totem_of_undying | — | MiniBoss | Rite |
+| ghast | Wailing Ghast | End the grief that haunts the Nether. | ghast_tear | — | MobBoss | Rite |
+| guardian | Tide Guardian | End the watch kept beneath the tide. | prismarine_shard | — | MobBoss | Rite |
+| hoglin | Crimson Hoglin | Break the beast that leads the herd | crimson_fungus | — | MobBoss | Rite |
+| husk | Dune Husk | Lay the desert's debt to rest | dead_bush | — | MobBoss | Rite |
+| magma_cube | Molten Cube | Cool the fire beneath the world | magma_cream | — | MobBoss | Rite |
+| parched | Desert Parched | Settle the debt the desert left behind. | bone | — | MobBoss | Rite |
+| phantom | Night Phantom | Ground the phantom that hunts the sleepless. | phantom_membrane | — | MobBoss | Rite |
 
 Each entry is in `bosses::ADVANCEMENTS` and in the `/boss` compendium; each has its own rite (see
 below). Frostbite has no entry (no entity in 26.3).

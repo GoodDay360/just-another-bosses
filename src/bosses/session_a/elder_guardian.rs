@@ -21,7 +21,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "elder_guardian",
-    title: "Deep Tyrant",
+    title: "Ancient Guardian",
     description: "Break the ancient guardian beneath the waves.",
     icon: "minecraft:heart_of_the_sea",
     head: None,
@@ -36,7 +36,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
-        name: "Ancient Guardian",
+        name: TITLE,
         bar_color: "blue",
         health_percent: 25.0,
         delay_seconds: None,
@@ -49,7 +49,7 @@ const PHASES: [PhaseSpec; 2] = [
     },
     PhaseSpec {
         key: "phase_2",
-        name: "Deep Guardian",
+        name: TITLE,
         bar_color: "red",
         health_percent: 75.0,
         delay_seconds: Some(5.0),

@@ -18,7 +18,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "guardian",
-    title: "Drowned Sentinel",
+    title: "Tide Guardian",
     description: "End the watch kept beneath the tide.",
     icon: "minecraft:prismarine_shard",
     head: None,

@@ -20,7 +20,7 @@ const RITE: [[Option<&'static str>; 3]; 3] = super::profile::rite_grid(RITE_BLOC
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "bogged",
-    title: "Fen Archer",
+    title: "Bogged Archer",
     description: "Lay the fen's archer to rest",
     icon: "minecraft:brown_mushroom",
     head: None,
