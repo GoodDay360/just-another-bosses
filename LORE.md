@@ -79,9 +79,8 @@ longer touches it.
 ### The Cinder Sovereign (Blaze)
 
 The first blaze to drink from the Rift did not become a lord of the Nether. It became a lord of
-the fire itself: the forge-flame learned to think, and to remember being one of many. It keeps a
-court of embers in the places where the Nether's heat pools, and it has never forgiven the world
-for making it a servant first.
+the fire itself: a flame that remembers being one of many, and has spent centuries teaching the
+others to bow. It keeps no court, only a circle of embers that never cools.
 
 > *"Every fire you lit was mine."*
 
@@ -95,38 +94,38 @@ it into the water.
 
 ### The Hollow Gale (Breeze)
 
-A breeze tried to hold still, once. The Rift filled the shape it left behind. It circles the same
-patch of air for years, and the wind it makes still carries the sound of that first failure.
+A breeze once tried to hold still, and the Rift filled the hollow it left. It has circled the
+same patch of air since, and the wind it carries sounds like a door closing.
 
 > *"You cannot hold what was never yours."*
 
 ### The Heartless Wood (Creaking)
 
-A creaking whose heart was taken and replaced with something that had crossed the Rift. The pale
-garden still keeps it; it keeps the garden. When its heart breaks, it does not stop. It only
-becomes more honest.
+A creaking whose heart was cut out and replaced with something that had crossed the Rift. The
+pale garden still keeps it; it keeps the garden. When the heart breaks, the thing beneath does not
+die. It simply stops pretending to be a tree.
 
-> *"There was never a heart. Only the hunger where one should be."*
+> *"There was never a heart. Only the shape of one."*
 
 ### The Last Fuse (Creeper)
 
-A creeper understood what it was made to do, and refused. The fuse never lights. The hunger
-stays. It waits in the quiet places for someone who will stand close enough to make it matter.
+A creeper understood what it was made for, and refused. The fuse never lights. The hunger is
+still there, patient, waiting in the quiet places for someone to stand close enough.
 
 > *"I was made to end. I chose to wait."*
 
 ### The Drowned Watch (Guardian)
 
 A guardian watched a drowned hall until the hall forgot it was watched. The Rift offered it
-something better than duty. It is still standing where the sentinel stood, and it still does not
-let anything pass.
+something older than duty, and it accepted. It still stands where the sentinel stood, and it still
+does not let anything pass.
 
 > *"Nothing passes. Not even time."*
 
 ### The Pearl's Debt (Endermite)
 
-Something came through a pearl and found a world it liked. It goes back, and comes again, and
-every time it is a little more certain that the debt is not the pearl's. It is the door's.
+Something came through a pearl and found a world it liked. It goes back, and returns, and each
+time it is more certain that the debt belongs to the one who opened the door.
 
 > *"You opened it. I only stayed."*
 
@@ -140,9 +139,9 @@ speaking to a congregation that is no longer there.
 
 ### The Weeping Sky (Ghast)
 
-A ghast wept for something it lost before the Rift was sealed. The Rift heard, and offered it a
-place in the grief. It has not stopped crying since. The fire it throws is the shape of that
-grief, given somewhere to go.
+A ghast wept for something it lost before the Rift was sealed. The Rift heard it and gave the
+grief a place to live. It has not stopped crying since, and the fire it throws is only the grief
+finding somewhere to go.
 
 > *"I do not cry for you. I cry for what I was."*
 
@@ -163,9 +162,8 @@ asking the dead for what the living owe.
 
 ### The Molten Heart (Magma Cube)
 
-A magma cube found a soul in the fire and kept it. It is not a heart, exactly; it is the shape a
-heart makes when it has been burning long enough. It has never been cold, and it has never
-forgiven the cold things for existing.
+A magma cube found a soul in the fire and kept it. It is not a heart, exactly; it is what a heart
+becomes when it has burned long enough. It has never been cold, and it means to keep it that way.
 
 > *"I have been burning since the first stone. Do not ask me to stop."*
 
@@ -180,9 +178,10 @@ it has stopped looking.
 ### The Wings in the Dark (Phantom)
 
 A phantom hunted the sleepless until it forgot sleep itself. The Rift gave it a sky with no
-dawn, and it has been circling that sky ever since. It hunts the ones who remember sleep best.
+dawn, and it has circled that sky ever since. It hunts the ones who still remember how to close
+their eyes.
 
-> *"You close your eyes. I am what happens next."*
+> *"You close your eyes. I am still here."*
 
 ### The Elder Guardian, Tyrant of the Deep
 
