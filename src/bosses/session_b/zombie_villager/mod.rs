@@ -105,7 +105,6 @@ const LURCH: ChargeDefaults = ChargeDefaults {
     jitter: 0.45,
     lock: 0.3,
     lunge: 0.3,
-    speed: 2.6,
     path_half: 1.3,
     crash_radius: 2.8,
     damage: 10.0,

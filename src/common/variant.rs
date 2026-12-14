@@ -684,7 +684,6 @@ struct Transition {
     icon: &'static str,
     glow: i32,
     sound: &'static str,
-    tick: i32,
     pieces: Vec<u32>,
 }
 
@@ -694,7 +693,6 @@ impl Transition {
             icon,
             glow,
             sound,
-            tick: 0,
             pieces: Vec::new(),
         }
     }

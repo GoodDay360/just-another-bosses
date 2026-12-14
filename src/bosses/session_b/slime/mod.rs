@@ -28,12 +28,13 @@ const FIGHT_SCALE: f64 = 20.0;
 const MAX_HEALTH: f64 = 20.0;
 
 const SLIME_BLOCK: &str = "minecraft:slime_block";
+const MOSS: &str = "minecraft:moss_block";
 const SLIME_BALL: &str = "minecraft:slime_ball";
 
 const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(SLIME_BLOCK), Some(SLIME_BLOCK), Some(SLIME_BLOCK)],
-    [Some(SLIME_BLOCK), None, Some(SLIME_BLOCK)],
-    [Some(SLIME_BLOCK), Some(SLIME_BLOCK), Some(SLIME_BLOCK)],
+    [Some(SLIME_BLOCK), Some(MOSS), Some(SLIME_BLOCK)],
+    [Some(MOSS), None, Some(MOSS)],
+    [Some(SLIME_BLOCK), Some(MOSS), Some(SLIME_BLOCK)],
 ];
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
@@ -61,9 +62,9 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
         grid: RITE_GRID,
         note: &[
             "Lay it flat on the ground",
-            "Drop 16 slime balls at the center",
+            "Drop 8 slime balls at the center",
         ],
-        offering: Some((SLIME_BALL, 16)),
+        offering: Some((SLIME_BALL, 8)),
     },
 };
 
@@ -73,7 +74,7 @@ pub const RITE: RiteSpec = RiteSpec {
     marker: MARKER_TAG,
     grid: RITE_GRID,
     offering: SLIME_BALL,
-    count: 16,
+    count: 8,
     icon: SLIME_BALL,
     glow: 0x6FA85F,
     sound: "minecraft:entity.slime.squish",
@@ -212,7 +213,7 @@ pub fn config_text() -> String {
     text.push_str(
         "\n[rite]\n\
          # How many slime balls the altar's offering needs.\n\
-         offering_count = 16\n",
+         offering_count = 8\n",
     );
     text
 }

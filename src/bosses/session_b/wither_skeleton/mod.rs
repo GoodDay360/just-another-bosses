@@ -63,9 +63,9 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
         grid: RITE_GRID,
         note: &[
             "Lay it flat on the ground",
-            "Drop 3 wither skeleton skulls at the center",
+            "Drop a wither skeleton skull at the center",
         ],
-        offering: Some((SKULL, 3)),
+        offering: Some((SKULL, 1)),
     },
 };
 
@@ -75,7 +75,7 @@ pub const RITE: RiteSpec = RiteSpec {
     marker: MARKER_TAG,
     grid: RITE_GRID,
     offering: SKULL,
-    count: 3,
+    count: 1,
     icon: SKULL,
     glow: 0x606060,
     sound: "minecraft:entity.wither_skeleton.ambient",
@@ -96,7 +96,6 @@ const RUSH: ChargeDefaults = ChargeDefaults {
     jitter: 0.4,
     lock: 0.3,
     lunge: 0.3,
-    speed: 3.0,
     path_half: 1.3,
     crash_radius: 2.8,
     damage: 13.0,
@@ -209,7 +208,7 @@ pub fn config_text() -> String {
     text.push_str(
         "\n[rite]\n\
          # How many wither skeleton skulls the altar's offering needs.\n\
-         offering_count = 3\n",
+         offering_count = 1\n",
     );
     text
 }

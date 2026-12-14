@@ -83,7 +83,6 @@ const CRAWL: ChargeDefaults = ChargeDefaults {
     jitter: 0.4,
     lock: 0.25,
     lunge: 0.25,
-    speed: 3.0,
     path_half: 1.2,
     crash_radius: 2.5,
     damage: 10.0,

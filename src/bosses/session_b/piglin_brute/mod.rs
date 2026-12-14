@@ -31,9 +31,9 @@ const GOLDEN_AXE: &str = "minecraft:golden_axe";
 
 /// Its altar, top-down: gold corners, nether-brick cross, the axe offered in the middle.
 const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(GOLD_BLOCK), Some(NETHER_BRICKS), Some(GOLD_BLOCK)],
+    [Some(GOLD_BLOCK), Some(GOLD_BLOCK), Some(GOLD_BLOCK)],
     [Some(NETHER_BRICKS), None, Some(NETHER_BRICKS)],
-    [Some(GOLD_BLOCK), Some(NETHER_BRICKS), Some(GOLD_BLOCK)],
+    [Some(NETHER_BRICKS), Some(NETHER_BRICKS), Some(NETHER_BRICKS)],
 ];
 
 const PHASES: [PhaseSpec; 2] = [
@@ -100,7 +100,6 @@ const CHARGE: ChargeDefaults = ChargeDefaults {
     jitter: 0.6,
     lock: 0.4,
     lunge: 0.45,
-    speed: 2.6,
     path_half: 1.8,
     crash_radius: 3.5,
     damage: 14.0,

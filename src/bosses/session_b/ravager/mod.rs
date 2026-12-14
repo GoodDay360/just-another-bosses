@@ -99,7 +99,6 @@ const CHARGE: ChargeDefaults = ChargeDefaults {
     jitter: 0.5,
     lock: 0.4,
     lunge: 0.5,
-    speed: 2.4,
     path_half: 2.0,
     crash_radius: 4.0,
     damage: 16.0,

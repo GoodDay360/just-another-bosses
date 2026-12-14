@@ -83,7 +83,6 @@ const RUSH: ChargeDefaults = ChargeDefaults {
     jitter: 0.35,
     lock: 0.2,
     lunge: 0.25,
-    speed: 3.2,
     path_half: 1.0,
     crash_radius: 2.5,
     damage: 12.0,

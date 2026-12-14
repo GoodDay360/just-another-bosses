@@ -100,7 +100,6 @@ const GORE: ChargeDefaults = ChargeDefaults {
     jitter: 0.4,
     lock: 0.3,
     lunge: 0.3,
-    speed: 3.0,
     path_half: 1.4,
     crash_radius: 3.0,
     damage: 14.0,

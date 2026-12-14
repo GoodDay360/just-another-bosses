@@ -205,7 +205,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 16, toughness 4. **Size:** 1.3× then 1.7×.
 - **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
-- **Rite:** gold blocks at the corners, nether bricks at the edges; offering 1 golden axe.
+- **Rite:** 3 gold blocks across the top row, nether bricks elsewhere; offering 1 golden axe.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
   the crash).
 - **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
@@ -238,7 +238,8 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 ### Shulker: The Sealed Choir
 - **Health:** 17× a Shulker (510 effective HP). **Armor:** 14, toughness 4. **Size:** 1.4×.
 - **Gear:** none.
-- **Rite:** purpur at the corners, end stone bricks at the edges; offering 2 shulker shells.
+- **Rite:** deepslate tiles at the corners, amethyst blocks at the edges; offering 2 ender
+  pearls.
 - **Homing Barrage:** 4 waves of 2 bullets, 5 each.
 - **Shell Bloom:** a 10-block burst, 7.
 - **Shell Shards:** 2 rings of shards, 9 each.
@@ -262,7 +263,7 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 20 max health x 20 (400 effective HP). **Armor:** 2, toughness 1. **Size:** 3.4×.
 - **Gear:** none. Its body is a size-1 slime, so it never splits on death; the size comes from
   scale.
-- **Rite:** 8 slime blocks; offering 16 slime balls.
+- **Rite:** slime blocks at the corners, moss blocks at the edges; offering 8 slime balls.
 - **Quake:** leaps to a marked spot, 14 in a 5-block landing.
 - **Gel Nova:** an 8-block burst, 9.
 - **Downpour:** 4 waves of 4 falling slime, 6 each.
@@ -317,7 +318,8 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 - **Health:** 25x a Wither Skeleton (500 effective HP). **Armor:** 12, toughness 3.
   **Size:** 1.25×. Fireproof.
 - **Gear:** a chain coif, hauberk, greaves and boots; the stone sword **The Blight**.
-- **Rite:** soul sand at the corners, blackstone at the edges; offering 3 wither skeleton skulls.
+- **Rite:** soul sand at the corners, blackstone at the edges; offering a wither skeleton
+  skull.
 - **Cleave:** 3 cuts, 10 each.
 - **Rush:** a dash, 13 on the path, 11 at the crash.
 - **Black Flame:** a 3.5-block soul ring, 8.
@@ -351,17 +353,17 @@ never drops, and it is counted inside the boss's armour stat, never on top of it
 
 | Boss | Rite pattern / offering | Stats and gear |
 | --- | --- | --- |
-| The Gilded Brute (mini) | gold blocks / nether bricks; 1 golden axe | 800 HP, armor 16, 1.3×/1.7×, gold gear + Goldtooth |
+| The Gilded Brute (mini) | 3 gold blocks / nether bricks; 1 golden axe | 800 HP, armor 16, 1.3×/1.7×, gold gear + Goldtooth |
 | The Red Hand | cobblestone / dark oak logs; 1 crossbow | 504 HP, armor 10, 1.25×, leather + The Long Toll |
 | The Unyoked (mini) | hay / dark oak logs; 1 saddle | 850 HP, armor 12, 1.15×/1.35×, no gear |
-| The Sealed Choir | purpur / end stone bricks; 2 shulker shells | 510 HP, armor 14, 1.4×, no gear |
+| The Sealed Choir | deepslate tiles / amethyst blocks; 2 ender pearls | 510 HP, armor 14, 1.4×, no gear |
 | The Quiet Swarm | stone bricks / infested stone bricks; 8 stone bricks | 400 HP, armor 4, 1.8×, no gear |
-| The Swallowing Mire | 8 slime blocks; 16 slime balls | 400 HP, armor 2, 3.4×, no gear |
+| The Swallowing Mire | slime blocks / moss blocks; 8 slime balls | 400 HP, armor 2, 3.4×, no gear |
 | The Rimebound | packed ice / snow blocks; 8 tipped arrows | 400 HP, armor 8, 1.15×, leather + The Long Watch |
 | The Uninvited | crying obsidian / soul lanterns; 8 emeralds | 364 HP, armor 4, 2×, The Grudge |
 | The Last Order | dark oak planks / cobblestone; 1 iron axe | 600 HP, armor 15, 1.35×, iron plate + The Verdict |
 | The Unbound Hex | 8 nether wart blocks; 8 nether wart | 416 HP, armor 6, 1.2×, held potions |
-| The Cinder Oath | soul sand / blackstone; 3 wither skeleton skulls | 500 HP, armor 12, 1.25×, chainmail + The Blight |
+| The Cinder Oath | soul sand / blackstone; 1 wither skeleton skull | 500 HP, armor 12, 1.25×, chainmail + The Blight |
 | The Fearless (mini) | crimson stems / netherrack; 8 rotten flesh | 720 HP, armor 10, 1.2×/1.45×, no gear |
 | The Quiet Plague | dirt / gravel; 8 emeralds | 440 HP, armor 4, 1.15×, emerald talisman |
 

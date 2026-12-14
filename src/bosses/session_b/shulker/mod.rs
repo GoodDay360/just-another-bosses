@@ -26,14 +26,15 @@ const REACH: f64 = 44.0;
 /// 17 x a shulker's 30 HP = 510 effective HP for one player.
 const FIGHT_SCALE: f64 = 17.0;
 
-const PURPUR: &str = "minecraft:purpur_block";
-const END_STONE: &str = "minecraft:end_stone_bricks";
+const DEEPSLATE: &str = "minecraft:deepslate_tiles";
+const AMETHYST: &str = "minecraft:amethyst_block";
+const PEARL: &str = "minecraft:ender_pearl";
 const SHELL: &str = "minecraft:shulker_shell";
 
 const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(PURPUR), Some(END_STONE), Some(PURPUR)],
-    [Some(END_STONE), None, Some(END_STONE)],
-    [Some(PURPUR), Some(END_STONE), Some(PURPUR)],
+    [Some(DEEPSLATE), Some(AMETHYST), Some(DEEPSLATE)],
+    [Some(AMETHYST), None, Some(AMETHYST)],
+    [Some(DEEPSLATE), Some(AMETHYST), Some(DEEPSLATE)],
 ];
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
@@ -61,9 +62,9 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
         grid: RITE_GRID,
         note: &[
             "Lay it flat on the ground",
-            "Drop two shulker shells at the center",
+            "Drop 2 ender pearls at the center",
         ],
-        offering: Some((SHELL, 2)),
+        offering: Some((PEARL, 2)),
     },
 };
 
@@ -72,9 +73,9 @@ pub const RITE: RiteSpec = RiteSpec {
     kind: KIND,
     marker: MARKER_TAG,
     grid: RITE_GRID,
-    offering: SHELL,
+    offering: PEARL,
     count: 2,
-    icon: SHELL,
+    icon: PEARL,
     glow: 0x9A4DBB,
     sound: "minecraft:entity.shulker.open",
 };
@@ -198,7 +199,7 @@ pub fn config_text() -> String {
     );
     text.push_str(
         "\n[rite]\n\
-         # How many shulker shells the altar's offering needs.\n\
+         # How many ender pearls the altar's offering needs.\n\
          offering_count = 2\n",
     );
     text

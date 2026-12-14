@@ -312,7 +312,6 @@ pub struct ChargeDefaults {
     pub jitter: f64,
     pub lock: f64,
     pub lunge: f64,
-    pub speed: f64,
     pub path_half: f64,
     pub crash_radius: f64,
     pub damage: f64,
@@ -329,7 +328,6 @@ impl Default for ChargeDefaults {
             jitter: 0.6,
             lock: 0.4,
             lunge: 0.45,
-            speed: 2.5,
             path_half: 1.6,
             crash_radius: 3.5,
             damage: 12.0,
@@ -351,8 +349,6 @@ pub fn charge_config(section: &str, d: &ChargeDefaults) -> String {
          lock_seconds = {}\n\
          # The dash's length, in seconds.\n\
          lunge_seconds = {}\n\
-         # Blocks per tick while it dashes.\n\
-         speed = {}\n\
          # Half the width of the path that hurts (jumping out of it is safe).\n\
          path_half_width = {}\n\
          # The crash ring at the end, and how high off the ground it still hits.\n\
@@ -369,7 +365,6 @@ pub fn charge_config(section: &str, d: &ChargeDefaults) -> String {
         d.jitter,
         d.lock,
         d.lunge,
-        d.speed,
         d.path_half,
         d.crash_radius,
         d.damage,
@@ -385,7 +380,6 @@ struct ChargeSettings {
     jitter: i32,
     lock: i32,
     lunge: i32,
-    speed: f64,
     path_half: f64,
     crash_radius: f64,
     crash_height: f64,
@@ -407,7 +401,6 @@ impl ChargeSettings {
             jitter: ticks("jitter_seconds", d.jitter, 0.0, 10.0),
             lock: ticks("lock_seconds", d.lock, 0.0, 10.0),
             lunge: ticks("lunge_seconds", d.lunge, 0.05, 10.0).max(1),
-            speed: values.ranged(&format!("{section}.speed"), d.speed, 0.1, 20.0),
             path_half: values.ranged(&format!("{section}.path_half_width"), d.path_half, 0.1, 10.0),
             crash_radius: values.ranged(&format!("{section}.crash_radius"), d.crash_radius, 0.5, 20.0),
             crash_height: values.ranged(&format!("{section}.crash_height"), 2.0, 0.0, 10.0),
@@ -431,7 +424,6 @@ pub struct Charge {
     to: [f64; 3],
     target: u32,
     left: i32,
-    total: i32,
     step: i32,
     tick: i32,
     settings: ChargeSettings,
@@ -463,7 +455,6 @@ impl Charge {
             to,
             target,
             left: total,
-            total: total.max(1),
             step: 0,
             tick: 0,
             settings,
