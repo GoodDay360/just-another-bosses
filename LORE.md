@@ -36,7 +36,7 @@ The Dragon knows this. It holds the Rift shut anyway.
 
 The Dragon's seal is not perfect. Power leaks through its cracks, and some creatures found it.
 
-They drank. They grew. They learned. Swollen with souls that were never theirs, they became
+They fed. They grew. They learned. Swollen with souls that were never theirs, they became
 **the Corrupted**: creatures you thought you knew, now stronger and smarter than before, and
 hungry for more.
 
@@ -89,8 +89,8 @@ longer touches it.
 The Dragon is wrapped in the power of the Rift. No blade, arrow or blast can wound it.
 
 But the Corrupted stole that same power, and power can be taken back. Each one that falls gives
-up what it drank. Defeat them all, and you will carry enough of the Rift's strength to break the
-Dragon's guard.
+up the power it took. Defeat them all, and you will carry enough of the Rift's strength to
+break the Dragon's guard.
 
 Until then, it does not even notice you.
 

@@ -55,7 +55,7 @@ partial work to preserve.
 | 3 | Ravager | done |
 | 4 | Shulker | done |
 | 5 | Silverfish | done |
-| 6 | Slime | missing |
+| 6 | Slime | done |
 | 7 | Stray | missing |
 | 8 | Vex | missing |
 | 9 | Vindicator | missing |
@@ -154,4 +154,6 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - `a26220e` Session B foundation (variant driver, rites, move kit) + Piglin Brute + Pillager.
 - `a3c54af` Ravager: The Unyoked, a two-phase mini-boss.
 - `779a48b` Shulker: The Sealed Choir, a one-phase End boss.
-- Silverfish: The Quiet Swarm, a one-phase stone boss (built; commit pending).
+- Silverfish: The Quiet Swarm, a one-phase stone boss.
+- Slime: The Swallowing Mire, a one-phase slime boss (size-1 body, scaled model, max health
+  set and restored). Also replaced "drank" with "fed"/"took" in `LORE.md`.
