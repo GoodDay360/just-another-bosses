@@ -60,7 +60,7 @@ partial work to preserve.
 | 8 | Vex | done |
 | 9 | Vindicator | done |
 | 10 | Witch | done |
-| 11 | Wither Skeleton | missing |
+| 11 | Wither Skeleton | done |
 | 12 | Zoglin | missing |
 | 13 | Zombie Villager | missing |
 
@@ -161,3 +161,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Vex: The Uninvited, a one-phase summoner (flicker strike, named iron sword).
 - Vindicator: The Last Order, a one-phase axeman (full iron gear + named axe).
 - Witch: The Unbound Hex, a one-phase caster (soul damage, vanish, coven summons; held potions).
+- Wither Skeleton: The Cinder Oath, a one-phase black-flame swordsman (chainmail + named stone sword).
