@@ -11,6 +11,7 @@ pub mod slime;
 pub mod stray;
 pub mod vex;
 pub mod vindicator;
+pub mod witch;
 
 use mod_api::{Host, ServerHost};
 
@@ -31,6 +32,7 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         stray::KIND if stray::is_marked(host, id) => Some(stray::new(id)),
         vex::KIND if vex::is_marked(host, id) => Some(vex::new(id)),
         vindicator::KIND if vindicator::is_marked(host, id) => Some(vindicator::new(id)),
+        witch::KIND if witch::is_marked(host, id) => Some(witch::new(id)),
         _ => None,
     }
 }
@@ -47,6 +49,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         stray::KIND => Some(&stray::ADVANCEMENT),
         vex::KIND => Some(&vex::ADVANCEMENT),
         vindicator::KIND => Some(&vindicator::ADVANCEMENT),
+        witch::KIND => Some(&witch::ADVANCEMENT),
         _ => None,
     }
 }
@@ -63,11 +66,12 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (stray::NAME, stray::config_text()),
         (vex::NAME, vex::config_text()),
         (vindicator::NAME, vindicator::config_text()),
+        (witch::NAME, witch::config_text()),
     ]
 }
 
 /// Every Session B rite.
-pub static RITES: [RiteSpec; 9] = [
+pub static RITES: [RiteSpec; 10] = [
     piglin_brute::RITE,
     pillager::RITE,
     ravager::RITE,
@@ -77,6 +81,7 @@ pub static RITES: [RiteSpec; 9] = [
     stray::RITE,
     vex::RITE,
     vindicator::RITE,
+    witch::RITE,
 ];
 
 /// A dropped offering joined a level: watch it for a rite.

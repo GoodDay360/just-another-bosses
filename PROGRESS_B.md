@@ -59,7 +59,7 @@ partial work to preserve.
 | 7 | Stray | done |
 | 8 | Vex | done |
 | 9 | Vindicator | done |
-| 10 | Witch | missing |
+| 10 | Witch | done |
 | 11 | Wither Skeleton | missing |
 | 12 | Zoglin | missing |
 | 13 | Zombie Villager | missing |
@@ -160,3 +160,4 @@ Zombie Villager → docs/table/advancements check → build + tests.
 - Stray: The Rimebound, a one-phase archer (leather gear + named bow, quiver display).
 - Vex: The Uninvited, a one-phase summoner (flicker strike, named iron sword).
 - Vindicator: The Last Order, a one-phase axeman (full iron gear + named axe).
+- Witch: The Unbound Hex, a one-phase caster (soul damage, vanish, coven summons; held potions).
