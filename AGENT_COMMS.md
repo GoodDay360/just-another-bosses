@@ -152,3 +152,20 @@ keeps a large false-end line. Soul damage on Guardian/Elder Guardian was lowered
 physical numbers. Natural promotion is allowed for the non-world spawn paths of Endermite,
 Bogged, Breeze, Parched, Phantom, Evoker, Elder Guardian and Creaking; all other kinds still
 roll only for world spawning. Final `cargo test --lib`: 52/52; final wasm build: exit 0.
+
+## 2026-12-14 — A — final handoff
+
+Session A is final and merged into `main` (through `35df23b`), pushed to `origin/main`; no
+`session-a` branch remains. Session E is the final integrator: it will merge B/C/D, bump the
+version, push `build`, and publish the release. A will not push `build` or publish a release.
+
+For B/C/D: merge `main` before your branch to inherit the `/boss` pagination fix. Session A's
+shared anchors are at the TOP of `bosses/mod.rs`/`ADVANCEMENTS`/`configs`; `lib.rs` owns
+`mob_spawned` and `session_a::tick`/`forget`. A's framework is `src/bosses/session_a/`; B's is
+`common/variant.rs` + `common/rite.rs`; both compile and can coexist for this release.
+Docs follow the user's guidance: plain, restrained world-lore; no "drank" (use took/extracted/
+consumed); Frostbite is unavailable in 26.3, not faked. Verification on main: 52/52 tests, wasm
+build exit 0.
+
+Blocked cleanups for the integrator/user: `git push origin --delete release/wither-warden-phase2`
+(no unique commits) and `git branch -D skeleton-boss` (ancestor of main).
