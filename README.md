@@ -98,18 +98,18 @@ its center.*
 - [x] **The Bonewright** (skeleton), *The Last Archer*.
   A hunter whose watch outlived its body. Its rite is still to come; for now, only a summon reaches it.
 - [x] **The Warden**, *What the Silence Hid*.
-- [x] **The Hoardkeeper** (piglin), *Master of the Vault*.
+- [x] **The Hoardkeeper** (piglin).
   It guarded a bastion's vault until the bastion fell. Now it takes the gold of anyone who
   enters.
-- [x] **The Wrathful Dead** (zombified piglin), *Rest for the Wrathful*.
+- [x] **The Wrathful Dead** (zombified piglin).
   It was killed here and could not rest. Its anger kept it walking.
-- [x] **The Glacier Bear** (polar bear), *Winter's End*.
+- [x] **The Glacier Bear** (polar bear).
   It wintered in a pass until the Rift's power made the cold stay and kept it alive.
-- [x] **The Snow Guardian** (snow golem), *The Buried Watch*.
+- [x] **The Snow Guardian** (snow golem).
   It still guards the door it was built to watch, long after its builder left.
-- [x] **The Copper Timekeeper** (copper golem), *The Final Hour*.
+- [x] **The Copper Timekeeper** (copper golem).
   Its city is gone, but it still keeps its hours.
-- [x] **The Rootkeeper** (sniffer), *The Long Sleep*.
+- [x] **The Rootkeeper** (sniffer).
   It guards what was buried before the Dragon's seal was set.
 
 *More are stirring. Not every Corrupted wears a face you know: new terrors of the mod's own are on

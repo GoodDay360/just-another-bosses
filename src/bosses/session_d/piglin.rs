@@ -22,7 +22,7 @@ const GOLD: &str = "minecraft:gold_ingot";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "piglin",
-    title: "Master of the Vault",
+    title: TITLE,
     description: "Break the piglin that guards the vault",
     icon: "minecraft:gold_block",
     head: None,

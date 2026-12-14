@@ -20,7 +20,7 @@ const LIGHTNING_ROD: &str = "minecraft:lightning_rod";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "copper_golem",
-    title: "The Final Hour",
+    title: TITLE,
     description: "Stop the clock that will not end",
     icon: "minecraft:lightning_rod",
     head: None,

@@ -918,8 +918,13 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Blaze: **First Flame**.
   - Bogged: **Fen Archer**.
   - Breeze: **The Restless Gale**.
+<<<<<<< HEAD
   - Cave Spider: **The Deep Stalker**.
   - Copper Golem: **The Final Hour**.
+=======
+  - Cave Spider: **The Buried Nest**.
+  - Copper Golem: **The Copper Timekeeper**.
+>>>>>>> origin/session-d-single-name
   - Creeper: **The Unlit Fuse**.
   - Drowned: **The Drowned Captain**.
   - Enderman: **The Rift Seer**.
@@ -931,14 +936,20 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Magma Cube: **Molten Core**.
   - Parched: **The Long Drought**.
   - Phantom: **Sleepless Hunter**.
-  - Piglin: **Master of the Vault**.
+  - Piglin: **The Hoardkeeper**.
   - Pillager: **The Raid Captain**.
   - Shulker: **The Shulker Choir**.
   - Silverfish: **The Infested Nest**.
   - Slime: **The Devouring Slime**.
+<<<<<<< HEAD
   - Sniffer: **The Long Sleep**.
   - Snow Golem: **The Buried Watch**.
   - Spider: **The Silk Widow**.
+=======
+  - Sniffer: **The Rootkeeper**.
+  - Snow Golem: **The Snow Guardian**.
+  - Spider: **The Web of Souls**.
+>>>>>>> origin/session-d-single-name
   - Stray: **The Rimebound Archer**.
   - Vex: **The Unbidden Vex**.
   - Vindicator: **The Last Vindicator**.
@@ -946,14 +957,14 @@ skeleton's own bow, made a boss's bow, and with one move of its own: an arrow ra
   - Wither Skeleton: **The Cinder Knight**.
   - Wolf: **The Grey Alpha**.
   - Zombie Villager: **The Rotting Villager**.
-  - Zombified Piglin: **Rest for the Wrathful**.
+  - Zombified Piglin: **The Wrathful Dead**.
 - **Mini-bosses:**
   - Creaking: **The Heartless Tree**.
   - Elder Guardian: **Deep Tyrant**.
   - Evoker: **The Rift's Voice**.
   - Iron Golem: **The Iron Warden**.
   - Piglin Brute: **The Gilded Warden**.
-  - Polar Bear: **Winter's End**.
+  - Polar Bear: **The Glacier Bear**.
   - Ravager: **The Unyoked Ravager**.
   - Zoglin: **The Fearless Zoglin**.
 - **Major bosses:**

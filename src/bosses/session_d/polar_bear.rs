@@ -20,7 +20,7 @@ const COD: &str = "minecraft:cod";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "polar_bear",
-    title: "Winter's End",
+    title: TITLE,
     description: "Break the winter that never ends",
     icon: "minecraft:packed_ice",
     head: None,

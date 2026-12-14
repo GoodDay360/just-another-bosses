@@ -20,7 +20,7 @@ const ROOTED_DIRT: &str = "minecraft:rooted_dirt";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "sniffer",
-    title: "The Long Sleep",
+    title: TITLE,
     description: "Put the buried keeper back to sleep",
     icon: "minecraft:sniffer_egg",
     head: None,

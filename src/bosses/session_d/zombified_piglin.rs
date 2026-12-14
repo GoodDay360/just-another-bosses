@@ -22,7 +22,7 @@ const ROTTEN_FLESH: &str = "minecraft:rotten_flesh";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombified_piglin",
-    title: "Rest for the Wrathful",
+    title: TITLE,
     description: "Lay the rage to rest",
     icon: "minecraft:golden_sword",
     head: None,
