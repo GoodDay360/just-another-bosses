@@ -164,4 +164,44 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn shields_stop_only_direct_physical_blows() {
+        use crate::common::damage::Kind;
+        use crate::bosses::session_c::profile::Shape;
+
+        for profile in PROFILES {
+            let mut blockable = 0;
+            for ability in profile.abilities {
+                if ability.blockable {
+                    blockable += 1;
+                    assert!(
+                        matches!(ability.kind, Kind::Physical),
+                        "{}/{}: a Soul blow can't be shielded",
+                        profile.name,
+                        ability.section
+                    );
+                    assert!(
+                        matches!(
+                            ability.shape,
+                            Shape::Cleave | Shape::Dash | Shape::Volley
+                        ),
+                        "{}/{}: only direct blows take a shield facing",
+                        profile.name,
+                        ability.section
+                    );
+                }
+            }
+            assert!(
+                (1..=2).contains(&blockable),
+                "{}: {blockable} blockable abilities (want 1-2, not most of the kit)",
+                profile.name
+            );
+            assert!(
+                profile.abilities.iter().any(|ability| !ability.blockable),
+                "{}: every ability is blockable",
+                profile.name
+            );
+        }
+    }
 }

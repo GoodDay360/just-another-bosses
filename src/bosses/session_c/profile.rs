@@ -58,6 +58,10 @@ pub struct Ability {
     pub color: [f32; 3],
     pub damage: f32,
     pub kind: Kind,
+    /// Whether a raised shield facing the blow's source stops it. Only direct physical blows
+    /// are marked: a melee cleave, a lane dash, a physical volley. Areas, pulls, hexes and
+    /// every Soul attack stay dodge-only.
+    pub blockable: bool,
     /// Blocks: the radius of the zone that hurts.
     pub radius: f64,
     /// Marks, projectiles, strikes or adds.
