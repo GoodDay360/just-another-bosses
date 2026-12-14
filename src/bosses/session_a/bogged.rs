@@ -7,9 +7,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, DeathFx, DebuffSpec, GearPiece, P, Pattern, Profile, PullSpec, RiteDef, VolleySpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:bogged";
 pub const NAME: &str = "bogged";
@@ -53,36 +51,32 @@ const CUE_VOLLEY: Cue = &[
     cue::layer(0, "entity.bogged.ambient", 0.5, 2.0),
     cue::layer(6, "block.mushroom.break", 0.8, 1.5),
 ];
-
-const CUE_BLOOM: Cue = &[
-    cue::layer(0, "block.mushroom.place", 0.5, 2.5),
-    cue::layer(0, "entity.bogged.step", 0.6, 2.0),
-    cue::layer(10, "block.slime_block.place", 0.7, 1.5),
-];
-
-const CUE_GRASP: Cue = &[
-    cue::layer(0, "block.vine.break", 0.5, 2.5),
-    cue::layer(0, "entity.bogged.hurt", 0.6, 2.0),
-    cue::layer(8, "block.roots.break", 0.7, 1.8),
-];
-
 const CUE_FAN: Cue = &[
     cue::layer(0, "entity.skeleton.shoot", 0.5, 4.0),
     cue::layer(2, "entity.arrow.shoot", 0.6, 2.5),
     cue::layer(4, "entity.skeleton.shoot", 0.7, 2.0),
 ];
-
-const CUE_SHROUD: Cue = &[
+const CUE_POOL: Cue = &[
+    cue::layer(0, "block.mushroom.place", 0.5, 2.5),
+    cue::layer(0, "entity.bogged.step", 0.6, 2.0),
+    cue::layer(10, "block.slime_block.place", 0.7, 1.5),
+];
+const CUE_WALL: Cue = &[
+    cue::layer(0, "block.vine.break", 0.5, 2.5),
+    cue::layer(0, "entity.bogged.hurt", 0.6, 2.0),
+    cue::layer(8, "block.roots.break", 0.7, 1.8),
+];
+const CUE_PILLARS: Cue = &[
     cue::layer(0, "entity.bogged.ambient", 0.4, 3.0),
-    cue::layer(0, "block.mushroom.break", 0.5, 2.0),
-    cue::layer(12, "entity.bogged.death", 0.6, 1.5),
+    cue::layer(4, "block.mushroom.break", 0.6, 2.0),
+    cue::layer(12, "block.roots.break", 0.8, 1.5),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "mire_volley",
         cue: CUE_VOLLEY,
-        pattern: Pattern::Volley(VolleySpec {
+        pattern: Pattern::Volley(super::profile::VolleySpec {
             damage: 5.0,
             radius: 2.0,
             count: 3,
@@ -97,62 +91,78 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "spore_bloom",
-        cue: CUE_BLOOM,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:poison",
-            duration: 100,
-            amplifier: 1,
-            radius: 6.0,
-            windup: 30,
-            damage: 2.0,
-            kind: Kind::Physical,
-            particle: P::Soul,
-        }),
-    },
-    Ability {
-        name: "bog_grasp",
-        cue: CUE_GRASP,
-        pattern: Pattern::Pull(PullSpec {
-            radius: 7.0,
-            windup: 26,
-            strength: 0.8,
-            upward: 0.35,
-            damage: 3.0,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-            toward: true,
-        }),
-    },
-    Ability {
-        name: "rot_fan",
+        name: "mire_chain",
         cue: CUE_FAN,
-        pattern: Pattern::Volley(VolleySpec {
-            damage: 6.0,
-            radius: 2.2,
-            count: 5,
-            interval: 4,
-            speed: 1.5,
+        pattern: Pattern::Chain(super::profile::ChainSpec {
+            damage: 5.0,
+            radius: 1.9,
+            count: 4,
+            step_ticks: 5,
+            warn: 4,
             kind: Kind::Physical,
             particle: P::Soul,
             display: Some("minecraft:arrow"),
             display_scale: 1.2,
             glow: 0x6b8f3a,
-            blockable: true,
         }),
     },
     Ability {
-        name: "fen_shroud",
-        cue: CUE_SHROUD,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:slowness",
+        name: "spore_bloom",
+        cue: CUE_POOL,
+        pattern: Pattern::Pool(super::profile::PoolSpec {
+            damage: 2.0,
+            radius: 4.0,
+            at_target: true,
+            windup: 28,
             duration: 100,
-            amplifier: 1,
-            radius: 5.0,
-            windup: 22,
-            damage: 0.0,
+            interval: 20,
             kind: Kind::Physical,
-            particle: P::LargeSmoke,
+            particle: P::Soul,
+            effect: "minecraft:poison",
+            effect_duration: 60,
+            effect_amplifier: 0,
+            display: Some("minecraft:brown_mushroom"),
+            display_scale: 1.6,
+            glow: 0x6b8f3a,
+        }),
+    },
+    Ability {
+        name: "bog_wall",
+        cue: CUE_WALL,
+        pattern: Pattern::Wall(super::profile::WallSpec {
+            damage: 8.0,
+            width: 2.8,
+            length: 12.0,
+            height: 2.5,
+            columns: 5,
+            windup: 26,
+            lock: 8,
+            travel_ticks: 26,
+            kind: Kind::Physical,
+            particle: P::Soul,
+            display: Some("minecraft:brown_mushroom"),
+            display_scale: 1.4,
+            glow: 0x6b8f3a,
+        }),
+    },
+    Ability {
+        name: "fungal_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
+            damage: 9.0,
+            radius: 2.4,
+            rise: 2.5,
+            height: 3.0,
+            count: 3,
+            aim: 22,
+            lock: 8,
+            rise_ticks: 16,
+            spacing: 12,
+            kind: Kind::Physical,
+            particle: P::Soul,
+            display: Some("minecraft:brown_mushroom"),
+            display_scale: 1.6,
+            glow: 0x6b8f3a,
         }),
     },
 ];
@@ -235,7 +245,7 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 2],
     phase1_pool: &[],
     gear: &GEAR,
     offhand: None,
@@ -256,5 +266,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 14,
         sound: "minecraft:entity.bogged.death",
         glow: 0x6b8f3a,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:brown_mushroom",
+        count: 3,
+        radius: 1.8,
+        height: 1.5,
+        scale: 1.0,
+        glow: 0x6b8f3a,
+        enrage_glow: 0xb0ff66,
+        spin: 0.10,
     },
 };

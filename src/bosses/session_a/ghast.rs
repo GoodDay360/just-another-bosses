@@ -5,10 +5,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, PullSpec, RiteDef,
-    VolleySpec, WaveSpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:ghast";
 pub const NAME: &str = "ghast";
@@ -47,74 +44,57 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 1.4,
 };
 
+const CUE_ORBIT: Cue = &[
+    cue::layer(0, "entity.ghast.ambient", 0.5, 3.0),
+    cue::layer(4, "entity.ghast.shoot", 0.6, 2.0),
+    cue::layer(12, "entity.ghast.scream", 0.7, 1.5),
+];
+const CUE_TEARS: Cue = &[
+    cue::layer(0, "entity.ghast.ambient", 0.5, 3.0),
+    cue::layer(6, "entity.ghast.shoot", 0.6, 2.0),
+    cue::layer(18, "block.glass.break", 0.7, 1.5),
+];
+const CUE_CAGE: Cue = &[
+    cue::layer(0, "entity.ghast.scream", 0.5, 3.5),
+    cue::layer(4, "block.soul_sand.break", 0.6, 2.0),
+    cue::layer(14, "entity.ghast.hurt", 0.7, 1.5),
+];
+const CUE_WALL: Cue = &[
+    cue::layer(0, "entity.ghast.scream", 0.6, 4.0),
+    cue::layer(4, "entity.ghast.shoot", 0.7, 2.5),
+    cue::layer(20, "entity.generic.explode", 0.8, 1.5),
+];
 const CUE_BARRAGE: Cue = &[
     cue::layer(0, "entity.ghast.shoot", 0.5, 3.0),
     cue::layer(0, "entity.ghast.ambient", 0.6, 2.0),
     cue::layer(8, "entity.ghast.shoot", 0.7, 1.5),
 ];
 
-const CUE_SCREAM: Cue = &[
-    cue::layer(0, "entity.ghast.scream", 0.5, 4.0),
-    cue::layer(2, "entity.warden.sonic_boom", 0.6, 2.0),
-    cue::layer(18, "entity.ghast.hurt", 0.7, 1.5),
-];
-
-const CUE_TEARS: Cue = &[
-    cue::layer(0, "entity.ghast.ambient", 0.5, 3.0),
-    cue::layer(6, "entity.ghast.shoot", 0.6, 2.0),
-    cue::layer(18, "block.glass.break", 0.7, 1.5),
-];
-
-const CUE_GRASP: Cue = &[
-    cue::layer(0, "entity.ghast.scream", 0.4, 3.0),
-    cue::layer(10, "block.soul_sand.break", 0.6, 2.0),
-    cue::layer(20, "entity.ghast.ambient", 0.7, 1.5),
-];
-
-const CUE_STORM: Cue = &[
-    cue::layer(0, "entity.ghast.scream", 0.6, 4.0),
-    cue::layer(4, "entity.ghast.shoot", 0.7, 2.5),
-    cue::layer(20, "entity.generic.explode", 0.8, 1.5),
-];
-
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "fireball_barrage",
-        cue: CUE_BARRAGE,
-        pattern: Pattern::Volley(VolleySpec {
-            damage: 9.0,
-            radius: 3.5,
-            count: 4,
-            interval: 10,
-            speed: 0.8,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("minecraft:fire_charge"),
-            display_scale: 2.0,
-            glow: 0xff8800,
-            blockable: false,
-        }),
-    },
-    Ability {
-        name: "soul_scream",
-        cue: CUE_SCREAM,
-        pattern: Pattern::Wave(WaveSpec {
+        name: "tear_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
             damage: 8.0,
-            radius: 12.0,
-            speed: 0.8,
-            band: 0.8,
-            height: 2.0,
-            charge: 30,
+            radius: 5.0,
+            width: 1.1,
+            height: 1.8,
+            orbit_y: 2.0,
+            blades: 4,
+            windup: 30,
             lock: 10,
+            spin_ticks: 40,
             kind: Kind::Soul,
             particle: P::Soul,
-            inner_particle: P::Sonic,
+            display: Some("minecraft:ghast_tear"),
+            display_scale: 1.5,
+            glow: 0xffffff,
         }),
     },
     Ability {
         name: "tear_rain",
         cue: CUE_TEARS,
-        pattern: Pattern::Mark(MarkSpec {
+        pattern: Pattern::Mark(super::profile::MarkSpec {
             damage: 8.0,
             radius: 3.0,
             count: 4,
@@ -131,34 +111,59 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "grasp",
-        cue: CUE_GRASP,
-        pattern: Pattern::Pull(PullSpec {
-            radius: 10.0,
-            windup: 26,
-            strength: 0.7,
-            upward: 1.2,
-            damage: 3.0,
+        name: "soul_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 7.0,
+            radius: 8.0,
+            inner: 3.0,
+            width: 0.9,
+            height: 3.5,
+            pillars: 8,
+            windup: 32,
+            lock: 10,
+            shrink_ticks: 36,
             kind: Kind::Soul,
             particle: P::Soul,
-            toward: true,
+            display: Some("block:minecraft:nether_bricks"),
+            display_scale: 0.5,
+            glow: 0xaa55ff,
         }),
     },
     Ability {
-        name: "nether_storm",
-        cue: CUE_STORM,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 12.0,
-            radius: 8.0,
-            windup: 34,
-            warn: 10,
-            pulses: 2,
-            pulse_every: 20,
+        name: "soul_wall",
+        cue: CUE_WALL,
+        pattern: Pattern::Wall(super::profile::WallSpec {
+            damage: 9.0,
+            width: 3.0,
+            length: 14.0,
+            height: 3.5,
+            columns: 6,
+            windup: 30,
+            lock: 10,
+            travel_ticks: 26,
+            kind: Kind::Soul,
+            particle: P::Soul,
+            display: Some("minecraft:fire_charge"),
+            display_scale: 1.8,
+            glow: 0xaa55ff,
+        }),
+    },
+    Ability {
+        name: "fireball_barrage",
+        cue: CUE_BARRAGE,
+        pattern: Pattern::Volley(super::profile::VolleySpec {
+            damage: 9.0,
+            radius: 3.5,
+            count: 4,
+            interval: 10,
+            speed: 0.8,
             kind: Kind::Soul,
             particle: P::Flame,
             display: Some("minecraft:fire_charge"),
-            display_scale: 2.5,
-            glow: 0xff5500,
+            display_scale: 2.0,
+            glow: 0xff8800,
+            blockable: false,
         }),
     },
 ];
@@ -191,7 +196,7 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[4, 1],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -212,5 +217,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 18,
         sound: "minecraft:entity.ghast.death",
         glow: 0xffffff,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:ghast_tear",
+        count: 3,
+        radius: 2.8,
+        height: 2.4,
+        scale: 1.4,
+        glow: 0xffffff,
+        enrage_glow: 0xaa55ff,
+        spin: 0.08,
     },
 };

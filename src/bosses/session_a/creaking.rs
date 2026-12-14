@@ -9,10 +9,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, DebuffSpec, LineSpec, MarkSpec, P, Pattern, Profile, RiteDef,
-    WaveSpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:creaking";
 pub const NAME: &str = "creaking";
@@ -66,31 +63,27 @@ const PHASES: [PhaseSpec; 2] = [
     },
 ];
 
-const CUE_SNARE: Cue = &[
+const CUE_CAGE: Cue = &[
     cue::layer(0, "block.roots.break", 0.5, 2.5),
     cue::layer(0, "entity.creaking.twitch", 0.6, 2.0),
     cue::layer(10, "block.wood.break", 0.7, 1.5),
 ];
-
 const CUE_STARE: Cue = &[
     cue::layer(0, "entity.creaking.freeze", 0.5, 3.0),
     cue::layer(2, "entity.creaking.twitch", 0.6, 2.0),
     cue::layer(12, "block.sculk_shrieker.shriek", 0.7, 1.5),
 ];
-
 const CUE_CHARGE: Cue = &[
     cue::layer(0, "entity.creaking.unfreeze", 0.5, 3.0),
     cue::layer(0, "entity.creaking.attack", 0.6, 2.0),
     cue::layer(10, "entity.creaking.death", 0.7, 1.6),
 ];
-
-const CUE_ERUPT: Cue = &[
+const CUE_PILLARS: Cue = &[
     cue::layer(0, "block.roots.break", 0.6, 3.0),
     cue::layer(4, "block.wood.break", 0.5, 2.0),
     cue::layer(14, "entity.creaking.death", 0.7, 1.5),
 ];
-
-const CUE_WAIL: Cue = &[
+const CUE_ORBIT: Cue = &[
     cue::layer(0, "entity.creaking.freeze", 0.6, 4.0),
     cue::layer(4, "entity.creaking.twitch", 0.7, 2.0),
     cue::layer(16, "entity.warden.sonic_boom", 0.8, 1.5),
@@ -98,23 +91,29 @@ const CUE_WAIL: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "root_snare",
-        cue: CUE_SNARE,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:slowness",
-            duration: 80,
-            amplifier: 2,
+        name: "root_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 6.0,
             radius: 6.0,
-            windup: 26,
-            damage: 2.0,
+            inner: 2.2,
+            width: 0.9,
+            height: 3.0,
+            pillars: 8,
+            windup: 28,
+            lock: 8,
+            shrink_ticks: 30,
             kind: Kind::Physical,
             particle: P::Soul,
+            display: Some("block:minecraft:pale_oak_wood"),
+            display_scale: 0.5,
+            glow: 0xdddddd,
         }),
     },
     Ability {
         name: "pale_stare",
         cue: CUE_STARE,
-        pattern: Pattern::Debuff(DebuffSpec {
+        pattern: Pattern::Debuff(super::profile::DebuffSpec {
             effect: "minecraft:blindness",
             duration: 60,
             amplifier: 0,
@@ -128,7 +127,7 @@ const ABILITIES: [Ability; 5] = [
     Ability {
         name: "heartless_charge",
         cue: CUE_CHARGE,
-        pattern: Pattern::Line(LineSpec {
+        pattern: Pattern::Line(super::profile::LineSpec {
             damage: 10.0,
             length: 14.0,
             width: 1.5,
@@ -147,38 +146,43 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "root_eruption",
-        cue: CUE_ERUPT,
-        pattern: Pattern::Mark(MarkSpec {
+        name: "root_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
             damage: 11.0,
-            radius: 3.5,
+            radius: 3.2,
+            rise: 3.0,
+            height: 3.5,
             count: 3,
             aim: 24,
             lock: 8,
-            fall: 16,
-            height: 18.0,
+            rise_ticks: 16,
             spacing: 14,
             kind: Kind::Physical,
             particle: P::Soul,
             display: Some("block:minecraft:pale_oak_log"),
-            display_scale: 1.0,
+            display_scale: 0.7,
             glow: 0xdddddd,
         }),
     },
     Ability {
-        name: "pale_wail",
-        cue: CUE_WAIL,
-        pattern: Pattern::Wave(WaveSpec {
-            damage: 9.0,
-            radius: 10.0,
-            speed: 0.8,
-            band: 0.8,
-            height: 1.5,
-            charge: 30,
+        name: "pale_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 8.0,
+            radius: 5.0,
+            width: 1.0,
+            height: 1.7,
+            orbit_y: 1.5,
+            blades: 2,
+            windup: 28,
             lock: 10,
+            spin_ticks: 40,
             kind: Kind::Soul,
             particle: P::Sculk,
-            inner_particle: P::Soul,
+            display: Some("minecraft:resin_brick"),
+            display_scale: 1.5,
+            glow: 0xff3333,
         }),
     },
 ];
@@ -232,5 +236,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 20,
         sound: "minecraft:entity.creaking.death",
         glow: 0xdddddd,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:resin_brick",
+        count: 3,
+        radius: 2.2,
+        height: 1.8,
+        scale: 1.1,
+        glow: 0xdddddd,
+        enrage_glow: 0xff3333,
+        spin: 0.08,
     },
 };

@@ -35,27 +35,42 @@ pub fn start_with(
         Pattern::Summon(spec) => Box::new(SummonAttack::start(cx, spec, cue)?),
         Pattern::Debuff(spec) => Box::new(DebuffAttack::start(cx, spec, cue)),
         Pattern::Pull(spec) => Box::new(PullAttack::start(cx, spec, cue)?),
+        Pattern::Orbit(spec) => Box::new(super::specials::OrbitAttack::start(cx, spec, cue)),
+        Pattern::Cage(spec) => Box::new(super::specials::CageAttack::start(cx, spec, cue)),
+        Pattern::Pillar(spec) => Box::new(super::specials::PillarAttack::start(
+            cx, spec, cue, rng, last,
+        )?),
+        Pattern::Sweep(spec) => Box::new(super::specials::SweepAttack::start(
+            cx, spec, cue, rng, last,
+        )?),
+        Pattern::Wall(spec) => Box::new(super::specials::WallAttack::start(
+            cx, spec, cue, rng, last,
+        )?),
+        Pattern::Pool(spec) => Box::new(super::specials::PoolAttack::start(
+            cx, spec, cue, rng, last,
+        )),
+        Pattern::Chain(spec) => Box::new(super::specials::ChainAttack::start(cx, spec, cue, rng)),
     };
     Some(attack)
 }
 
-fn play_cue(cue: &mut Playing, cx: &mut Ctx<'_>) {
+pub(super) fn play_cue(cue: &mut Playing, cx: &mut Ctx<'_>) {
     if let Some(at) = cx.eyes().or_else(|| cx.position()) {
         cue.tick(cx.host, cx.level, at);
     }
 }
 
-fn sound(cx: &mut Ctx<'_>, at: [f64; 3], sound: &str, volume: f32, pitch: f32) {
+pub(super) fn sound(cx: &mut Ctx<'_>, at: [f64; 3], sound: &str, volume: f32, pitch: f32) {
     fx::sound(cx.host, cx.level, sound, at, volume, pitch);
 }
 
-fn burst(cx: &mut Ctx<'_>, at: [f64; 3], particle: super::profile::P, count: i32, spread: f64) {
+pub(super) fn burst(cx: &mut Ctx<'_>, at: [f64; 3], particle: super::profile::P, count: i32, spread: f64) {
     if let Some(key) = particle.key() {
         fx::burst(cx.host, cx.level, key, at, [spread; 3], 0.04, count);
     }
 }
 
-fn points(cx: &mut Ctx<'_>, particle: super::profile::P, at: &[[f64; 3]]) {
+pub(super) fn points(cx: &mut Ctx<'_>, particle: super::profile::P, at: &[[f64; 3]]) {
     if let Some(key) = particle.key() {
         fx::points(cx.host, cx.level, key, at);
     }
@@ -63,7 +78,7 @@ fn points(cx: &mut Ctx<'_>, particle: super::profile::P, at: &[[f64; 3]]) {
 
 /// Draws a ring in clustered bursts: half as many host calls as one particle per point, with
 /// two particles per call so the line stays dense.
-fn ring(cx: &mut Ctx<'_>, particle: super::profile::P, center: [f64; 3], radius: f64, n: usize, turn: f64) {
+pub(super) fn ring(cx: &mut Ctx<'_>, particle: super::profile::P, center: [f64; 3], radius: f64, n: usize, turn: f64) {
     let Some(key) = particle.key() else {
         return;
     };
@@ -73,13 +88,13 @@ fn ring(cx: &mut Ctx<'_>, particle: super::profile::P, center: [f64; 3], radius:
     }
 }
 
-fn horizontal(a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(super) fn horizontal(a: [f64; 3], b: [f64; 3]) -> f64 {
     ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt()
 }
 
 /// The living things near `center` that this attack may hurt: the players in this level and
 /// the boss's current target, never an `entities_in` scan over every mob and display around.
-fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec<EntityRef> {
+pub(super) fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec<EntityRef> {
     let host = &*cx.host;
     let in_box = |pos: [f64; 3]| {
         (pos[0] - center[0]).abs() <= radius + 0.5
@@ -120,7 +135,7 @@ fn victims_near(cx: &Ctx<'_>, center: [f64; 3], radius: f64, height: f64) -> Vec
 
 /// Applies `kind`'s harm to `entity`, with a small impact. Callers decide whether a raised
 /// shield can stop it: see [`hurt_blockable`].
-fn hurt(cx: &mut Ctx<'_>, entity: EntityRef, kind: Kind, damage: f32, particle: super::profile::P) {
+pub(super) fn hurt(cx: &mut Ctx<'_>, entity: EntityRef, kind: Kind, damage: f32, particle: super::profile::P) {
     if damage <= 0.0 {
         return;
     }
@@ -136,7 +151,7 @@ fn hurt(cx: &mut Ctx<'_>, entity: EntityRef, kind: Kind, damage: f32, particle: 
 /// [`hurt`] for a direct physical blow that a shield can stop when it faces `from` (the boss,
 /// a projectile's launch point, or the lane start). A blocked blow deals no damage; the block
 /// wears the shield and plays its clang. Soul hits are never blocked (`guarding_against`).
-fn hurt_blockable(
+pub(super) fn hurt_blockable(
     cx: &mut Ctx<'_>,
     entity: EntityRef,
     from: [f64; 3],
@@ -181,7 +196,7 @@ fn launch_source(from: [f64; 3], victim: [f64; 3]) -> Option<[f64; 3]> {
 }
 
 /// A display helper at `at`; `scale` only matters for item displays.
-fn spawn_display(
+pub(super) fn spawn_display(
     cx: &mut Ctx<'_>,
     at: [f64; 3],
     display: Display,
@@ -210,7 +225,7 @@ fn spawn_display(
     )
 }
 
-fn teleport(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], spin: f32) {
+pub(super) fn teleport(cx: &mut Ctx<'_>, id: u32, at: [f64; 3], spin: f32) {
     if let Some(entity) = cx.host.entity(id) {
         entity.teleport_to(cx.host, at, Some([spin, 0.0]));
     }
@@ -689,7 +704,7 @@ impl LineSpec {
     }
 }
 
-fn segment_distance(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
+pub(super) fn segment_distance(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
     let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
     let ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
     let len = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
@@ -702,7 +717,7 @@ fn segment_distance(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 {
     distance(p, closest)
 }
 
-fn normalize(v: [f64; 3]) -> [f64; 3] {
+pub(super) fn normalize(v: [f64; 3]) -> [f64; 3] {
     let len = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
     if len <= 1e-6 {
         [0.0, 0.0, 1.0]

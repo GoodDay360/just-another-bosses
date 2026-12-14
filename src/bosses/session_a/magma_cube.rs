@@ -6,10 +6,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef, SummonSpec,
-    VolleySpec, WaveSpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:magma_cube";
 pub const NAME: &str = "magma_cube";
@@ -48,60 +45,97 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 2.5,
 };
 
-const CUE_LEAP: Cue = &[
-    cue::layer(0, "entity.magma_cube.squish", 0.5, 3.0),
-    cue::layer(4, "entity.magma_cube.jump", 0.6, 2.0),
-    cue::layer(14, "entity.magma_cube.squish", 0.7, 1.5),
+const CUE_POOL: Cue = &[
+    cue::layer(0, "block.lava.ambient", 0.5, 3.0),
+    cue::layer(4, "entity.magma_cube.squish", 0.6, 2.0),
+    cue::layer(12, "entity.blaze.burn", 0.7, 1.5),
 ];
-
+const CUE_PILLARS: Cue = &[
+    cue::layer(0, "entity.magma_cube.squish", 0.6, 3.0),
+    cue::layer(4, "block.lava.pop", 0.5, 2.0),
+    cue::layer(12, "entity.generic.explode", 0.8, 1.5),
+];
+const CUE_ORBIT: Cue = &[
+    cue::layer(0, "block.lava.ambient", 0.4, 4.0),
+    cue::layer(4, "entity.magma_cube.hurt", 0.5, 2.0),
+    cue::layer(12, "entity.blaze.shoot", 0.7, 1.5),
+];
 const CUE_SPLIT: Cue = &[
     cue::layer(0, "entity.magma_cube.death_small", 0.5, 2.5),
     cue::layer(4, "entity.magma_cube.squish", 0.6, 2.0),
     cue::layer(14, "block.lava.pop", 0.7, 1.5),
 ];
-
-const CUE_WAVE: Cue = &[
-    cue::layer(0, "block.lava.ambient", 0.5, 3.0),
-    cue::layer(4, "entity.magma_cube.squish", 0.6, 2.0),
-    cue::layer(18, "entity.blaze.burn", 0.8, 1.5),
-];
-
-const CUE_ERUPT: Cue = &[
-    cue::layer(0, "entity.magma_cube.squish", 0.6, 3.0),
-    cue::layer(4, "block.lava.pop", 0.5, 2.0),
-    cue::layer(12, "entity.generic.explode", 0.8, 1.5),
-];
-
-const CUE_MELT: Cue = &[
-    cue::layer(0, "block.lava.ambient", 0.4, 4.0),
-    cue::layer(4, "entity.magma_cube.hurt", 0.5, 2.0),
-    cue::layer(12, "entity.blaze.shoot", 0.7, 1.5),
+const CUE_WALL: Cue = &[
+    cue::layer(0, "entity.magma_cube.squish", 0.6, 3.5),
+    cue::layer(4, "block.lava.pop", 0.5, 2.2),
+    cue::layer(16, "entity.blaze.burn", 0.8, 1.5),
 ];
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "lava_leap",
-        cue: CUE_LEAP,
-        pattern: Pattern::Mark(MarkSpec {
-            damage: 12.0,
-            radius: 4.0,
-            count: 2,
-            aim: 22,
+        name: "lava_pool",
+        cue: CUE_POOL,
+        pattern: Pattern::Pool(super::profile::PoolSpec {
+            damage: 4.0,
+            radius: 4.5,
+            at_target: false,
+            windup: 26,
+            duration: 100,
+            interval: 20,
+            kind: Kind::Soul,
+            particle: P::Flame,
+            effect: "",
+            effect_duration: 0,
+            effect_amplifier: 0,
+            display: Some("block:minecraft:magma_block"),
+            display_scale: 0.5,
+            glow: 0xff6600,
+        }),
+    },
+    Ability {
+        name: "eruption_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
+            damage: 10.0,
+            radius: 3.0,
+            rise: 3.0,
+            height: 3.5,
+            count: 4,
+            aim: 24,
             lock: 8,
-            fall: 18,
-            height: 20.0,
-            spacing: 16,
+            rise_ticks: 16,
+            spacing: 10,
             kind: Kind::Soul,
             particle: P::Flame,
             display: Some("block:minecraft:magma_block"),
-            display_scale: 1.0,
+            display_scale: 0.6,
+            glow: 0xff6600,
+        }),
+    },
+    Ability {
+        name: "molten_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 8.0,
+            radius: 4.5,
+            width: 1.1,
+            height: 1.7,
+            orbit_y: 1.4,
+            blades: 5,
+            windup: 26,
+            lock: 8,
+            spin_ticks: 34,
+            kind: Kind::Soul,
+            particle: P::Flame,
+            display: Some("block:minecraft:magma_block"),
+            display_scale: 0.4,
             glow: 0xff6600,
         }),
     },
     Ability {
         name: "split",
         cue: CUE_SPLIT,
-        pattern: Pattern::Summon(SummonSpec {
+        pattern: Pattern::Summon(super::profile::SummonSpec {
             kind: "minecraft:magma_cube",
             count: 2,
             lifetime: 200,
@@ -109,53 +143,22 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "molten_wave",
-        cue: CUE_WAVE,
-        pattern: Pattern::Wave(WaveSpec {
-            damage: 9.0,
-            radius: 9.0,
-            speed: 0.7,
-            band: 0.7,
-            height: 1.2,
-            charge: 26,
+        name: "lava_wall",
+        cue: CUE_WALL,
+        pattern: Pattern::Wall(super::profile::WallSpec {
+            damage: 8.0,
+            width: 3.0,
+            length: 12.0,
+            height: 2.6,
+            columns: 5,
+            windup: 24,
             lock: 8,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            inner_particle: P::SoulFire,
-        }),
-    },
-    Ability {
-        name: "eruption",
-        cue: CUE_ERUPT,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 11.0,
-            radius: 6.0,
-            windup: 28,
-            warn: 8,
-            pulses: 3,
-            pulse_every: 12,
+            travel_ticks: 24,
             kind: Kind::Soul,
             particle: P::Flame,
             display: Some("block:minecraft:magma_block"),
-            display_scale: 1.0,
+            display_scale: 0.5,
             glow: 0xff6600,
-        }),
-    },
-    Ability {
-        name: "core_meltdown",
-        cue: CUE_MELT,
-        pattern: Pattern::Volley(VolleySpec {
-            damage: 8.0,
-            radius: 3.0,
-            count: 5,
-            interval: 6,
-            speed: 1.0,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("minecraft:magma_cream"),
-            display_scale: 1.4,
-            glow: 0xff6600,
-            blockable: false,
         }),
     },
 ];
@@ -188,7 +191,7 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 2],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -209,5 +212,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 16,
         sound: "minecraft:entity.magma_cube.death",
         glow: 0xff6600,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "block:minecraft:magma_block",
+        count: 2,
+        radius: 2.2,
+        height: 1.2,
+        scale: 0.4,
+        glow: 0xff6600,
+        enrage_glow: 0xffaa00,
+        spin: 0.12,
     },
 };

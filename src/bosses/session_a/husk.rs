@@ -8,10 +8,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, DebuffSpec, GearPiece, LineSpec, MarkSpec, P, Pattern, Profile,
-    PullSpec, RiteDef,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:husk";
 pub const NAME: &str = "husk";
@@ -50,31 +47,27 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 2.0,
 };
 
-const CUE_STORM: Cue = &[
-    cue::layer(0, "block.sand.break", 0.5, 3.0),
-    cue::layer(0, "entity.husk.ambient", 0.6, 2.0),
-    cue::layer(12, "block.sand.break", 0.7, 1.5),
-];
-
-const CUE_BURROW: Cue = &[
-    cue::layer(0, "block.sand.break", 0.6, 3.0),
-    cue::layer(4, "entity.husk.step", 0.5, 2.0),
-    cue::layer(14, "entity.husk.hurt", 0.7, 1.5),
-];
-
-const CUE_GRASP: Cue = &[
-    cue::layer(0, "entity.husk.ambient", 0.5, 2.5),
-    cue::layer(4, "block.sand.break", 0.6, 2.0),
-    cue::layer(14, "entity.husk.attack", 0.7, 1.5),
-];
-
 const CUE_ADVANCE: Cue = &[
     cue::layer(0, "entity.husk.attack", 0.5, 3.0),
     cue::layer(4, "entity.husk.step", 0.6, 2.0),
     cue::layer(12, "entity.player.attack.sweep", 0.7, 1.5),
 ];
-
-const CUE_THIRST: Cue = &[
+const CUE_CAGE: Cue = &[
+    cue::layer(0, "block.sand.break", 0.5, 3.0),
+    cue::layer(0, "entity.husk.ambient", 0.6, 2.0),
+    cue::layer(12, "block.sand.break", 0.7, 1.5),
+];
+const CUE_POOL: Cue = &[
+    cue::layer(0, "entity.husk.ambient", 0.5, 2.5),
+    cue::layer(4, "block.sand.break", 0.6, 2.0),
+    cue::layer(14, "entity.husk.attack", 0.7, 1.5),
+];
+const CUE_PILLARS: Cue = &[
+    cue::layer(0, "entity.husk.step", 0.6, 3.0),
+    cue::layer(4, "block.sand.break", 0.5, 2.0),
+    cue::layer(12, "entity.husk.hurt", 0.7, 1.5),
+];
+const CUE_ORBIT: Cue = &[
     cue::layer(0, "entity.husk.ambient", 0.4, 3.0),
     cue::layer(0, "block.sand.break", 0.5, 2.0),
     cue::layer(16, "entity.husk.death", 0.7, 1.5),
@@ -82,56 +75,9 @@ const CUE_THIRST: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "sandstorm",
-        cue: CUE_STORM,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:blindness",
-            duration: 100,
-            amplifier: 0,
-            radius: 7.0,
-            windup: 26,
-            damage: 2.0,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-        }),
-    },
-    Ability {
-        name: "burrow_strike",
-        cue: CUE_BURROW,
-        pattern: Pattern::Mark(MarkSpec {
-            damage: 9.0,
-            radius: 3.0,
-            count: 3,
-            aim: 22,
-            lock: 8,
-            fall: 16,
-            height: 18.0,
-            spacing: 14,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-            display: Some("block:minecraft:sand"),
-            display_scale: 1.0,
-            glow: 0xffdd88,
-        }),
-    },
-    Ability {
-        name: "dry_grasp",
-        cue: CUE_GRASP,
-        pattern: Pattern::Pull(PullSpec {
-            radius: 7.0,
-            windup: 22,
-            strength: 0.8,
-            upward: 0.3,
-            damage: 3.0,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-            toward: true,
-        }),
-    },
-    Ability {
         name: "relentless_advance",
         cue: CUE_ADVANCE,
-        pattern: Pattern::Line(LineSpec {
+        pattern: Pattern::Line(super::profile::LineSpec {
             damage: 8.0,
             length: 12.0,
             width: 1.4,
@@ -150,17 +96,83 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "desiccation",
-        cue: CUE_THIRST,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:hunger",
-            duration: 120,
-            amplifier: 1,
-            radius: 6.0,
-            windup: 24,
-            damage: 0.0,
+        name: "sand_tomb",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 7.0,
+            radius: 6.5,
+            inner: 2.2,
+            width: 0.9,
+            height: 3.0,
+            pillars: 8,
+            windup: 26,
+            lock: 8,
+            shrink_ticks: 30,
             kind: Kind::Physical,
-            particle: P::LargeSmoke,
+            particle: P::Smoke,
+            display: Some("block:minecraft:sand"),
+            display_scale: 0.5,
+            glow: 0xffdd88,
+        }),
+    },
+    Ability {
+        name: "quicksand",
+        cue: CUE_POOL,
+        pattern: Pattern::Pool(super::profile::PoolSpec {
+            damage: 3.0,
+            radius: 4.0,
+            at_target: true,
+            windup: 24,
+            duration: 100,
+            interval: 20,
+            kind: Kind::Physical,
+            particle: P::Smoke,
+            effect: "minecraft:slowness",
+            effect_duration: 40,
+            effect_amplifier: 1,
+            display: Some("block:minecraft:cut_sandstone"),
+            display_scale: 0.4,
+            glow: 0xffdd88,
+        }),
+    },
+    Ability {
+        name: "dune_pillars",
+        cue: CUE_PILLARS,
+        pattern: Pattern::Pillar(super::profile::PillarSpec {
+            damage: 9.0,
+            radius: 2.8,
+            rise: 3.0,
+            height: 3.5,
+            count: 3,
+            aim: 22,
+            lock: 8,
+            rise_ticks: 16,
+            spacing: 14,
+            kind: Kind::Physical,
+            particle: P::Smoke,
+            display: Some("block:minecraft:cut_sandstone"),
+            display_scale: 0.55,
+            glow: 0xffdd88,
+        }),
+    },
+    Ability {
+        name: "dry_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 7.0,
+            radius: 4.5,
+            width: 1.0,
+            height: 1.7,
+            orbit_y: 1.3,
+            blades: 3,
+            windup: 22,
+            lock: 8,
+            spin_ticks: 32,
+            kind: Kind::Physical,
+            particle: P::Smoke,
+            display: Some("minecraft:iron_sword"),
+            display_scale: 1.5,
+            glow: 0xffdd88,
         }),
     },
 ];
@@ -242,7 +254,7 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[1, 0],
     phase1_pool: &[],
     gear: &GEAR,
     offhand: None,
@@ -263,5 +275,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 16,
         sound: "minecraft:entity.husk.death",
         glow: 0xffdd88,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:dead_bush",
+        count: 3,
+        radius: 1.8,
+        height: 1.5,
+        scale: 1.0,
+        glow: 0xffdd88,
+        enrage_glow: 0xff8800,
+        spin: 0.08,
     },
 };

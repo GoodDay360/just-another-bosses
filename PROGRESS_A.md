@@ -113,21 +113,21 @@ default. Particle counts/colours stay in code (look, not balance).
 
 | Boss | Vanilla HP | `health_scale` | Effective HP (1P) | Base armor / tough | Size | Gear | Abilities (4–6) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Blaze | 20 | 25 | 500 | 2 / 0 | 2.0 | none | Cinder Nova, Ember Volley, Flame Column, Inferno Spin, Cinder Step |
-| Bogged | 16 | 30 | 480 | 1 + chain (6) / 1 | 2.0 | chainmail, Mirebound bow | Mire Volley, Spore Bloom, Bog Grasp, Rot Fan, Fen Shroud |
-| Breeze | 30 | 16 | 480 | 2 / 0 | 1.8 | none | Wind Burst, Gale Leap, Vortex, Cyclone Arcs, Tempest |
-| Creaking | 1 | 900 | 900 (mini) | 6 / 3 | 2.2 / 2.4 | none | Root Snare, Pale Stare, Heartless Charge, Root Eruption, Pale Wail |
-| Creeper | 20 | 25 | 500 | 0 / 0 | 2.0 | none | Blast Ring, Fuse Charge, Cluster Fuse, Shock Line, Charged Core |
-| Elder Guardian | 80 | 12 | 960 (mini) | 10 / 4 | 2.2 / 2.4 | none | Tide Pull, Prismarine Lance, Whirlpool, Guardian Call, Laser Sweep, Abyssal Wave |
-| Endermite | 8 | 60 | 480 | 2 / 0 | 1.2 | none | Burrow, Blink Bite, Chitin Rush, Brood, Molt |
-| Evoker | 24 | 40 | 960 (mini) | 8 / 4 | 1.9 / 2.0 | staff + totem (offhand) | Fang Line, Fang Cage, Vex Swarm, Rift Bolt, Wololo Pulse, Fang Storm |
-| Ghast | 10 | 50 | 500 | 0 / 0 | 1.4 | none | Fireball Barrage, Soul Scream, Tear Rain, Grasp, Nether Storm |
-| Guardian | 30 | 16 | 480 | 4 / 2 | 1.8 | none | Beam Sweep, Spike Ring, Tide Pull, Prismarine Shot, Laser Lock |
-| Hoglin | 40 | 12 | 480 | 8 / 4 | 2.2 | none | Tusk Charge, Stampede, Gore, Bellow, Earthshaker |
-| Husk | 20 | 25 | 500 | 2 + leather (9) / 1 | 2.0 | dyed leather, The Last Drought | Sandstorm, Burrow Strike, Dry Grasp, Relentless Advance, Desiccation |
-| Magma Cube | 16 | 30 | 480 | 4 / 2 | 2.5 | none | Lava Leap, Split, Molten Wave, Eruption, Core Meltdown |
-| Parched | 20 | 25 | 500 | 2 + golden helm (4) / 1 | 2.0 | Crown of Dust, The Dry Answer | Withering Volley, Sand Shroud, Bone Shards, Heat Haze, Dry Rain, Desiccation |
-| Phantom | 20 | 25 | 500 | 2 / 0 | 1.4 | none | Swoop, Screech, Nightmare, Talon Storm, Fade, Midnight Hunt |
+| Blaze | 20 | 25 | 500 | 2 / 0 | 2.0 | none | Cinder Orbit, Flame Cage, Ember Volley, Fire Pillars, Cinder Step |
+| Bogged | 16 | 30 | 480 | 1 + chain (6) / 1 | 2.0 | chainmail, Mirebound bow | Mire Volley, Mire Chain, Spore Bloom, Bog Wall, Fungal Pillars |
+| Breeze | 30 | 16 | 480 | 2 / 0 | 1.8 | none | Cyclone Arcs, Gale Wall, Tempest Orbit, Vacuum Cage, Wind Shear |
+| Creaking | 1 | 900 | 900 (mini) | 6 / 3 | 2.2 / 2.4 | none | Root Cage, Pale Stare, Heartless Charge, Root Pillars, Pale Orbit |
+| Creeper | 20 | 25 | 500 | 0 / 0 | 2.0 | none | Fuse Charge, Chain Detonation, TNT Orbit, Blast Wall, Blast Field |
+| Elder Guardian | 80 | 12 | 960 (mini) | 10 / 4 | 2.2 / 2.4 | none | Prismarine Sweep, Tide Cage, Abyssal Pillars, Guardian Call, Rift Orbit, Tidal Wall |
+| Endermite | 8 | 60 | 480 | 2 / 0 | 1.2 | none | Blink Bite, Burrow Chain, Pearl Orbit, Void Cage, Brood |
+| Evoker | 24 | 40 | 960 (mini) | 8 / 4 | 1.9 / 2.0 | staff + totem (offhand) | Fang Cascade, Fang Pillars, Totem Orbit, Vex Swarm, Rift Bolt, Wololo Sweep |
+| Ghast | 10 | 50 | 500 | 0 / 0 | 1.4 | none | Tear Orbit, Tear Rain, Soul Cage, Soul Wall, Fireball Barrage |
+| Guardian | 30 | 16 | 480 | 4 / 2 | 1.8 | none | Beam Sweep, Prismarine Pillars, Spike Orbit, Bubble Cage, Tidal Wall |
+| Hoglin | 40 | 12 | 480 | 8 / 4 | 2.2 | none | Tusk Charge, Gore Orbit, Quake Cage, Stampede Front, Stampede |
+| Husk | 20 | 25 | 500 | 2 + leather (9) / 1 | 2.0 | dyed leather, The Last Drought | Relentless Advance, Sand Tomb, Quicksand, Dune Pillars, Dry Orbit |
+| Magma Cube | 16 | 30 | 480 | 4 / 2 | 2.5 | none | Lava Pool, Eruption Pillars, Molten Orbit, Split, Lava Wall |
+| Parched | 20 | 25 | 500 | 2 + golden helm (4) / 1 | 2.0 | Crown of Dust, The Dry Answer | Withering Volley, Dune Chain, Bone Shards, Sun Sweep, Sandstone Pillars, Mirage Cage |
+| Phantom | 20 | 25 | 500 | 2 / 0 | 1.4 | none | Swoop, Talon Orbit, Night Cage, Dive Chain, Nightmare |
 
 Frostbite has no row because game 26.3 has no `minecraft:frostbite` or any frost-name hostile
 entity; Stray belongs to Session B.
@@ -222,3 +222,53 @@ the boss with its marker. Natural promotion remains an extra path.
 | Magma Cube | blackstone | 4 magma cream |
 | Parched | smooth sandstone | 4 bones |
 | Phantom | cobbled deepslate | 4 phantom membranes |
+
+## Moveset rework for 0.2.2 (unique identities, no same-y kits)
+
+Every Session A boss now has an orbiting display-entity **showpiece** (spawned through
+`fx::summon_helper`, ticked every 2 ticks, discarded on death/clean_up; it spins faster and
+switches glow colour below half health) and a kit built from distinct mechanics rather than
+reskinned rings. New shapes in `src/bosses/session_a/specials.rs`:
+
+- **Orbit** — props circle the boss (blue, then orange for the lock), then spin; only the band
+  they sweep hurts, once a second. Stay inside or outside the band.
+- **Cage** — a ring of display pillars closes from an outer radius to an inner one; the moving
+  ring hurts once per victim. Run to the center or stay outside.
+- **Pillar** — marked ground spots raise display pillars over a wind-up, then erupt in a
+  cylinder (distinct from falling marks).
+- **Sweep** — a rotating ray sweeps a telegraphed sector drawn with both boundary rays and the
+  far arc.
+- **Wall** — a front of display columns marches along a marked lane, hitting once as it passes.
+- **Pool** — a lingering ground pool pulses damage (and an optional vanilla effect) on an
+  interval while you stand in it.
+- **Chain** — ground bursts detonate in sequence, each ring turning orange just before its turn
+  and a particle link drawing between links.
+
+Per-boss identity (showpiece -> kit):
+
+| Boss | Showpiece | Kit |
+| --- | --- | --- |
+| Blaze | 3 blaze rods | Cinder Orbit, Flame Cage, Ember Volley, Fire Pillars, Cinder Step |
+| Bogged | 3 brown mushrooms | Mire Volley, Rot Fan, Spore Bloom (poison pool), Bog Wall, Fungal Pillars |
+| Breeze | 3 wind charges | Cyclone Arcs, Gale Wall, Tempest Orbit, Vacuum Cage, Wind Shear |
+| Creaking | 3 resin bricks | Root Cage, Pale Stare, Heartless Charge, Root Pillars, Pale Orbit |
+| Creeper | 3 gunpowder | Fuse Charge, Chain Detonation, TNT Orbit, Blast Wall, Blast Field |
+| Elder Guardian | heart of the sea | Prismarine Sweep, Tide Cage, Abyssal Pillars, Guardian Call, Rift Orbit, Tidal Wall |
+| Endermite | 2 ender eyes | Blink Bite, Burrow Chain, Pearl Orbit, Void Cage, Brood |
+| Evoker | 1 totem of undying | Fang Cascade, Fang Pillars, Totem Orbit, Vex Swarm, Rift Bolt, Wololo Sweep |
+| Ghast | 3 ghast tears | Tear Orbit, Tear Rain, Soul Cage, Soul Wall, Fireball Barrage |
+| Guardian | 3 prismarine crystals | Beam Sweep, Prismarine Pillars, Spike Orbit, Bubble Cage, Tidal Wall |
+| Hoglin | 2 crimson fungi | Tusk Charge, Gore Orbit, Quake Cage, Stampede Front, Stampede |
+| Husk | 3 dead bushes | Relentless Advance, Sand Tomb, Quicksand (slowness pool), Dune Pillars, Dry Orbit |
+| Magma Cube | 2 magma blocks | Lava Pool, Eruption Pillars, Molten Orbit, Split, Lava Wall |
+| Parched | 3 bones | Withering Volley, Dune Chain, Bone Shards, Sun Sweep, Sandstone Pillars, Mirage Cage |
+| Phantom | 3 phantom membranes | Swoop, Talon Orbit, Night Cage, Dive Chain, Nightmare |
+
+Kept unchanged: health scaling, cadence/recovery defaults, phase shares/transitions, boss
+roster, rite grids/offerings, advancement keys/titles/icons, the seal, gear/drop rules, and the
+shield-blockable subset (Bogged Mire Volley, Breeze Cyclone Arcs, Creaking Heartless
+Charge, Creeper Fuse Charge, Endermite Blink Bite, Hoglin Tusk Charge, Husk Relentless Advance,
+Parched Withering Volley/Bone Shards, Phantom Swoop). Damage stays in the old band;
+soul hits stay below physical ones. Every ability has its own layered cue (78 distinct cue
+arrays, no duplicates); all new attacks project their danger to the ground for flying bosses,
+batch particles, cap displays/rings, and clean up via `fx::discard_helper` in `clean_up`.

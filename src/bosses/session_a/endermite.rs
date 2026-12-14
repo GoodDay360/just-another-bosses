@@ -5,10 +5,7 @@ use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-use super::profile::{
-    Ability, Aura, DeathFx, DebuffSpec, LineSpec, MarkSpec, NovaSpec, P, Pattern, Profile,
-    RiteDef, SummonSpec,
-};
+use super::profile::*;
 
 pub const KIND: &str = "minecraft:endermite";
 pub const NAME: &str = "endermite";
@@ -47,31 +44,27 @@ const PHASE: PhaseSpec = PhaseSpec {
     size: 1.2,
 };
 
-const CUE_BURROW: Cue = &[
-    cue::layer(0, "entity.endermite.ambient", 0.6, 3.0),
-    cue::layer(2, "entity.enderman.teleport", 0.5, 2.0),
-    cue::layer(10, "block.chorus_flower.grow", 0.7, 1.5),
-];
-
 const CUE_BLINK: Cue = &[
     cue::layer(0, "entity.enderman.teleport", 0.6, 3.0),
     cue::layer(0, "entity.endermite.hurt", 0.5, 2.0),
     cue::layer(6, "entity.endermite.death", 0.7, 1.5),
 ];
-
-const CUE_RUSH: Cue = &[
+const CUE_CHAIN: Cue = &[
+    cue::layer(0, "entity.endermite.ambient", 0.5, 3.0),
+    cue::layer(2, "entity.enderman.teleport", 0.6, 2.0),
+    cue::layer(10, "block.chorus_flower.grow", 0.7, 1.5),
+];
+const CUE_ORBIT: Cue = &[
     cue::layer(0, "entity.endermite.ambient", 0.5, 4.0),
     cue::layer(4, "block.chorus_flower.grow", 0.6, 2.0),
     cue::layer(10, "entity.endermite.hurt", 0.7, 1.6),
 ];
-
-const CUE_BROOD: Cue = &[
+const CUE_CAGE: Cue = &[
     cue::layer(0, "entity.endermite.death", 0.5, 2.5),
     cue::layer(4, "entity.enderman.teleport", 0.6, 2.0),
     cue::layer(12, "entity.endermite.ambient", 0.7, 1.5),
 ];
-
-const CUE_MOLT: Cue = &[
+const CUE_BROOD: Cue = &[
     cue::layer(0, "entity.endermite.ambient", 0.4, 3.0),
     cue::layer(0, "block.chorus_flower.death", 0.5, 2.0),
     cue::layer(14, "entity.enderman.teleport", 0.6, 1.5),
@@ -79,28 +72,9 @@ const CUE_MOLT: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "burrow",
-        cue: CUE_BURROW,
-        pattern: Pattern::Mark(MarkSpec {
-            damage: 8.0,
-            radius: 2.5,
-            count: 3,
-            aim: 18,
-            lock: 6,
-            fall: 12,
-            height: 14.0,
-            spacing: 12,
-            kind: Kind::Physical,
-            particle: P::Portal,
-            display: Some("minecraft:ender_pearl"),
-            display_scale: 1.2,
-            glow: 0xaa55ff,
-        }),
-    },
-    Ability {
         name: "blink_bite",
         cue: CUE_BLINK,
-        pattern: Pattern::Line(LineSpec {
+        pattern: Pattern::Line(super::profile::LineSpec {
             damage: 7.0,
             length: 6.0,
             width: 1.0,
@@ -119,44 +93,69 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "chitin_rush",
-        cue: CUE_RUSH,
-        pattern: Pattern::Nova(NovaSpec {
-            damage: 6.0,
-            radius: 3.5,
-            windup: 16,
+        name: "burrow_chain",
+        cue: CUE_CHAIN,
+        pattern: Pattern::Chain(super::profile::ChainSpec {
+            damage: 8.0,
+            radius: 2.4,
+            count: 4,
+            step_ticks: 8,
             warn: 6,
-            pulses: 2,
-            pulse_every: 12,
             kind: Kind::Physical,
             particle: P::Portal,
             display: Some("minecraft:ender_pearl"),
-            display_scale: 1.2,
+            display_scale: 1.3,
+            glow: 0xaa55ff,
+        }),
+    },
+    Ability {
+        name: "pearl_orbit",
+        cue: CUE_ORBIT,
+        pattern: Pattern::Orbit(super::profile::OrbitSpec {
+            damage: 6.0,
+            radius: 3.5,
+            width: 0.9,
+            height: 1.4,
+            orbit_y: 0.8,
+            blades: 4,
+            windup: 18,
+            lock: 6,
+            spin_ticks: 28,
+            kind: Kind::Physical,
+            particle: P::Portal,
+            display: Some("minecraft:ender_pearl"),
+            display_scale: 1.1,
+            glow: 0xaa55ff,
+        }),
+    },
+    Ability {
+        name: "void_cage",
+        cue: CUE_CAGE,
+        pattern: Pattern::Cage(super::profile::CageSpec {
+            damage: 5.0,
+            radius: 5.5,
+            inner: 1.8,
+            width: 0.8,
+            height: 2.4,
+            pillars: 8,
+            windup: 20,
+            lock: 6,
+            shrink_ticks: 26,
+            kind: Kind::Physical,
+            particle: P::ReversePortal,
+            display: Some("block:minecraft:obsidian"),
+            display_scale: 0.45,
             glow: 0xaa55ff,
         }),
     },
     Ability {
         name: "brood",
         cue: CUE_BROOD,
-        pattern: Pattern::Summon(SummonSpec {
+        pattern: Pattern::Summon(super::profile::SummonSpec {
             kind: "minecraft:endermite",
             count: 3,
             lifetime: 240,
             ring: 2.0,
-        }),
-    },
-    Ability {
-        name: "molt",
-        cue: CUE_MOLT,
-        pattern: Pattern::Debuff(DebuffSpec {
-            effect: "minecraft:nausea",
-            duration: 80,
-            amplifier: 0,
-            radius: 5.0,
-            windup: 18,
-            damage: 0.0,
-            kind: Kind::Physical,
-            particle: P::ReversePortal,
         }),
     },
 ];
@@ -189,7 +188,7 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[1, 0],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -210,5 +209,16 @@ pub static PROFILE: Profile = Profile {
         pieces: 12,
         sound: "minecraft:entity.endermite.death",
         glow: 0xaa55ff,
+    },
+    showpiece: super::profile::Showpiece {
+
+        display: "minecraft:ender_eye",
+        count: 2,
+        radius: 1.2,
+        height: 0.8,
+        scale: 0.9,
+        glow: 0xaa55ff,
+        enrage_glow: 0xff55ff,
+        spin: 0.20,
     },
 };

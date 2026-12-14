@@ -47,6 +47,10 @@ pub struct MobBoss {
     refresh_in: i32,
     /// A Magma Cube's vanilla size, put back in `clean_up`.
     original_size: Option<i32>,
+    /// The orbiting showpiece display props (helpers).
+    props: Vec<u32>,
+    prop_phase: f64,
+    prop_tick: i32,
 }
 
 enum State {
@@ -127,6 +131,9 @@ impl MobBoss {
             fraction: 1.0,
             refresh_in: 0,
             original_size: None,
+            props: Vec::new(),
+            prop_phase: 0.0,
+            prop_tick: 0,
         }
     }
 
@@ -181,6 +188,8 @@ impl MobBoss {
         }
         self.attributes(cx);
         self.dress(cx);
+        let phase_size = self.phase().size;
+        self.spawn_props(cx, phase_size);
         if !self.profile.gear.is_empty() || self.profile.offhand.is_some() {
             cx.entity.merge_nbt(cx.host, no_gear_drops());
         }
@@ -338,9 +347,72 @@ impl MobBoss {
         attack
     }
 
+    fn spawn_props(&mut self, cx: &mut Ctx<'_>, size: f64) {
+        if !self.props.is_empty() {
+            return;
+        }
+        let Some(center) = cx.position() else {
+            return;
+        };
+        let show = self.profile.showpiece;
+        for i in 0..show.count.max(1) {
+            let angle = i as f64 / show.count.max(1) as f64 * std::f64::consts::TAU;
+            let at = [
+                center[0] + angle.cos() * show.radius * size,
+                center[1] + show.height * size,
+                center[2] + angle.sin() * show.radius * size,
+            ];
+            if let Some(id) = showpiece_prop(cx, at, show.display, show.scale, show.glow) {
+                self.props.push(id);
+            }
+        }
+    }
+
+    fn tick_props(&mut self, cx: &mut Ctx<'_>, size: f64) {
+        self.prop_tick -= 1;
+        if self.prop_tick > 0 || self.props.is_empty() {
+            return;
+        }
+        self.prop_tick = 2;
+        let show = self.profile.showpiece;
+        let speed = show.spin * if self.enraged { 1.8 } else { 1.0 };
+        self.prop_phase += speed;
+        if let Some(center) = cx.position() {
+            for (i, id) in self.props.iter().enumerate() {
+                let angle = self.prop_phase
+                    + i as f64 / show.count.max(1) as f64 * std::f64::consts::TAU;
+                let at = [
+                    center[0] + angle.cos() * show.radius * size,
+                    center[1] + show.height * size,
+                    center[2] + angle.sin() * show.radius * size,
+                ];
+                super::attacks::teleport(cx, *id, at, (angle * 57.2958) as f32);
+            }
+        }
+    }
+
+    fn discard_props(&mut self, host: &mut dyn ServerHost) {
+        for id in self.props.drain(..) {
+            fx::discard_helper(host, id);
+        }
+    }
+
     fn enrage(&mut self, cx: &mut Ctx<'_>) {
         self.enraged = true;
         self.set_paused(cx.host, true);
+        if self.profile.showpiece.enrage_glow != self.profile.showpiece.glow {
+            let Tag::Compound(nbt) = fx::compound(vec![(
+                "glow_color_override",
+                Tag::Int(self.profile.showpiece.enrage_glow),
+            )]) else {
+                unreachable!()
+            };
+            for id in &self.props {
+                if let Some(entity) = cx.host.entity(*id) {
+                    entity.merge_nbt(cx.host, nbt.clone());
+                }
+            }
+        }
         if let Some(at) = cx.eyes() {
             fx::sound(
                 cx.host,
@@ -386,6 +458,7 @@ impl MobBoss {
         self.bar.remove(cx.host);
         health::clear(self.id);
         self.armor.clear(cx.host, self.id);
+        self.discard_props(cx.host);
         effects::start_death(cx, self.profile);
         let phase = self.phase();
         speech::say(
@@ -476,6 +549,7 @@ impl Boss for MobBoss {
             cx.entity.merge_nbt(cx.host, defuse_nbt());
         }
         let phase = self.phase();
+        self.tick_props(cx, phase.size);
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
         // While a next phase is left, its death brings it.
@@ -585,6 +659,7 @@ impl Boss for MobBoss {
         }
         self.set_paused(host, false);
         self.bar.remove(host);
+        self.discard_props(host);
         health::clear(self.id);
         self.armor.clear(host, self.id);
         phases::forget(self.id);
@@ -618,6 +693,36 @@ impl Boss for MobBoss {
         self.original_size = None;
         self.loaded = false;
     }
+}
+
+/// One orbiting showpiece display prop, through the tracked helper path.
+fn showpiece_prop(
+    cx: &mut Ctx<'_>,
+    at: [f64; 3],
+    display: super::profile::Display,
+    scale: f32,
+    glow: i32,
+) -> Option<u32> {
+    let block = super::profile::is_block(display);
+    let mut nbt = if block {
+        let mut nbt = fx::block_display(super::profile::display_id(display), glow, 2);
+        fx::set_transformation(&mut nbt, [0.0, 0.0, 0.0, 1.0], [0.0, 0.0, 0.0], scale);
+        nbt
+    } else {
+        fx::item_display(super::profile::display_id(display), scale, glow, 2)
+    };
+    nbt.insert("Glowing".into(), Tag::Byte(1));
+    fx::summon_helper(
+        cx.host,
+        cx.dimension,
+        if block {
+            "minecraft:block_display"
+        } else {
+            "minecraft:item_display"
+        },
+        at,
+        nbt,
+    )
 }
 
 /// The boss's gear is its own: it never drops, whatever the vanilla equipment chances are.
