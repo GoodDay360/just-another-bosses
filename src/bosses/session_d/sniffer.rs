@@ -1,6 +1,6 @@
-//! The First Root: the Sniffer's boss version. Something that was old before the surface had a
-//! name, that rooted through the world and buried what it found. It wakes the ground under you,
-//! stomps, and drags up what should have stayed down.
+//! The Rootkeeper: the Sniffer's boss version. A sniffer that found something older than the
+//! Dragon's seal and became its keeper. It wakes the ground under you, stomps, and drags up
+//! what should have stayed buried.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -13,15 +13,15 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:sniffer";
 pub const NAME: &str = "sniffer";
-const TITLE: &str = "The First Root";
+const TITLE: &str = "The Rootkeeper";
 
 const MUD_BRICK: &str = "minecraft:mud_bricks";
 const ROOTED_DIRT: &str = "minecraft:rooted_dirt";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "sniffer",
-    title: "The First Root",
-    description: "Wake what the earth kept sleeping",
+    title: "The Long Sleep",
+    description: "Put the buried keeper back to sleep",
     icon: "minecraft:sniffer_egg",
     head: None,
     tier: Tier::MobBoss,
@@ -42,10 +42,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "green",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The roots... let go...",
+    death_line: "What I kept buried will sleep again. My watch is over.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "You walk on what I buried.",
+    rise_line: "The things buried here are older than the Dragon's seal. I keep them buried.",
     text_color: "dark_green",
     size: 2.2,
 };

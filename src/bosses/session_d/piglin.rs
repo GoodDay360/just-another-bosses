@@ -1,6 +1,6 @@
-//! The Gilded: the Piglin's boss version. Gold given a crown. It owes nothing to anyone
-//! living, and takes what it is owed: rings of gold, a rain of coins, a pull of greed, and the
-//! axe it never puts down.
+//! The Hoardkeeper: the Piglin's boss version. The last guardian of a fallen bastion's vault,
+//! kept alive by power from the Rift. It takes the gold of anyone who enters and never puts down
+//! its axe.
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -15,15 +15,15 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:piglin";
 pub const NAME: &str = "piglin";
-const TITLE: &str = "The Gilded";
+const TITLE: &str = "The Hoardkeeper";
 
 const GOLD_BLOCK: &str = "minecraft:gilded_blackstone";
 const GOLD: &str = "minecraft:gold_ingot";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "piglin",
-    title: "The Gilded Debt",
-    description: "Break the hand that hoards the gold",
+    title: "Master of the Vault",
+    description: "Break the piglin that guards the vault",
     icon: "minecraft:gold_block",
     head: None,
     tier: Tier::MobBoss,
@@ -40,10 +40,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "I kept it all. It kept nothing.",
+    death_line: "I guarded this gold for centuries, and it never brought me peace. Take it.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The hoard takes what it is owed.",
+    rise_line: "The bastion fell, but I kept this vault. You will not take it.",
     text_color: "gold",
     size: 1.7,
 };
@@ -173,7 +173,7 @@ const GEAR: [GearPiece; 3] = [
         slot: EquipmentSlot::Head,
         item: "minecraft:golden_helmet",
         name: "Crown of the Hoard",
-        lore: &["Gold, worn until it meant nothing."],
+        lore: &["It wore this crown while the bastion fell."],
         enchants: &[("minecraft:protection", 4), ("minecraft:unbreaking", 3)],
         color: None,
     },
@@ -181,15 +181,15 @@ const GEAR: [GearPiece; 3] = [
         slot: EquipmentSlot::Chest,
         item: "minecraft:golden_chestplate",
         name: "Gilded Plate",
-        lore: &["Every coin it took, it wore."],
+        lore: &["It wears every ingot it has taken."],
         enchants: &[("minecraft:protection", 4), ("minecraft:unbreaking", 3)],
         color: None,
     },
     GearPiece {
         slot: EquipmentSlot::MainHand,
         item: "minecraft:golden_axe",
-        name: "The Gilded Edge",
-        lore: &["A debt collected in one stroke."],
+        name: "The Hoardkeeper's Axe",
+        lore: &["It has guarded the vault since the bastion fell."],
         enchants: &[
             ("minecraft:sharpness", 5),
             ("minecraft:fire_aspect", 2),

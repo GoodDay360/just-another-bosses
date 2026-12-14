@@ -1,6 +1,6 @@
-//! The Hourkeeper: the Copper Golem's boss version. A small body that kept a dead city's hour,
-//! and kept it long after the city was gone. It pulls with the magnet of its core, strikes with
-//! copper and lightning, and turns its own body into a clock.
+//! The Copper Timekeeper: the Copper Golem's boss version. A small body that still keeps the
+//! hours of a city long gone, held together by power from the Rift. It pulls with the magnet of
+//! its core, strikes with copper and lightning, and turns its own body into a clock.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -13,14 +13,14 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:copper_golem";
 pub const NAME: &str = "copper_golem";
-const TITLE: &str = "The Hourkeeper";
+const TITLE: &str = "The Copper Timekeeper";
 
 const CUT_COPPER: &str = "minecraft:cut_copper";
 const LIGHTNING_ROD: &str = "minecraft:lightning_rod";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "copper_golem",
-    title: "The Last Stroke",
+    title: "The Final Hour",
     description: "Stop the clock that will not end",
     icon: "minecraft:lightning_rod",
     head: None,
@@ -42,10 +42,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "yellow",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "The hour... is spent...",
+    death_line: "The last hour has struck. I can stop counting now.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The hour was kept for you.",
+    rise_line: "The city that built me is gone. I still keep its hours.",
     text_color: "gold",
     size: 1.35,
 };

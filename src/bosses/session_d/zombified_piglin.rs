@@ -1,5 +1,6 @@
-//! The Unquiet: the Zombified Piglin's boss version. Nothing left but anger, and a blade that
-//! will not rust. It cleaves, leaps, and lets the rot out of the ground around it.
+//! The Wrathful Dead: the Zombified Piglin's boss version. Killed in a fight it only remembers
+//! as anger, kept walking by power from the Rift. It cleaves, leaps, and lets the rot rise
+//! around it.
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -14,14 +15,14 @@ use super::profile::{
 
 pub const KIND: &str = "minecraft:zombified_piglin";
 pub const NAME: &str = "zombified_piglin";
-const TITLE: &str = "The Unquiet";
+const TITLE: &str = "The Wrathful Dead";
 
 const NETHER_BRICK: &str = "minecraft:nether_bricks";
 const ROTTEN_FLESH: &str = "minecraft:rotten_flesh";
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombified_piglin",
-    title: "What Wrath Leaves",
+    title: "Rest for the Wrathful",
     description: "Lay the rage to rest",
     icon: "minecraft:golden_sword",
     head: None,
@@ -43,10 +44,10 @@ const PHASE: PhaseSpec = PhaseSpec {
     bar_color: "red",
     health_percent: 100.0,
     delay_seconds: None,
-    death_line: "Let the anger... end...",
+    death_line: "I have carried this anger long enough. Let it end with me.",
     rise_title: "",
     rise_subtitle: "",
-    rise_line: "The rage outlived the body.",
+    rise_line: "I died here long ago. I rose again, and the anger stayed.",
     text_color: "dark_red",
     size: 1.9,
 };
@@ -160,7 +161,7 @@ const GEAR: [GearPiece; 3] = [
         slot: EquipmentSlot::Head,
         item: "minecraft:golden_helmet",
         name: "Rusted Crown",
-        lore: &["The gold outlived the face."],
+        lore: &["It wore this crown when it died here."],
         enchants: &[("minecraft:protection", 4), ("minecraft:unbreaking", 3)],
         color: None,
     },
@@ -168,15 +169,15 @@ const GEAR: [GearPiece; 3] = [
         slot: EquipmentSlot::Chest,
         item: "minecraft:golden_chestplate",
         name: "Corroded Plate",
-        lore: &["It kept the rot in once."],
+        lore: &["This armor failed to save the piglin who wore it."],
         enchants: &[("minecraft:protection", 4), ("minecraft:unbreaking", 3)],
         color: None,
     },
     GearPiece {
         slot: EquipmentSlot::MainHand,
         item: "minecraft:golden_sword",
-        name: "The Spite",
-        lore: &["A blade that forgot who held it."],
+        name: "The Fallen Blade",
+        lore: &["It was killed with this sword. It still carries it."],
         enchants: &[
             ("minecraft:sharpness", 5),
             ("minecraft:fire_aspect", 2),
