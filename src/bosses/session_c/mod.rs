@@ -16,6 +16,7 @@ pub mod drowned;
 pub mod enderman;
 pub mod iron_golem;
 pub mod spider;
+pub mod wolf;
 
 use mod_api::Host;
 
@@ -34,6 +35,7 @@ static PROFILES: &[&Profile] = &[
     &spider::PROFILE,
     &cave_spider::PROFILE,
     &drowned::PROFILE,
+    &wolf::PROFILE,
 ];
 
 /// The boss logic for entity `id` of `kind`, when it's a rite's (marked) boss.

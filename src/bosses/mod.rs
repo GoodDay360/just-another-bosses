@@ -68,6 +68,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
     session_c::spider::ADVANCEMENT,
     session_c::cave_spider::ADVANCEMENT,
     session_c::drowned::ADVANCEMENT,
+    session_c::wolf::ADVANCEMENT,
     ENDER_DRAGON,
 ];
 
