@@ -511,6 +511,8 @@ impl Hooks for Mod {
         bosses::session_d::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
+        // A `/boss` page being built a few slots a tick, and opening when ready.
+        common::compendium::tick(host, bosses::ADVANCEMENTS);
         // Session A: a world-spawned mob's boss death burst.
         bosses::session_a::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.

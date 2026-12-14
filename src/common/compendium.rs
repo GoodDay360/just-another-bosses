@@ -8,6 +8,15 @@
 //! Menus are player state, not world state: a closed menu forgets its page, and the server
 //! stopping forgets them all. Never hold [`OPEN`] across a host call: opening a menu can fire
 //! `menu_closed` for the menu it replaces.
+//!
+//! ## Opened a few slots at a time
+//! Every menu item with a name and lore costs host calls (item lookup, text to NBT), and a page
+//! of 28 of them is too much of a single WASM hook call: run inside the command hook, the
+//! call ran past its per-call time budget and the mod's whole group was stopped. So `/boss`
+//! and a click only queue the page; [`tick`], called once per server tick, builds it a few
+//! items at a time and opens the menu when it is ready. A page already built is kept in
+//! [`CACHE`] and opens on the next tick without being built again.
+use std::collections::VecDeque;
 use std::sync::{Mutex, MutexGuard};
 
 use mod_api::text::TextStyle;
@@ -42,6 +51,9 @@ const NOTE_SLOT: usize = 4;
 const PICKUP: i32 = 0;
 /// The command the compendium answers to.
 const COMMAND: &str = "boss";
+/// How many menu items are built per server tick. A list page of 28 takes five ticks, a rite
+/// page two; a page already built takes none.
+const FILLS_PER_TICK: usize = 6;
 
 /// Which page a player's open compendium shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,6 +78,71 @@ fn states() -> MutexGuard<'static, Vec<(u128, Open)>> {
     OPEN.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
+/// One slot to fill: the item, its count, and the name and lore it shows.
+struct Fill {
+    slot: usize,
+    id: String,
+    /// An unknown id falls back to [`FALLBACK_ICON`] (a boss's icon).
+    fallback: bool,
+    count: Option<u32>,
+    /// Hide the "When on Head" tooltip section a wearable item adds.
+    hide_tooltip: bool,
+    display: Option<(Text, Vec<Text>)>,
+}
+
+/// A finished page: its title and its 54 slots.
+struct Rendered {
+    title: Text,
+    slots: Vec<Option<ItemStack>>,
+}
+
+/// A page asked for by `/boss` or a click, waiting to be built (or taken from the cache).
+struct Pending {
+    uuid: u128,
+    page: Page,
+    replace: MenuReplace,
+}
+
+/// A page being built a few slots per tick. Its fills are already planned, with every text
+/// made (pure Rust); only the items themselves wait for the host.
+struct Job {
+    uuid: u128,
+    page: Page,
+    replace: MenuReplace,
+    title: Text,
+    slots: Option<Vec<Option<ItemStack>>>,
+    fills: VecDeque<Fill>,
+}
+
+/// What the server tick is doing with the compendium.
+enum State {
+    /// Nothing queued or being built.
+    Idle,
+    /// A page is planned and being filled across ticks.
+    Building(Job),
+}
+
+struct Book {
+    idle: State,
+    queue: VecDeque<Pending>,
+}
+
+static BOOK: Mutex<Book> = Mutex::new(Book {
+    idle: State::Idle,
+    queue: VecDeque::new(),
+});
+
+fn book() -> MutexGuard<'static, Book> {
+    BOOK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// Pages already built, so visiting one again needs no item work.
+static CACHE: Mutex<Vec<(Page, Rendered)>> = Mutex::new(Vec::new());
+
+fn cache() -> MutexGuard<'static, Vec<(Page, Rendered)>> {
+    CACHE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 /// Adds `/boss` to the server's command tree.
 pub fn register(event: &mut RegisterCommandsEvent<'_>) {
     event.commands.push(Command::new(COMMAND));
@@ -76,17 +153,12 @@ pub fn is_command(command: &CommandInvocation) -> bool {
     command.literals.first().is_some_and(|word| word == COMMAND)
 }
 
-/// Runs `/boss`: opens the list for a player. The console has no screen to open.
-pub fn run(host: &mut dyn ServerHost, source: &CommandSource, bosses: &[BossAdvancement]) {
+/// Runs `/boss`: asks for the list page of a player. The console has no screen to open.
+/// The page is queued, never built here (see the module docs).
+pub fn run(host: &mut dyn ServerHost, source: &CommandSource, _bosses: &[BossAdvancement]) {
     match source {
         CommandSource::Player { player, .. } => {
-            open(
-                host,
-                player.uuid(),
-                Page::List(0),
-                bosses,
-                MenuReplace::CloseFirst,
-            );
+            enqueue(player.uuid(), Page::List(0), MenuReplace::CloseFirst);
         }
         _ => {
             let _ = host
@@ -97,7 +169,7 @@ pub fn run(host: &mut dyn ServerHost, source: &CommandSource, bosses: &[BossAdva
 }
 
 /// A click in one of the mod's menus: turn a boss entry or the back button into a page.
-pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[BossAdvancement]) {
+pub fn clicked(_host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[BossAdvancement]) {
     if event.mode != PICKUP {
         return;
     }
@@ -124,23 +196,11 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[Bo
             let (start, shown) = page_bounds(bosses.len(), page);
             let slots = entry_slots(shown);
             if slot == PREV_SLOT && page > 0 {
-                open(
-                    host,
-                    event.uuid,
-                    Page::List(page - 1),
-                    bosses,
-                    MenuReplace::InPlace,
-                );
+                enqueue(event.uuid, Page::List(page - 1), MenuReplace::InPlace);
                 return;
             }
             if slot == NEXT_SLOT && start + PER_PAGE < bosses.len() {
-                open(
-                    host,
-                    event.uuid,
-                    Page::List(page + 1),
-                    bosses,
-                    MenuReplace::InPlace,
-                );
+                enqueue(event.uuid, Page::List(page + 1), MenuReplace::InPlace);
                 return;
             }
             let Some(index) = slots.iter().position(|entry| *entry == slot) else {
@@ -150,23 +210,11 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[Bo
                 return;
             };
             if matches!(boss.encounter, Encounter::Rite { .. }) {
-                open(
-                    host,
-                    event.uuid,
-                    Page::Rite(start + index),
-                    bosses,
-                    MenuReplace::InPlace,
-                );
+                enqueue(event.uuid, Page::Rite(start + index), MenuReplace::InPlace);
             }
         }
         Page::Rite(index) if slot == BACK_SLOT => {
-            open(
-                host,
-                event.uuid,
-                Page::List(index / PER_PAGE),
-                bosses,
-                MenuReplace::InPlace,
-            );
+            enqueue(event.uuid, Page::List(index / PER_PAGE), MenuReplace::InPlace);
         }
         Page::Rite(_) => {}
     }
@@ -181,18 +229,119 @@ pub fn closed(event: &MenuClosedEvent) {
 /// The server is stopping: the menus are gone with the players' connections.
 pub fn forget_all() {
     states().clear();
+    let mut book = book();
+    book.idle = State::Idle;
+    book.queue.clear();
+    drop(book);
+    cache().clear();
 }
 
-/// Opens `page` for `uuid` and remembers the window the game gave it.
-fn open(
+/// Queues `page` for `uuid`; a newer request for the same player replaces an older one not yet
+/// built, and a page in the cache opens on the next tick.
+fn enqueue(uuid: u128, page: Page, replace: MenuReplace) {
+    let mut book = book();
+    book.queue.retain(|pending| pending.uuid != uuid);
+    book.queue.push_back(Pending {
+        uuid,
+        page,
+        replace,
+    });
+}
+
+/// Once a server tick: build the queued page a few items, and open it when it is ready.
+/// Keeps every lock away from host calls: the job is taken out, worked on and put back.
+pub fn tick(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) {
+    // Take the current job (or start the next queued one) out of the book.
+    let job = {
+        let mut book = book();
+        if matches!(book.idle, State::Idle) {
+            if let Some(pending) = book.queue.pop_front() {
+                // A cached page opens on the next tick with no building at all.
+                let cached = cache()
+                    .iter()
+                    .find(|(page, _)| *page == pending.page)
+                    .map(|(_, rendered)| Rendered {
+                        title: rendered.title.clone(),
+                        slots: rendered.slots.clone(),
+                    });
+                if let Some(rendered) = cached {
+                    drop(book);
+                    open_rendered(host, pending.uuid, pending.page, &rendered, pending.replace);
+                    return;
+                }
+                let (title, fills) = plan(pending.page, bosses);
+                book.idle = State::Building(Job {
+                    uuid: pending.uuid,
+                    page: pending.page,
+                    replace: pending.replace,
+                    title,
+                    slots: None,
+                    fills: fills.into(),
+                });
+            }
+        }
+        match std::mem::replace(&mut book.idle, State::Idle) {
+            State::Building(job) => Some(job),
+            State::Idle => None,
+        }
+    };
+    let Some(mut job) = job else {
+        return;
+    };
+    if job.slots.is_none() {
+        job.slots = Some(blank(&*host));
+    }
+    let mut built = 0;
+    while built < FILLS_PER_TICK {
+        let Some(fill) = job.fills.pop_front() else {
+            break;
+        };
+        if let Some(slots) = job.slots.as_mut() {
+            render(&*host, &fill, slots);
+        }
+        built += 1;
+    }
+    if job.fills.is_empty() {
+        let Some(slots) = job.slots.take() else {
+            return;
+        };
+        let rendered = Rendered {
+            title: job.title,
+            slots,
+        };
+        {
+            let mut cache = cache();
+            if !cache.iter().any(|(page, _)| *page == job.page) {
+                cache.push((
+                    job.page,
+                    Rendered {
+                        title: rendered.title.clone(),
+                        slots: rendered.slots.clone(),
+                    },
+                ));
+            }
+        }
+        open_rendered(host, job.uuid, job.page, &rendered, job.replace);
+        return;
+    }
+    book().idle = State::Building(job);
+}
+
+/// Opens a built page for `uuid` and remembers the window the game gave it.
+fn open_rendered(
     host: &mut dyn ServerHost,
     uuid: u128,
     page: Page,
-    bosses: &[BossAdvancement],
+    rendered: &Rendered,
     replace: MenuReplace,
 ) {
-    let (title, items) = build(host, page, bosses);
-    let window = match host.open_menu(uuid, ROWS, title, items, replace) {
+    let window = match host.open_menu(
+        uuid,
+        ROWS,
+        rendered.title.clone(),
+        rendered.slots.clone(),
+        replace,
+    ) {
         Ok(window) => window,
         Err(_) => None,
     };
@@ -203,17 +352,13 @@ fn open(
     }
 }
 
-/// The title and the 54 slots of `page`.
-fn build(
-    host: &mut dyn ServerHost,
-    page: Page,
-    bosses: &[BossAdvancement],
-) -> (Text, Vec<Option<ItemStack>>) {
+/// The title and the fills of `page`, planned without any host call.
+fn plan(page: Page, bosses: &[BossAdvancement]) -> (Text, Vec<Fill>) {
     match page {
-        Page::List(page) => list(host, bosses, page),
+        Page::List(page) => list(bosses, page),
         Page::Rite(index) => match bosses.get(index) {
-            Some(boss) => rite(host, boss),
-            None => list(host, bosses, 0),
+            Some(boss) => rite(boss),
+            None => list(bosses, 0),
         },
     }
 }
@@ -229,25 +374,13 @@ fn page_count(count: usize) -> usize {
     count.div_ceil(PER_PAGE).max(1)
 }
 
-/// The bosses of one page, each in its own slot, inside a frame, with arrows when there are
+/// The title and fills of the list page `page`: every boss in its slot, arrows when there are
 /// more pages.
-fn list(
-    host: &mut dyn ServerHost,
-    bosses: &[BossAdvancement],
-    page: usize,
-) -> (Text, Vec<Option<ItemStack>>) {
-    let host: &dyn Host = &*host;
-    let mut slots = blank(host);
+fn list(bosses: &[BossAdvancement], page: usize) -> (Text, Vec<Fill>) {
     let (start, shown) = page_bounds(bosses.len(), page);
     let entries = entry_slots(shown);
+    let mut fills = Vec::with_capacity(shown + 2);
     for (slot, boss) in entries.into_iter().zip(&bosses[start..start + shown]) {
-        let Some(mut item) =
-            stack(host, boss.head.unwrap_or(boss.icon)).or_else(|| stack(host, FALLBACK_ICON))
-        else {
-            continue;
-        };
-        // A head's own attributes would add a "When on Head" section under the lore.
-        hide_equipment_tooltip(&mut item);
         let name = styled(boss.title, "red", true);
         let lore = match boss.encounter {
             Encounter::Lingering(hint) | Encounter::Summoned(hint) => vec![
@@ -257,96 +390,127 @@ fn list(
             ],
             Encounter::Rite { .. } => vec![
                 styled(boss.description, "gray", false),
-                Text::literal(""),
-                styled("A rite calls it forth", "gold", false),
-                styled("Click to see the rite", "yellow", false),
+                styled("A rite calls it — click", "gold", false),
             ],
         };
-        let _ = item.set_display(host, Some(&name), &lore);
-        slots[slot] = Some(item);
+        fills.push(Fill {
+            slot,
+            id: boss.head.unwrap_or(boss.icon).to_owned(),
+            fallback: true,
+            count: None,
+            hide_tooltip: true,
+            display: Some((name, lore)),
+        });
     }
     let pages = page_count(bosses.len());
     if page > 0 {
-        arrow(host, &mut slots, PREV_SLOT, PREV_ICON, "Previous", page, pages);
+        fills.push(arrow_fill(PREV_SLOT, PREV_ICON, "Previous", page, pages));
     }
     if start + PER_PAGE < bosses.len() {
-        arrow(host, &mut slots, NEXT_SLOT, NEXT_ICON, "Next", page + 2, pages);
+        fills.push(arrow_fill(NEXT_SLOT, NEXT_ICON, "Next", page + 2, pages));
     }
     let title = if pages > 1 {
         format!("The Corrupted ({}/{})", page + 1, pages)
     } else {
         "The Corrupted".to_owned()
     };
-    (styled(&title, "dark_red", true), slots)
+    (styled(&title, "dark_red", true), fills)
 }
 
 /// One page arrow, with its page in the lore.
-fn arrow(
-    host: &dyn Host,
-    slots: &mut [Option<ItemStack>],
-    slot: usize,
-    icon: &str,
-    name: &str,
-    page: usize,
-    pages: usize,
-) {
-    let Some(mut item) = stack(host, icon) else {
-        return;
-    };
-    hide_equipment_tooltip(&mut item);
-    let name = styled(name, "white", true);
-    let lore = [styled(&format!("Page {page} of {pages}"), "gray", false)];
-    let _ = item.set_display(host, Some(&name), &lore);
-    slots[slot] = Some(item);
+fn arrow_fill(slot: usize, icon: &str, name: &str, page: usize, pages: usize) -> Fill {
+    Fill {
+        slot,
+        id: icon.to_owned(),
+        fallback: false,
+        count: None,
+        hide_tooltip: true,
+        display: Some((
+            styled(name, "white", true),
+            vec![styled(&format!("Page {page} of {pages}"), "gray", false)],
+        )),
+    }
 }
 
 /// How a rite summons `boss`: its 3x3 wall, laid out in the middle of a frame, and a way back.
-fn rite(host: &mut dyn ServerHost, boss: &BossAdvancement) -> (Text, Vec<Option<ItemStack>>) {
-    let host: &dyn Host = &*host;
-    let mut slots = blank(host);
+fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
+    let mut fills = Vec::new();
     let Encounter::Rite {
         grid,
         note,
         offering,
     } = boss.encounter
     else {
-        return (styled(boss.title, "dark_red", true), slots);
+        return (styled(boss.title, "dark_red", true), fills);
     };
     for (row, cells) in grid.iter().enumerate() {
         for (col, id) in cells.iter().enumerate() {
             if let Some(id) = id {
-                let mut item = stack(host, id);
-                if let Some(item) = item.as_mut() {
-                    hide_equipment_tooltip(item);
-                }
-                slots[rite_slot(row, col)] = item;
+                fills.push(Fill {
+                    slot: rite_slot(row, col),
+                    id: (*id).to_owned(),
+                    fallback: false,
+                    count: None,
+                    hide_tooltip: true,
+                    display: None,
+                });
             }
         }
     }
     if let Some((id, count)) = offering {
-        let mut item = stack(host, id);
-        if let Some(item) = item.as_mut() {
-            let _ = item.set_count(count);
-            hide_equipment_tooltip(item);
-        }
-        slots[rite_slot(1, 1)] = item;
+        fills.push(Fill {
+            slot: rite_slot(1, 1),
+            id: id.to_owned(),
+            fallback: false,
+            count: Some(count),
+            hide_tooltip: true,
+            display: None,
+        });
     }
-    if let Some(mut guide) = stack(host, NOTE_ICON) {
-        let name = styled("The Rite", "gold", true);
-        let lore: Vec<Text> = note
-            .iter()
-            .map(|line| styled(line, "gray", false))
-            .collect();
-        let _ = guide.set_display(host, Some(&name), &lore);
-        slots[NOTE_SLOT] = Some(guide);
+    fills.push(Fill {
+        slot: NOTE_SLOT,
+        id: NOTE_ICON.to_owned(),
+        fallback: false,
+        count: None,
+        hide_tooltip: true,
+        display: Some((
+            styled("The Rite", "gold", true),
+            note.iter().map(|line| styled(line, "gray", false)).collect(),
+        )),
+    });
+    fills.push(Fill {
+        slot: BACK_SLOT,
+        id: BACK_ICON.to_owned(),
+        fallback: false,
+        count: None,
+        hide_tooltip: true,
+        display: Some((
+            styled("Back", "white", true),
+            vec![styled("Return to the list", "gray", false)],
+        )),
+    });
+    (styled(boss.title, "dark_red", true), fills)
+}
+
+/// Builds one fill into `slots`: the item, its count and its display.
+fn render(host: &dyn Host, fill: &Fill, slots: &mut [Option<ItemStack>]) {
+    let Some(mut item) =
+        stack(host, &fill.id).or_else(|| fill.fallback.then(|| stack(host, FALLBACK_ICON)).flatten())
+    else {
+        return;
+    };
+    if fill.hide_tooltip {
+        hide_equipment_tooltip(&mut item);
     }
-    if let Some(mut back) = stack(host, BACK_ICON) {
-        let name = styled("Back", "white", true);
-        let lore = [styled("Return to the list", "gray", false)];
-        let _ = back.set_display(host, Some(&name), &lore);
-        slots[BACK_SLOT] = Some(back);
+    if let Some(count) = fill.count {
+        let _ = item.set_count(count);
     }
-    (styled(boss.title, "dark_red", true), slots)
+    if let Some((name, lore)) = &fill.display {
+        let _ = item.set_display(host, Some(name), lore);
+    }
+    if let Some(slot) = slots.get_mut(fill.slot) {
+        *slot = Some(item);
+    }
 }
 
 /// The slot of cell `(row, col)` in a 3x3 rite laid at rows 1-3 and columns 3-5.
@@ -451,5 +615,33 @@ mod tests {
         assert_eq!(page_bounds(29, 1), (28, 1));
         assert_eq!(page_bounds(57, 2), (56, 1));
         assert_eq!(entry_slots(28).len(), 28);
+    }
+
+    #[test]
+    fn every_list_page_plans_distinct_slots_inside_the_menu() {
+        let bosses = crate::bosses::ADVANCEMENTS;
+        let pages = page_count(bosses.len());
+        for page in 0..pages {
+            let (_, fills) = plan(Page::List(page), bosses);
+            let (start, shown) = page_bounds(bosses.len(), page);
+            let arrows = usize::from(page > 0)
+                + usize::from(start + PER_PAGE < bosses.len());
+            assert_eq!(fills.len(), shown + arrows, "page {page}");
+            let mut seen = std::collections::HashSet::new();
+            for fill in &fills {
+                assert!(fill.slot < SLOTS, "page {page}: slot {}", fill.slot);
+                assert!(seen.insert(fill.slot), "page {page}: slot {} twice", fill.slot);
+            }
+        }
+        for (index, boss) in bosses.iter().enumerate() {
+            let (_, fills) = plan(Page::Rite(index), bosses);
+            if matches!(boss.encounter, Encounter::Rite { .. }) {
+                assert!(fills.len() >= 3, "rite {index}");
+            }
+            let mut seen = std::collections::HashSet::new();
+            for fill in &fills {
+                assert!(seen.insert(fill.slot), "rite {index}: slot {} twice", fill.slot);
+            }
+        }
     }
 }
