@@ -18,6 +18,7 @@ pub mod breeze;
 pub mod creaking;
 pub mod creeper;
 pub mod elder_guardian;
+pub mod endermite;
 
 use profile::Profile;
 
@@ -29,6 +30,7 @@ pub static PROFILES: &[&Profile] = &[
     &creaking::PROFILE,
     &creeper::PROFILE,
     &elder_guardian::PROFILE,
+    &endermite::PROFILE,
 ];
 
 /// The boss of a newly joined entity `kind` with id `id`, when it carries a Session A marker.
