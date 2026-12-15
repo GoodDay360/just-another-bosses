@@ -9,7 +9,7 @@ use mod_api::{
     Tag, Text,
 };
 
-use crate::common::advancements::{self, BossAdvancement};
+use crate::common::advancements;
 use crate::common::armor::{self, Armor};
 use crate::common::boss::{Attack, Boss, Ctx, Progress};
 use crate::common::cadence::{self, Cadence};
@@ -44,7 +44,6 @@ pub struct MobBoss {
     last_target: Option<u32>,
     last_ability: Option<usize>,
     enraged: bool,
-    size_in: i32,
     aura_in: i32,
     aura_phase: f64,
     last_health: f32,
@@ -127,7 +126,6 @@ impl MobBoss {
             last_target: None,
             last_ability: None,
             enraged: false,
-            size_in: 0,
             aura_in: 0,
             aura_phase: 0.0,
             last_health: 0.0,
@@ -813,9 +811,4 @@ fn gear_piece(host: &mut dyn ServerHost, piece: GearPiece) -> Option<ItemStack> 
         let _ = stack.set_components(patch);
     }
     Some(stack)
-}
-
-/// The public advancement of a profile, for the shared registry.
-pub fn advancement(profile: &'static Profile) -> &'static BossAdvancement {
-    &profile.advancement
 }

@@ -19,8 +19,10 @@ pub struct Mood {
     /// Its second wind (below half health).
     pub enraged: bool,
     /// An ability is running.
+    #[allow(dead_code)] // for presences to come
     pub attacking: bool,
     /// Health, 0 to 1.
+    #[allow(dead_code)] // for presences to come
     pub health: f32,
     /// Its phase's size (1.0 vanilla).
     pub size: f64,

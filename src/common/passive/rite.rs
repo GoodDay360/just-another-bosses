@@ -122,7 +122,7 @@ fn check_offerings(host: &mut dyn ServerHost) {
     let checked = live.len().min(OFFERINGS_PER_TICK);
     let mut keep = Vec::new();
     let mut started = None;
-    for mut offering in live.drain(..checked) {
+    for offering in live.drain(..checked) {
         if started.is_some() {
             keep.push(offering);
             continue;

@@ -6,7 +6,7 @@ use mod_api::{ActiveEffect, EntityRef, HostBlockStates, ServerHost};
 use crate::common::boss::{
     Attack, Ctx, Progress, block, distance, guarding_against, lift,
 };
-use crate::common::cue::{Cue, Playing};
+use crate::common::cue::Playing;
 use crate::common::damage::Kind;
 use crate::common::fx;
 use crate::common::rng::Rng;
@@ -3449,9 +3449,4 @@ impl Attack for BurrowAttack {
             fx::discard_helper(host, id);
         }
     }
-}
-
-/// The cue of an ability, for a boss that wants to play it itself.
-pub fn cue_of(ability: &Ability) -> Cue {
-    ability.cue
 }

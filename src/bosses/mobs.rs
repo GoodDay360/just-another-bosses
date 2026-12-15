@@ -177,7 +177,8 @@ pub fn config_text(profile: &Profile) -> String {
 }
 
 /// How many abilities `profile` has: its kit's, or its shared patterns'.
-pub fn ability_count(profile: &Profile) -> usize {
+#[cfg(test)]
+fn ability_count(profile: &Profile) -> usize {
     profile.kit.map_or(profile.abilities.len(), |kit| kit.count())
 }
 

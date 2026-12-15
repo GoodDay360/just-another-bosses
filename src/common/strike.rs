@@ -93,6 +93,7 @@ pub fn disc(cx: &mut Ctx<'_>, center: P, radius: f64, height: f64, blow: Blow, e
 }
 
 /// Hits everyone in the flat ring between `inner` and `outer` around `center`.
+#[allow(dead_code)] // toolkit: for kits to come
 pub fn band(cx: &mut Ctx<'_>, center: P, inner: f64, outer: f64, height: f64, blow: Blow, direct: Option<EntityRef>) -> Vec<EntityRef> {
     let mut struck = Vec::new();
     for (entity, at) in near(cx, center, outer + 1.0, 1.0, height) {

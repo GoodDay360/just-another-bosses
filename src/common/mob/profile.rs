@@ -144,6 +144,7 @@ pub enum Pattern {
 
 /// A vanilla particle choice, so every boss can pick its own look without new registries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)] // a palette: not every particle is in use
 pub enum P {
     Flame,
     Soul,

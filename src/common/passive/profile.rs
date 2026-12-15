@@ -113,6 +113,7 @@ pub enum Pattern {
     /// Projectiles thrown from the boss to marked spots.
     Volley(VolleySpec),
     /// Helpers called to the fight for a while.
+    #[allow(dead_code)] // no passive boss calls helpers yet
     Summon(SummonSpec),
     /// A marked area that leaves a vanilla effect, with little or no damage.
     Debuff(DebuffSpec),
@@ -150,6 +151,7 @@ pub enum Pattern {
 
 /// A vanilla particle choice, so every boss can pick its own look without new registries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[allow(dead_code)] // a palette: not every particle is in use
 pub enum P {
     Flame,
     Soul,
@@ -963,11 +965,6 @@ impl Pattern {
                 ..*d
             }),
         }
-    }
-
-    /// The section's default text, for testing and generation.
-    pub fn defaults(&self, section: &str) -> String {
-        self.config(section)
     }
 }
 
