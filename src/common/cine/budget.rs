@@ -8,8 +8,8 @@
 //! - [`Tier::Show`]: the cinematic layer (impacts, debris, flashes, display keyframes).
 //! - [`Tier::Ambient`]: auras, embers, idle dressing: the first to go.
 //!
-//! Positions (particle spots sent through `send_particles_at`) are counted apart from calls:
-//! one call may carry dozens. Commands (display keyframes, titles) are the dearest and have
+//! Positions (particles: a spot times its count) are counted apart from calls: the pinned API
+//! sends one spot per call (`send_particles`), so a shape costs a call per point. Commands (display keyframes, titles) are the dearest and have
 //! their own small pool.
 //!
 //! With many bosses ticking at once, [`detail`] scales down how many points a shape is drawn
@@ -34,7 +34,7 @@ impl Tier {
 }
 
 /// Host calls per tick, by tier.
-const CALLS: [usize; 3] = [260, 220, 70];
+const CALLS: [usize; 3] = [700, 600, 160];
 /// Particle positions per tick, by tier.
 const POSITIONS: [usize; 3] = [2400, 2600, 700];
 /// Commands per tick (display keyframes and the like), all tiers; danger may dip into a
@@ -74,14 +74,19 @@ fn take(counter: &AtomicUsize, n: usize, floor: usize) -> bool {
         .is_ok()
 }
 
-/// Pays for one host call of `tier` carrying `positions` particle spots: false when this
-/// tick's pool can't cover it (draw nothing then).
+/// Pays for one host call of `tier` carrying `positions` particles: false when this tick's
+/// pool can't cover it (draw nothing then).
 pub fn spend(tier: Tier, positions: usize) -> bool {
+    spend_calls(tier, 1, positions)
+}
+
+/// Pays for `calls` host calls of `tier` carrying `positions` particles in all.
+pub fn spend_calls(tier: Tier, calls: usize, positions: usize) -> bool {
     let i = tier.index();
     if !take(&POSITIONS_LEFT[i], positions, 0) {
         return false;
     }
-    if !take(&CALLS_LEFT[i], 1, 0) {
+    if !take(&CALLS_LEFT[i], calls, 0) {
         POSITIONS_LEFT[i].fetch_add(positions, Ordering::Relaxed);
         return false;
     }

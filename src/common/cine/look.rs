@@ -2,7 +2,8 @@
 //!
 //! [`Pt`] names a wide set of vanilla particles (requested once at startup); a [`Look`] is one
 //! of them with its colour, size or block, and how each spot scatters. Shapes go out through
-//! `send_particles_at`: a whole ring or strip is one host call.
+//! `send_particles`, one host call per point (the pinned API has no batched call), paid for in
+//! the budget's call pool.
 //!
 //! Vanilla sends particles to players within 32 blocks of each spot.
 use std::sync::OnceLock;
@@ -223,7 +224,7 @@ pub const fn rgb_f(rgb: u32) -> [f32; 3] {
     ]
 }
 
-/// Draws `look` at every one of `points` in one call, if `tier`'s pool covers it. A shape too
+/// Draws `look` at every one of `points` (a call each), if `tier`'s pool covers it. A shape too
 /// big for what's left is thinned (every other point, and so on) rather than dropped, unless
 /// even a quarter of it won't fit.
 pub fn draw(host: &mut dyn ServerHost, level: LevelRef, look: &Look, points: &[P], tier: Tier) {
@@ -241,12 +242,9 @@ pub fn draw(host: &mut dyn ServerHost, level: LevelRef, look: &Look, points: &[P
     let mut step = 1;
     while step <= 4 {
         let n = points.len().div_ceil(step);
-        if budget::spend(tier, n * per) {
-            if step == 1 {
-                level.send_particles_at(host, &options, state, points, look.spread, look.speed, look.count);
-            } else {
-                let thinned: Vec<P> = points.iter().step_by(step).copied().collect();
-                level.send_particles_at(host, &options, state, &thinned, look.spread, look.speed, look.count);
+        if budget::spend_calls(tier, n, n * per) {
+            for at in points.iter().step_by(step) {
+                level.send_particles(host, &options, state, *at, look.spread, look.speed, look.count);
             }
             return;
         }

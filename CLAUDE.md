@@ -165,7 +165,8 @@ Build them from `common::cine`, ingredients only:
   `Ambient`), reset in `server_tick`; shapes thin out as more bosses share the tick. Every draw,
   sound and display keyframe goes through it, so a crowd of fights can't overrun the hook.
 - `look`: ~80 vanilla particles (`Pt`), coloured dust, block bits; a shape is one
-  `send_particles_at` call. `shape`: rings, arcs, strips, wedges, helices, cracks, quaternions.
+  `send_particles` call per point (the pinned SDK has no batched call; a newer local
+  `.horizon/sdk` may, so CI is the judge). `shape`: rings, arcs, strips, wedges, helices, cracks, quaternions.
 - `sound`: `Score`s of layered `hit`s and `roll`s (repeats with a pitch ramp). Goat horns,
   low roars, stone and steel; never note blocks.
 - `prop`: display props. `Prop::pose` eases a transformation client-side via
