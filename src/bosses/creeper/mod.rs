@@ -12,10 +12,12 @@ pub const KIND: &str = "minecraft:creeper";
 pub const NAME: &str = "creeper";
 const TITLE: &str = "Fuse Creeper";
 
-const RITE_BLOCK: &str = "minecraft:mossy_cobblestone";
-const OFFERING: &str = "minecraft:gunpowder";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["M...M", ".M.M.", "..@..", ".M.M.", "M...M"],
+    key: &[('M', "minecraft:mossy_cobblestone")],
+    trigger: Trigger::Keystone("minecraft:tnt"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creeper",
@@ -24,11 +26,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:gunpowder",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -57,11 +55,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.02,
     natural_only: true,
     marker: "just_another_bosses.last_fuse",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 0.0,
     base_toughness: 0.0,
     melee_damage: 4.0,

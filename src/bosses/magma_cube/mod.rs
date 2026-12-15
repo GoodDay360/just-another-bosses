@@ -12,10 +12,12 @@ pub const KIND: &str = "minecraft:magma_cube";
 pub const NAME: &str = "magma_cube";
 const TITLE: &str = "Molten Cube";
 
-const RITE_BLOCK: &str = "minecraft:blackstone";
-const OFFERING: &str = "minecraft:magma_cream";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["KBK", "B@B", "KBK"],
+    key: &[('B', "minecraft:basalt"), ('K', "minecraft:blackstone")],
+    trigger: Trigger::Offering("minecraft:magma_cream", 6),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "magma_cube",
@@ -24,11 +26,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:magma_cream",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -174,11 +172,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.molten_heart",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 4.0,
     base_toughness: 2.0,
     melee_damage: 6.0,

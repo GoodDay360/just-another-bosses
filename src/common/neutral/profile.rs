@@ -169,14 +169,10 @@ impl Profile {
         self.phases.len()
     }
 
-    /// Its rite, when the advancement carries one.
-    pub fn rite(&self) -> Option<(&'static [[Option<&'static str>; 3]; 3], &'static str, u32)> {
-        let advancement: &'static BossAdvancement = self.advancement;
-        match &advancement.encounter {
-            Encounter::Rite { grid, offering, .. } => {
-                let (item, count) = (*offering)?;
-                Some((grid, item, count))
-            }
+    /// Its altar, when the advancement carries one.
+    pub fn rite(&self) -> Option<&'static crate::common::altar::Altar> {
+        match self.advancement.encounter {
+            Encounter::Altar(altar) => Some(altar),
             _ => None,
         }
     }
@@ -278,10 +274,8 @@ impl Profile {
 
     /// The summon item its rite asks for.
     pub fn summon_item(&self) -> Option<&'static str> {
-        match self.advancement.encounter {
-            Encounter::Rite { offering, .. } => offering.map(|(item, _)| item),
-            _ => None,
-        }
+        let altar = self.rite()?;
+        altar.offering().map(|(item, _)| item).or(altar.keystone())
     }
 }
 

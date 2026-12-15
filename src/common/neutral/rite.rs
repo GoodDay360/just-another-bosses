@@ -9,6 +9,7 @@
 //! the server stops).
 use std::sync::Mutex;
 
+use crate::common::altar::{self, Keystone};
 use mod_api::{Compound, EntityRef, Host, LevelRef, ServerHost, Tag};
 
 use crate::common::fx;
@@ -79,11 +80,12 @@ pub fn on_item(host: &mut dyn ServerHost, entity: EntityRef, dimension: &str) {
     let Some(profile) = crate::bosses::neutrals::PROFILES.iter().find(|profile| {
         profile
             .rite()
-            .is_some_and(|(_, offering, _)| id == offering)
+            .and_then(|altar| altar.offering())
+            .is_some_and(|(offering, _)| id == offering)
     }) else {
         return;
     };
-    let Some((_, offering, _)) = profile.rite() else {
+    let Some((offering, _)) = profile.rite().and_then(|altar| altar.offering()) else {
         return;
     };
     // The watch list is scanned every server tick, so it must never collect the ordinary drops
@@ -142,14 +144,17 @@ pub fn tick_offerings(host: &mut dyn ServerHost) {
         let Some(profile) = crate::bosses::neutrals::PROFILES.iter().copied().find(|profile| {
             profile
                 .rite()
-                .is_some_and(|(_, item, _)| item == offering.item)
+                .and_then(|altar| altar.offering())
+                .is_some_and(|(item, _)| item == offering.item)
                 && altar_at(&*host, level, pos, profile)
         }) else {
             keep.push(offering);
             continue;
         };
-        let (_, item, needed) = profile.rite().unwrap_or((&EMPTY_GRID, "minecraft:stone", 1));
-        let (total, offering_items) = offerings_at(host, level, pos, item);
+        let Some((item, needed)) = profile.rite().and_then(|altar| altar.offering()) else {
+            continue;
+        };
+        let (total, offering_items) = altar::offering_at(host, level, pos, item, needed);
         if total < needed {
             keep.push(offering);
             continue;
@@ -162,61 +167,32 @@ pub fn tick_offerings(host: &mut dyn ServerHost) {
     offerings().extend(keep);
 }
 
-/// A tiny helper for a profile that somehow has no rite.
-static EMPTY_GRID: [[Option<&'static str>; 3]; 3] = [[None; 3]; 3];
-
-/// Whether the eight blocks of `profile`'s rite are around `at` (the middle holds the offering).
+/// Whether `profile`'s altar stands around `at`.
 fn altar_at(host: &dyn Host, level: LevelRef, at: [i32; 3], profile: &Profile) -> bool {
-    let Some((grid, _, _)) = profile.rite() else {
-        return false;
-    };
-    for (row, cells) in grid.iter().enumerate() {
-        for (col, expected) in cells.iter().enumerate() {
-            let Some(expected) = expected else {
-                continue;
-            };
-            let pos = [at[0] + col as i32 - 1, at[1], at[2] + row as i32 - 1];
-            let current = level.block(host, pos).map(|block| block.id(host));
-            if current.as_deref() != Some(*expected) {
-                return false;
-            }
-        }
-    }
-    true
+    profile.rite().is_some_and(|altar| altar.found(host, level, at).is_some())
 }
 
-/// The `item` stacks resting in the altar's middle, and how many they hold together.
-fn offerings_at(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    at: [i32; 3],
-    item: &str,
-) -> (u32, Vec<EntityRef>) {
-    let min = [
-        f64::from(at[0]) - 0.5,
-        f64::from(at[1]) - 0.5,
-        f64::from(at[2]) - 0.5,
-    ];
-    let max = [
-        f64::from(at[0]) + 1.5,
-        f64::from(at[1]) + 1.5,
-        f64::from(at[2]) + 1.5,
-    ];
-    let mut total = 0;
-    let mut found = Vec::new();
-    for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
-        let Some(item_entity) = host.item_entity(entity) else {
-            continue;
-        };
-        let Some(stack) = item_entity.stack(&*host) else {
-            continue;
-        };
-        if stack.item().id(&*host) == item {
-            total += stack.count();
-            found.push(entity);
+/// Whether `block` is the keystone of one of these altars.
+pub fn is_keystone(block: &str) -> bool {
+    crate::bosses::neutrals::PROFILES
+        .iter()
+        .any(|profile| profile.rite().and_then(|altar| altar.keystone()) == Some(block))
+}
+
+/// A keystone was placed: if it completes one of these altars, its arrival is queued. True
+/// when it was taken.
+pub fn on_keystone(host: &mut dyn ServerHost, keystone: &Keystone) -> bool {
+    let Some(level) = host.level(&keystone.dimension) else {
+        return false;
+    };
+    for profile in crate::bosses::neutrals::PROFILES.iter().copied() {
+        let Some(altar) = profile.rite() else { continue };
+        if altar.keystone() == Some(keystone.block.as_str()) && altar.found(&*host, level, keystone.at).is_some() {
+            pending().push((keystone.dimension.clone(), keystone.at, profile));
+            return true;
         }
     }
-    (total, found)
+    false
 }
 
 /// Begins the arrival of every boss whose rite completed.
@@ -292,23 +268,11 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
 }
 
 fn consume_altar(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &Profile) {
-    let Some((grid, _, _)) = profile.rite() else {
+    let (Some(altar), Some(level)) = (profile.rite(), host.level(dimension)) else {
         return;
     };
-    let Some(level) = host.level(dimension) else {
-        return;
-    };
-    for (row, cells) in grid.iter().enumerate() {
-        for (col, expected) in cells.iter().enumerate() {
-            let Some(expected) = expected else {
-                continue;
-            };
-            let pos = [at[0] + col as i32 - 1, at[1], at[2] + row as i32 - 1];
-            let current = level.block(&*host, pos).map(|block| block.id(&*host));
-            if current.as_deref() == Some(*expected) {
-                level.remove_block(host, pos, false);
-            }
-        }
+    if let Some(turn) = altar.found(&*host, level, at) {
+        altar.consume(host, level, at, turn);
     }
 }
 

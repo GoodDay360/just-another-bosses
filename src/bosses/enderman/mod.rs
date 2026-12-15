@@ -3,6 +3,7 @@
 //! A normal boss whose identity is the stare and the rift: crossing slash wounds, a blink
 //! strike, a giant eye that locks a tether on you, and (below half) a gravity well and a bloom
 //! of eye-petals with safe gaps between them.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -16,11 +17,12 @@ pub const MARKER: &str = "just_another_bosses.long_look";
 
 // Obsidian and crying obsidian: the End's own stone would be unreachable while the End is
 // sealed, and this boss's advancement is one of the seals.
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:obsidian"), Some("minecraft:crying_obsidian"), Some("minecraft:obsidian")],
-    [Some("minecraft:crying_obsidian"), None, Some("minecraft:crying_obsidian")],
-    [Some("minecraft:obsidian"), Some("minecraft:crying_obsidian"), Some("minecraft:obsidian")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["O.O.O", ".....", "O.@.O", ".....", "O.O.O"],
+    key: &[('O', "minecraft:obsidian")],
+    trigger: Trigger::Offering("minecraft:ender_eye", 3),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "enderman",
@@ -29,14 +31,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:ender_eye",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 4 ender pearls at the center",
-        ],
-        offering: Some(("minecraft:ender_pearl", 4)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

@@ -1,5 +1,6 @@
-//! The shared altar rite: a 3x3 altar, an offering dropped in its middle, and a short
-//! cinematic that assembles the boss out of display entities and calls it forth.
+//! The summoned variants' rite: a boss's altar (`common::altar`), woken by an offering dropped
+//! in its middle or a keystone placed there last, and a short cinematic that assembles the boss
+//! out of display entities and calls it forth.
 //!
 //! Each boss declares a [`RiteSpec`] beside its code. The mod's registry hands the whole list
 //! to [`on_item`] when an item enters a level and to [`tick`] once per server tick. The altar is
@@ -11,8 +12,9 @@
 //! [`forget`] removes them when the server stops.
 use std::sync::Mutex;
 
-use mod_api::{Compound, EntityRef, Host, ServerHost, Tag};
+use mod_api::{Compound, EntityRef, ServerHost, Tag};
 
+use crate::common::altar::{self, Altar, Keystone};
 use crate::common::config;
 use crate::common::fx;
 
@@ -24,12 +26,8 @@ pub struct RiteSpec {
     pub kind: &'static str,
     /// The marker tag that makes the summoned entity a boss.
     pub marker: &'static str,
-    /// The altar, top-down; the middle cell is the offering's spot, not a block.
-    pub grid: [[Option<&'static str>; 3]; 3],
-    /// The item the offering needs.
-    pub offering: &'static str,
-    /// How many of it, when the file has no value.
-    pub count: u32,
+    /// Its altar and what wakes it (an offering's count can be retuned in `[rite]`).
+    pub altar: &'static Altar,
     /// The vanilla item the ritual's display entities show.
     pub icon: &'static str,
     /// Their glow colour (0xRRGGBB).
@@ -85,7 +83,7 @@ pub fn on_item(host: &mut dyn ServerHost, id: u32, dimension: &str, rites: &'sta
         return;
     };
     let offering = stack.item().id(&*host).as_str().to_owned();
-    if !rites.iter().any(|rite| rite.offering == offering) {
+    if !rites.iter().any(|rite| rite.altar.offering().is_some_and(|(item, _)| item == offering)) {
         return;
     }
     let mut drops = drops();
@@ -140,16 +138,17 @@ pub fn tick(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
         let offering = stack.item().id(&*host).as_str().to_owned();
         let mut started = false;
         for (index, rite) in rites.iter().enumerate() {
-            if rite.offering != offering || !altar_at(&*host, level, pos, rite) {
+            let Some((item, count)) = rite.altar.offering() else {
+                continue;
+            };
+            if item != offering {
                 continue;
             }
-            let need = config::current(rite.name).count(
-                "rite.offering_count",
-                rite.count as usize,
-                1,
-                256,
-            ) as u32;
-            let (have, items) = offering_at(host, level, pos, &offering);
+            let Some(turn) = rite.altar.found(&*host, level, pos) else {
+                continue;
+            };
+            let need = config::current(rite.name).count("rite.offerings", count as usize, 1, 256) as u32;
+            let (have, items) = altar::offering_at(host, level, pos, &offering, need);
             if have < need {
                 continue;
             }
@@ -161,6 +160,7 @@ pub fn tick(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
             {
                 continue;
             }
+            rite.altar.consume(host, level, pos, turn);
             start(host, &drop.dimension, pos, index, rites, items);
             started = true;
             break;
@@ -172,61 +172,30 @@ pub fn tick(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
     drops().extend(keep);
 }
 
-/// Whether the eight side cells around `at` match `rite`'s altar.
-fn altar_at(host: &dyn Host, level: mod_api::LevelRef, at: [i32; 3], rite: &RiteSpec) -> bool {
-    for (row, cells) in rite.grid.iter().enumerate() {
-        for (col, expected) in cells.iter().enumerate() {
-            // The middle cell is the offering's spot, not a block.
-            if row == 1 && col == 1 {
-                continue;
-            }
-            let Some(expected) = expected else {
-                return false;
-            };
-            let pos = [at[0] + col as i32 - 1, at[1], at[2] + row as i32 - 1];
-            let block = level
-                .block(host, pos)
-                .map(|block| block.id(host).as_str().to_owned());
-            if block.as_deref() != Some(*expected) {
-                return false;
-            }
-        }
+/// A keystone was placed: if it completes one of `rites`' altars, the rite begins. True when
+/// it was taken.
+pub fn on_keystone(host: &mut dyn ServerHost, keystone: &Keystone, rites: &'static [RiteSpec]) -> bool {
+    if RITUALS.lock().unwrap_or_else(|p| p.into_inner()).len() >= MAX_RITUALS {
+        return false;
     }
-    true
+    let Some(level) = host.level(&keystone.dimension) else {
+        return false;
+    };
+    for (index, rite) in rites.iter().enumerate() {
+        if rite.altar.keystone() != Some(keystone.block.as_str()) {
+            continue;
+        }
+        let Some(turn) = rite.altar.found(&*host, level, keystone.at) else { continue };
+        rite.altar.consume(host, level, keystone.at, turn);
+        start(host, &keystone.dimension, keystone.at, index, rites, Vec::new());
+        return true;
+    }
+    false
 }
 
-/// The offering items resting in the altar's middle, and how many they hold together.
-fn offering_at(
-    host: &mut dyn ServerHost,
-    level: mod_api::LevelRef,
-    at: [i32; 3],
-    offering: &str,
-) -> (u32, Vec<EntityRef>) {
-    let min = [
-        f64::from(at[0]) - 0.6,
-        f64::from(at[1]) - 0.6,
-        f64::from(at[2]) - 0.6,
-    ];
-    let max = [
-        f64::from(at[0]) + 1.6,
-        f64::from(at[1]) + 1.6,
-        f64::from(at[2]) + 1.6,
-    ];
-    let mut total = 0;
-    let mut items = Vec::new();
-    for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
-        let Some(stack) = host
-            .item_entity(entity)
-            .and_then(|item| item.stack(&*host))
-        else {
-            continue;
-        };
-        if stack.item().id(&*host).as_str() == offering {
-            total += stack.count();
-            items.push(entity);
-        }
-    }
-    (total, items)
+/// Whether `block` is the keystone of one of `rites`' altars.
+pub fn is_keystone(block: &str, rites: &[RiteSpec]) -> bool {
+    rites.iter().any(|rite| rite.altar.keystone() == Some(block))
 }
 
 /// Takes the altar, the offering, and begins the ritual.
@@ -242,7 +211,6 @@ fn start(
     for entity in items {
         entity.discard(host);
     }
-    consume_altar(host, dimension, at, rite);
     let center = [
         f64::from(at[0]) + 0.5,
         f64::from(at[1]) + 0.5,
@@ -304,29 +272,6 @@ fn body_at(center: [f64; 3], piece: usize) -> [f64; 3] {
         center[1] + at[1],
         center[2] + at[2],
     ]
-}
-
-fn consume_altar(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], rite: &RiteSpec) {
-    let Some(level) = host.level(dimension) else {
-        return;
-    };
-    for (row, cells) in rite.grid.iter().enumerate() {
-        for (col, expected) in cells.iter().enumerate() {
-            if row == 1 && col == 1 {
-                continue;
-            }
-            let Some(expected) = expected else {
-                continue;
-            };
-            let pos = [at[0] + col as i32 - 1, at[1], at[2] + row as i32 - 1];
-            let current = level
-                .block(&*host, pos)
-                .map(|block| block.id(&*host).as_str().to_owned());
-            if current.as_deref() == Some(*expected) {
-                level.remove_block(host, pos, false);
-            }
-        }
-    }
 }
 
 fn tick_rituals(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {

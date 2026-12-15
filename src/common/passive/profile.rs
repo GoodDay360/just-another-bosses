@@ -13,17 +13,10 @@ use crate::common::cue::Cue;
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-/// How a rite calls a boss: a 3x3 altar (top row first, `None` in the middle) and the offering
-/// dropped into the middle. Both the `/boss` page and the rite's check read this.
+/// How a rite calls a boss: its altar (`common::altar`, read by the `/boss` page and the
+/// rite's check) and how its ritual looks.
 pub struct RiteDef {
-    /// The blocks to place, as a flat 3x3 altar. The middle stays empty for the offering.
-    pub grid: [[Option<&'static str>; 3]; 3],
-    /// The offering item dropped in the middle.
-    pub offering: &'static str,
-    /// How many of it.
-    pub count: u32,
-    /// The rite page's note lines: how to lay it, and what to place last.
-    pub note: &'static [&'static str],
+    pub altar: &'static crate::common::altar::Altar,
     /// The display piece the ritual gathers and raises (an item id).
     pub display: &'static str,
     /// The ritual's particle.

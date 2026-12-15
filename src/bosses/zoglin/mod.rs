@@ -1,5 +1,6 @@
 //! The Fearless Zoglin: a zoglin that came back from the Rift without the sense to be afraid.
 //! Mini-boss, two phases: the first is a beast, the second is what the beast becomes.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -27,16 +28,16 @@ const REACH: f64 = 30.0;
 /// 18 x a zoglin's 40 HP = 720 effective HP across both phases: a mini-boss wall.
 const FIGHT_SCALE: f64 = 18.0;
 
-const CRIMSON: &str = "minecraft:crimson_stem";
 const NETHERRACK: &str = "minecraft:netherrack";
 const FUNGUS: &str = "minecraft:crimson_fungus";
 const FLESH: &str = "minecraft:rotten_flesh";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(CRIMSON), Some(NETHERRACK), Some(CRIMSON)],
-    [Some(NETHERRACK), None, Some(NETHERRACK)],
-    [Some(CRIMSON), Some(NETHERRACK), Some(CRIMSON)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &[".C.C.", "C...C", "..@..", "C...C", ".C.C."],
+    key: &[('C', "minecraft:crimson_stem")],
+    trigger: Trigger::Offering("minecraft:warped_fungus", 4),
+};
 
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
@@ -74,23 +75,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: FUNGUS,
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 rotten flesh at the center",
-        ],
-        offering: Some((FLESH, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: FLESH,
-    count: 8,
+    altar: &ALTAR,
     icon: FUNGUS,
     glow: 0x9A3040,
     sound: "minecraft:entity.zoglin.ambient",
@@ -230,8 +222,8 @@ pub fn config_text() -> String {
     text.push_str(&moves::burst_config("bellow", &BELLOW));
     text.push_str(
         "\n[rite]\n\
-         # How much rotten flesh the altar's offering needs.\n\
-         offering_count = 8\n",
+         # How many warped fungi the altar's offering needs.\n\
+         offerings = 4\n",
     );
     text
 }

@@ -3,6 +3,7 @@
 //! A normal boss whose identity is the tide: the arcing trident volley and the chained anchor
 //! above half health; below it the rolling wall of water, geysers erupting in a line and a
 //! placed whirlpool that drags you into its core.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -14,11 +15,12 @@ pub const KIND: &str = "minecraft:drowned";
 pub const NAME: &str = "drowned";
 pub const MARKER: &str = "just_another_bosses.drowned_admiral";
 
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:prismarine_bricks"), Some("minecraft:dark_prismarine"), Some("minecraft:prismarine_bricks")],
-    [Some("minecraft:dark_prismarine"), None, Some("minecraft:dark_prismarine")],
-    [Some("minecraft:prismarine_bricks"), Some("minecraft:dark_prismarine"), Some("minecraft:prismarine_bricks")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &[".S.", "S.S", "S@S", "S.S", ".S."],
+    key: &[('S', "minecraft:spruce_planks")],
+    trigger: Trigger::Offering("minecraft:heart_of_the_sea", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "drowned",
@@ -27,14 +29,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:trident",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 4 prismarine shards at the center",
-        ],
-        offering: Some(("minecraft:prismarine_shard", 4)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

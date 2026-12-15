@@ -11,10 +11,12 @@ pub const KIND: &str = "minecraft:ghast";
 pub const NAME: &str = "ghast";
 const TITLE: &str = "Wailing Ghast";
 
-const RITE_BLOCK: &str = "minecraft:nether_bricks";
-const OFFERING: &str = "minecraft:ghast_tear";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["B.S.B", ".SSS.", "SS@SS", ".SSS.", "B.S.B"],
+    key: &[('S', "minecraft:soul_soil"), ('B', "minecraft:bone_block")],
+    trigger: Trigger::Keystone("minecraft:crying_obsidian"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "ghast",
@@ -23,11 +25,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:ghast_tear",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -179,11 +177,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: true,
     marker: "just_another_bosses.weeping_sky",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 0.0,
     base_toughness: 0.0,
     melee_damage: 0.0,

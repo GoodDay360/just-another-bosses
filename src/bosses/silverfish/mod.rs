@@ -1,6 +1,7 @@
 //! The Infested Nest: a silverfish that is not one insect but a nest pretending to be. One phase.
 //! It burrows, calls its brood, drops the ceiling on its prey, and bites faster than anything its
 //! size should.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -30,13 +31,13 @@ const FIGHT_SCALE: f64 = 50.0;
 
 const STONE_BRICKS: &str = "minecraft:stone_bricks";
 const INFESTED: &str = "minecraft:infested_stone_bricks";
-const MOSSY: &str = "minecraft:mossy_stone_bricks";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(STONE_BRICKS), Some(MOSSY), Some(STONE_BRICKS)],
-    [Some(MOSSY), None, Some(MOSSY)],
-    [Some(STONE_BRICKS), Some(MOSSY), Some(STONE_BRICKS)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["CMC", "M@M", "CMC"],
+    key: &[('C', "minecraft:cracked_stone_bricks"), ('M', "minecraft:mossy_stone_bricks")],
+    trigger: Trigger::Keystone("minecraft:chiseled_stone_bricks"),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -59,23 +60,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: INFESTED,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 stone bricks at the center",
-        ],
-        offering: Some((STONE_BRICKS, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: STONE_BRICKS,
-    count: 8,
+    altar: &ALTAR,
     icon: INFESTED,
     glow: 0x7A8070,
     sound: "minecraft:entity.silverfish.ambient",
@@ -201,11 +193,6 @@ pub fn config_text() -> String {
         "\n[swarm]\n\
          # How many of the brood answer.\n\
          count = 5\n",
-    );
-    text.push_str(
-        "\n[rite]\n\
-         # How many stone bricks the altar's offering needs.\n\
-         offering_count = 8\n",
     );
     text
 }

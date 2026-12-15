@@ -46,7 +46,7 @@ const BACK_ICON: &str = "minecraft:arrow";
 const BACK_SLOT: usize = 49;
 /// The rite page's note: how to stand the pattern up, and what to place last.
 const NOTE_ICON: &str = "minecraft:book";
-const NOTE_SLOT: usize = 4;
+const NOTE_SLOT: usize = 0;
 /// A normal click (`ClickType.PICKUP`). Shift-clicks, drags and throws do nothing.
 const PICKUP: i32 = 0;
 /// The command the compendium answers to.
@@ -209,7 +209,7 @@ pub fn clicked(_host: &mut dyn ServerHost, event: &MenuClickedEvent, bosses: &[B
             let Some(boss) = bosses.get(start + index) else {
                 return;
             };
-            if matches!(boss.encounter, Encounter::Rite { .. }) {
+            if boss.encounter.has_rite() {
                 enqueue(event.uuid, Page::Rite(start + index), MenuReplace::InPlace);
             }
         }
@@ -289,7 +289,10 @@ pub fn tick(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) {
         return;
     };
     if job.slots.is_none() {
-        job.slots = Some(blank(&*host));
+        job.slots = Some(match job.page {
+            Page::List(_) => blank(&*host),
+            Page::Rite(_) => board_blank(&*host),
+        });
     }
     let mut built = 0;
     while built < FILLS_PER_TICK {
@@ -388,7 +391,7 @@ fn list(bosses: &[BossAdvancement], page: usize) -> (Text, Vec<Fill>) {
                 Text::literal(""),
                 styled(hint, "dark_purple", false),
             ],
-            Encounter::Rite { .. } => vec![
+            Encounter::Rite { .. } | Encounter::Altar(_) => vec![
                 styled(boss.description, "gray", false),
                 styled("A rite calls it — click", "gold", false),
             ],
@@ -435,15 +438,37 @@ fn arrow_fill(slot: usize, icon: &str, name: &str, page: usize, pages: usize) ->
 /// How a rite summons `boss`: its 3x3 wall, laid out in the middle of a frame, and a way back.
 fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
     let mut fills = Vec::new();
-    let Encounter::Rite {
-        grid,
-        note,
-        offering,
-    } = boss.encounter
-    else {
-        return (styled(boss.title, "dark_red", true), fills);
+    let mut board: [[Option<&'static str>; 5]; 5] = [[None; 5]; 5];
+    let (note, offering) = match boss.encounter {
+        Encounter::Rite { grid, note, offering } => {
+            for (row, cells) in grid.iter().enumerate() {
+                for (col, id) in cells.iter().enumerate() {
+                    board[row + 1][col + 1] = *id;
+                }
+            }
+            (note, offering)
+        }
+        Encounter::Altar(altar) => {
+            board = altar.board();
+            if let Some(keystone) = altar.keystone() {
+                fills.push(Fill {
+                    slot: rite_slot(2, 2),
+                    id: keystone.to_owned(),
+                    fallback: false,
+                    count: None,
+                    hide_tooltip: false,
+                    display: Some((
+                        styled("The Keystone", "gold", true),
+                        vec![styled("Placed in the middle last", "gray", false)],
+                    )),
+                });
+                board[2][2] = None;
+            }
+            (altar.note(), altar.offering())
+        }
+        _ => return (styled(boss.title, "dark_red", true), fills),
     };
-    for (row, cells) in grid.iter().enumerate() {
+    for (row, cells) in board.iter().enumerate() {
         for (col, id) in cells.iter().enumerate() {
             if let Some(id) = id {
                 fills.push(Fill {
@@ -459,7 +484,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
     }
     if let Some((id, count)) = offering {
         fills.push(Fill {
-            slot: rite_slot(1, 1),
+            slot: rite_slot(2, 2),
             id: id.to_owned(),
             fallback: false,
             count: Some(count),
@@ -513,9 +538,21 @@ fn render(host: &dyn Host, fill: &Fill, slots: &mut [Option<ItemStack>]) {
     }
 }
 
-/// The slot of cell `(row, col)` in a 3x3 rite laid at rows 1-3 and columns 3-5.
+/// The slot of cell `(row, col)` of the 5x5 rite board, laid at rows 0-4 and columns 2-6.
 fn rite_slot(row: usize, col: usize) -> usize {
-    (row + 1) * 9 + 3 + col
+    row * 9 + 2 + col
+}
+
+/// A rite page: framed, with the 5x5 board open.
+fn board_blank(host: &dyn Host) -> Vec<Option<ItemStack>> {
+    let frame = stack(host, FRAME_ITEM);
+    let mut slots: Vec<Option<ItemStack>> = (0..SLOTS).map(|_| frame.clone()).collect();
+    for row in 0..5 {
+        for col in 0..5 {
+            slots[rite_slot(row, col)] = None;
+        }
+    }
+    slots
 }
 
 /// An empty menu: every slot framed, the inside left open.
@@ -596,11 +633,11 @@ mod tests {
 
     #[test]
     fn the_rite_sits_in_the_middle_of_the_frame() {
-        assert_eq!(rite_slot(0, 0), 12);
-        assert_eq!(rite_slot(0, 2), 14);
-        assert_eq!(rite_slot(1, 0), 21);
-        assert_eq!(rite_slot(2, 1), 31);
-        assert_eq!(rite_slot(2, 2), 32);
+        assert_eq!(rite_slot(0, 0), 2);
+        assert_eq!(rite_slot(2, 2), 22);
+        assert_eq!(rite_slot(4, 4), 42);
+        assert_ne!(rite_slot(4, 2), BACK_SLOT);
+        assert!(!(0..5).any(|r| (0..5).any(|c| rite_slot(r, c) == NOTE_SLOT)));
     }
 
     #[test]
@@ -635,7 +672,7 @@ mod tests {
         }
         for (index, boss) in bosses.iter().enumerate() {
             let (_, fills) = plan(Page::Rite(index), bosses);
-            if matches!(boss.encounter, Encounter::Rite { .. }) {
+            if boss.encounter.has_rite() {
                 assert!(fills.len() >= 3, "rite {index}");
             }
             let mut seen = std::collections::HashSet::new();

@@ -1,5 +1,6 @@
 //! The Gilded Warden, keeper of a golden hall that outlived its lord: a piglin brute made a
 //! mini-boss. Phase 1 is the vanilla brute with one gore charge; phase 2 is the full warband.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{ActiveEffect, EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -26,15 +27,14 @@ const REACH: f64 = 40.0;
 const FIGHT_SCALE: f64 = 16.0;
 
 const GOLD_BLOCK: &str = "minecraft:gold_block";
-const NETHER_BRICKS: &str = "minecraft:nether_bricks";
 const GOLDEN_AXE: &str = "minecraft:golden_axe";
 
-/// Its altar, top-down: gold corners, nether-brick cross, the axe offered in the middle.
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(GOLD_BLOCK), Some(GOLD_BLOCK), Some(GOLD_BLOCK)],
-    [Some(NETHER_BRICKS), None, Some(NETHER_BRICKS)],
-    [Some(NETHER_BRICKS), Some(NETHER_BRICKS), Some(NETHER_BRICKS)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["G...G", ".PPP.", ".P@P.", ".PPP.", "G...G"],
+    key: &[('G', "minecraft:gilded_blackstone"), ('P', "minecraft:polished_blackstone_bricks")],
+    trigger: Trigger::Offering("minecraft:golden_helmet", 1),
+};
 
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
@@ -72,23 +72,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: GOLDEN_AXE,
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop a golden axe at the center",
-        ],
-        offering: Some((GOLDEN_AXE, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: GOLDEN_AXE,
-    count: 1,
+    altar: &ALTAR,
     icon: GOLDEN_AXE,
     glow: 0xF2C230,
     sound: "minecraft:entity.piglin_brute.angry",
@@ -229,8 +220,8 @@ pub fn config_text() -> String {
     );
     text.push_str(
         "\n[rite]\n\
-         # How many golden axes the altar's offering needs.\n\
-         offering_count = 1\n",
+         # How many golden helmets the altar's offering needs.\n\
+         offerings = 1\n",
     );
     text
 }

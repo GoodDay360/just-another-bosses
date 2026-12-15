@@ -198,3 +198,68 @@ mod tests {
         }
     }
 }
+
+/// Keystones placed since the last tick: each wakes the altar it completes (`common::altar`).
+pub fn tick_keystones(host: &mut dyn mod_api::ServerHost) {
+    use crate::common::{altar, mob, neutral, passive};
+    let found = altar::take_keystones(host, |block| {
+        mob::rite::is_keystone(block)
+            || variants::is_keystone(block)
+            || neutral::rite::is_keystone(block)
+            || passive::rite::is_keystone(block)
+    });
+    for keystone in &found {
+        let _ = mob::rite::on_keystone(host, keystone)
+            || variants::on_keystone(host, keystone)
+            || neutral::rite::on_keystone(host, keystone)
+            || passive::rite::on_keystone(host, keystone);
+    }
+}
+
+#[cfg(test)]
+mod altar_tests {
+    use crate::common::advancements::Encounter;
+    use crate::common::altar::{self, Trigger};
+
+    /// The End is closed until every boss has fallen, so no rite may need what only the End has.
+    const END_ONLY: &[&str] = &[
+        "minecraft:end_stone",
+        "minecraft:end_stone_bricks",
+        "minecraft:purpur_block",
+        "minecraft:purpur_pillar",
+        "minecraft:chorus_flower",
+        "minecraft:chorus_plant",
+        "minecraft:chorus_fruit",
+        "minecraft:dragon_egg",
+        "minecraft:dragon_head",
+        "minecraft:elytra",
+        "minecraft:shulker_shell",
+        "minecraft:shulker_box",
+        "minecraft:end_crystal",
+        "minecraft:end_rod",
+    ];
+
+    #[test]
+    fn every_altar_is_valid_its_own_and_reachable_before_the_end() {
+        let mut triggers = Vec::new();
+        let mut layouts = Vec::new();
+        for boss in super::ADVANCEMENTS {
+            let Encounter::Altar(altar) = boss.encounter else { continue };
+            altar::check(boss.key, altar);
+            for (_, block) in altar.key {
+                assert!(!END_ONLY.contains(block), "{}: End-only {block}", boss.key);
+            }
+            let wakes = match altar.trigger {
+                Trigger::Offering(item, _) => item,
+                Trigger::Keystone(block) => block,
+            };
+            assert!(!END_ONLY.contains(&wakes), "{}: End-only {wakes}", boss.key);
+            assert!(!triggers.contains(&wakes), "{}: {wakes} wakes another altar too", boss.key);
+            triggers.push(wakes);
+            let layout = (altar.rows, altar.key);
+            assert!(!layouts.contains(&layout), "{}: the same altar as another boss", boss.key);
+            layouts.push(layout);
+        }
+        assert!(triggers.len() >= 30, "only {} altars", triggers.len());
+    }
+}

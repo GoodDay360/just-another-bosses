@@ -1,6 +1,7 @@
 //! The Glacier Bear: the Polar Bear's boss version, a two-phase mini-boss. A bear kept alive
 //! by a winter fed by the Rift. It mauls, charges, and drags the cold up out of the ground;
 //! brought low, it rises again larger, with the winter still on its side.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -15,8 +16,13 @@ pub const KIND: &str = "minecraft:polar_bear";
 pub const NAME: &str = "polar_bear";
 const TITLE: &str = "The Glacier Bear";
 
-const PACKED_ICE: &str = "minecraft:packed_ice";
-const COD: &str = "minecraft:cod";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["S.P.S", "..P..", "PP@PP", "..P..", "S.P.S"],
+    key: &[('P', "minecraft:packed_ice"), ('S', "minecraft:snow_block")],
+    trigger: Trigger::Offering("minecraft:salmon", 8),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "polar_bear",
@@ -25,15 +31,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:packed_ice",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: [
-            [Some(PACKED_ICE); 3],
-            [Some(PACKED_ICE), None, Some(PACKED_ICE)],
-            [Some(PACKED_ICE); 3],
-        ],
-        note: &["Lay it flat on the ground", "Drop 8 cod in the middle"],
-        offering: Some((COD, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 /// Phase 1: a quarter of the fight, and only its two plainest moves.
@@ -187,14 +185,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 70,
     marker: "just_another_bosses.the_long_cold",
     rite: RiteDef {
-        grid: [
-            [Some(PACKED_ICE); 3],
-            [Some(PACKED_ICE), None, Some(PACKED_ICE)],
-            [Some(PACKED_ICE); 3],
-        ],
-        offering: COD,
-        count: 8,
-        note: &["Lay it flat on the ground", "Drop 8 cod in the middle"],
+        altar: &ALTAR,
         display: "minecraft:packed_ice",
         particle: P::Snowflake,
         sound: "minecraft:entity.polar_bear.warning",

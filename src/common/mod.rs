@@ -1,6 +1,7 @@
 //! Building blocks shared by every boss: the [`boss::Boss`] and [`boss::Attack`] traits,
 //! vanilla visual and sound helpers, and a random source.
 pub mod advancements;
+pub mod altar;
 pub mod armor;
 pub mod boss;
 // A toolkit: not every piece is used by every boss yet.

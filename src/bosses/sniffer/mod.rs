@@ -1,6 +1,7 @@
 //! The Rootkeeper: the Sniffer's boss version. A sniffer that found something older than the
 //! Dragon's seal and became its keeper. It wakes the ground under you, stomps, and drags up
 //! what should have stayed buried.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -15,8 +16,13 @@ pub const KIND: &str = "minecraft:sniffer";
 pub const NAME: &str = "sniffer";
 const TITLE: &str = "The Rootkeeper";
 
-const MUD_BRICK: &str = "minecraft:mud_bricks";
-const ROOTED_DIRT: &str = "minecraft:rooted_dirt";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["M.R.M", "..R..", "RR@RR", "..R..", "M.R.M"],
+    key: &[('R', "minecraft:rooted_dirt"), ('M', "minecraft:moss_block")],
+    trigger: Trigger::Offering("minecraft:sniffer_egg", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "sniffer",
@@ -25,15 +31,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:sniffer_egg",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: [
-            [Some(MUD_BRICK); 3],
-            [Some(MUD_BRICK), None, Some(MUD_BRICK)],
-            [Some(MUD_BRICK); 3],
-        ],
-        note: &["Lay it flat on the ground", "Drop 8 rooted dirt in the middle"],
-        offering: Some((ROOTED_DIRT, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -181,14 +179,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 80,
     marker: "just_another_bosses.the_first_root",
     rite: RiteDef {
-        grid: [
-            [Some(MUD_BRICK); 3],
-            [Some(MUD_BRICK), None, Some(MUD_BRICK)],
-            [Some(MUD_BRICK); 3],
-        ],
-        offering: ROOTED_DIRT,
-        count: 8,
-        note: &["Lay it flat on the ground", "Drop 8 rooted dirt in the middle"],
+        altar: &ALTAR,
         display: "minecraft:rooted_dirt",
         particle: P::Mycelium,
         sound: "minecraft:entity.sniffer.ambient",

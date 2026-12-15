@@ -179,9 +179,22 @@ Build them from `common::cine`, ingredients only:
 The Cinder Blaze (`bosses/blaze/`) is the first boss built this way: copy its shape
 (a folder, `kit.rs` plus one file per move), never its content.
 
+## Rites: one altar per boss (`common::altar`)
+Every rite-summoned boss declares one `Altar` beside its code (`pub const ALTAR`), carried by
+its advancement as `Encounter::Altar(&ALTAR)`; its brain's rite, the `/boss` page and the tests
+all read it.
+- **Shape:** rows up to 5×5 (`.` any block, `@` the middle), accepted in any of four turns.
+  Give each boss its own shape and materials; never fall back to one ring for everyone.
+- **What wakes it:** an `Offering` dropped in the middle, or a `Keystone` block placed in the
+  middle last (the `entity_place` hook, read on the next tick). Mix both across bosses.
+- **What it asks for:** what the boss's lore holds on to (the Creaking's heart, the Husk's
+  lost name, the Evoker's totem), found in its home. Medium to find: a structure, a biome, a
+  drop, a craft with a rare part. Never stacks of common junk, never boss loot, never anything
+  from the End (sealed until every boss falls). No two bosses share what wakes them.
+
 ## Layout
 - `src/lib.rs`: hooks only (tracking and the per-tick loop).
-- `src/common/`: `boss.rs` (`Boss`, `Attack`, `Ctx`), `cadence.rs` (gaps between attacks),
+- `src/common/`: `boss.rs` (`Boss`, `Attack`, `Ctx`), `altar.rs` (rite altars and keystones), `cadence.rs` (gaps between attacks),
   `compendium.rs` (the `/boss` chest menu: every boss in the advancement tab, and how a rite
   summons the ones that need one), `armor.rs`
   (armor below a health share), `souls.rs` (soul drain on hits and heals, fed by the
@@ -244,7 +257,7 @@ folder with `cp`, then trim it: no need to read it through first.
   **Just Another Bosses Dev** instance (`horizon-mods/` + `horizon-mods.txt`).
 - `./play.sh [--world Test --creative]`: starts that instance.
 - `cargo horizon-mod check`: compile check against the pinned SDK; `cargo test --lib`: unit tests.
-- Pinned to Horizon `11cd443` (Dec 6 nightly, game 26.3): `[package.metadata.horizon] sdk` in `Cargo.toml`.
+- Pinned to Horizon SDK `f1bb66f` (Nov 22 build, game 26.3): `[package.metadata.horizon] sdk` in `Cargo.toml`. CI builds against it, so keep the local `.horizon/sdk` on that pin too (`sdk.json` → `build.commit`): a newer local SDK compiles calls CI lacks.
   The SDK lives in `.horizon/sdk` (gitignored); `cargo-horizon-mod` must be built from the same commit.
 - The `[wasm]` table in `horizon-mod.toml` is written by the tool: don't edit it by hand.
 - No `rust-toolchain.toml`: the package refuses it. This folder has `rustup override set 1.99.1` locally.

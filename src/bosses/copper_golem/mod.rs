@@ -1,6 +1,7 @@
 //! The Copper Timekeeper: the Copper Golem's boss version. A small body that still keeps the
 //! hours of a city long gone, held together by power from the Rift. It pulls with the magnet of
 //! its core, strikes with copper and lightning, and turns its own body into a clock.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -15,8 +16,13 @@ pub const KIND: &str = "minecraft:copper_golem";
 pub const NAME: &str = "copper_golem";
 const TITLE: &str = "The Copper Timekeeper";
 
-const CUT_COPPER: &str = "minecraft:cut_copper";
-const LIGHTNING_ROD: &str = "minecraft:lightning_rod";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["GCG", "C@C", "GCG"],
+    key: &[('G', "minecraft:waxed_copper_grate"), ('C', "minecraft:waxed_cut_copper")],
+    trigger: Trigger::Keystone("minecraft:bell"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "copper_golem",
@@ -25,15 +31,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:lightning_rod",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: [
-            [Some(CUT_COPPER); 3],
-            [Some(CUT_COPPER), None, Some(CUT_COPPER)],
-            [Some(CUT_COPPER); 3],
-        ],
-        note: &["Lay it flat on the ground", "Drop 1 lightning rod in the middle"],
-        offering: Some((LIGHTNING_ROD, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -174,14 +172,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 70,
     marker: "just_another_bosses.the_hourkeeper",
     rite: RiteDef {
-        grid: [
-            [Some(CUT_COPPER); 3],
-            [Some(CUT_COPPER), None, Some(CUT_COPPER)],
-            [Some(CUT_COPPER); 3],
-        ],
-        offering: LIGHTNING_ROD,
-        count: 1,
-        note: &["Lay it flat on the ground", "Drop 1 lightning rod in the middle"],
+        altar: &ALTAR,
         display: "minecraft:copper_ingot",
         particle: P::Electric,
         sound: "minecraft:block.copper_bulb.turn_on",

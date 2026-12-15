@@ -16,10 +16,12 @@ pub const KIND: &str = "minecraft:evoker";
 pub const NAME: &str = "evoker";
 const TITLE: &str = "Rift Evoker";
 
-const RITE_BLOCK: &str = "minecraft:dark_oak_log";
-const OFFERING: &str = "minecraft:emerald";
-const OFFERING_COUNT: u32 = 8;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["D.D.D", ".WWW.", "DW@WD", ".WWW.", "D.D.D"],
+    key: &[('D', "minecraft:dark_oak_log"), ('W', "minecraft:dark_oak_planks")],
+    trigger: Trigger::Offering("minecraft:totem_of_undying", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "evoker",
@@ -28,11 +30,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:totem_of_undying",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -230,11 +228,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.4,
     natural_only: false,
     marker: "just_another_bosses.rite_unspoken",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 8.0,
     base_toughness: 4.0,
     melee_damage: 4.0,

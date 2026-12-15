@@ -25,7 +25,7 @@ use std::sync::Mutex;
 
 use mod_api::{
     self, AttackEntityEvent, Config, ConfigKind, ConfigLoadingEvent, ConfigReloadingEvent,
-    ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent,
+    ConfigUnloadingEvent, DataPackFilesEvent, EntityJoinLevelEvent, EntityLeaveLevelEvent, EntityPlaceEvent,
     EntityTravelToDimensionEvent, Flow, Hooks, HostSide, LevelRandomHost, LivingDamagePostEvent,
     LivingDamagePreEvent, LivingDeathEvent, LivingDropsEvent, LivingExperienceDropEvent,
     LivingHealEvent, LivingIncomingDamageEvent, LivingKnockbackEvent, LoopContext,
@@ -270,6 +270,7 @@ impl Hooks for Mod {
         // the common::mob brain's death bursts still playing.
         bosses::mobs::forget(host);
         bosses::passives::forget(host);
+        common::altar::forget();
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -446,6 +447,13 @@ impl Hooks for Mod {
         }
     }
 
+    /// A block is placed: remembered, in case it is an altar's keystone (`common::altar`). No
+    /// host calls here; the next server tick reads it.
+    fn entity_place(&self, _host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        common::altar::on_place(event);
+        Flow::Continue
+    }
+
     /// A player strikes something: a puzzle's target takes the blow (`common::strikes`).
     fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
         let flow = match u32::try_from(event.entity) {
@@ -502,6 +510,8 @@ impl Hooks for Mod {
             // player.
             common::fx::sweep_near_players(host);
         }
+        // Keystones placed since the last tick wake the altars they complete.
+        bosses::tick_keystones(host);
         // Rites completed since the last tick: their bosses join the tracker here.
         bosses::zombie::tick_offerings(host);
         bosses::zombie::tick_rites(host);

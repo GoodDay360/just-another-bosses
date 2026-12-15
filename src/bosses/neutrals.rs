@@ -119,44 +119,6 @@ mod tests {
     }
 
     #[test]
-    fn no_rite_needs_the_end_it_helps_seal() {
-        // The End is closed until every earnable boss advancement is held, so a rite built
-        // from End-only materials could never be completed.
-        const END_ONLY: &[&str] = &[
-            "minecraft:end_stone",
-            "minecraft:end_stone_bricks",
-            "minecraft:purpur_block",
-            "minecraft:purpur_pillar",
-            "minecraft:chorus_flower",
-            "minecraft:chorus_plant",
-            "minecraft:dragon_egg",
-            "minecraft:dragon_head",
-            "minecraft:elytra",
-            "minecraft:shulker_shell",
-            "minecraft:end_crystal",
-        ];
-        for profile in PROFILES {
-            let (grid, offering, _) = profile.rite().expect("every boss has a rite");
-            for row in grid {
-                for cell in row {
-                    if let Some(id) = cell {
-                        assert!(
-                            !END_ONLY.contains(id),
-                            "{}'s rite uses End-only {id}",
-                            profile.name
-                        );
-                    }
-                }
-            }
-            assert!(
-                !END_ONLY.contains(&offering),
-                "{}'s offering is End-only {offering}",
-                profile.name
-            );
-        }
-    }
-
-    #[test]
     fn shields_stop_only_direct_physical_blows() {
         use crate::common::damage::Kind;
         use crate::common::neutral::profile::Shape;

@@ -1,6 +1,7 @@
 //! The Wrathful Dead: the Zombified Piglin's boss version. Killed in a fight it only remembers
 //! as anger, kept walking by power from the Rift. It cleaves, leaps, and lets the rot rise
 //! around it.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -17,8 +18,13 @@ pub const KIND: &str = "minecraft:zombified_piglin";
 pub const NAME: &str = "zombified_piglin";
 const TITLE: &str = "The Wrathful Dead";
 
-const NETHER_BRICK: &str = "minecraft:nether_bricks";
-const ROTTEN_FLESH: &str = "minecraft:rotten_flesh";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..N..", ".N.N.", "N.@.N", ".N.N.", "..N.."],
+    key: &[('N', "minecraft:red_nether_bricks")],
+    trigger: Trigger::Offering("minecraft:golden_sword", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombified_piglin",
@@ -27,15 +33,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:golden_sword",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: [
-            [Some(NETHER_BRICK); 3],
-            [Some(NETHER_BRICK), None, Some(NETHER_BRICK)],
-            [Some(NETHER_BRICK); 3],
-        ],
-        note: &["Lay it flat on the ground", "Drop 8 rotten flesh in the middle"],
-        offering: Some((ROTTEN_FLESH, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -197,14 +195,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 80,
     marker: "just_another_bosses.the_unquiet",
     rite: RiteDef {
-        grid: [
-            [Some(NETHER_BRICK); 3],
-            [Some(NETHER_BRICK), None, Some(NETHER_BRICK)],
-            [Some(NETHER_BRICK); 3],
-        ],
-        offering: ROTTEN_FLESH,
-        count: 8,
-        note: &["Lay it flat on the ground", "Drop 8 rotten flesh in the middle"],
+        altar: &ALTAR,
         display: "minecraft:rotten_flesh",
         particle: P::Witch,
         sound: "minecraft:entity.zombified_piglin.ambient",

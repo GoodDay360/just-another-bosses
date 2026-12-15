@@ -36,10 +36,13 @@ Numbers are the defaults. Server owners can change all of them in
   - **Shields:** a raised shield facing a physical hit blocks it — no damage is dealt and the
     shield wears. Area bursts, clouds and falling sky strikes are not blocked unless the
     entry says otherwise. The Warden's Resonant Wave is a Soul wave a raised shield can stop.
-- **Rites.** A 3×3 altar laid flat on the ground: eight blocks around an empty center
-  (corners and edges as listed), then the offering dropped into the middle. The altar and the
-  offering are consumed as the boss rises. `/boss` draws the exact pattern and the offering.
-  The Hollow has its own larger altar.
+- **Rites.** An altar laid flat on the ground, up to 5×5, in any of its four turns: the
+  pattern is shown row by row, north first, `@` the middle, `.` any block. It wakes one of two
+  ways: an **offering** dropped into the middle, or a **keystone** block placed in the middle
+  last. The altar, the offering and the keystone are consumed as the boss rises. `/boss`
+  draws the exact pattern and what wakes it. Every rite needs something found in the world
+  (a structure, a biome, a drop, a craft with a rare part), and nothing from the End. The
+  Hollow has its own altar.
 - **Gear** is for look and armor only: it never drops, and it is counted inside the boss's
   armor stat, never on top of it. A bracketed armor value is the one it has below half health.
 - **Scaling.** Unless an entry says otherwise, each extra player nearby adds 12.5% health,
@@ -50,7 +53,7 @@ Numbers are the defaults. Server owners can change all of them in
 ### Blaze: Cinder Blaze
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
 - **Spawn:** 3% of world-spawned Blazes. Fireproof.
-- **Rite:** a ring of 8 magma blocks; offering 8 blaze powder.
+- **Rite:** `MMMMM / M...M / M.@.M / M...M / MMMMM` (M magma block; `.` any block, any turn); drop 4 fire charges in the middle.
 - **Rite show:** the Well of Cinders: the altar boils, a magma core rises and swells, three rods close in, and it bursts.
 - **Presence:** a crown of five magma blocks circles its head; at its second wind it flies apart and reforms white-hot.
 - **Telegraphs:** ember orange while aiming, white-hot for the last 0.45 s (locked).
@@ -65,7 +68,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
-- **Rite:** a ring of 8 moss blocks; offering 8 brown mushrooms.
+- **Rite:** `.R.R. / RMMMR / .M@M. / RMMMR / .R.R.` (R mangrove roots, M mud; `.` any block, any turn); drop 4 tipped arrows in the middle.
 - **Rite show:** the fen gives it back: mist rolls in, two rings of mangrove roots tear up, mushroom caps swell on the corners, a bow climbs out of the mud, and the fen bursts.
 - **Presence:** four mushrooms circle its knees (they swell in its second wind), mist at its feet, spores drifting off it.
 - **Telegraphs:** moss green while aiming, bile yellow for the last 0.45 s.
@@ -78,7 +81,7 @@ Numbers are the defaults. Server owners can change all of them in
 ### Breeze: Gale Breeze
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
 - **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
-- **Rite:** a ring of 8 tuff bricks; offering 4 wind charges.
+- **Rite:** `..T.. / .CTC. / TT@TT / .CTC. / ..T..` (T tuff bricks, C chiseled tuff bricks; `.` any block, any turn); drop 3 breeze rods in the middle.
 - **Rite show:** the gale gathers: gusts spiral in, a funnel of cloud climbs out of the altar, six breeze rods spin up from a slow gyroscope to a screaming one, and it bursts.
 - **Presence:** six breeze rods spin around it on two tilted rings, air shearing off it in a spiral; in its second wind the rings widen and storm-violet dust whips around it.
 - **Telegraphs:** sky blue while aiming, storm violet for the last 0.45 s.
@@ -91,8 +94,7 @@ Numbers are the defaults. Server owners can change all of them in
 ### Cave Spider: The Deep Stalker
 - **Health:** 40× a Cave Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:**
   1.15×. **Gear:** none.
-- **Rite:** cobweb at the corners, deepslate tiles at the edges; offering 3 fermented
-  spider eyes.
+- **Rite:** `FPF / ... / .@. / ... / FPF` (F oak fence, P oak planks; `.` any block, any turn); drop 3 fermented spider eyes in the middle.
 - Kept near vanilla size by choice; it wins with venom, the ceiling and the dark, not size.
 - **Venom Spray:** a 5-block cone in front of it (about 55° wide), aim locked 8 ticks before
   the hit; 7 soul, poison.
@@ -109,7 +111,7 @@ Numbers are the defaults. Server owners can change all of them in
 ### Copper Golem: The Copper Timekeeper
 - **Health:** 12 × 35 = 420 effective HP. **Armor:** 6 (12 below half health). **Size:**
   1.35×. **Gear:** none.
-- **Rite:** a ring of 8 cut copper; offering 1 lightning rod.
+- **Rite:** `GCG / C@C / GCG` (G waxed copper grate, C waxed cut copper; `.` any block, any turn); place a bell in the middle last (keystone).
 Clockwork and lightning. Its copper never oxidizes during the fight. Above half health it only
 discharges and pulls; below half the clockwork joins in.
 - **Arc Discharge:** two rings, 5 blocks, 7 soul each. 1.3 s wind-up; the rings turn orange for
@@ -128,7 +130,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
-- **Rite:** a ring of 8 mossy cobblestone; offering 4 gunpowder.
+- **Rite:** `M...M / .M.M. / ..@.. / .M.M. / M...M` (M mossy cobblestone; `.` any block, any turn); place a tnt in the middle last (keystone).
 - **Rite show:** the fuse is lit: a spark races round the altar faster each lap, two rings of TNT rise out of the ground, every block flashes faster and faster, then all of it goes off with lightning and a pillar of smoke.
 - **Presence:** a crown of four TNT blocks circles its head, sparks and smoke curling off them. Below half health: struck by lightning, it comes out charged, arcs crackling off it. Its death: the crown shrinks, it flashes four times, and it goes off.
 - **Telegraphs:** creeper green while aiming, flashing white for the last 0.45 s.
@@ -140,8 +142,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Drowned: The Drowned Captain
 - **Health:** 24× a Drowned (480 effective HP). **Armor:** 8, toughness 3. **Size:** 1.55×.
 - **Gear:** a trident (Impaling III, Unbreaking II).
-- **Rite:** prismarine bricks at the corners, dark prismarine at the edges; offering 4
-  prismarine shards.
+- **Rite:** `.S. / S.S / S@S / S.S / .S.` (S spruce planks; `.` any block, any turn); drop 1 heart of the sea in the middle.
 - **Trident Volley:** 3 tridents arc from the captain to their 2.5-block marks, landing 6
   ticks apart; 10 physical each — a raised shield facing the captain blocks them.
 - **Anchor Chain:** the anchor falls on the marked 5.5-block circle (16 physical), then is
@@ -157,7 +158,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Enderman: The Rift Seer
 - **Health:** 12× an Enderman (480 effective HP). **Armor:** 6, toughness 2. **Size:** 1.45×.
   **Gear:** none.
-- **Rite:** obsidian at the corners, crying obsidian at the edges; offering 4 ender pearls.
+- **Rite:** `O.O.O / ..... / O.@.O / ..... / O.O.O` (O obsidian; `.` any block, any turn); drop 3 eyes of ender in the middle.
 - **Void Cleave:** two crossing 10-block rift slashes centred on the mark (1.8 blocks wide,
   aim locked 8 ticks before each hit), the second quicker; 13 physical each — a raised
   shield facing it blocks it.
@@ -176,7 +177,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
 - **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
   spawns.
-- **Rite:** a ring of 8 obsidian; offering 4 ender pearls.
+- **Rite:** `COC / O@O / COC` (C chiseled stone bricks, O obsidian; `.` any block, any turn); drop 4 ender pearls in the middle.
 - **Showpiece:** two ender eyes circle it.
 - **Blink Bite:** a 6-block blink and bite, 7 on the path — a raised shield facing it blocks
   that hit — and 9 at the end.
@@ -189,7 +190,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Ghast: Wailing Ghast
 - **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
-- **Rite:** a ring of 8 nether bricks; offering 4 ghast tears.
+- **Rite:** `B.S.B / .SSS. / SS@SS / .SSS. / B.S.B` (S soul soil, B bone block; `.` any block, any turn); place a crying obsidian in the middle last (keystone).
 - **Showpiece:** three ghast tears circle it.
 - **Tear Orbit:** 4 ghast tears circle at 5 blocks for 1.5 s, then spin; the band deals 8 soul, at most once a second.
 - **Tear Rain:** 4 marked tears fall from 40 blocks; 8 soul each.
@@ -201,7 +202,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Guardian: Tide Guardian
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
-- **Rite:** a ring of 8 prismarine; offering 4 prismarine shards.
+- **Rite:** `DPD / P@P / DPD` (P prismarine bricks, D dark prismarine; `.` any block, any turn); place a sea lantern in the middle last (keystone).
 - **Showpiece:** three prismarine crystals circle it.
 - **Beam Sweep:** a ray sweeps a 160° sector out to 12 blocks over 1.6 s; 7 soul once.
 - **Prismarine Pillars:** 3 marked prismarine pillars rise over 0.8 s and burst; 8 soul each.
@@ -213,7 +214,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Hoglin: Crimson Hoglin
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
-- **Rite:** a ring of 8 crimson stems; offering 8 crimson fungi.
+- **Rite:** `C.C / NNN / N@N / NNN / C.C` (C crimson stem, N nether wart block; `.` any block, any turn); place a shroomlight in the middle last (keystone).
 - **Showpiece:** two crimson fungi circle it.
 - **Tusk Charge:** a 16-block dash, 12 on the path — a raised shield facing it blocks that hit —
   and 14 at the crash.
@@ -228,7 +229,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Size:** 2×. **Gear:** sand-dyed leather helm, coat, legs and boots (Protection II) and the
   sword **The Last Drought** (Sharpness III, Knockback I).
 - **Spawn:** 3% of world-spawned Husks.
-- **Rite:** a ring of 8 cut sandstone; offering 8 sand.
+- **Rite:** `..S.. / .S.S. / S.@.S / .S.S. / ..S..` (S chiseled sandstone; `.` any block, any turn); drop 1 name tag in the middle.
 - **Showpiece:** three dead bushes circle it.
 - **Relentless Advance:** a 12-block dash, 8 on the path — a raised shield facing it blocks that
   hit — and 10 at the crash.
@@ -241,7 +242,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Magma Cube: Molten Cube
 - **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
-- **Rite:** a ring of 8 blackstone; offering 4 magma cream.
+- **Rite:** `KBK / B@B / KBK` (B basalt, K blackstone; `.` any block, any turn); drop 6 magma cream in the middle.
 - **Showpiece:** two magma blocks circle it.
 - **Lava Pool:** a 4.5-block magma pool lingers 5 s at the boss; every second inside: 4 soul.
 - **Eruption Pillars:** 4 marked magma pillars rise over 0.8 s and burst; 10 soul each.
@@ -256,7 +257,7 @@ discharges and pulls; below half the clockwork joins in.
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Parched entering the world.
-- **Rite:** a ring of 8 smooth sandstone; offering 4 bones.
+- **Rite:** `.B. / SSS / S@S / SSS / .B.` (B bone block, S smooth sandstone; `.` any block, any turn); drop 1 skull pottery sherd in the middle.
 - **Showpiece:** three bones circle it.
 - **Withering Volley:** 3 arrows, 6 physical each — a raised shield facing it blocks it.
 - **Dune Chain:** 4 marked arrow spots detonate in sequence 0.3 s apart; 5 physical each, each ring turning orange just before its turn.
@@ -269,7 +270,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Phantom: Night Phantom
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
 - **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
-- **Rite:** a ring of 8 cobbled deepslate; offering 4 phantom membranes.
+- **Rite:** `..W.. / ..W.. / WW@WW / ..W.. / ..W..` (W black wool; `.` any block, any turn); drop 4 phantom membranes in the middle.
 - **Showpiece:** three phantom membranes circle it.
 - **Swoop:** a 14-block dive, 10 on the path — a raised shield facing it blocks that hit — and 12
   at the crash.
@@ -282,7 +283,7 @@ discharges and pulls; below half the clockwork joins in.
 ### Piglin: The Hoardkeeper
 - **Health:** 16 × 25 = 400 effective HP. **Armor:** 8 (16 below half health). **Size:** 1.7×.
   **Gear:** gold helm, gold chest, golden axe.
-- **Rite:** a ring of 8 gilded blackstone; offering 8 gold ingots.
+- **Rite:** `RBR / B@B / RBR` (R nether gold ore, B polished blackstone bricks; `.` any block, any turn); place a gold block in the middle last (keystone).
 Gold and debt. Above half health it only tolls and rains coins; below half it wants the rest.
 - **Golden Toll:** a bell tolls above it and eight gold lanes burst outward 5.5 blocks, 9
   physical each; the gaps between the lanes are safe. 1.5 s wind-up; the lanes turn orange for
@@ -302,7 +303,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Health:** 21× a Pillager (504 effective HP). **Armor:** 10, toughness 3. **Size:** 1.25×.
 - **Gear:** leather hood, coat and boots over its own rags; the crossbow **The Long Toll**, and a
   quiver display.
-- **Rite:** cobblestone at the corners, dark oak logs at the edges; offering 1 crossbow.
+- **Rite:** `..L.. / .C.C. / L.@.L / .C.C. / ..L..` (L dark oak log, C cobblestone; `.` any block, any turn); drop 1 goat horn in the middle.
 - **Volley:** 3 arrows, 6 each; a raised shield facing the Pillager blocks it.
 - **Raider's Mark:** a 2.5-block ring under its mark, 12.
 - **Barrage:** 5 marked spots falling in quick succession, 5 physical each, 2.2 blocks.
@@ -314,8 +315,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 ### Silverfish: The Infested Nest
 - **Health:** 50× a Silverfish (400 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
 - **Gear:** none.
-- **Rite:** stone bricks at the corners, mossy stone bricks at the edges; offering 8 stone
-  bricks.
+- **Rite:** `CMC / M@M / CMC` (C cracked stone bricks, M mossy stone bricks; `.` any block, any turn); place a chiseled stone bricks in the middle last (keystone).
 - **Burrow:** digs out of sight, marks a 3-block ring, bites for 12 where it comes up.
 - **Crawl:** a dash, 10 on the path, 10 at the crash, 5 at the edge; a raised shield facing
   the lane blocks it.
@@ -328,7 +328,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 - **Health:** 20 max health x 20 (400 effective HP). **Armor:** 2, toughness 1. **Size:** 3.4×.
 - **Gear:** none. Its body is a size-1 slime, so it never splits on death; the size comes from
   scale.
-- **Rite:** slime blocks at the corners, moss blocks at the edges; offering 8 slime balls.
+- **Rite:** `..M.. / .MBM. / MB@BM / .MBM. / ..M..` (M mud, B bone block; `.` any block, any turn); place a slime block in the middle last (keystone).
 - **Quake:** leaps to a marked spot, 14 in a 5-block landing.
 - **Gel Nova:** an 8-block burst, 9.
 - **Globs:** 4 globs circle it, then drop one by one onto 2.4-block marks, 6 physical each.
@@ -339,7 +339,7 @@ Gold and debt. Above half health it only tolls and rains coins; below half it wa
 ### Sniffer: The Rootkeeper
 - **Health:** 14 × 32 = 448 effective HP. **Armor:** 5 (11 below half health). **Size:** 2.2×.
   **Gear:** none.
-- **Rite:** a ring of 8 mud bricks; offering 8 rooted dirt.
+- **Rite:** `M.R.M / ..R.. / RR@RR / ..R.. / M.R.M` (R rooted dirt, M moss block; `.` any block, any turn); drop 1 sniffer egg in the middle.
 Old ground given a body. Slow, huge and concrete: it makes the earth move.
 - **Root Eruption:** three mud-and-root clusters rise in a 4.4-block ring around it, then burst
   in 2.6-block circles for 9 physical each. 1.5 s wind-up, locked 0.4 s.
@@ -357,7 +357,7 @@ Old ground given a body. Slow, huge and concrete: it makes the earth move.
 ### Snow Golem: The Snow Guardian
 - **Health:** 4 × 100 = 400 effective HP. **Armor:** 2 (6 below half health). **Size:** 1.35×.
   **Gear:** none.
-- **Rite:** a ring of 8 snow blocks; offering 1 carved pumpkin.
+- **Rite:** `SSS / S@S / SSS` (S snow block; `.` any block, any turn); place an iron door in the middle last (keystone).
 Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Snowball Volley:** eight packed snowballs, 4 physical each, one every quarter second. A
   raised shield facing the volley blocks it.
@@ -375,7 +375,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Spider: The Silk Widow
 - **Health:** 30× a Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:** 1.8×.
   **Gear:** none.
-- **Rite:** cobweb at the corners, mossy cobblestone at the edges; offering 3 spider eyes.
+- **Rite:** `W...W / .W.W. / ..@.. / .W.W. / W...W` (W cobweb; `.` any block, any turn); drop 4 spider eyes in the middle.
 - **Venom Fang:** two quick bites; 11 physical each, poison — a raised shield facing her
   blocks each bite.
 - **Pounce:** a leap onto the marked 3.5-block circle; 13 physical.
@@ -392,7 +392,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Stray: The Rimebound Archer
 - **Health:** 20× a Stray (400 effective HP). **Armor:** 8, toughness 2. **Size:** 1.15×.
 - **Gear:** leather hood, coat, wraps and boots; the bow **The Long Watch**, and a quiver display.
-- **Rite:** packed ice at the corners, snow blocks at the edges; offering 8 tipped arrows.
+- **Rite:** `SSS / P.P / P@P / P.P / SSS` (S snow block, P packed ice; `.` any block, any turn); place a blue ice in the middle last (keystone).
 - **Glacial Shot:** a 2.4-block-wide lane, 40 blocks long, 12 physical; a raised shield facing
   the Stray blocks it.
 - **Icicle Fall:** 4 marked spots, 8 physical each, 2 blocks; icicles fall from 16 blocks.
@@ -404,7 +404,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Vex: The Unbidden Vex
 - **Health:** 26× a Vex (364 effective HP). **Armor:** 4, toughness 1. **Size:** 2×.
 - **Gear:** the iron sword **The Grudge**.
-- **Rite:** crying obsidian at the corners, soul lanterns at the edges; offering 8 emeralds.
+- **Rite:** `L.P.L / ..... / P.@.P / ..... / L.P.L` (L soul lantern, P dark oak planks; `.` any block, any turn); drop 1 iron sword in the middle.
 - **Blades:** 4 swords circle it, then dive one by one onto 2-block marks, 6 physical each; a
   raised shield facing the Vex blocks them.
 - **Flicker:** marks a 2.5-block ring, vanishes, and slashes for 6 where it appears; a raised
@@ -417,7 +417,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Vindicator: The Last Vindicator
 - **Health:** 25× a Vindicator (600 effective HP). **Armor:** 15, toughness 4. **Size:** 1.35×.
 - **Gear:** a full suit of iron plate and the axe **The Verdict**.
-- **Rite:** dark oak planks at the corners, cobblestone at the edges; offering 1 iron axe.
+- **Rite:** `CPC / P@P / CPC` (C cobblestone, P dark oak planks; `.` any block, any turn); drop 1 book and quill in the middle.
 - **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
 - **Verdict:** a 3-block-wide lane, 30 blocks long, 14 physical; a raised shield facing the
   Vindicator blocks it.
@@ -429,7 +429,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Witch: The Coven Matriarch
 - **Health:** 16× a Witch (416 effective HP). **Armor:** 6, toughness 2. **Size:** 1.2×.
 - **Gear:** the splash potion **The Unbound Brew** and a potion in the off hand, display only.
-- **Rite:** a ring of 8 nether wart blocks; offering 8 nether wart.
+- **Rite:** `..N.. / .SSS. / NS@SN / .SSS. / ..N..` (N nether wart block, S spruce planks; `.` any block, any turn); place a cauldron in the middle last (keystone).
 - **Flasks:** 4 flasks circle her, then fly one by one onto 2.4-block marks, 5 soul each.
 - **Hex:** a 3.5-block soul ring, 6.
 - **Overboil:** a 4-block soul zone; lingers 4.5 s, pulsing every 0.8 s for 4 soul.
@@ -441,8 +441,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Health:** 25x a Wither Skeleton (500 effective HP). **Armor:** 12, toughness 3.
   **Size:** 1.25×. Fireproof.
 - **Gear:** a chain coif, hauberk, greaves and boots; the stone sword **The Blight**.
-- **Rite:** soul sand at the corners, blackstone at the edges; offering a wither skeleton
-  skull.
+- **Rite:** `BNB / S.S / S@S / S.S / BNB` (B blackstone, N nether bricks, S soul sand; `.` any block, any turn); drop 1 wither skeleton skull in the middle.
 - **Cleave:** 3 cuts, 10 each; a raised shield facing it blocks it.
 - **Cinder Wave:** a 4-block-wide lane, 26 blocks long, 10 soul; armour does not help.
 - **Black Flame:** a 3.5-block soul ring, 8.
@@ -453,7 +452,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Wolf: The Grey Alpha
 - **Health:** 60× a Wolf (480 effective HP). **Armor:** 2, toughness 0. **Size:** 1.45×.
   **Gear:** none.
-- **Rite:** bone blocks at the corners, white wool at the edges; offering 6 bones.
+- **Rite:** `S.S.S / .BBB. / SB@BS / .BBB. / S.S.S` (S snow block, B bone block; `.` any block, any turn); drop 2 rabbit's feet in the middle.
 - **Savage Bite:** a three-blow combo; 10 physical each — a raised shield facing it blocks
   each blow.
 - **Pounce:** a leap onto the marked 3.2-block circle; 12 physical.
@@ -468,7 +467,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 - **Health:** 22× a Zombie Villager (440 effective HP). **Armor:** 4, toughness 1.
   **Size:** 1.15×.
 - **Gear:** an emerald talisman in the off hand, display only.
-- **Rite:** dirt at the corners, gravel at the edges; offering 8 emeralds.
+- **Rite:** `P.P / C@C / PCP` (P oak planks, C cobblestone; `.` any block, any turn); place an emerald block in the middle last (keystone).
 - **Lurch:** a dash, 10 on the path, 9 at the crash; a raised shield facing the lane blocks
   it.
 - **Rot:** a 3.5-block soul ring, 6.
@@ -480,7 +479,7 @@ Small, patient, and entirely snow. Above half health it only throws and lances.
 ### Zombified Piglin: The Wrathful Dead
 - **Health:** 20 × 25 = 500 effective HP. **Armor:** 9 (19 below half health). **Size:** 1.9×.
   **Gear:** gold helm, gold chest, golden sword.
-- **Rite:** a ring of 8 nether bricks; offering 8 rotten flesh.
+- **Rite:** `..N.. / .N.N. / N.@.N / .N.N. / ..N..` (N red nether bricks; `.` any block, any turn); drop 1 golden sword in the middle.
 Rot and anger. It keeps the golden blade it died with.
 - **Reaping Arc:** a 5.2-block, 96° fan in front of it, 12 physical. 1 s wind-up, locked 0.4 s.
   A raised shield facing it blocks it.
@@ -501,7 +500,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Armor:** 6, toughness 3. **Size:** 2.2× then 2.4×. **Gear:** none.
 - **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
   summoned without a heart link so it can be hurt, and the heart is a display, not a block.
-- **Rite:** a ring of 8 pale oak logs; offering 4 resin bricks.
+- **Rite:** `L...L / .PPP. / .P@P. / .PPP. / L...L` (L pale oak log, P pale moss block; `.` any block, any turn); place a creaking heart in the middle last (keystone).
 - **Rite show:** eyes in the pale: orange eyes open one pair after another in the dark around the altar, pale leaves spiral in, trunks rise, a creaking heart climbs out of the ground beating, and it bursts.
 - **Presence:** phase 1: a creaking heart beats in its chest (faster below half), leaves falling off it. Phase 2: pale moss hangs swaying off its shoulders, ash drifting. The heart bursts at the false death; phase 2 rises out of rings of roots knotting together.
 - **Telegraphs:** bark pale while aiming, heart orange for the last 0.45 s; squares and rings of roots.
@@ -517,7 +516,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Gear:** a **Riftwood Staff** (blaze rod) and **The Rite's Promise** (totem of undying) in
   the offhand; no armor.
 - **Spawn:** 40% of Evokers entering the world (mansion, raid or summon).
-- **Rite:** a ring of 8 dark oak logs; offering 8 emeralds.
+- **Rite:** `D.D.D / .WWW. / DW@WD / .WWW. / D.D.D` (D dark oak log, W dark oak planks; `.` any block, any turn); drop 1 totem of undying in the middle.
 - **Showpiece:** its totem circles it.
 - **Phase 1:** Fang Cascade (4 marked bone spots detonate in sequence 0.3 s apart; 9 physical each) and its vanilla fangs.
 - **Transition:** about 5 s plus up to 2 s of jitter.
@@ -528,7 +527,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Health:** 8× an Iron Golem (800 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 14, toughness 8, and +12 armor / +6 toughness below half health in either phase.
   **Size:** 1.35× then 1.55×. **Gear:** none.
-- **Rite:** iron blocks at the corners, carved pumpkins at the edges; offering 8 iron ingots.
+- **Rite:** `MIM / I@I / MIM` (I iron block, M mossy cobblestone; `.` any block, any turn); place a carved pumpkin in the middle last (keystone).
 - **Phase 1 (25%):** one telegraphed **Sweep** (a raised shield facing it blocks it); otherwise
   its vanilla walking and fists.
 - **Transition:** it dies for real (no loot), a short silence whose length is randomized, its
@@ -545,7 +544,7 @@ Rot and anger. It keeps the golden blade it died with.
 - **Health:** 16× a Piglin Brute (800 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 16, toughness 4. **Size:** 1.3× then 1.7×.
 - **Gear:** gold crown, plate, greaves and sabatons; the golden axe **Goldtooth**.
-- **Rite:** 3 gold blocks across the top row, nether bricks elsewhere; offering 1 golden axe.
+- **Rite:** `G...G / .PPP. / .P@P. / .PPP. / G...G` (G gilded blackstone, P polished blackstone bricks; `.` any block, any turn); drop 1 golden helmet in the middle.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (a dash, 14 on the path, 14 at
   the crash; a raised shield facing it blocks it).
 - **Transition:** about 5 s, jittered; the gold rings it once and it rises larger.
@@ -557,7 +556,7 @@ Rot and anger. It keeps the golden blade it died with.
 ### Polar Bear: The Glacier Bear (mini-boss)
 - **Health:** 30 × 30 = 900 effective HP; 25% in phase 1, 75% in phase 2. **Armor:** 4 (12
   below half health). **Size:** 1.8× then 2.1×. **Gear:** none.
-- **Rite:** a ring of 8 packed ice; offering 8 cod.
+- **Rite:** `S.P.S / ..P.. / PP@PP / ..P.. / S.P.S` (P packed ice, S snow block; `.` any block, any turn); drop 8 salmon in the middle.
 Two phases. The first is a quarter of its health and only its plainest moves; it falls, and the
 winter comes back larger.
 - **Phase 1 (25% health):** **Maul** (a 4-block, 100° swipe in front of it, 10 physical; a raised
@@ -577,7 +576,7 @@ winter comes back larger.
 ### Ravager: The Unyoked Ravager (mini-boss)
 - **Health:** 8.5× a Ravager (850 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 12, toughness 5. **Size:** 1.15× then 1.35×. **Gear:** none.
-- **Rite:** hay at the corners, dark oak logs at the edges; offering 1 saddle.
+- **Rite:** `.H. / HLH / H@H / HLH / .H.` (H hay block, L dark oak log; `.` any block, any turn); drop 1 saddle in the middle.
 - **Phase 1:** its vanilla attacks; 35% of picks are Gore Charge (14 on the path, 16 at the
   crash; a raised shield facing it blocks it).
 - **Transition:** about 6 s, jittered; the road shakes and it rises larger.
@@ -588,7 +587,7 @@ winter comes back larger.
 ### Zoglin: The Fearless Zoglin (mini-boss)
 - **Health:** 18x a Zoglin (720 effective HP); 25% in phase 1, 75% in phase 2.
 - **Armor:** 10, toughness 4. **Size:** 1.2× then 1.45x. **Gear:** none. Fireproof.
-- **Rite:** crimson stems at the corners, netherrack at the edges; offering 8 rotten flesh.
+- **Rite:** `.C.C. / C...C / ..@.. / C...C / .C.C.` (C crimson stem; `.` any block, any turn); drop 4 warped fungi in the middle.
 - **Phase 1:** its vanilla attacks; 40% of picks are Gore Charge (14 on the path, 12 at the
   crash; a raised shield facing it blocks it).
 - **Transition:** about 2 s, jittered; it snorts, shakes and rises larger.
@@ -816,8 +815,7 @@ it fights with the zombie's own blows, and with its sword.
 A skeleton lord in old diamond armor, its bow already drawn. One phase. It fights with the
 skeleton's own bow, made a boss's bow, and with one move of its own: an arrow rain.
 
-- **Rite:** bone blocks at the corners, diamond blocks at the edges; offering **64 arrows**
-  (dropped in the middle, one by one is fine).
+- **Rite:** `B.B.B / .D.D. / B.@.B / .D.D. / B.B.B` (B bone block, D deepslate diamond ore; `.` any block, any turn); drop 16 spectral arrows in the middle.
 - **Armor:** a full diamond set — helmet, chestplate, leggings, boots — each with **Protection V**
   and **Unbreaking I**, old: every piece starts at a random **5–15% durability**.
 - **Hide:** beneath the plates, **10 base armor and 4 toughness** — the Hollow's — so a broken

@@ -12,32 +12,7 @@ use crate::common::cue::Cue;
 use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
-/// The eight blocks of a boss's rite, around the center where its offering is dropped.
-pub const fn rite_grid(block: &'static str) -> [[Option<&'static str>; 3]; 3] {
-    [
-        [Some(block), Some(block), Some(block)],
-        [Some(block), None, Some(block)],
-        [Some(block), Some(block), Some(block)],
-    ]
-}
-
-/// A boss's deterministic encounter: the shape is the same for every boss, so the player only
-/// has to learn the theme.
-#[derive(Clone, Copy)]
-pub struct RiteDef {
-    /// The block laid in the eight cells around the center.
-    pub block: &'static str,
-    /// The item dropped into the center.
-    pub offering: &'static str,
-    /// How many of it.
-    pub count: u32,
-}
-
-/// The two lines every rite page shows under its pattern.
-pub const RITE_NOTE: &[&str] = &[
-    "Lay it flat on the ground",
-    "Drop the offering in the center",
-];
+pub use crate::common::altar::{Altar, Trigger};
 
 /// One hostile mob's boss version.
 pub struct Profile {
@@ -61,8 +36,8 @@ pub struct Profile {
     pub natural_only: bool,
     /// The tag that marks a promoted or summoned boss of this kind.
     pub marker: &'static str,
-    /// The deterministic rite that also calls it (None: met only in the world).
-    pub rite: Option<RiteDef>,
+    /// The altar its rite asks for (`None`: no rite, it is only met in the world).
+    pub rite: Option<&'static Altar>,
     /// Its hide beneath any gear, put back to vanilla in `clean_up`.
     pub base_armor: f64,
     pub base_toughness: f64,

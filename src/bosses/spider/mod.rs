@@ -4,6 +4,7 @@
 //! identity is the web: the bite and the pounce above half health; below it a slowing web that
 //! lingers on the floor, a swarm of glowing spiderlings of light that chase the fighters, and a
 //! lattice of web strands with safe wedges between them.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -15,11 +16,12 @@ pub const KIND: &str = "minecraft:spider";
 pub const NAME: &str = "spider";
 pub const MARKER: &str = "just_another_bosses.the_widow";
 
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:cobweb"), Some("minecraft:mossy_cobblestone"), Some("minecraft:cobweb")],
-    [Some("minecraft:mossy_cobblestone"), None, Some("minecraft:mossy_cobblestone")],
-    [Some("minecraft:cobweb"), Some("minecraft:mossy_cobblestone"), Some("minecraft:cobweb")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["W...W", ".W.W.", "..@..", ".W.W.", "W...W"],
+    key: &[('W', "minecraft:cobweb")],
+    trigger: Trigger::Offering("minecraft:spider_eye", 4),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "spider",
@@ -28,14 +30,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:spider_eye",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 3 spider eyes at the center",
-        ],
-        offering: Some(("minecraft:spider_eye", 3)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

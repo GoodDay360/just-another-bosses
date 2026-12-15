@@ -13,10 +13,12 @@ pub const KIND: &str = "minecraft:parched";
 pub const NAME: &str = "parched";
 const TITLE: &str = "Desert Parched";
 
-const RITE_BLOCK: &str = "minecraft:smooth_sandstone";
-const OFFERING: &str = "minecraft:bone";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &[".B.", "SSS", "S@S", "SSS", ".B."],
+    key: &[('B', "minecraft:bone_block"), ('S', "minecraft:smooth_sandstone")],
+    trigger: Trigger::Offering("minecraft:skull_pottery_sherd", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "parched",
@@ -25,11 +27,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:bone",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -227,11 +225,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.suns_debt",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 2.0,
     base_toughness: 1.0,
     melee_damage: 4.0,

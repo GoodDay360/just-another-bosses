@@ -11,10 +11,12 @@ pub const KIND: &str = "minecraft:phantom";
 pub const NAME: &str = "phantom";
 const TITLE: &str = "Night Phantom";
 
-const RITE_BLOCK: &str = "minecraft:cobbled_deepslate";
-const OFFERING: &str = "minecraft:phantom_membrane";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..W..", "..W..", "WW@WW", "..W..", "..W.."],
+    key: &[('W', "minecraft:black_wool")],
+    trigger: Trigger::Offering("minecraft:phantom_membrane", 4),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "phantom",
@@ -23,11 +25,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:phantom_membrane",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -171,11 +169,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.wings_in_the_dark",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 5.0,

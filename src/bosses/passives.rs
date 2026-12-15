@@ -150,7 +150,12 @@ mod tests {
                 profile.name,
                 profile.abilities.len()
             );
-            assert!(profile.rite.grid[1][1].is_none(), "{} rite middle", profile.name);
+            assert_eq!(
+                profile.advancement.encounter,
+                crate::common::advancements::Encounter::Altar(profile.rite.altar),
+                "{} rite",
+                profile.name
+            );
             assert!(profile.health_scale > 0.0);
             for index in profile.half_pool.iter().chain(profile.phase1_pool) {
                 assert!(*index < profile.abilities.len(), "{} pool", profile.name);

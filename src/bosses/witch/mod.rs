@@ -1,6 +1,7 @@
 //! The Coven Matriarch: a witch whose brews kept working after the brewer was gone. One phase.
 //! Its flasks circle it before flying, the ground boils where it decides, and it calls the coven
 //! when pressed.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -30,14 +31,13 @@ const FIGHT_SCALE: f64 = 16.0;
 
 const POTION: &str = "minecraft:splash_potion";
 const STAND: &str = "minecraft:brewing_stand";
-const WART: &str = "minecraft:nether_wart_block";
-const WART_ITEM: &str = "minecraft:nether_wart";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(WART), Some(WART), Some(WART)],
-    [Some(WART), None, Some(WART)],
-    [Some(WART), Some(WART), Some(WART)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..N..", ".SSS.", "NS@SN", ".SSS.", "..N.."],
+    key: &[('N', "minecraft:nether_wart_block"), ('S', "minecraft:spruce_planks")],
+    trigger: Trigger::Keystone("minecraft:cauldron"),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -60,23 +60,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: STAND,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 nether wart at the center",
-        ],
-        offering: Some((WART_ITEM, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: WART_ITEM,
-    count: 8,
+    altar: &ALTAR,
     icon: STAND,
     glow: 0xA050B0,
     sound: "minecraft:entity.witch.ambient",
@@ -196,11 +187,6 @@ pub fn config_text() -> String {
         "\n[coven]\n\
          # How many witches answer the call.\n\
          count = 2\n",
-    );
-    text.push_str(
-        "\n[rite]\n\
-         # How much nether wart the altar's offering needs.\n\
-         offering_count = 8\n",
     );
     text
 }

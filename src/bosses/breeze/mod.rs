@@ -12,10 +12,12 @@ pub const KIND: &str = "minecraft:breeze";
 pub const NAME: &str = "breeze";
 const TITLE: &str = "Gale Breeze";
 
-const RITE_BLOCK: &str = "minecraft:tuff_bricks";
-const OFFERING: &str = "minecraft:wind_charge";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..T..", ".CTC.", "TT@TT", ".CTC.", "..T.."],
+    key: &[('T', "minecraft:tuff_bricks"), ('C', "minecraft:chiseled_tuff_bricks")],
+    trigger: Trigger::Offering("minecraft:breeze_rod", 3),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "breeze",
@@ -24,11 +26,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:wind_charge",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -57,11 +55,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.08,
     natural_only: false,
     marker: "just_another_bosses.hollow_gale",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 2.0,
     base_toughness: 0.0,
     melee_damage: 3.0,

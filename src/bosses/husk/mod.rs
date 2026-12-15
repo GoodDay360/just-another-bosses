@@ -14,10 +14,12 @@ pub const KIND: &str = "minecraft:husk";
 pub const NAME: &str = "husk";
 const TITLE: &str = "Dune Husk";
 
-const RITE_BLOCK: &str = "minecraft:cut_sandstone";
-const OFFERING: &str = "minecraft:sand";
-const OFFERING_COUNT: u32 = 8;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..S..", ".S.S.", "S.@.S", ".S.S.", "..S.."],
+    key: &[('S', "minecraft:chiseled_sandstone")],
+    trigger: Trigger::Offering("minecraft:name_tag", 1),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "husk",
@@ -26,11 +28,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:dead_bush",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -237,11 +235,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.03,
     natural_only: true,
     marker: "just_another_bosses.thirst_that_remains",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 2.0,
     base_toughness: 1.0,
     melee_damage: 7.0,

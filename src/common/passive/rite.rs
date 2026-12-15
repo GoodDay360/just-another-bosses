@@ -7,11 +7,12 @@
 //! Everything the ritual summons is a tracked `fx` helper, so a crash or a quit sweeps it.
 use std::sync::Mutex;
 
-use mod_api::{EntityRef, Host, LevelRef, ServerHost, Tag};
+use mod_api::{EntityRef, LevelRef, ServerHost, Tag};
 
 use crate::common::fx;
 
-use super::profile::{Profile, RiteDef};
+use super::profile::Profile;
+use crate::common::altar::{self, Keystone};
 use crate::bosses::passives::PROFILES;
 
 /// How long a dropped offering is watched for its altar (ticks).
@@ -68,7 +69,7 @@ pub fn on_item(host: &dyn ServerHost, entity: EntityRef, dimension: &str) {
     let Some(profile) = PROFILES
         .iter()
         .copied()
-        .find(|profile| profile.rite.offering == id)
+        .find(|profile| profile.rite.altar.offering().is_some_and(|(item, _)| item == id))
     else {
         return;
     };
@@ -142,19 +143,20 @@ fn check_offerings(host: &mut dyn ServerHost) {
             continue;
         };
         let profile = offering.profile;
-        if !altar_at(&*host, level, pos, &profile.rite) {
+        let altar = profile.rite.altar;
+        let (Some(turn), Some((item, count))) = (altar.found(&*host, level, pos), altar.offering()) else {
             keep.push(offering);
             continue;
-        }
-        let (total, pieces) = offering_count(host, level, pos, &profile.rite);
-        if total < profile.rite.count {
+        };
+        let (total, pieces) = altar::offering_at(host, level, pos, item, count);
+        if total < count {
             keep.push(offering);
             continue;
         }
         for piece in pieces {
             piece.discard(host);
         }
-        consume_altar(host, level, pos, &profile.rite);
+        altar.consume(host, level, pos, turn);
         started = Some((offering.dimension, pos, profile));
     }
     {
@@ -173,84 +175,34 @@ fn check_offerings(host: &mut dyn ServerHost) {
     }
 }
 
-/// Whether the eight blocks of `rite`'s altar are around `at` (the middle holds the offering).
-fn altar_at(host: &dyn Host, level: LevelRef, at: [i32; 3], rite: &RiteDef) -> bool {
-    let grid = &rite.grid;
-    let block_at = |dx: i32, dz: i32| {
-        level
-            .block(host, [at[0] + dx, at[1], at[2] + dz])
-            .map(|block| block.id(host))
+/// Whether `block` is the keystone of one of these altars.
+pub fn is_keystone(block: &str) -> bool {
+    PROFILES.iter().any(|profile| profile.rite.altar.keystone() == Some(block))
+}
+
+/// A keystone was placed: if it completes one of these altars, its ritual begins. True when it
+/// was taken.
+pub fn on_keystone(host: &mut dyn ServerHost, keystone: &Keystone) -> bool {
+    let Some(level) = host.level(&keystone.dimension) else {
+        return false;
     };
-    let sides = [
-        (1, 0, grid[1][2]),
-        (-1, 0, grid[1][0]),
-        (0, 1, grid[2][1]),
-        (0, -1, grid[0][1]),
-        (1, 1, grid[2][2]),
-        (1, -1, grid[0][2]),
-        (-1, 1, grid[2][0]),
-        (-1, -1, grid[0][0]),
-    ];
-    sides.iter().all(|&(dx, dz, expected)| {
-        let Some(expected) = expected else {
-            return false;
-        };
-        block_at(dx, dz).is_some_and(|id| id == expected)
-    })
-}
-
-/// The offering items resting in the altar's middle, and how many they hold together.
-fn offering_count(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    at: [i32; 3],
-    rite: &RiteDef,
-) -> (u32, Vec<EntityRef>) {
-    let min = [
-        f64::from(at[0]) - 0.5,
-        f64::from(at[1]) - 0.5,
-        f64::from(at[2]) - 0.5,
-    ];
-    let max = [
-        f64::from(at[0]) + 1.5,
-        f64::from(at[1]) + 1.5,
-        f64::from(at[2]) + 1.5,
-    ];
-    let mut total = 0;
-    let mut items = Vec::new();
-    for entity in level.entities_in(&*host, min, max).unwrap_or_default() {
-        let Some(item) = host.item_entity(entity) else {
+    for profile in PROFILES.iter().copied() {
+        let altar = profile.rite.altar;
+        if altar.keystone() != Some(keystone.block.as_str()) {
             continue;
-        };
-        let Some(stack) = item.stack(&*host) else {
-            continue;
-        };
-        if stack.item().id(&*host) == rite.offering {
-            total += stack.count();
-            items.push(entity);
-            if total >= rite.count {
-                break;
-            }
         }
+        let Some(turn) = altar.found(&*host, level, keystone.at) else { continue };
+        altar.consume(host, level, keystone.at, turn);
+        rituals().push(Ritual {
+            dimension: keystone.dimension.clone(),
+            at: keystone.at,
+            profile,
+            tick: 0,
+            pieces: Vec::new(),
+        });
+        return true;
     }
-    (total, items)
-}
-
-/// Takes every altar block that is still part of the rite.
-fn consume_altar(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], rite: &RiteDef) {
-    for (row, cells) in rite.grid.iter().enumerate() {
-        for (col, block) in cells.iter().enumerate() {
-            if block.is_none() {
-                continue;
-            }
-            let pos = [
-                at[0] + col as i32 - 1,
-                at[1],
-                at[2] + row as i32 - 1,
-            ];
-            let _ = level.destroy_block(host, pos, false, None, false);
-        }
-    }
+    false
 }
 
 fn run_rituals(host: &mut dyn ServerHost) {

@@ -1,6 +1,7 @@
 //! The Last Vindicator: a vindicator whose orders outlived the one who gave them. One phase.
 //! It carves a lane with its thrown axe, sweeps its blade, drops sentence on marked spots,
 //! splits the ground, and brings the household guard.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -27,14 +28,13 @@ const REACH: f64 = 30.0;
 const FIGHT_SCALE: f64 = 25.0;
 
 const AXE: &str = "minecraft:iron_axe";
-const PLANKS: &str = "minecraft:dark_oak_planks";
-const COBBLE: &str = "minecraft:cobblestone";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(PLANKS), Some(COBBLE), Some(PLANKS)],
-    [Some(COBBLE), None, Some(COBBLE)],
-    [Some(PLANKS), Some(COBBLE), Some(PLANKS)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["CPC", "P@P", "CPC"],
+    key: &[('C', "minecraft:cobblestone"), ('P', "minecraft:dark_oak_planks")],
+    trigger: Trigger::Offering("minecraft:writable_book", 1),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -57,20 +57,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: AXE,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &["Lay it flat on the ground", "Drop an iron axe at the center"],
-        offering: Some((AXE, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: AXE,
-    count: 1,
+    altar: &ALTAR,
     icon: AXE,
     glow: 0xA84030,
     sound: "minecraft:entity.vindicator.ambient",
@@ -201,8 +195,8 @@ pub fn config_text() -> String {
     );
     text.push_str(
         "\n[rite]\n\
-         # How many iron axes the altar's offering needs.\n\
-         offering_count = 1\n",
+         # How many books and quills the altar's offering needs.\n\
+         offerings = 1\n",
     );
     text
 }

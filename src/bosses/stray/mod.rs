@@ -1,6 +1,7 @@
 //! The Rimebound Archer: a stray that kept its post long after the cold took it. One phase.
 //! It looses a long shot down a marked lane, drops icicles on its mark, freezes the ground solid,
 //! and calls the rest of its watch.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -29,13 +30,13 @@ const FIGHT_SCALE: f64 = 20.0;
 const BOW: &str = "minecraft:bow";
 const ARROW: &str = "minecraft:tipped_arrow";
 const SNOW: &str = "minecraft:snow_block";
-const PACKED_ICE: &str = "minecraft:packed_ice";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(PACKED_ICE), Some(SNOW), Some(PACKED_ICE)],
-    [Some(SNOW), None, Some(SNOW)],
-    [Some(PACKED_ICE), Some(SNOW), Some(PACKED_ICE)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["SSS", "P.P", "P@P", "P.P", "SSS"],
+    key: &[('S', "minecraft:snow_block"), ('P', "minecraft:packed_ice")],
+    trigger: Trigger::Keystone("minecraft:blue_ice"),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -58,23 +59,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: ARROW,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 tipped arrows at the center",
-        ],
-        offering: Some((ARROW, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: ARROW,
-    count: 8,
+    altar: &ALTAR,
     icon: ARROW,
     glow: 0x9FD4E8,
     sound: "minecraft:entity.stray.ambient",
@@ -203,11 +195,6 @@ pub fn config_text() -> String {
         "\n[guard]\n\
          # How many of the watch answer its call.\n\
          count = 2\n",
-    );
-    text.push_str(
-        "\n[rite]\n\
-         # How many tipped arrows the altar's offering needs.\n\
-         offering_count = 8\n",
     );
     text
 }

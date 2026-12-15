@@ -1,5 +1,6 @@
 //! The Raid Captain, the pillager that leads a raid it never intends to end. A one-phase boss:
 //! fewer bolts above half health, the whole rain below it.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost, ItemStack, Identifier};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -27,16 +28,15 @@ const REACH: f64 = 44.0;
 /// 21 x a pillager's 24 HP = 504 effective HP for one player, the Hollow's baseline.
 const FIGHT_SCALE: f64 = 21.0;
 
-const COBBLESTONE: &str = "minecraft:cobblestone";
-const DARK_OAK: &str = "minecraft:dark_oak_log";
 const CROSSBOW: &str = "minecraft:crossbow";
 const ARROW: &str = "minecraft:arrow";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(COBBLESTONE), Some(DARK_OAK), Some(COBBLESTONE)],
-    [Some(DARK_OAK), None, Some(DARK_OAK)],
-    [Some(COBBLESTONE), Some(DARK_OAK), Some(COBBLESTONE)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..L..", ".C.C.", "L.@.L", ".C.C.", "..L.."],
+    key: &[('L', "minecraft:dark_oak_log"), ('C', "minecraft:cobblestone")],
+    trigger: Trigger::Offering("minecraft:goat_horn", 1),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -59,23 +59,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: CROSSBOW,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop a crossbow at the center",
-        ],
-        offering: Some((CROSSBOW, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: CROSSBOW,
-    count: 1,
+    altar: &ALTAR,
     icon: CROSSBOW,
     glow: 0x9B2D2D,
     sound: "minecraft:event.raid.horn",
@@ -216,8 +207,8 @@ pub fn config_text() -> String {
     );
     text.push_str(
         "\n[rite]\n\
-         # How many crossbows the altar's offering needs.\n\
-         offering_count = 1\n",
+         # How many goat horns the altar's offering needs.\n\
+         offerings = 1\n",
     );
     text
 }

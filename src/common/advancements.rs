@@ -73,6 +73,16 @@ pub enum Encounter {
         /// The offering shown in the middle of the rite page, and how many of it.
         offering: Option<(&'static str, u32)>,
     },
+    /// An altar laid flat calls it (`common::altar`): any shape up to 5x5, woken by an offering
+    /// or a keystone. Clicking its entry opens the page that shows it.
+    Altar(&'static crate::common::altar::Altar),
+}
+
+impl Encounter {
+    /// Whether a rite or an altar calls it (its `/boss` entry opens a page).
+    pub const fn has_rite(&self) -> bool {
+        matches!(self, Encounter::Rite { .. } | Encounter::Altar(_))
+    }
 }
 
 /// One boss's entry in the tab.

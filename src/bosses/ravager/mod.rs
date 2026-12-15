@@ -1,6 +1,7 @@
 //! The Unyoked Ravager, a ravager that tore its own reins and kept the raid: a two-phase mini-boss.
 //! Phase 1 is the beast with one gore charge; phase 2 adds a bellow, an earth-breaking stampede
 //! and its pillager escort.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -26,15 +27,14 @@ const REACH: f64 = 44.0;
 /// 8.5 x a ravager's 100 HP = 850 effective HP for one player: a mini-boss, not a wall.
 const FIGHT_SCALE: f64 = 8.5;
 
-const HAY: &str = "minecraft:hay_block";
-const DARK_OAK: &str = "minecraft:dark_oak_log";
 const SADDLE: &str = "minecraft:saddle";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(HAY), Some(DARK_OAK), Some(HAY)],
-    [Some(DARK_OAK), None, Some(DARK_OAK)],
-    [Some(HAY), Some(DARK_OAK), Some(HAY)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &[".H.", "HLH", "H@H", "HLH", ".H."],
+    key: &[('H', "minecraft:hay_block"), ('L', "minecraft:dark_oak_log")],
+    trigger: Trigger::Offering("minecraft:saddle", 1),
+};
 
 const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
@@ -72,23 +72,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: SADDLE,
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop a saddle at the center",
-        ],
-        offering: Some((SADDLE, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: SADDLE,
-    count: 1,
+    altar: &ALTAR,
     icon: SADDLE,
     glow: 0x6B4A2E,
     sound: "minecraft:entity.ravager.roar",
@@ -221,7 +212,7 @@ pub fn config_text() -> String {
     text.push_str(
         "\n[rite]\n\
          # How many saddles the altar's offering needs.\n\
-         offering_count = 1\n",
+         offerings = 1\n",
     );
     text
 }

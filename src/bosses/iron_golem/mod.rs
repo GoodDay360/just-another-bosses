@@ -3,6 +3,7 @@
 //! A mini-boss: its first phase is a shell (25% of the fight), its second the real one (75%).
 //! Identity: iron constructs and gravity. Phase 1 teases one wide sweep; phase 2 brings the
 //! falling iron hammer, the closing cage of bars and the magnetic pull, then the charge.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -16,11 +17,12 @@ pub const MARKER: &str = "just_another_bosses.iron_oath";
 
 // Two iron blocks and six carved pumpkins around the offering: a village's recipe, without
 // asking for a full spare set of armor in ingots.
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:iron_block"), Some("minecraft:carved_pumpkin"), Some("minecraft:iron_block")],
-    [Some("minecraft:carved_pumpkin"), None, Some("minecraft:carved_pumpkin")],
-    [Some("minecraft:carved_pumpkin"), Some("minecraft:carved_pumpkin"), Some("minecraft:carved_pumpkin")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["MIM", "I@I", "MIM"],
+    key: &[('I', "minecraft:iron_block"), ('M', "minecraft:mossy_cobblestone")],
+    trigger: Trigger::Keystone("minecraft:carved_pumpkin"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "iron_golem",
@@ -29,14 +31,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:iron_block",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 iron ingots at the center",
-        ],
-        offering: Some(("minecraft:iron_ingot", 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 2] = [

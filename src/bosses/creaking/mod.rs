@@ -16,10 +16,12 @@ pub const KIND: &str = "minecraft:creaking";
 pub const NAME: &str = "creaking";
 const TITLE: &str = "Pale Creaking";
 
-const RITE_BLOCK: &str = "minecraft:pale_oak_log";
-const OFFERING: &str = "minecraft:resin_brick";
-const OFFERING_COUNT: u32 = 4;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["L...L", ".PPP.", ".P@P.", ".PPP.", "L...L"],
+    key: &[('L', "minecraft:pale_oak_log"), ('P', "minecraft:pale_moss_block")],
+    trigger: Trigger::Keystone("minecraft:creaking_heart"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "creaking",
@@ -28,11 +30,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:resin_brick",
     head: None,
     tier: Tier::MiniBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 2] = [
@@ -76,11 +74,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.heartless_wood",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 6.0,
     base_toughness: 3.0,
     melee_damage: 6.0,

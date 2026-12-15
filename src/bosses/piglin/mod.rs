@@ -1,6 +1,7 @@
 //! The Hoardkeeper: the Piglin's boss version. The last guardian of a fallen bastion's vault,
 //! kept alive by power from the Rift. It takes the gold of anyone who enters and never puts down
 //! its axe.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -17,8 +18,13 @@ pub const KIND: &str = "minecraft:piglin";
 pub const NAME: &str = "piglin";
 const TITLE: &str = "The Hoardkeeper";
 
-const GOLD_BLOCK: &str = "minecraft:gilded_blackstone";
-const GOLD: &str = "minecraft:gold_ingot";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["RBR", "B@B", "RBR"],
+    key: &[('R', "minecraft:nether_gold_ore"), ('B', "minecraft:polished_blackstone_bricks")],
+    trigger: Trigger::Keystone("minecraft:gold_block"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "piglin",
@@ -27,11 +33,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:gold_block",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: [[Some(GOLD_BLOCK); 3], [Some(GOLD_BLOCK), None, Some(GOLD_BLOCK)], [Some(GOLD_BLOCK); 3]],
-        note: &["Lay it flat on the ground", "Drop 8 gold ingots in the middle"],
-        offering: Some((GOLD, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -209,10 +211,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 80,
     marker: "just_another_bosses.the_gilded",
     rite: RiteDef {
-        grid: [[Some(GOLD_BLOCK); 3], [Some(GOLD_BLOCK), None, Some(GOLD_BLOCK)], [Some(GOLD_BLOCK); 3]],
-        offering: GOLD,
-        count: 8,
-        note: &["Lay it flat on the ground", "Drop 8 gold ingots in the middle"],
+        altar: &ALTAR,
         display: "minecraft:gold_ingot",
         particle: P::Enchanted,
         sound: "minecraft:entity.piglin.celebrate",

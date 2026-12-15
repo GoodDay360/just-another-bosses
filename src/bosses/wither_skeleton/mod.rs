@@ -1,6 +1,7 @@
 //! The Cinder Knight: a wither skeleton that swore to hold a gate long after the gate burned.
 //! One phase. It sweeps its blade, looses a wave of black fire down a lane, calls the flame down
 //! on its mark, and does not tire.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -28,14 +29,13 @@ const FIGHT_SCALE: f64 = 25.0;
 
 const SWORD: &str = "minecraft:stone_sword";
 const SKULL: &str = "minecraft:wither_skeleton_skull";
-const SOUL_SAND: &str = "minecraft:soul_sand";
-const BLACKSTONE: &str = "minecraft:blackstone";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(SOUL_SAND), Some(BLACKSTONE), Some(SOUL_SAND)],
-    [Some(BLACKSTONE), None, Some(BLACKSTONE)],
-    [Some(SOUL_SAND), Some(BLACKSTONE), Some(SOUL_SAND)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["BNB", "S.S", "S@S", "S.S", "BNB"],
+    key: &[('B', "minecraft:blackstone"), ('N', "minecraft:nether_bricks"), ('S', "minecraft:soul_sand")],
+    trigger: Trigger::Offering("minecraft:wither_skeleton_skull", 1),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -58,23 +58,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: SKULL,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop a wither skeleton skull at the center",
-        ],
-        offering: Some((SKULL, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: SKULL,
-    count: 1,
+    altar: &ALTAR,
     icon: SKULL,
     glow: 0x606060,
     sound: "minecraft:entity.wither_skeleton.ambient",
@@ -205,7 +196,7 @@ pub fn config_text() -> String {
     text.push_str(
         "\n[rite]\n\
          # How many wither skeleton skulls the altar's offering needs.\n\
-         offering_count = 1\n",
+         offerings = 1\n",
     );
     text
 }

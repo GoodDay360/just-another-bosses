@@ -1,6 +1,7 @@
 //! The Rotting Villager: a villager the rot never finished taking. One phase.
 //! It lurches, calls rot down on its mark, leaves a lingering cloud where it walks, drops grave
 //! dirt on its prey, and still keeps its talisman.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -28,13 +29,13 @@ const FIGHT_SCALE: f64 = 22.0;
 
 const EMERALD: &str = "minecraft:emerald";
 const DIRT: &str = "minecraft:dirt";
-const GRAVEL: &str = "minecraft:gravel";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(DIRT), Some(GRAVEL), Some(DIRT)],
-    [Some(GRAVEL), None, Some(GRAVEL)],
-    [Some(DIRT), Some(GRAVEL), Some(DIRT)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["P.P", "C@C", "PCP"],
+    key: &[('P', "minecraft:oak_planks"), ('C', "minecraft:cobblestone")],
+    trigger: Trigger::Keystone("minecraft:emerald_block"),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -57,23 +58,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: EMERALD,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 emeralds at the center",
-        ],
-        offering: Some((EMERALD, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: EMERALD,
-    count: 8,
+    altar: &ALTAR,
     icon: EMERALD,
     glow: 0x50A060,
     sound: "minecraft:entity.zombie_villager.ambient",
@@ -206,11 +198,6 @@ pub fn config_text() -> String {
         "\n[call]\n\
          # How many of the taken answer it.\n\
          count = 2\n",
-    );
-    text.push_str(
-        "\n[rite]\n\
-         # How many emeralds the altar's offering needs.\n\
-         offering_count = 8\n",
     );
     text
 }

@@ -1,6 +1,7 @@
 //! The Unbidden Vex: a vex that was called once and never sent back. One phase.
 //! Its blades circle it before diving, it flickers in to slash, screams, and brings the rest of
 //! the summons with it.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -27,15 +28,13 @@ const REACH: f64 = 32.0;
 const FIGHT_SCALE: f64 = 26.0;
 
 const SWORD: &str = "minecraft:iron_sword";
-const CRYING: &str = "minecraft:crying_obsidian";
-const LANTERN: &str = "minecraft:soul_lantern";
-const EMERALD: &str = "minecraft:emerald";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(CRYING), Some(LANTERN), Some(CRYING)],
-    [Some(LANTERN), None, Some(LANTERN)],
-    [Some(CRYING), Some(LANTERN), Some(CRYING)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["L.P.L", ".....", "P.@.P", ".....", "L.P.L"],
+    key: &[('L', "minecraft:soul_lantern"), ('P', "minecraft:dark_oak_planks")],
+    trigger: Trigger::Offering("minecraft:iron_sword", 1),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -58,23 +57,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: SWORD,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 emeralds at the center",
-        ],
-        offering: Some((EMERALD, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: EMERALD,
-    count: 8,
+    altar: &ALTAR,
     icon: SWORD,
     glow: 0x8FA8D8,
     sound: "minecraft:entity.vex.ambient",
@@ -204,8 +194,8 @@ pub fn config_text() -> String {
     );
     text.push_str(
         "\n[rite]\n\
-         # How many emeralds the altar's offering needs.\n\
-         offering_count = 8\n",
+         # How many iron swords the altar's offering needs.\n\
+         offerings = 1\n",
     );
     text
 }

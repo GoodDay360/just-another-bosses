@@ -1,8 +1,9 @@
-//! the common::mob brain's rites: eight themed blocks around a dropped offering call the boss, whatever
-//! its natural promotion chance. The compendium's `/boss` page shows the same grid and offering.
+//! The `common::mob` brain's rites: a boss's altar (`common::altar`), woken by an offering
+//! dropped in its middle or a keystone placed there last, calls the boss whatever its natural
+//! promotion chance. The `/boss` page shows the same altar.
 use std::sync::Mutex;
 
-use mod_api::{EntityRef, Host, LevelRef, ServerHost, Tag};
+use mod_api::{EntityRef, ServerHost, Tag};
 
 use crate::common::fx;
 use crate::common::kit::RiteShow;
@@ -14,7 +15,8 @@ fn rng() -> Rng {
     Rng::new(SEED.fetch_add(0x9E37_79B9, std::sync::atomic::Ordering::Relaxed))
 }
 
-use super::profile::{Profile, RiteDef};
+use super::profile::Profile;
+use crate::common::altar::{self, Keystone};
 
 /// How long a dropped offering keeps looking for its altar, in ticks.
 const OFFERING_LIFETIME: i32 = 600;
@@ -29,8 +31,6 @@ const MAX_OFFERINGS: usize = 32;
 const CHECK_EVERY: i32 = 5;
 /// The most arrivals playing at once; further completed altars keep their offering waiting.
 const MAX_RITUALS: usize = 4;
-/// The most item entities scanned in a matched altar's center.
-const MAX_OFFERING_SCAN: usize = 32;
 
 struct Offering {
     entity: u32,
@@ -65,9 +65,9 @@ pub fn on_item(host: &mut dyn ServerHost, entity: EntityRef, dimension: &str) {
     let id = stack.item().id(&*host);
     let Some(offering) = crate::bosses::mobs::PROFILES
         .iter()
-        .filter_map(|profile| profile.rite.as_ref())
-        .find(|rite| rite.offering == id)
-        .map(|rite| rite.offering)
+        .filter_map(|profile| profile.rite.and_then(|altar| altar.offering()))
+        .find(|(item, _)| *item == id)
+        .map(|(item, _)| item)
     else {
         return;
     };
@@ -132,20 +132,23 @@ pub fn tick(host: &mut dyn ServerHost) {
         };
         let mut began = false;
         for profile in crate::bosses::mobs::PROFILES {
-            let Some(rite) = profile.rite else {
+            let Some(altar) = profile.rite else {
                 continue;
             };
-            if rite.offering != offering.offering {
+            let Some((item, count)) = altar.offering() else {
+                continue;
+            };
+            if item != offering.offering {
                 continue;
             }
-            if !altar_at(&*host, level, at, rite) {
+            let Some(turn) = altar.found(&*host, level, at) else {
+                continue;
+            };
+            let (have, items) = altar::offering_at(host, level, at, item, count);
+            if have < count {
                 continue;
             }
-            let (count, items) = offerings_at(host, level, at, rite.offering, rite.count);
-            if count < rite.count {
-                continue;
-            }
-            consume_altar(host, &offering.dimension, at, rite.block);
+            altar.consume(host, level, at, turn);
             for item in items {
                 item.discard(host);
             }
@@ -164,87 +167,33 @@ pub fn tick(host: &mut dyn ServerHost) {
     tick_rituals(host);
 }
 
-/// The eight blocks of the rite are around `at`; the center is left for the offering.
-fn altar_at(host: &dyn Host, level: LevelRef, at: [i32; 3], rite: RiteDef) -> bool {
-    for dz in -1..=1 {
-        for dx in -1..=1 {
-            if dx == 0 && dz == 0 {
-                continue;
-            }
-            let Some(block) = level.block(host, [at[0] + dx, at[1], at[2] + dz]) else {
-                return false;
-            };
-            if block.id(host) != rite.block {
-                return false;
-            }
-        }
-    }
-    true
+/// Whether `block` is the keystone of one of these altars.
+pub fn is_keystone(block: &str) -> bool {
+    crate::bosses::mobs::PROFILES
+        .iter()
+        .any(|profile| profile.rite.and_then(|altar| altar.keystone()) == Some(block))
 }
 
-/// The offering items resting in the center, and how many they hold together.
-fn offerings_at(
-    host: &mut dyn ServerHost,
-    level: LevelRef,
-    at: [i32; 3],
-    offering: &str,
-    needed: u32,
-) -> (u32, Vec<EntityRef>) {
-    let min = [
-        f64::from(at[0]) - 0.5,
-        f64::from(at[1]) - 0.5,
-        f64::from(at[2]) - 0.5,
-    ];
-    let max = [
-        f64::from(at[0]) + 1.5,
-        f64::from(at[1]) + 1.5,
-        f64::from(at[2]) + 1.5,
-    ];
-    let mut total = 0;
-    let mut items = Vec::new();
-    for (scanned, entity) in level
-        .entities_in(&*host, min, max)
-        .unwrap_or_default()
-        .into_iter()
-        .enumerate()
-    {
-        if scanned >= MAX_OFFERING_SCAN {
-            break;
-        }
-        let Some(item) = host.item_entity(entity) else {
-            continue;
-        };
-        let Some(stack) = item.stack(&*host) else {
-            continue;
-        };
-        if stack.item().id(&*host) == offering {
-            total += stack.count();
-            items.push(entity);
-            if total >= needed {
-                break;
-            }
-        }
+/// A keystone was placed: if it completes one of these altars, the rite begins. True when it
+/// was taken.
+pub fn on_keystone(host: &mut dyn ServerHost, keystone: &Keystone) -> bool {
+    if active_rituals() >= MAX_RITUALS {
+        return false;
     }
-    (total, items)
-}
-
-/// Take the eight altar blocks that are still part of the rite.
-fn consume_altar(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], block: &str) {
-    let Some(level) = host.level(dimension) else {
-        return;
+    let Some(level) = host.level(&keystone.dimension) else {
+        return false;
     };
-    for dz in -1..=1 {
-        for dx in -1..=1 {
-            if dx == 0 && dz == 0 {
-                continue;
-            }
-            let pos = [at[0] + dx, at[1], at[2] + dz];
-            let current = level.block(&*host, pos).map(|current| current.id(&*host));
-            if current.as_deref() == Some(block) {
-                level.remove_block(host, pos, false);
-            }
+    for profile in crate::bosses::mobs::PROFILES {
+        let Some(altar) = profile.rite else { continue };
+        if altar.keystone() != Some(keystone.block.as_str()) {
+            continue;
         }
+        let Some(turn) = altar.found(&*host, level, keystone.at) else { continue };
+        altar.consume(host, level, keystone.at, turn);
+        start(host, &keystone.dimension, keystone.at, profile);
+        return true;
     }
+    false
 }
 
 /// The altar is complete: the pieces gather, then the boss arrives.

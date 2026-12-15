@@ -1,6 +1,7 @@
 //! The Devouring Slime: a slime that has eaten too much and kept all of it. One phase.
 //! It leaps, splits off brood, looses globs that circle before they drop, and leaves the ground
 //! soft and burning wherever it pools.
+use crate::common::altar::{Altar, Trigger};
 use mod_api::{Compound, Host, ServerHost, Tag};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -28,14 +29,14 @@ const FIGHT_SCALE: f64 = 20.0;
 const MAX_HEALTH: f64 = 20.0;
 
 const SLIME_BLOCK: &str = "minecraft:slime_block";
-const MOSS: &str = "minecraft:moss_block";
 const SLIME_BALL: &str = "minecraft:slime_ball";
 
-const RITE_GRID: [[Option<&'static str>; 3]; 3] = [
-    [Some(SLIME_BLOCK), Some(MOSS), Some(SLIME_BLOCK)],
-    [Some(MOSS), None, Some(MOSS)],
-    [Some(SLIME_BLOCK), Some(MOSS), Some(SLIME_BLOCK)],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["..M..", ".MBM.", "MB@BM", ".MBM.", "..M.."],
+    key: &[('M', "minecraft:mud"), ('B', "minecraft:bone_block")],
+    trigger: Trigger::Keystone("minecraft:slime_block"),
+};
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
@@ -58,23 +59,14 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: SLIME_BALL,
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE_GRID,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 8 slime balls at the center",
-        ],
-        offering: Some((SLIME_BALL, 8)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 pub const RITE: RiteSpec = RiteSpec {
     name: NAME,
     kind: KIND,
     marker: MARKER_TAG,
-    grid: RITE_GRID,
-    offering: SLIME_BALL,
-    count: 8,
+    altar: &ALTAR,
     icon: SLIME_BALL,
     glow: 0x6FA85F,
     sound: "minecraft:entity.slime.squish",
@@ -208,11 +200,6 @@ pub fn config_text() -> String {
         "\n[brood]\n\
          # How many small slimes it splits off at once.\n\
          count = 3\n",
-    );
-    text.push_str(
-        "\n[rite]\n\
-         # How many slime balls the altar's offering needs.\n\
-         offering_count = 8\n",
     );
     text
 }

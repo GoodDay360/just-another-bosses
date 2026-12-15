@@ -14,10 +14,12 @@ pub const KIND: &str = "minecraft:bogged";
 pub const NAME: &str = "bogged";
 const TITLE: &str = "Bogged Archer";
 
-const RITE_BLOCK: &str = "minecraft:moss_block";
-const OFFERING: &str = "minecraft:brown_mushroom";
-const OFFERING_COUNT: u32 = 8;
-const RITE: [[Option<&'static str>; 3]; 3] = crate::common::mob::profile::rite_grid(RITE_BLOCK);
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &[".R.R.", "RMMMR", ".M@M.", "RMMMR", ".R.R."],
+    key: &[('R', "minecraft:mangrove_roots"), ('M', "minecraft:mud")],
+    trigger: Trigger::Offering("minecraft:tipped_arrow", 4),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "bogged",
@@ -26,11 +28,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:brown_mushroom",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: crate::common::mob::profile::RITE_NOTE,
-        offering: Some((OFFERING, OFFERING_COUNT)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -109,11 +107,7 @@ pub static PROFILE: Profile = Profile {
     spawn_chance: 0.05,
     natural_only: false,
     marker: "just_another_bosses.mirebound",
-    rite: Some(RiteDef {
-        block: RITE_BLOCK,
-        offering: OFFERING,
-        count: OFFERING_COUNT,
-    }),
+    rite: Some(&ALTAR),
     base_armor: 1.0,
     base_toughness: 1.0,
     melee_damage: 4.0,

@@ -3,6 +3,7 @@
 //! A normal boss, and deliberately smaller than the Silk Widow: it stays near vanilla size and fights
 //! from above and with venom. Its kit is a cone of venom, the ceiling drop, spore eruptions,
 //! a collapsing ring (the outer ring first, then the safe core) and falling stalactites.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -14,11 +15,12 @@ pub const KIND: &str = "minecraft:cave_spider";
 pub const NAME: &str = "cave_spider";
 pub const MARKER: &str = "just_another_bosses.deep_brood";
 
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:cobweb"), Some("minecraft:deepslate_tiles"), Some("minecraft:cobweb")],
-    [Some("minecraft:deepslate_tiles"), None, Some("minecraft:deepslate_tiles")],
-    [Some("minecraft:cobweb"), Some("minecraft:deepslate_tiles"), Some("minecraft:cobweb")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["FPF", "...", ".@.", "...", "FPF"],
+    key: &[('F', "minecraft:oak_fence"), ('P', "minecraft:oak_planks")],
+    trigger: Trigger::Offering("minecraft:fermented_spider_eye", 3),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "cave_spider",
@@ -27,14 +29,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:fermented_spider_eye",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 3 fermented spider eyes at the center",
-        ],
-        offering: Some(("minecraft:fermented_spider_eye", 3)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

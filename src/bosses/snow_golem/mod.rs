@@ -2,6 +2,7 @@
 //! door its builder left beneath the snow, changed by power from the Rift. It throws packed
 //! snow, raises lances of ice and rolls through the white; below half, the whole storm comes
 //! down.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -16,8 +17,13 @@ pub const KIND: &str = "minecraft:snow_golem";
 pub const NAME: &str = "snow_golem";
 const TITLE: &str = "The Snow Guardian";
 
-const SNOW_BLOCK: &str = "minecraft:snow_block";
-const PUMPKIN: &str = "minecraft:carved_pumpkin";
+
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["SSS", "S@S", "SSS"],
+    key: &[('S', "minecraft:snow_block")],
+    trigger: Trigger::Keystone("minecraft:iron_door"),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "snow_golem",
@@ -26,15 +32,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:carved_pumpkin",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: [
-            [Some(SNOW_BLOCK); 3],
-            [Some(SNOW_BLOCK), None, Some(SNOW_BLOCK)],
-            [Some(SNOW_BLOCK); 3],
-        ],
-        note: &["Lay it flat on the ground", "Drop 1 carved pumpkin in the middle"],
-        offering: Some((PUMPKIN, 1)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASE: PhaseSpec = PhaseSpec {
@@ -182,14 +180,7 @@ pub static PROFILE: Profile = Profile {
     first_cooldown: 70,
     marker: "just_another_bosses.snowbound_sentinel",
     rite: RiteDef {
-        grid: [
-            [Some(SNOW_BLOCK); 3],
-            [Some(SNOW_BLOCK), None, Some(SNOW_BLOCK)],
-            [Some(SNOW_BLOCK); 3],
-        ],
-        offering: PUMPKIN,
-        count: 1,
-        note: &["Lay it flat on the ground", "Drop 1 carved pumpkin in the middle"],
+        altar: &ALTAR,
         display: "minecraft:snowball",
         particle: P::Snowflake,
         sound: "minecraft:entity.snow_golem.ambient",

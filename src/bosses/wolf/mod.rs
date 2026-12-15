@@ -3,6 +3,7 @@
 //! A normal boss whose identity is the hunt: bites, pounce and the pack howl above half health;
 //! below it a bounding pursuit that chases a fighter across the ground and a blood ring. Fast,
 //! low health, and never alone.
+use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
@@ -14,11 +15,12 @@ pub const KIND: &str = "minecraft:wolf";
 pub const NAME: &str = "wolf";
 pub const MARKER: &str = "just_another_bosses.grey_hunt";
 
-const RITE: [[Option<&'static str>; 3]; 3] = [
-    [Some("minecraft:bone_block"), Some("minecraft:white_wool"), Some("minecraft:bone_block")],
-    [Some("minecraft:white_wool"), None, Some("minecraft:white_wool")],
-    [Some("minecraft:bone_block"), Some("minecraft:white_wool"), Some("minecraft:bone_block")],
-];
+/// Its rite (`common::altar`).
+pub const ALTAR: Altar = Altar {
+    rows: &["S.S.S", ".BBB.", "SB@BS", ".BBB.", "S.S.S"],
+    key: &[('S', "minecraft:snow_block"), ('B', "minecraft:bone_block")],
+    trigger: Trigger::Offering("minecraft:rabbit_foot", 2),
+};
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "wolf",
@@ -27,14 +29,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     icon: "minecraft:bone",
     head: None,
     tier: Tier::MobBoss,
-    encounter: Encounter::Rite {
-        grid: RITE,
-        note: &[
-            "Lay it flat on the ground",
-            "Drop 6 bones at the center",
-        ],
-        offering: Some(("minecraft:bone", 6)),
-    },
+    encounter: Encounter::Altar(&ALTAR),
 };
 
 const PHASES: [PhaseSpec; 1] = [PhaseSpec {

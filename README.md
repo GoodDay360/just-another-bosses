@@ -16,8 +16,8 @@ take back their power, and only then can the Dragon bleed.
 ### Hostile mob bosses
 
 *The mobs you knew, heavy with stolen souls. Some kinds are more often Corrupted than others;
-you will know it when it turns. The rest must be called: lay their rite and drop the offering at
-its center.*
+you will know it when it turns. The rest must be called: lay their altar, and give it what wakes
+them.*
 
 - [x] **Cinder Blaze** (Blaze).
   A blaze that stole fire from the Rift and made the others follow.

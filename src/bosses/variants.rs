@@ -102,3 +102,13 @@ pub fn forget_rites(host: &mut dyn ServerHost) {
     rite::forget(host);
     variant::forget(host);
 }
+
+/// Whether `block` is the keystone of one of these bosses' altars.
+pub fn is_keystone(block: &str) -> bool {
+    rite::is_keystone(block, &RITES)
+}
+
+/// A keystone was placed: begins the rite it completes, if any.
+pub fn on_keystone(host: &mut dyn mod_api::ServerHost, keystone: &crate::common::altar::Keystone) -> bool {
+    rite::on_keystone(host, keystone, &RITES)
+}

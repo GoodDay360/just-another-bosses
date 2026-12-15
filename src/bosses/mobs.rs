@@ -200,19 +200,12 @@ mod tests {
             assert!(!profile.showpiece.display.is_empty(), "{}", profile.name);
             assert!(profile.showpiece.radius > 0.0, "{}", profile.name);
             match profile.rite {
-                Some(rite) => {
-                    assert!(rite.count > 0, "{}", profile.name);
-                    assert!(!rite.block.is_empty(), "{}", profile.name);
-                    assert!(!rite.offering.is_empty(), "{}", profile.name);
-                    assert!(
-                        matches!(
-                            profile.advancement.encounter,
-                            crate::common::advancements::Encounter::Rite { .. }
-                        ),
-                        "{}",
-                        profile.name
-                    );
-                }
+                Some(rite) => assert_eq!(
+                    profile.advancement.encounter,
+                    crate::common::advancements::Encounter::Altar(rite),
+                    "{}",
+                    profile.name
+                ),
                 None => assert!(
                     matches!(
                         profile.advancement.encounter,
@@ -290,45 +283,6 @@ mod tests {
             assert_eq!(found.advancement.key, profile.advancement.key);
         }
         assert!(profile_for_kind("minecraft:not_a_mob").is_none());
-    }
-
-    #[test]
-    fn every_ritual_is_the_same_ring_and_matches_its_advancement() {
-        for profile in PROFILES {
-            let Some(rite) = profile.rite else {
-                assert!(
-                    matches!(
-                        profile.advancement.encounter,
-                        crate::common::advancements::Encounter::Lingering(_)
-                    ),
-                    "{}",
-                    profile.name
-                );
-                continue;
-            };
-            let grid = profile::rite_grid(rite.block);
-            assert_eq!(
-                grid.iter().flatten().filter(|cell| cell.is_some()).count(),
-                8,
-                "{}",
-                profile.name
-            );
-            assert!(grid[1][1].is_none(), "{}", profile.name);
-            if let crate::common::advancements::Encounter::Rite {
-                grid: shown,
-                offering,
-                ..
-            } = profile.advancement.encounter
-            {
-                assert_eq!(shown, grid, "{}", profile.name);
-                assert_eq!(
-                    offering,
-                    Some((rite.offering, rite.count)),
-                    "{}",
-                    profile.name
-                );
-            }
-        }
     }
 
     #[test]
