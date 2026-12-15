@@ -459,7 +459,10 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
                     hide_tooltip: false,
                     display: Some((
                         styled("The Keystone", "gold", true),
-                        vec![styled("Placed in the middle last", "gray", false)],
+                        vec![
+                            block_name(keystone, "white"),
+                            styled("Placed in the middle last", "gray", false),
+                        ],
                     )),
                 });
                 board[2][2] = None;
@@ -609,13 +612,24 @@ fn hide_equipment_tooltip(stack: &mut ItemStack) {
     let _ = stack.set_components(patch);
 }
 
+/// The vanilla name of the block `id`, in the player's own language.
+fn block_name(id: &str, color: &str) -> Text {
+    let key = format!("block.{}", id.replace(':', "."));
+    Text::translate(key, Vec::new()).with_style(plain(color, false))
+}
+
 /// A text component in `color`, with the custom-name italic turned off.
 fn styled(words: &str, color: &str, bold: bool) -> Text {
+    Text::literal(words).with_style(plain(color, bold))
+}
+
+/// A style in `color`, with the custom-name italic turned off.
+fn plain(color: &str, bold: bool) -> TextStyle {
     let mut style = TextStyle::default();
     style.color = Some(color.to_owned());
     style.bold = Some(bold);
     style.italic = Some(false);
-    Text::literal(words).with_style(style)
+    style
 }
 
 #[cfg(test)]
