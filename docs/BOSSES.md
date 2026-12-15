@@ -51,13 +51,14 @@ Numbers are the defaults. Server owners can change all of them in
 - **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
 - **Spawn:** 3% of world-spawned Blazes. Fireproof.
 - **Rite:** a ring of 8 magma blocks; offering 8 blaze powder.
-- **Showpiece:** three blazing rods circle it; they spin faster below half health.
-- **Cinder Orbit:** three rods circle at 5 blocks for 1.6 s (orange for the last 0.5 s), then spin; the ring band they sweep deals 9 soul, at most once a second. Stay inside or outside the band.
-- **Flame Cage:** a ring of 8 magma pillars closes from 7 blocks to 2.6 over 2 s (orange at the lock); the moving ring deals 10 soul. Run to the center or stay outside.
-- **Ember Volley:** 4 fire charges, 0.4 s apart; 6 soul each.
-- **Fire Pillars:** 3 marked magma pillars rise over 0.8 s and erupt; 12 soul each.
-- **Cinder Step:** a 12-block fire dash; 8 soul on the path, 10 at the crash.
-- Above half health: Flame Cage and Ember Volley.
+- **Rite show:** the Well of Cinders: the altar boils, a magma core rises and swells, three rods close in, and it bursts.
+- **Presence:** a crown of five magma blocks circles its head; at its second wind it flies apart and reforms white-hot.
+- **Telegraphs:** ember orange while aiming, white-hot for the last 0.45 s (locked).
+- **Cinder Rods:** 3 rods (4 in its second wind) thrown at marked 1.6-block rings; 10 physical each (a shield facing the ring holds). Each rod sticks, then bursts in a marked cross (two 9-block arms, 1.4 wide) 0.9 s later; 6 soul.
+- **Ember Lattice:** 3 parallel 20-block lanes (1.8 wide, 4.2 apart; one through the target) erupt in flame walls; 1.1 s later a second set across them. 8 soul each. Stand in the gaps. Second wind: 4 lanes, 3.7 apart, the second set slanted.
+- **Flare Step:** vanishes in smoke; a 3.5-block ring kindles behind the target, an inner ring growing to meet it; it bursts out for 8 soul (centre) to 4 (rim). Twice in its second wind.
+- **Sunfall** (second wind only): climbs 6 blocks and gathers a magma sun for 2.3 s over a 9-block ring (inner ring growing as a countdown), then drives it down: 11 soul at the centre to 4.4 at the rim. Run out of the ring. About 1 s spent afterwards.
+- Above half health: Cinder Rods, Ember Lattice and Flare Step.
 
 ### Bogged: Bogged Archer
 - **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
@@ -65,25 +66,27 @@ Numbers are the defaults. Server owners can change all of them in
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
 - **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
 - **Rite:** a ring of 8 moss blocks; offering 8 brown mushrooms.
-- **Showpiece:** three glowing mushrooms circle it.
-- **Mire Volley:** 3 arrows, 5 physical each — a raised shield facing it blocks it.
-- **Mire Chain:** 4 marked arrow spots detonate in sequence 0.25 s apart; 5 physical each, each ring turning orange just before its turn.
-- **Spore Bloom:** marks the target's ground for 1.4 s, then a 4-block spore pool lingers 5 s; every second inside: 2 physical and poison.
-- **Bog Wall:** a 5-column mushroom wall marches 12 blocks along a marked lane; 8 physical once. Step out of the lane.
-- **Fungal Pillars:** 3 marked mushroom pillars rise over 0.8 s and burst; 9 physical each.
-- Above half health: Mire Volley and Spore Bloom.
+- **Rite show:** the fen gives it back: mist rolls in, two rings of mangrove roots tear up, mushroom caps swell on the corners, a bow climbs out of the mud, and the fen bursts.
+- **Presence:** four mushrooms circle its knees (they swell in its second wind), mist at its feet, spores drifting off it.
+- **Telegraphs:** moss green while aiming, bile yellow for the last 0.45 s.
+- **Fen Rain:** one arrow up; 5 marks (7 in its second wind, 1.8 blocks) bloom one after another, the first on the target; an arrow falls into each: 7 physical (a shield held up holds).
+- **Rootsnare:** a 16-block lane (2 wide) from the archer to the target; roots tear along it from the archer out, throwing what stands there up: 9 physical, once. Three lanes, fanned, in its second wind.
+- **Spore Bloom:** a giant mushroom swells on the target over a marked 4-block ring (about 2 s), then bursts: 7 soul at the centre to 3.9 at the rim. Two in its second wind.
+- **Drowning Shot** (second wind only): a boat-long arrow drawn along a marked 26-block lane (2.6 wide), then loosed: 13 physical.
+- Above half health: Fen Rain, Rootsnare and Spore Bloom.
 
 ### Breeze: Gale Breeze
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
 - **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
 - **Rite:** a ring of 8 tuff bricks; offering 4 wind charges.
-- **Showpiece:** three wind charges circle it.
-- **Cyclone Arcs:** a 14-block wind lane, 7 physical — a raised shield facing it blocks it.
-- **Gale Wall:** a 5-column wind wall marches 14 blocks along a marked lane; 7 physical once.
-- **Tempest Orbit:** three wind charges circle at 6 blocks for 1.3 s, then spin; the band deals 6 physical, at most once a second.
-- **Vacuum Cage:** a ring of 8 wind charges closes from 7 to 2 blocks over 1.5 s; the moving ring deals 5 physical. Run to the center or stay outside.
-- **Wind Shear:** a ray sweeps a 160° sector out to 10 blocks over 1.5 s; 6 physical once.
-- Above half health: Cyclone Arcs and Tempest Orbit.
+- **Rite show:** the gale gathers: gusts spiral in, a funnel of cloud climbs out of the altar, six breeze rods spin up from a slow gyroscope to a screaming one, and it bursts.
+- **Presence:** six breeze rods spin around it on two tilted rings, air shearing off it in a spiral; in its second wind the rings widen and storm-violet dust whips around it.
+- **Telegraphs:** sky blue while aiming, storm violet for the last 0.45 s.
+- **Cyclone Lanes:** 16-block lanes (3.2 wide) drawn across the target, then a tornado tears down each, tossing what it touches: 6 physical, once per tornado. Two tornadoes (three in its second wind), 0.7 s apart.
+- **Downburst:** a 2.6-block ring under the target and up to 2 other fighters (2 more near the target in its second wind); the sky slams down: 8 physical (a shield held up holds).
+- **Gale Crescents:** an 18-block wedge (about 70°) toward the target; a crescent of wind rolls across it in 0.4 s: 7 physical. Three wedges, fanned, in its second wind.
+- **Eye of the Storm** (second wind only): it rises 3 blocks into a storm that drags everyone within 20 blocks toward it (walkable against) for 2.8 s over a marked 6-block ring; harmless lightning walks the edge; then the storm bursts: 12 physical at the centre to 6 at the rim.
+- Above half health: Cyclone Lanes, Downburst and Gale Crescents.
 
 ### Cave Spider: The Deep Stalker
 - **Health:** 40× a Cave Spider (480 effective HP). **Armor:** 4, toughness 1. **Size:**
@@ -126,14 +129,13 @@ discharges and pulls; below half the clockwork joins in.
 - **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
   self-destructs.
 - **Rite:** a ring of 8 mossy cobblestone; offering 4 gunpowder.
-- **Showpiece:** three clouds of gunpowder circle it.
-- **Fuse Charge:** a short dash into a 20-damage blast; 8 physical on the path — a raised shield
-  facing it blocks the path hit.
-- **Chain Detonation:** 4 marked TNT spots detonate in sequence 0.6 s apart; 10 physical each, each ring turning orange just before its turn.
-- **TNT Orbit:** 4 TNT blocks circle at 4.5 blocks for 1.3 s, then spin; the band deals 8 physical, at most once a second.
-- **Blast Wall:** a 5-column TNT wall marches 12 blocks along a marked lane; 9 physical once.
-- **Blast Field:** a 4-block TNT field lingers 4 s at the boss; every second inside: 4 physical.
-- Above half health: Chain Detonation and TNT Orbit.
+- **Rite show:** the fuse is lit: a spark races round the altar faster each lap, two rings of TNT rise out of the ground, every block flashes faster and faster, then all of it goes off with lightning and a pillar of smoke.
+- **Presence:** a crown of four TNT blocks circles its head, sparks and smoke curling off them. Below half health: struck by lightning, it comes out charged, arcs crackling off it. Its death: the crown shrinks, it flashes four times, and it goes off.
+- **Telegraphs:** creeper green while aiming, flashing white for the last 0.45 s.
+- **Minefield:** TNT tossed onto 6 marked rings (r 2.8) around the target (9 in its second wind); they go off in a ripple out from the first: 9 physical.
+- **Fuse Line:** a zigzag of powder (4 stretches, 6 in its second wind, 2 wide) marked from it to past its target; a spark runs along it and each stretch goes off 0.35 s after the spark passes: 8 physical.
+- **Shrapnel Bloom:** it hisses and flashes; 3 wedges (40°, reach 11) fan around it, 5 in its second wind; stone blasts along each: 10 physical. Stand in a gap.
+- **The Last Fuse** (second wind only): it climbs a column of smoke; three volleys of lightning on marked rings (r 2.2) under the fighters (7 soul); then it drops into a marked crater (r 7) between it and its target: 13 physical at the centre, less at the edge.
 
 ### Drowned: The Drowned Captain
 - **Health:** 24× a Drowned (480 effective HP). **Armor:** 8, toughness 3. **Size:** 1.55×.
@@ -500,11 +502,14 @@ Rot and anger. It keeps the golden blade it died with.
 - **Spawn:** 50% of Creakings entering the world (a natural spawn or a creaking heart); it is
   summoned without a heart link so it can be hurt, and the heart is a display, not a block.
 - **Rite:** a ring of 8 pale oak logs; offering 4 resin bricks.
-- **Showpiece:** three resin bricks circle it.
-- **Phase 1:** Root Cage (a ring of 8 pale-wood pillars closes from 6 to 2.2 blocks over 1.5 s; the moving ring deals 6 physical) and Pale Stare (blindness in 8 blocks), plus its vanilla attacks.
-- **Transition:** about 6 s plus up to 2 s of jitter; the heart's icon pieces converge and the wood rises again.
-- **Phase 2:** above half health it uses Heartless Charge (a 14-block dash, 10 along the lane — a raised shield facing it blocks that hit — and 12 at the crash) and Root Pillars (3 marked pale-oak pillars rise over 0.8 s and burst, 11 physical); below half it adds Pale Orbit (2 resin bricks circle at 5 blocks for 1.4 s, then spin; 8 soul band).
-- **Death:** the wood goes still.
+- **Rite show:** eyes in the pale: orange eyes open one pair after another in the dark around the altar, pale leaves spiral in, trunks rise, a creaking heart climbs out of the ground beating, and it bursts.
+- **Presence:** phase 1: a creaking heart beats in its chest (faster below half), leaves falling off it. Phase 2: pale moss hangs swaying off its shoulders, ash drifting. The heart bursts at the false death; phase 2 rises out of rings of roots knotting together.
+- **Telegraphs:** bark pale while aiming, heart orange for the last 0.45 s; squares and rings of roots.
+- **Stillbreak:** it goes rigid, a 15-block lane (2.2 wide) marked to the target, then is suddenly at its end: 11 physical. Twice in its second wind.
+- **Rootsquares:** 3.2-block squares (crossed corner to corner) under the target and other fighters, 3 (5 in its second wind); roots burst from each: 8 physical, thrown up.
+- **Heartbeat** (phase 2): three beats; each a ring rolls out from it to 16 blocks, ankle high (0.9): jump it. 6 soul.
+- **Pale Grove** (phase 2, second wind only): it roots itself; 10 trunks tear up out of marked 2.4-block squares around it over 3.5 s, about half on fighters: 9 physical each.
+- Phase 1: Stillbreak and Rootsquares. Phase 2 above half health: those and Heartbeat.
 
 ### Evoker: Rift Evoker (mini-boss)
 - **Health:** 40× an Evoker (960 effective HP); 25% in phase 1, 75% in phase 2.

@@ -155,6 +155,29 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
 - A config file saved by an older version keeps working on defaults for its missing keys; the
   log names them (`config::missing`).
 
+## The cinematic toolkit and boss kits (the bar is the Wither and the Warden)
+Every boss's look, sound and moves are its own: **never share an ability, a prop animation, a
+death, a rite show or a sound signature between bosses**. Bosses on a shared brain (`common::mob`'s
+`MobBoss`) plug in a `common::kit::Kit`: its abilities (`Kit::start`), its `Presence` (props,
+ambience, its turn below half health, its death) and its `RiteShow` (the summoning cinematic).
+Build them from `common::cine`, ingredients only:
+- `budget`: one per-tick budget for every effect (`Tier::Danger` telegraphs/hits, `Show`,
+  `Ambient`), reset in `server_tick`; shapes thin out as more bosses share the tick. Every draw,
+  sound and display keyframe goes through it, so a crowd of fights can't overrun the hook.
+- `look`: ~80 vanilla particles (`Pt`), coloured dust, block bits; a shape is one
+  `send_particles_at` call. `shape`: rings, arcs, strips, wedges, helices, cracks, quaternions.
+- `sound`: `Score`s of layered `hit`s and `roll`s (repeats with a pitch ramp). Goat horns,
+  low roars, stone and steel; never note blocks.
+- `prop`: display props. `Prop::pose` eases a transformation client-side via
+  `/data merge entity @s` (one command per keyframe; never pose on the spawn tick);
+  `Prop::glide` teleports with `teleport_duration` easing.
+- `impact::blast`: a harmless vanilla explosion for its packet (custom centre particle,
+  scatter, sound). `stage`: fire-and-forget effects ticked after the bosses (`Shockwave`,
+  `Column`, `Fissure`, `Vortex`, `Rain`, `Debris`, `Keyframed`, `Sound`), capped in number.
+- `common::strike`: hits on a `disc`, `band` or `lane`, exactly the shape drawn.
+The Cinder Blaze (`bosses/blaze/`) is the first boss built this way: copy its shape
+(a folder, `kit.rs` plus one file per move), never its content.
+
 ## Layout
 - `src/lib.rs`: hooks only (tracking and the per-tick loop).
 - `src/common/`: `boss.rs` (`Boss`, `Attack`, `Ctx`), `cadence.rs` (gaps between attacks),
@@ -167,7 +190,11 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
   holding every boss advancement may enter the End — a portal or a teleport turns them back
   with a line in chat; add a boss's advancement and it joins the seal).
 - `src/bosses/mod.rs`: **the registry**: entity kind → boss. One line per overhauled entity.
-- `src/bosses/<entity>/mod.rs`: that entity's brain (phases, cooldowns, attack choice).
+- `src/bosses/<entity>/`: one folder per boss, flat, never grouped in a parent folder.
+  `mod.rs` is its brain (phases, cooldowns, attack choice), or for a boss on a shared brain
+  its profile, with its `kit.rs` and moves beside it.
+- Shared brains live in `src/common/`: `mob` (`MobBoss`), `summoned`, `neutral`, `passive`.
+  Their registries are `src/bosses/mobs.rs`, `variants.rs`, `neutrals.rs`, `passives.rs`.
 - `src/bosses/<entity>/<attack>.rs`: one attack, with its tuning constants at the top.
 
 To add an entity, copy `src/bosses/wither/`, then add `mod <entity>;` and a `match` arm in `bosses::create`.

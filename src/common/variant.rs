@@ -1,4 +1,4 @@
-//! The Session B boss driver: one fight loop shared by every hostile-mob boss variant.
+//! The the `common::summoned` brain boss driver: one fight loop shared by every hostile-mob boss variant.
 //!
 //! A boss supplies a [`VariantSpec`] (its kind, marker tag, phases, advancement, vanilla stats
 //! and defaults) and a [`Brain`] (its gear, its attacks, and its per-tick flavour). Everything
@@ -7,7 +7,7 @@
 //! the final death and advancement, and a complete `clean_up`.
 //!
 //! Every number is read from the boss's own config file with the spec's default, so a whole
-//! fight can be retuned without a rebuild. This module is Session B's; Session A keeps its own
+//! fight can be retuned without a rebuild. This module is the common::summoned brain's; the `common::mob` brain keeps its own
 //! registry and helpers.
 use std::sync::{Arc, Mutex};
 
@@ -30,7 +30,7 @@ const RISE: i32 = 60;
 /// The shockwave's tick in that arrival.
 const RISE_SHOCKWAVE: i32 = 44;
 
-/// What a Session B boss is: identity, phases and its defaults.
+/// What a the `common::summoned` brain boss is: identity, phases and its defaults.
 pub struct VariantSpec {
     /// Its config file's name (`piglin_brute` for `config/just_another_bosses/piglin_brute.toml`).
     pub name: &'static str,
@@ -136,7 +136,7 @@ impl Settings {
     }
 }
 
-/// The default `[boss]` section of a Session B boss's config file.
+/// The default `[boss]` section of a the `common::summoned` brain boss's config file.
 pub fn config_text(spec: &VariantSpec) -> String {
     let mut text = String::from(
         "# Saved changes apply within a second.\n\n[boss]\n",
@@ -814,7 +814,7 @@ fn death_burst(cx: &mut Ctx<'_>, spec: &VariantSpec) {
         });
 }
 
-/// One server tick of the Session B death bursts.
+/// One server tick of the the `common::summoned` brain death bursts.
 pub fn tick(host: &mut dyn ServerHost) {
     let deaths = {
         let mut deaths = DEATHS

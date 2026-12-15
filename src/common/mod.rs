@@ -3,6 +3,9 @@
 pub mod advancements;
 pub mod armor;
 pub mod boss;
+// A toolkit: not every piece is used by every boss yet.
+#[allow(dead_code)]
+pub mod cine;
 pub mod cadence;
 pub mod compendium;
 pub mod config;
@@ -11,13 +14,19 @@ pub mod damage;
 pub mod fx;
 pub mod gate;
 pub mod health;
+pub mod kit;
 pub mod kills;
 pub mod minis;
+pub mod mob;
+pub mod neutral;
+pub mod passive;
+pub mod summoned;
 pub mod phases;
 pub mod rite;
 pub mod rng;
 pub mod souls;
 pub mod souls_power;
+pub mod strike;
 pub mod speech;
 pub mod strikes;
 pub mod variant;

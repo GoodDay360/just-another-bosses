@@ -21,7 +21,7 @@ pub struct Particles {
     pub reverse_portal: ParticleKey,
     pub sonic_boom: ParticleKey,
     pub electric_spark: ParticleKey,
-    // Session C's sets: coloured dust, venom, ender light and water.
+    // the common::neutral brain's sets: coloured dust, venom, ender light and water.
     pub dust: ParticleKey,
     pub witch: ParticleKey,
     pub crit: ParticleKey,
@@ -422,7 +422,7 @@ pub fn item_display_of(stack: Tag, scale: f32, glow: i32, teleport_ticks: i32) -
     nbt
 }
 
-// Session C's additions: coloured dust (a fly's trail, a rune), and the NBT of a helper mob.
+// the common::neutral brain's additions: coloured dust (a fly's trail, a rune), and the NBT of a helper mob.
 
 /// `count` dust particles of `rgb` (0 to 1 per channel), each offset by a Gaussian times
 /// `spread`: a boss's colour, at `scale` (1 is a normal dust mote; 2 a big one).

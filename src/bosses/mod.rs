@@ -17,26 +17,65 @@ use crate::common::boss::Boss;
 
 pub(crate) mod ender_dragon;
 pub(crate) mod skeleton;
-pub(crate) mod session_a;
-pub(crate) mod session_c;
-pub(crate) mod session_d;
+pub(crate) mod mobs;
+pub(crate) mod blaze;
+pub(crate) mod bogged;
+pub(crate) mod breeze;
+pub(crate) mod creaking;
+pub(crate) mod creeper;
+pub(crate) mod elder_guardian;
+pub(crate) mod endermite;
+pub(crate) mod evoker;
+pub(crate) mod ghast;
+pub(crate) mod guardian;
+pub(crate) mod hoglin;
+pub(crate) mod husk;
+pub(crate) mod magma_cube;
+pub(crate) mod parched;
+pub(crate) mod phantom;
+pub(crate) mod neutrals;
+pub(crate) mod cave_spider;
+pub(crate) mod drowned;
+pub(crate) mod enderman;
+pub(crate) mod iron_golem;
+pub(crate) mod spider;
+pub(crate) mod wolf;
+pub(crate) mod passives;
+pub(crate) mod copper_golem;
+pub(crate) mod piglin;
+pub(crate) mod polar_bear;
+pub(crate) mod sniffer;
+pub(crate) mod snow_golem;
+pub(crate) mod zombified_piglin;
 mod warden;
 mod wither;
 pub(crate) mod zombie;
-pub(crate) mod session_b;
+pub(crate) mod variants;
+pub(crate) mod piglin_brute;
+pub(crate) mod pillager;
+pub(crate) mod ravager;
+pub(crate) mod silverfish;
+pub(crate) mod slime;
+pub(crate) mod stray;
+pub(crate) mod vex;
+pub(crate) mod vindicator;
+pub(crate) mod witch;
+pub(crate) mod wither_skeleton;
+pub(crate) mod zoglin;
+pub(crate) mod zombie_villager;
 
 /// The boss logic for a newly joined entity of `kind` with id `id`, or None for a kind the mod
 /// leaves alone. A kind several creatures share (a zombie, a skeleton) is a boss only when its
 /// marker tag says so.
 pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
-    if let Some(boss) = session_a::create(host, kind, id) {
+    if let Some(boss) = mobs::create(host, kind, id) {
         return Some(boss);
     }
-    // Session C's mob bosses (marked by their rites).
-    if let Some(boss) = session_c::create(host, kind, id) {
+    // the common::neutral brain's mob bosses (marked by their rites).
+    if let Some(boss) = neutrals::create(host, kind, id) {
         return Some(boss);
     }
-    if let Some(boss) = session_d::create(host, kind, id) {
+    if let Some(boss) = passives::create(host, kind, id) {
         return Some(boss);
     }
     let boss: Box<dyn Boss> = match kind {
@@ -45,20 +84,20 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         wither::KIND => Box::new(wither::Wither::new(id)),
         zombie::KIND if zombie::is_marked(host, id) => Box::new(zombie::Zombie::new(id)),
         skeleton::KIND if skeleton::is_marked(host, id) => Box::new(skeleton::Skeleton::new(id)),
-        _ => return session_b::create(host, kind, id),
+        _ => return variants::create(host, kind, id),
     };
     Some(boss)
 }
 
 /// The advancement of the boss of entity `kind`, when the mod awards one for that kind.
 pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
-    if let Some(advancement) = session_a::advancement_for_kind(kind) {
+    if let Some(advancement) = mobs::advancement_for_kind(kind) {
         return Some(advancement);
     }
-    if let Some(advancement) = session_c::advancement_for_kind(kind) {
+    if let Some(advancement) = neutrals::advancement_for_kind(kind) {
         return Some(advancement);
     }
-    if let Some(advancement) = session_d::advancement_for_kind(kind) {
+    if let Some(advancement) = passives::advancement_for_kind(kind) {
         return Some(advancement);
     }
     match kind {
@@ -67,7 +106,7 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
         zombie::KIND => Some(&zombie::ADVANCEMENT),
         skeleton::KIND => Some(&skeleton::ADVANCEMENT),
         warden::KIND => Some(&warden::ADVANCEMENT),
-        _ => session_b::advancement_for_kind(kind),
+        _ => variants::advancement_for_kind(kind),
     }
 }
 
@@ -75,52 +114,51 @@ pub fn advancement_for_kind(kind: &str) -> Option<&'static BossAdvancement> {
 /// are listed before they're built: they can't be earned yet, but they already seal the Ender
 /// Dragon (`common::gate`). When one is built, move its entry into its own module.
 pub const ADVANCEMENTS: &[BossAdvancement] = &[
-    // Session A (Session B appends below).
-    session_a::blaze::ADVANCEMENT,
-    session_a::bogged::ADVANCEMENT,
-    session_a::breeze::ADVANCEMENT,
-    session_a::creaking::ADVANCEMENT,
-    session_a::creeper::ADVANCEMENT,
-    session_a::elder_guardian::ADVANCEMENT,
-    session_a::endermite::ADVANCEMENT,
-    session_a::evoker::ADVANCEMENT,
-    session_a::ghast::ADVANCEMENT,
-    session_a::guardian::ADVANCEMENT,
-    session_a::hoglin::ADVANCEMENT,
-    session_a::husk::ADVANCEMENT,
-    session_a::magma_cube::ADVANCEMENT,
-    session_a::parched::ADVANCEMENT,
-    session_a::phantom::ADVANCEMENT,
+    blaze::ADVANCEMENT,
+    bogged::ADVANCEMENT,
+    breeze::ADVANCEMENT,
+    creaking::ADVANCEMENT,
+    creeper::ADVANCEMENT,
+    elder_guardian::ADVANCEMENT,
+    endermite::ADVANCEMENT,
+    evoker::ADVANCEMENT,
+    ghast::ADVANCEMENT,
+    guardian::ADVANCEMENT,
+    hoglin::ADVANCEMENT,
+    husk::ADVANCEMENT,
+    magma_cube::ADVANCEMENT,
+    parched::ADVANCEMENT,
+    phantom::ADVANCEMENT,
     wither::ADVANCEMENT,
     zombie::ADVANCEMENT,
     skeleton::ADVANCEMENT,
     warden::ADVANCEMENT,
-    session_b::piglin_brute::ADVANCEMENT,
-    session_b::pillager::ADVANCEMENT,
-    session_b::ravager::ADVANCEMENT,
-    session_b::silverfish::ADVANCEMENT,
-    session_b::slime::ADVANCEMENT,
-    session_b::stray::ADVANCEMENT,
-    session_b::vex::ADVANCEMENT,
-    session_b::vindicator::ADVANCEMENT,
-    session_b::witch::ADVANCEMENT,
-    session_b::wither_skeleton::ADVANCEMENT,
-    session_b::zoglin::ADVANCEMENT,
-    session_b::zombie_villager::ADVANCEMENT,
-    // Session C (appended: mob bosses, each with its own rite).
-    session_c::iron_golem::ADVANCEMENT,
-    session_c::enderman::ADVANCEMENT,
-    session_c::spider::ADVANCEMENT,
-    session_c::cave_spider::ADVANCEMENT,
-    session_c::drowned::ADVANCEMENT,
-    session_c::wolf::ADVANCEMENT,
-    // Session D (appended: mob bosses, each with its own rite).
-    session_d::piglin::ADVANCEMENT,
-    session_d::zombified_piglin::ADVANCEMENT,
-    session_d::polar_bear::ADVANCEMENT,
-    session_d::snow_golem::ADVANCEMENT,
-    session_d::copper_golem::ADVANCEMENT,
-    session_d::sniffer::ADVANCEMENT,
+    piglin_brute::ADVANCEMENT,
+    pillager::ADVANCEMENT,
+    ravager::ADVANCEMENT,
+    silverfish::ADVANCEMENT,
+    slime::ADVANCEMENT,
+    stray::ADVANCEMENT,
+    vex::ADVANCEMENT,
+    vindicator::ADVANCEMENT,
+    witch::ADVANCEMENT,
+    wither_skeleton::ADVANCEMENT,
+    zoglin::ADVANCEMENT,
+    zombie_villager::ADVANCEMENT,
+    // the `common::neutral` brain (appended: mob bosses, each with its own rite).
+    iron_golem::ADVANCEMENT,
+    enderman::ADVANCEMENT,
+    spider::ADVANCEMENT,
+    cave_spider::ADVANCEMENT,
+    drowned::ADVANCEMENT,
+    wolf::ADVANCEMENT,
+    // the `common::passive` brain (appended: mob bosses, each with its own rite).
+    piglin::ADVANCEMENT,
+    zombified_piglin::ADVANCEMENT,
+    polar_bear::ADVANCEMENT,
+    snow_golem::ADVANCEMENT,
+    copper_golem::ADVANCEMENT,
+    sniffer::ADVANCEMENT,
     ender_dragon::ADVANCEMENT,
 ];
 
@@ -128,7 +166,7 @@ pub const ADVANCEMENTS: &[BossAdvancement] = &[
 /// Every boss's config file: its name (`wither`, for `config/just_another_bosses/wither.toml`)
 /// and default text.
 pub fn configs() -> Vec<(&'static str, String)> {
-    let mut configs = session_a::configs();
+    let mut configs = mobs::configs();
     configs.extend(vec![
         (wither::NAME, wither::config_text()),
         (warden::NAME, warden::config_text()),
@@ -136,9 +174,9 @@ pub fn configs() -> Vec<(&'static str, String)> {
         (skeleton::NAME, skeleton::config_text()),
         (ender_dragon::NAME, ender_dragon::config_text()),
     ]);
-    configs.extend(session_b::configs());
-    configs.extend(session_c::configs());
-    configs.extend(session_d::configs());
+    configs.extend(variants::configs());
+    configs.extend(neutrals::configs());
+    configs.extend(passives::configs());
     configs
 }
 

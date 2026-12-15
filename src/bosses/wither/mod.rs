@@ -605,13 +605,13 @@ impl Wither {
         let next = self.phase + 1;
         // Its last body breaks apart: the stars it kept implode, then scatter.
         if !rises || next >= PHASES.len() {
-            crate::bosses::session_d::effects::start_look(
+            crate::common::passive::effects::start_look(
                 cx,
-                crate::bosses::session_d::effects::DeathLook {
+                crate::common::passive::effects::DeathLook {
                     display: "minecraft:nether_star",
                     glow: 0xcc99ff,
-                    particle: crate::bosses::session_d::profile::P::Soul,
-                    burst: crate::bosses::session_d::profile::P::Explosion,
+                    particle: crate::common::passive::profile::P::Soul,
+                    burst: crate::common::passive::profile::P::Explosion,
                     sound: "minecraft:entity.wither.death",
                     pieces: 24,
                 },

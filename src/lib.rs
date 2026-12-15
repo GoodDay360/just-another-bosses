@@ -88,8 +88,9 @@ impl Mod {
 impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         common::fx::register(r);
+        common::cine::look::register(r);
         bosses::ender_dragon::register(r);
-        bosses::session_d::register(r);
+        bosses::passives::register(r);
     }
 
     /// `/boss`: the chest menu of every boss in the advancement tab (`common::compendium`).
@@ -149,14 +150,14 @@ impl Hooks for Mod {
             && let Some(entity) = host.entity(event.entity)
         {
             bosses::zombie::on_item(host, entity, event.dimension);
-            bosses::session_a::on_item(host, entity, event.dimension);
-            // Session C's rites watch their own offerings the same way.
-            bosses::session_c::on_item(host, entity, event.dimension);
-            // Session D's rites, too.
-            bosses::session_d::on_item(host, entity, event.dimension);
+            bosses::mobs::on_item(host, entity, event.dimension);
+            // the common::neutral brain's rites watch their own offerings the same way.
+            bosses::neutrals::on_item(host, entity, event.dimension);
+            // the common::passive brain's rites, too.
+            bosses::passives::on_item(host, entity, event.dimension);
         }
         if event.kind == "minecraft:item" {
-            bosses::session_b::on_item(host, event.entity, event.dimension);
+            bosses::variants::on_item(host, event.entity, event.dimension);
         }
         // A helper a fight summoned (an add, a display) is never a boss, even when its kind has
         // one: the Warden's summoned Wardens are the case.
@@ -254,6 +255,7 @@ impl Hooks for Mod {
         for (_, mut boss) in bosses {
             boss.clean_up(host);
         }
+        common::cine::stage::clear(host);
         common::fx::discard_all(host);
         // Anything of ours left in the loaded world, tracked or not, before the last save.
         common::fx::sweep(host);
@@ -262,12 +264,12 @@ impl Hooks for Mod {
         common::compendium::forget_all();
         // A rite still waiting to summon belongs to the world being closed.
         bosses::zombie::forget_rites(host);
-        bosses::session_b::forget_rites(host);
-        // Session C: its rites, adds and death bursts go with the world too.
-        bosses::session_c::forget(host);
-        // Session A's death bursts still playing.
-        bosses::session_a::forget(host);
-        bosses::session_d::forget(host);
+        bosses::variants::forget_rites(host);
+        // the `common::neutral` brain: its rites, adds and death bursts go with the world too.
+        bosses::neutrals::forget(host);
+        // the common::mob brain's death bursts still playing.
+        bosses::mobs::forget(host);
+        bosses::passives::forget(host);
     }
 
     /// A boss with a next phase dies for real, and that phase comes after a silence
@@ -487,6 +489,8 @@ impl Hooks for Mod {
             }
             (std::mem::take(&mut tracker.bosses), first, sweep)
         };
+        // Every effect this tick is paid for from one budget (`common::cine::budget`).
+        common::cine::budget::reset(bosses.len() + common::cine::stage::len() / 16);
         if first {
             // Bars a crash left in the world; live bosses make theirs again this tick.
             common::phases::sweep_bars(host);
@@ -503,18 +507,18 @@ impl Hooks for Mod {
         bosses::zombie::tick_rites(host);
         bosses::zombie::tick_spawning(host);
         bosses::zombie::tick_deaths(host);
-        // Session B's rites and death bursts.
-        bosses::session_b::tick_rites(host);
-        // Session C: its rites, temporary adds and death bursts.
-        bosses::session_c::tick(host);
-        // Session D: rites and death bursts.
-        bosses::session_d::tick(host);
+        // the common::summoned brain's rites and death bursts.
+        bosses::variants::tick_rites(host);
+        // the `common::neutral` brain: its rites, temporary adds and death bursts.
+        bosses::neutrals::tick(host);
+        // the `common::passive` brain: rites and death bursts.
+        bosses::passives::tick(host);
         // The Ender Dragon's seal: who may hurt it (`common::gate`).
         common::gate::tick(host);
         // A `/boss` page being built a few slots a tick, and opening when ready.
         common::compendium::tick(host, bosses::ADVANCEMENTS);
-        // Session A: a world-spawned mob's boss death burst.
-        bosses::session_a::tick(host);
+        // the `common::mob` brain: a world-spawned mob's boss death burst.
+        bosses::mobs::tick(host);
         // Phases rising after their silence; they join the tracker on their summon.
         common::phases::tick_pending(host);
 
@@ -536,6 +540,8 @@ impl Hooks for Mod {
             boss.tick(&mut cx);
             true
         });
+        // The cinematic layer the bosses set off, from what's left of the budget.
+        common::cine::stage::tick(host);
 
         let mut gone = Vec::new();
         {
@@ -554,9 +560,9 @@ impl Hooks for Mod {
         }
     }
 
-    /// A new mob spawned: a world-spawned Session A mob may be its boss (configurable chance).
+    /// A new mob spawned: a world-spawned the `common::mob` brain mob may be its boss (configurable chance).
     fn mob_spawned(&self, host: &mut dyn ServerHost, event: &mut MobSpawnedEvent<'_>) {
-        if let Some((dimension, id, boss)) = bosses::session_a::on_spawned(host, event) {
+        if let Some((dimension, id, boss)) = bosses::mobs::on_spawned(host, event) {
             self.tracker().bosses.insert((dimension, id), boss);
         }
     }
