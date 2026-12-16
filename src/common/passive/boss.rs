@@ -661,12 +661,14 @@ impl Boss for MobBoss {
     }
 }
 
-/// The Creeper's fuse and blast, held at zero: it fights with the boss's moves, never its own
-/// self-destruct.
+/// Its own blast is taken away and its fuse is out of reach: it fights with the boss's moves,
+/// never its own self-destruct. `Fuse` is the creeper's maximum swell (30 in vanilla), not the
+/// running count, so 0 makes it explode on its very next tick (a 0-radius blast still removes
+/// it); the largest short keeps the swell far out of reach.
 fn defuse_nbt() -> mod_api::Compound {
     let Tag::Compound(nbt) = fx::compound(vec![
-        ("Fuse", Tag::Int(0)),
-        ("ExplosionRadius", Tag::Int(0)),
+        ("Fuse", Tag::Short(i16::MAX)),
+        ("ExplosionRadius", Tag::Byte(0)),
         ("ignited", Tag::Byte(0)),
     ]) else {
         unreachable!()
