@@ -99,6 +99,7 @@ What already covers you, in `src/lib.rs`:
 | The boss dies, unloads or changes dimension | `entity_leave_level` → `Boss::clean_up` |
 | World closed, game quit, server stopped | `server_stopping` (before the last save) → every `Boss::clean_up`, then `fx::discard_all` |
 | A custom boss bar was left behind (crash) | swept on the first server tick (`phases::sweep_bars`) |
+| An old boss of a kind whose natural spawn is now off (`spawn.chance` 0), saved by an older version without `mob::rite::RITE_TAG` | removed from the world on load (`entity_join_level` → `bosses::mobs::retire`) |
 | A helper was saved anyway (chunk unloaded mid-attack, quit/crash after an autosave) | `fx::sweep` removes every `FX_TAG` entity nothing tracks: first server tick, every 5 s, and at stop. (Displays are never told to `entity_join_level`, so don't rely on refusing them there.) |
 
 Test it: quit mid-attack, reload, and check nothing's left (`/kill @e[tag=just_another_bosses.fx]`

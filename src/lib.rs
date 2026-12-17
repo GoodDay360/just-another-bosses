@@ -168,6 +168,11 @@ impl Hooks for Mod {
             }
             return Flow::Continue;
         }
+        // A boss of a kind whose natural spawn was retired, saved by an older version: take
+        // the old body out of the world instead of tracking it as a boss again.
+        if event.loaded_from_disk && bosses::mobs::retire(host, event.kind, event.entity) {
+            return Flow::Continue;
+        }
         if let Some(boss) = bosses::create(&*host, event.kind, event.entity) {
             let key = (event.dimension.to_owned(), event.entity);
             self.tracker().bosses.insert(key, boss);

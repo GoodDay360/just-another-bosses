@@ -16,6 +16,11 @@ fn rng() -> Rng {
 }
 
 use super::profile::Profile;
+
+/// Tag a rite's summoned boss carries, so a kind whose natural spawn is retired keeps its
+/// rite-summoned boss across a reload (a legacy boss saved by an older version has only the
+/// profile marker).
+pub const RITE_TAG: &str = "just_another_bosses.rite";
 use crate::common::altar::{self, Keystone};
 
 /// How long a dropped offering keeps looking for its altar, in ticks.
@@ -362,7 +367,10 @@ fn tick_rituals(host: &mut dyn ServerHost) {
 fn summon(host: &mut dyn ServerHost, dimension: &str, profile: &'static Profile, at: [f64; 3]) -> Option<u32> {
     let Tag::Compound(nbt) = fx::compound(vec![
         ("PersistenceRequired", Tag::Byte(1)),
-        ("Tags", Tag::List(vec![fx::string(profile.marker)])),
+        (
+            "Tags",
+            Tag::List(vec![fx::string(profile.marker), fx::string(RITE_TAG)]),
+        ),
     ]) else {
         return None;
     };

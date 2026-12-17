@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 
 use crate::common::advancements::BossAdvancement;
 use crate::common::boss::Boss;
+use crate::common::config;
 
 
 
@@ -62,6 +63,33 @@ pub fn create(host: &dyn Host, kind: &str, id: u32) -> Option<Box<dyn Boss>> {
         return None;
     }
     Some(Box::new(boss::MobBoss::new(profile, id)))
+}
+
+/// Removes a boss of a kind that no longer spawns naturally (`spawn.chance` 0), saved by an
+/// older version before rite summons carried [`rite::RITE_TAG`]: the old natural-spawned body
+/// has no business being a boss now. Returns true when it was retired.
+pub fn retire(host: &mut dyn ServerHost, kind: &str, id: u32) -> bool {
+    let Some(profile) = profile_for_kind(kind) else {
+        return false;
+    };
+    let values = config::current(profile.name);
+    if values.ranged("spawn.chance", profile.spawn_chance, 0.0, 1.0) > 0.0 {
+        return false;
+    }
+    let legacy = host
+        .entity(id)
+        .and_then(|entity| entity.tags(&*host).map(|tags| (entity, tags)))
+        .is_some_and(|(_, tags)| {
+            tags.iter().any(|tag| tag == profile.marker)
+                && !tags.iter().any(|tag| tag == rite::RITE_TAG)
+        });
+    if !legacy {
+        return false;
+    }
+    if let Some(entity) = host.entity(id) {
+        entity.discard(host);
+    }
+    true
 }
 
 /// The advancement of the boss for entity `kind`, when the `common::mob` brain owns that kind.
