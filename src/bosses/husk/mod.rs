@@ -232,7 +232,7 @@ pub static PROFILE: Profile = Profile {
     phases: &[PHASE],
     reach: 40.0,
     first_cooldown: 55,
-    spawn_chance: 0.03,
+    spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.thirst_that_remains",
     rite: Some(&ALTAR),

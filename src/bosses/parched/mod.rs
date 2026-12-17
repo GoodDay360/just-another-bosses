@@ -222,7 +222,7 @@ pub static PROFILE: Profile = Profile {
     phases: &[PHASE],
     reach: 40.0,
     first_cooldown: 60,
-    spawn_chance: 0.05,
+    spawn_chance: 0.0,
     natural_only: false,
     marker: "just_another_bosses.suns_debt",
     rite: Some(&ALTAR),

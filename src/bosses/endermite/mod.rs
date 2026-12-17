@@ -166,7 +166,7 @@ pub static PROFILE: Profile = Profile {
     phases: &[PHASE],
     reach: 40.0,
     first_cooldown: 45,
-    spawn_chance: 0.35,
+    spawn_chance: 0.0,
     natural_only: false,
     marker: "just_another_bosses.pearls_debt",
     rite: Some(&ALTAR),

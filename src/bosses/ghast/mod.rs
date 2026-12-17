@@ -174,7 +174,7 @@ pub static PROFILE: Profile = Profile {
     phases: &[PHASE],
     reach: 48.0,
     first_cooldown: 65,
-    spawn_chance: 0.05,
+    spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.weeping_sky",
     rite: Some(&ALTAR),

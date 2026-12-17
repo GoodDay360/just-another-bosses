@@ -52,7 +52,7 @@ pub static PROFILE: Profile = Profile {
     phases: &[PHASE],
     reach: 40.0,
     first_cooldown: 70,
-    spawn_chance: 0.02,
+    spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.last_fuse",
     rite: Some(&ALTAR),

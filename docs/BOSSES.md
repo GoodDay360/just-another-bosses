@@ -10,9 +10,9 @@ Numbers are the defaults. Server owners can change all of them in
 
 - **Mob bosses** are boss versions of ordinary mobs. Normal bosses sit around 360–600
   effective HP (the Zombie's ~500 is the baseline; mobs whose vanilla body is already large
-  are adjusted down). Mini-bosses sit around 720–960. Many also have a chance to be the boss
-  when the world spawns their mob (listed per boss); every one can also be called on purpose
-  with its **rite**. Only the summoned one is a boss; natural mobs of the same kind are left
+  are adjusted down). Mini-bosses sit around 720–960. The Creaking, Evoker and Elder Guardian also have a chance
+  to be the boss when the world spawns their mob (listed per boss); every one can also be called
+  on purpose with its **rite**. Only the summoned one is a boss; natural mobs of the same kind are left
   alone.
 - **Mini-bosses** fight in two phases: the first is a quarter of the health with a
   near-vanilla or plain moveset; after a jittered transition (about 2–6 s) the second phase
@@ -51,8 +51,7 @@ Numbers are the defaults. Server owners can change all of them in
 ## Mob bosses
 
 ### Blaze: Cinder Blaze
-- **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none.
-- **Spawn:** 3% of world-spawned Blazes. Fireproof.
+- **Health:** 25× a Blaze (500 effective HP). **Armor:** 2. **Size:** 2×. **Gear:** none. Fireproof.
 - **Rite:** `MMMMM / M...M / M.@.M / M...M / MMMMM` (M magma block; `.` any block, any turn); drop 4 fire charges in the middle.
 - **Rite show:** the Well of Cinders: the altar boils, a magma core rises and swells, three rods close in, and it bursts.
 - **Presence:** a crown of five magma blocks circles its head; at its second wind it flies apart and reforms white-hot.
@@ -67,7 +66,6 @@ Numbers are the defaults. Server owners can change all of them in
 - **Health:** 30× a Bogged (480 effective HP). **Armor:** chainmail over 1 hide. **Size:** 2×.
 - **Gear:** waterlogged chain coif, byrnie, greaves and boots (Protection II); the bow
   **The Fen's Answer** (Power III, Punch I, Unbreaking II).
-- **Spawn:** 5% of Bogged entering the world (world spawn or trial spawner).
 - **Rite:** `.R.R. / RMMMR / .M@M. / RMMMR / .R.R.` (R mangrove roots, M mud; `.` any block, any turn); drop 4 tipped arrows in the middle.
 - **Rite show:** the fen gives it back: mist rolls in, two rings of mangrove roots tear up, mushroom caps swell on the corners, a bow climbs out of the mud, and the fen bursts.
 - **Presence:** four mushrooms circle its knees (they swell in its second wind), mist at its feet, spores drifting off it.
@@ -80,7 +78,6 @@ Numbers are the defaults. Server owners can change all of them in
 
 ### Breeze: Gale Breeze
 - **Health:** 16× a Breeze (480 effective HP). **Armor:** 2. **Size:** 1.8×. **Gear:** none.
-- **Spawn:** 8% of Breezes entering the world (trial spawner or summon).
 - **Rite:** `..T.. / .CTC. / TT@TT / .CTC. / ..T..` (T tuff bricks, C chiseled tuff bricks; `.` any block, any turn); drop 3 breeze rods in the middle.
 - **Rite show:** the gale gathers: gusts spiral in, a funnel of cloud climbs out of the altar, six breeze rods spin up from a slow gyroscope to a screaming one, and it bursts.
 - **Presence:** six breeze rods spin around it on two tilted rings, air shearing off it in a spiral; in its second wind the rings widen and storm-violet dust whips around it.
@@ -127,9 +124,7 @@ discharges and pulls; below half the clockwork joins in.
 - **Below 50%:** the full kit, faster, with a thunder crack.
 
 ### Creeper: Fuse Creeper
-- **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none.
-- **Spawn:** 2% of world-spawned Creepers. Its vanilla fuse is held at zero; it never
-  self-destructs.
+- **Health:** 25× a Creeper (500 effective HP). **Armor:** none. **Size:** 2×. **Gear:** none. Its vanilla fuse is held at zero; it never self-destructs.
 - **Rite:** `M...M / .M.M. / ..@.. / .M.M. / M...M` (M mossy cobblestone; `.` any block, any turn); place a tnt in the middle last (keystone).
 - **Rite show:** the fuse is lit: a spark races round the altar faster each lap, two rings of TNT rise out of the ground, every block flashes faster and faster, then all of it goes off with lightning and a pillar of smoke.
 - **Presence:** a crown of four TNT blocks circles its head, sparks and smoke curling off them. Below half health: struck by lightning, it comes out charged, arcs crackling off it. Its death: the crown shrinks, it flashes four times, and it goes off.
@@ -175,8 +170,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Endermite: Pearl Endermite
 - **Health:** 60× an Endermite (480 effective HP). **Armor:** 2. **Size:** 1.2× (small).
-- **Gear:** none. **Spawn:** 35% of endermites from thrown pearls or summons, not just world
-  spawns.
+- **Gear:** none.
 - **Rite:** `COC / O@O / COC` (C chiseled stone bricks, O obsidian; `.` any block, any turn); drop 4 ender pearls in the middle.
 - **Showpiece:** two ender eyes circle it.
 - **Blink Bite:** a 6-block blink and bite, 7 on the path — a raised shield facing it blocks
@@ -189,7 +183,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Ghast: Wailing Ghast
 - **Health:** 50× a Ghast (500 effective HP). **Armor:** none. **Size:** 1.4× (a modest bump).
-- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Ghasts.
+- **Gear:** none. Fireproof.
 - **Rite:** `B.S.B / .SSS. / SS@SS / .SSS. / B.S.B` (S soul soil, B bone block; `.` any block, any turn); place a crying obsidian in the middle last (keystone).
 - **Showpiece:** three ghast tears circle it.
 - **Tear Orbit:** 4 ghast tears circle at 5 blocks for 1.5 s, then spin; the band deals 8 soul, at most once a second.
@@ -201,7 +195,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Guardian: Tide Guardian
 - **Health:** 16× a Guardian (480 effective HP). **Armor:** 4, toughness 2. **Size:** 1.8×.
-- **Gear:** none. Water breathing. **Spawn:** 3% of world-spawned Guardians.
+- **Gear:** none. Water breathing.
 - **Rite:** `DPD / P@P / DPD` (P prismarine bricks, D dark prismarine; `.` any block, any turn); place a sea lantern in the middle last (keystone).
 - **Showpiece:** three prismarine crystals circle it.
 - **Beam Sweep:** a ray sweeps a 160° sector out to 12 blocks over 1.6 s; 7 soul once.
@@ -213,7 +207,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Hoglin: Crimson Hoglin
 - **Health:** 12× a Hoglin (480 effective HP). **Armor:** 8, toughness 4. **Size:** 2.2×.
-- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Hoglins.
+- **Gear:** none. Fireproof.
 - **Rite:** `C.C / NNN / N@N / NNN / C.C` (C crimson stem, N nether wart block; `.` any block, any turn); place a shroomlight in the middle last (keystone).
 - **Showpiece:** two crimson fungi circle it.
 - **Tusk Charge:** a 16-block dash, 12 on the path — a raised shield facing it blocks that hit —
@@ -228,7 +222,6 @@ discharges and pulls; below half the clockwork joins in.
 - **Health:** 25× a Husk (500 effective HP). **Armor:** 2 hide + 7 leather (9 total), toughness 1.
 - **Size:** 2×. **Gear:** sand-dyed leather helm, coat, legs and boots (Protection II) and the
   sword **The Last Drought** (Sharpness III, Knockback I).
-- **Spawn:** 3% of world-spawned Husks.
 - **Rite:** `..S.. / .S.S. / S.@.S / .S.S. / ..S..` (S chiseled sandstone; `.` any block, any turn); drop 1 name tag in the middle.
 - **Showpiece:** three dead bushes circle it.
 - **Relentless Advance:** a 12-block dash, 8 on the path — a raised shield facing it blocks that
@@ -241,7 +234,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Magma Cube: Molten Cube
 - **Health:** 120× its small body (480 effective HP). **Armor:** 4, toughness 2. **Size:** 2.5×.
-- **Gear:** none. Fireproof. **Spawn:** 5% of world-spawned Magma Cubes.
+- **Gear:** none. Fireproof.
 - **Rite:** `KBK / B@B / KBK` (B basalt, K blackstone; `.` any block, any turn); drop 6 magma cream in the middle.
 - **Showpiece:** two magma blocks circle it.
 - **Lava Pool:** a 4.5-block magma pool lingers 5 s at the boss; every second inside: 4 soul.
@@ -256,7 +249,6 @@ discharges and pulls; below half the clockwork joins in.
 - **Health:** 25× a Parched (500 effective HP). **Armor:** 2 hide + a golden helm (4 total),
   toughness 1. **Size:** 2×. **Gear:** **Crown of Dust** (golden helmet, Protection II) and
   **The Dry Answer** (bow: Power III, Punch I, Unbreaking II).
-- **Spawn:** 5% of Parched entering the world.
 - **Rite:** `.B. / SSS / S@S / SSS / .B.` (B bone block, S smooth sandstone; `.` any block, any turn); drop 1 skull pottery sherd in the middle.
 - **Showpiece:** three bones circle it.
 - **Withering Volley:** 3 arrows, 6 physical each — a raised shield facing it blocks it.
@@ -269,7 +261,7 @@ discharges and pulls; below half the clockwork joins in.
 
 ### Phantom: Night Phantom
 - **Health:** 25× a Phantom (500 effective HP). **Armor:** 2. **Size:** 1.4×.
-- **Gear:** none. Fireproof. **Spawn:** 5% of Phantoms entering the world (insomnia or summon).
+- **Gear:** none. Fireproof.
 - **Rite:** `..W.. / ..W.. / WW@WW / ..W.. / ..W..` (W black wool; `.` any block, any turn); drop 4 phantom membranes in the middle.
 - **Showpiece:** three phantom membranes circle it.
 - **Swoop:** a 14-block dive, 10 on the path — a raised shield facing it blocks that hit — and 12
