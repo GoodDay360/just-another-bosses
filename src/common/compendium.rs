@@ -21,11 +21,12 @@ use std::sync::{Mutex, MutexGuard};
 
 use mod_api::text::TextStyle;
 use mod_api::{
-    Command, CommandInvocation, CommandSource, Host, Identifier, ItemStack, MenuClickedEvent,
-    MenuClosedEvent, MenuReplace, RegisterCommandsEvent, ServerHost, Tag, Text,
+    Command, CommandInvocation, CommandSource, Compound, Host, Identifier, ItemStack,
+    MenuClickedEvent, MenuClosedEvent, MenuReplace, RegisterCommandsEvent, ServerHost, Tag, Text,
 };
 
-use crate::common::advancements::{BossAdvancement, Encounter};
+use crate::common::advancements::{self, BossAdvancement, Encounter};
+use crate::common::souls_power;
 
 /// The menu is the biggest vanilla chest: 6 rows of 9.
 const ROWS: u8 = 6;
@@ -37,6 +38,9 @@ const PREV_ICON: &str = "minecraft:arrow";
 const NEXT_ICON: &str = "minecraft:arrow";
 const PREV_SLOT: usize = 45;
 const NEXT_SLOT: usize = 53;
+/// The bottom-centre slot of the list: the player's total Souls Power.
+const SUMMARY_SLOT: usize = 49;
+const SUMMARY_ICON: &str = "minecraft:experience_bottle";
 /// The item that frames a menu.
 const FRAME_ITEM: &str = "minecraft:black_stained_glass_pane";
 /// A fallback, should a boss's icon ever be unavailable.
@@ -87,6 +91,8 @@ struct Fill {
     count: Option<u32>,
     /// Hide the "When on Head" tooltip section a wearable item adds.
     hide_tooltip: bool,
+    /// The enchanted shine: a boss this player has already defeated.
+    glint: bool,
     display: Option<(Text, Vec<Text>)>,
 }
 
@@ -112,6 +118,8 @@ struct Job {
     title: Text,
     slots: Option<Vec<Option<ItemStack>>>,
     fills: VecDeque<Fill>,
+    /// The player's defeated bosses when the page was planned, for the cache key.
+    wins: Vec<bool>,
 }
 
 /// What the server tick is doing with the compendium.
@@ -136,10 +144,17 @@ fn book() -> MutexGuard<'static, Book> {
     BOOK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// Pages already built, so visiting one again needs no item work.
-static CACHE: Mutex<Vec<(Page, Rendered)>> = Mutex::new(Vec::new());
+/// A built page is only good for the set of bosses the player had defeated when it was built.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct CacheKey {
+    page: Page,
+    wins: Vec<bool>,
+}
 
-fn cache() -> MutexGuard<'static, Vec<(Page, Rendered)>> {
+/// Pages already built, so visiting one again needs no item work.
+static CACHE: Mutex<Vec<(CacheKey, Rendered)>> = Mutex::new(Vec::new());
+
+fn cache() -> MutexGuard<'static, Vec<(CacheKey, Rendered)>> {
     CACHE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
@@ -251,41 +266,7 @@ fn enqueue(uuid: u128, page: Page, replace: MenuReplace) {
 /// Once a server tick: build the queued page a few items, and open it when it is ready.
 /// Keeps every lock away from host calls: the job is taken out, worked on and put back.
 pub fn tick(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) {
-    // Take the current job (or start the next queued one) out of the book.
-    let job = {
-        let mut book = book();
-        if matches!(book.idle, State::Idle) {
-            if let Some(pending) = book.queue.pop_front() {
-                // A cached page opens on the next tick with no building at all.
-                let cached = cache()
-                    .iter()
-                    .find(|(page, _)| *page == pending.page)
-                    .map(|(_, rendered)| Rendered {
-                        title: rendered.title.clone(),
-                        slots: rendered.slots.clone(),
-                    });
-                if let Some(rendered) = cached {
-                    drop(book);
-                    open_rendered(host, pending.uuid, pending.page, &rendered, pending.replace);
-                    return;
-                }
-                let (title, fills) = plan(pending.page, bosses);
-                book.idle = State::Building(Job {
-                    uuid: pending.uuid,
-                    page: pending.page,
-                    replace: pending.replace,
-                    title,
-                    slots: None,
-                    fills: fills.into(),
-                });
-            }
-        }
-        match std::mem::replace(&mut book.idle, State::Idle) {
-            State::Building(job) => Some(job),
-            State::Idle => None,
-        }
-    };
-    let Some(mut job) = job else {
+    let Some(mut job) = next_job(host, bosses) else {
         return;
     };
     if job.slots.is_none() {
@@ -309,14 +290,18 @@ pub fn tick(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) {
             return;
         };
         let rendered = Rendered {
-            title: job.title,
+            title: job.title.clone(),
             slots,
         };
         {
             let mut cache = cache();
-            if !cache.iter().any(|(page, _)| *page == job.page) {
+            let key = CacheKey {
+                page: job.page,
+                wins: job.wins.clone(),
+            };
+            if !cache.iter().any(|(existing, _)| *existing == key) {
                 cache.push((
-                    job.page,
+                    key,
                     Rendered {
                         title: rendered.title.clone(),
                         slots: rendered.slots.clone(),
@@ -328,6 +313,63 @@ pub fn tick(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) {
         return;
     }
     book().idle = State::Building(job);
+}
+
+/// The job to work on this tick: the one being built, or the next queued page (or none when
+/// that page was already built and opened from the cache).
+fn next_job(host: &mut dyn ServerHost, bosses: &[BossAdvancement]) -> Option<Job> {
+    let pending = {
+        let mut book = book();
+        if !matches!(book.idle, State::Idle) {
+            return match std::mem::replace(&mut book.idle, State::Idle) {
+                State::Building(job) => Some(job),
+                State::Idle => None,
+            };
+        }
+        book.queue.pop_front()
+    }?;
+    let data = player_data(host, pending.uuid);
+    let wins = defeated(&data, bosses);
+    let key = CacheKey {
+        page: pending.page,
+        wins: wins.clone(),
+    };
+    let cached = cache()
+        .iter()
+        .find(|(existing, _)| *existing == key)
+        .map(|(_, rendered)| Rendered {
+            title: rendered.title.clone(),
+            slots: rendered.slots.clone(),
+        });
+    if let Some(rendered) = cached {
+        open_rendered(host, pending.uuid, pending.page, &rendered, pending.replace);
+        return None;
+    }
+    let (title, fills) = plan(pending.page, bosses, &data, &wins);
+    Some(Job {
+        uuid: pending.uuid,
+        page: pending.page,
+        replace: pending.replace,
+        title,
+        slots: None,
+        fills: fills.into(),
+        wins,
+    })
+}
+
+/// The player's persistent data (what they have beaten); empty if they cannot be found.
+fn player_data(host: &dyn ServerHost, uuid: u128) -> Compound {
+    host.player(uuid)
+        .and_then(|player| player.persistent_data(host))
+        .unwrap_or_default()
+}
+
+/// Which bosses `data` records as beaten, one per entry in `bosses`.
+fn defeated(data: &Compound, bosses: &[BossAdvancement]) -> Vec<bool> {
+    bosses
+        .iter()
+        .map(|boss| advancements::recorded(data, boss.key))
+        .collect()
 }
 
 /// Opens a built page for `uuid` and remembers the window the game gave it.
@@ -356,12 +398,17 @@ fn open_rendered(
 }
 
 /// The title and the fills of `page`, planned without any host call.
-fn plan(page: Page, bosses: &[BossAdvancement]) -> (Text, Vec<Fill>) {
+fn plan(
+    page: Page,
+    bosses: &[BossAdvancement],
+    data: &Compound,
+    wins: &[bool],
+) -> (Text, Vec<Fill>) {
     match page {
-        Page::List(page) => list(bosses, page),
+        Page::List(page) => list(bosses, page, data, wins),
         Page::Rite(index) => match bosses.get(index) {
             Some(boss) => rite(boss),
-            None => list(bosses, 0),
+            None => list(bosses, 0, data, wins),
         },
     }
 }
@@ -378,14 +425,22 @@ fn page_count(count: usize) -> usize {
 }
 
 /// The title and fills of the list page `page`: every boss in its slot, arrows when there are
-/// more pages.
-fn list(bosses: &[BossAdvancement], page: usize) -> (Text, Vec<Fill>) {
+/// more pages, and the player's total Souls Power in the bottom centre.
+fn list(
+    bosses: &[BossAdvancement],
+    page: usize,
+    data: &Compound,
+    wins: &[bool],
+) -> (Text, Vec<Fill>) {
     let (start, shown) = page_bounds(bosses.len(), page);
     let entries = entry_slots(shown);
-    let mut fills = Vec::with_capacity(shown + 2);
-    for (slot, boss) in entries.into_iter().zip(&bosses[start..start + shown]) {
+    let mut fills = Vec::with_capacity(shown + 3);
+    for (offset, (slot, boss)) in entries.into_iter().zip(&bosses[start..start + shown]).enumerate()
+    {
+        let index = start + offset;
+        let won = wins.get(index).copied().unwrap_or(false);
         let name = styled(boss.title, "red", true);
-        let lore = match boss.encounter {
+        let mut lore = match boss.encounter {
             Encounter::Lingering(hint) | Encounter::Summoned(hint) => vec![
                 styled(boss.description, "gray", false),
                 Text::literal(""),
@@ -396,12 +451,18 @@ fn list(bosses: &[BossAdvancement], page: usize) -> (Text, Vec<Fill>) {
                 styled("A rite calls it — click", "gold", false),
             ],
         };
+        lore.push(Text::literal(""));
+        if won {
+            lore.push(styled("Defeated", "green", false));
+        }
+        lore.push(styled(&advancements::bonus_line(boss.tier), "light_purple", false));
         fills.push(Fill {
             slot,
             id: boss.head.unwrap_or(boss.icon).to_owned(),
             fallback: true,
             count: None,
             hide_tooltip: true,
+            glint: won,
             display: Some((name, lore)),
         });
     }
@@ -412,12 +473,58 @@ fn list(bosses: &[BossAdvancement], page: usize) -> (Text, Vec<Fill>) {
     if start + PER_PAGE < bosses.len() {
         fills.push(arrow_fill(NEXT_SLOT, NEXT_ICON, "Next", page + 2, pages));
     }
+    fills.push(summary_fill(bosses, data, wins));
     let title = if pages > 1 {
         format!("The Corrupted ({}/{})", page + 1, pages)
     } else {
         "The Corrupted".to_owned()
     };
     (styled(&title, "dark_red", true), fills)
+}
+
+/// The bottom-centre slot of the list: the player's total Souls Power and what it does.
+fn summary_fill(bosses: &[BossAdvancement], data: &Compound, wins: &[bool]) -> Fill {
+    let count = wins.iter().filter(|won| **won).count();
+    let power = souls_power::power_of(data, bosses) as f64;
+    let toughness = souls_power::toughness_of(data, bosses);
+    let percent = percent_text(power);
+    let mut lore = vec![
+        styled(
+            &format!("Bosses defeated: {count} / {}", bosses.len()),
+            "gray",
+            false,
+        ),
+        Text::literal(""),
+        styled(&format!("Souls Power: +{percent}"), "light_purple", false),
+        styled(&format!("Damage: +{percent}"), "gray", false),
+        styled(&format!("Armor Toughness: +{toughness}"), "gray", false),
+    ];
+    if count == 0 {
+        lore.push(styled(
+            "Defeat bosses to gain Souls Power",
+            "dark_gray",
+            false,
+        ));
+    }
+    Fill {
+        slot: SUMMARY_SLOT,
+        id: SUMMARY_ICON.to_owned(),
+        fallback: false,
+        count: None,
+        hide_tooltip: true,
+        glint: count > 0,
+        display: Some((styled("Souls Power", "gold", true), lore)),
+    }
+}
+
+/// `power` (a share, e.g. 0.10) as a percentage without needless decimals: `10`, `4.5`.
+fn percent_text(power: f64) -> String {
+    let percent = (power * 100.0 * 10.0).round() / 10.0;
+    if (percent - percent.round()).abs() < 1e-9 {
+        format!("{}", percent.round() as i64)
+    } else {
+        format!("{percent:.1}")
+    }
 }
 
 /// One page arrow, with its page in the lore.
@@ -428,6 +535,7 @@ fn arrow_fill(slot: usize, icon: &str, name: &str, page: usize, pages: usize) ->
         fallback: false,
         count: None,
         hide_tooltip: true,
+        glint: false,
         display: Some((
             styled(name, "white", true),
             vec![styled(&format!("Page {page} of {pages}"), "gray", false)],
@@ -457,6 +565,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
                     fallback: false,
                     count: None,
                     hide_tooltip: false,
+                    glint: false,
                     display: Some((
                         styled("The Keystone", "gold", true),
                         vec![
@@ -480,6 +589,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
                     fallback: false,
                     count: None,
                     hide_tooltip: true,
+                    glint: false,
                     display: None,
                 });
             }
@@ -492,6 +602,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
             fallback: false,
             count: Some(count),
             hide_tooltip: true,
+            glint: false,
             display: None,
         });
     }
@@ -501,6 +612,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
         fallback: false,
         count: None,
         hide_tooltip: true,
+        glint: false,
         display: Some((
             styled("The Rite", "gold", true),
             note.iter().map(|line| styled(line, "gray", false)).collect(),
@@ -512,6 +624,7 @@ fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
         fallback: false,
         count: None,
         hide_tooltip: true,
+        glint: false,
         display: Some((
             styled("Back", "white", true),
             vec![styled("Return to the list", "gray", false)],
@@ -529,6 +642,9 @@ fn render(host: &dyn Host, fill: &Fill, slots: &mut [Option<ItemStack>]) {
     };
     if fill.hide_tooltip {
         hide_equipment_tooltip(&mut item);
+    }
+    if fill.glint {
+        glint(&mut item);
     }
     if let Some(count) = fill.count {
         let _ = item.set_count(count);
@@ -612,6 +728,17 @@ fn hide_equipment_tooltip(stack: &mut ItemStack) {
     let _ = stack.set_components(patch);
 }
 
+/// The enchanted shine, without adding an enchantment line to the tooltip.
+fn glint(stack: &mut ItemStack) {
+    let Tag::Compound(patch) = Tag::compound([(
+        "minecraft:enchantment_glint_override",
+        Tag::Byte(1),
+    )]) else {
+        return;
+    };
+    let _ = stack.set_components(patch);
+}
+
 /// The vanilla name of the block `id`, in the player's own language.
 fn block_name(id: &str, color: &str) -> Text {
     let key = format!("block.{}", id.replace(':', "."));
@@ -671,13 +798,16 @@ mod tests {
     #[test]
     fn every_list_page_plans_distinct_slots_inside_the_menu() {
         let bosses = crate::bosses::ADVANCEMENTS;
+        let data = Compound::new();
+        let wins = defeated(&data, bosses);
         let pages = page_count(bosses.len());
         for page in 0..pages {
-            let (_, fills) = plan(Page::List(page), bosses);
+            let (_, fills) = plan(Page::List(page), bosses, &data, &wins);
             let (start, shown) = page_bounds(bosses.len(), page);
             let arrows = usize::from(page > 0)
                 + usize::from(start + PER_PAGE < bosses.len());
-            assert_eq!(fills.len(), shown + arrows, "page {page}");
+            assert_eq!(fills.len(), shown + arrows + 1, "page {page}");
+            assert!(fills.iter().any(|fill| fill.slot == SUMMARY_SLOT), "page {page}");
             let mut seen = std::collections::HashSet::new();
             for fill in &fills {
                 assert!(fill.slot < SLOTS, "page {page}: slot {}", fill.slot);
@@ -685,7 +815,7 @@ mod tests {
             }
         }
         for (index, boss) in bosses.iter().enumerate() {
-            let (_, fills) = plan(Page::Rite(index), bosses);
+            let (_, fills) = plan(Page::Rite(index), bosses, &data, &wins);
             if boss.encounter.has_rite() {
                 assert!(fills.len() >= 3, "rite {index}");
             }
@@ -694,5 +824,54 @@ mod tests {
                 assert!(seen.insert(fill.slot), "rite {index}: slot {} twice", fill.slot);
             }
         }
+    }
+
+    #[test]
+    fn a_defeated_boss_shines_and_its_tooltip_shows_its_bonus() {
+        use mod_api::text::TextContent;
+
+        let bosses = crate::bosses::ADVANCEMENTS;
+        let data = advancements::sample(&[bosses[0].key]);
+        let wins = defeated(&data, bosses);
+        let (_, fills) = plan(Page::List(0), bosses, &data, &wins);
+        fn literal(text: &Text) -> Option<&str> {
+            match &text.content {
+                TextContent::Literal(words) => Some(words.as_str()),
+                _ => None,
+            }
+        }
+        let entry = fills
+            .iter()
+            .find(|fill| fill.slot == entry_slots(bosses.len().min(PER_PAGE))[0])
+            .expect("first entry");
+        assert!(entry.glint);
+        let (_, lore) = entry.display.as_ref().expect("display");
+        assert!(lore.iter().any(|line| literal(line) == Some("Defeated")));
+        assert_eq!(
+            lore.last().and_then(|line| literal(line)),
+            Some(advancements::bonus_line(bosses[0].tier).as_str())
+        );
+        let summary = fills
+            .iter()
+            .find(|fill| fill.slot == SUMMARY_SLOT)
+            .expect("summary");
+        assert!(summary.glint);
+        let (_, lore) = summary.display.as_ref().expect("display");
+        let expected = format!(
+            "Souls Power: +{}",
+            percent_text(bosses[0].tier.bonus())
+        );
+        assert!(lore.iter().any(|line| literal(line) == Some(expected.as_str())));
+        // The second boss is undefeated: no shine, but its bonus is still listed.
+        let second = fills
+            .iter()
+            .find(|fill| fill.slot == entry_slots(bosses.len().min(PER_PAGE))[1])
+            .expect("second entry");
+        assert!(!second.glint);
+        let (_, lore) = second.display.as_ref().expect("display");
+        assert_eq!(
+            lore.last().and_then(|line| literal(line)),
+            Some(advancements::bonus_line(bosses[1].tier).as_str())
+        );
     }
 }
