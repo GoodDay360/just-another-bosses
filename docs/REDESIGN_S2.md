@@ -2,6 +2,34 @@
 
 > **Resume state (updated 2026-12-21, final tranche in progress).**
 > Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
+> **Done + committed:** Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`;
+> Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin
+> `dece47c`; Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`,
+> zoglin `0fcde0b`; docs+graph `265609f`; **final tranche: ravager** (this commit).
+> **Remaining (in order):**
+> 1. **iron_golem** — neutral brain + `kit: Some(&KIT)`; "Ironhide" (plates fall at health gates
+>    & change moves; Plate Break, Fist Slam, Shield Wall with flank weakness, Vine Grasp). Keep
+>    its legacy metadata `ABILITIES` (trim to 4, unique shapes/cues; neutrals.rs tests check
+>    shapes/cues/weights + `tease`/`early` flags gate the pool). Plan: Presence owns plate props
+>    + transient armor modifier (clean_up removes), shield state via static keyed by boss id
+>    (facing check in Presence on health drop: front hits refunded, back hits stand), gates at
+>    phase health 75/50/25%. Keep phase names == advancement title. Neutral boss does NOT call
+>    `presence.enrage` (implement as no-op); `kit.prelude()` is used; `apply_looks` rewrites base
+>    armor but not modifiers.
+> 2. **creaking** — mob brain (already `kit: Some(&KIT)` via `bosses/mobs.rs`, PROFILE in
+>    `creaking/mod.rs`); redesign existing kit (`kit.rs`, `moves.rs`) into "The Watcher": only
+>    moves when not looked at (player view/line-of-sight based), root snare, trunk slam, Pale
+>    Grove, heart weak point; keep heart-binding display, `Knot` prelude, `EyesInThePale` rite,
+>    advancement/phases (sizes via table 2.59). Existing moves: Stillbreak, Rootsquares,
+>    Heartbeat, PaleGrove.
+> After each boss: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
+> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only `src/bosses/<boss>/` and this
+> doc (+ graphify-out refresh); don't push.
+
+# S2 boss redesign — resume state
+
+> **Resume state (updated 2026-12-21, final tranche in progress).**
+> Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
 > **Done + committed:**
 > - Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`
 > - Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin `dece47c`
@@ -824,3 +852,62 @@ whether the "hug or stand far" read works; Soul Pull yank strength and line-of-s
 (transparent blocks, half-blocks); Court Charge lunge at 3 blocks/tick and crash radius;
 Sovereign's Fall radius (7.4 blocks) and soul damage 20; the new 4.5-block body in the 3×3
 altar (spawn space, suffocation); audio layering between the Lord's and the echoes' cues.
+
+---
+
+## Ravager — The Unyoked Ravager (done) — final tranche
+
+**Identity.** The beast that tore its own reins and kept the raid: mini-boss, two phases kept
+(25% / 75%, 6 s silence, generic Variant `Prelude`), 4.8 blocks tall (shared scale 2.18). A
+terrain-destruction fight: its stomps crack the arena floor into hazard pits, so the safe floor
+shrinks as the fight goes on. Palette: road dust (`#B07A3C`) aiming, pale road-bone (`#F2E3C8`)
+locked; dark `blackstone` pit tiles; stone debris and smoke. Audio: `entity.ravager.*`,
+`item.goat_horn.sound.1`, `block.stone.break`, `block.gravel.break`, `block.anvil.*`,
+`item.mace.smash_ground*`, `entity.generic.explode`, `entity.iron_golem.step`.
+
+**Signature — Shatterfloor** (`brain.rs`, `stomp.rs`, `leap.rs`; `[shatterfloor]`):
+- Stomp/leap attacks hand `PitRequest { at, half }` to the brain, which lays each out as a flat
+  dark `blackstone` block-display tile at ground level (glowing brown outline) with rubble
+  burst and sound. A tile is a hazard pit for `pit_seconds = 10`; **every `pulse_ticks = 10` it
+  deals `pulse_damage = 3` soul damage** (armor and shields don't help) to anyone standing on
+  its square (|dx|,|dz| ≤ half). Re-stomping the same tile refreshes it instead of stacking.
+  Hazard tiles are outlined in pale road tones every other tick. They crumble with a puff.
+- **Rampage Stomp** (`[rampage_stomp]` damage 14 physical edge 0.5, radius 1.6×bulk, tile_half
+  1.0×bulk, 26-tick wind (+ jitter 6, 20% hold), 16-tick kneel settle): marks the impact disc
+  **and a cross of 5 tiles** (9 in the second wind: cross + 4 corners) around it; on the slam
+  the disc hits (physical, blockable, pushed) and every marked tile shatters into a pit.
+- **Leap** (`[leap]` damage 14 physical, radius 1.6×bulk, 16-tick wind (+ jitter 6, 25% hold),
+  10-tick arc (20% faster enraged), height 3.5×bulk, tile_half 1.2×bulk): tracked→locked
+  landing circle; on landing the disc hits and its single landing tile shatters into a pit.
+
+**Moves / config** (`config/just_another_bosses/ravager.toml`, Variant brain, 4 moves; old
+charge/earthbreak/bellow/frenzy/escort-adds patterns removed):
+- `[gore]` damage 14 physical, push 1.0, lift 0.35, 16-tick wind (+ jitter 6, 25% hold),
+  length 2.4×bulk, half_width 0.85×bulk, stops at cover; steps in; 12-tick settle, blockable.
+- `[roar]` damage 8 physical, push 1.6, lift 0.3, ring_start 0.5 → ring_end 4.2×bulk (10% wider
+  enraged), band 0.5×bulk, 16-tick roll (20-tick wind + jitter 6), blockable: expanding ring —
+  hug it or stand past the rim; 10-tick leave.
+- Phase 0 (first 25%): mostly vanilla beast (45% none, else Gore or Stomp). Phase 2: all four,
+  avoid-repeat weights; second wind (≤50%) rate 1.3, stomp 9 tiles, roar wider, leap faster.
+- Arrival, second-wind swell, death in the brain; no helpers besides the hazard-tile props
+  (all removed on expiry/death/`clean`).
+
+**Weakness / counterplay.** Keep to intact tiles: pits pulse soul damage and last 10 s, so
+fights get squeezed as the floor breaks. After a Stomp it kneels for 16 ticks (+ 1.8 s
+recovery): the opening — circle round behind or off the tiles and punish. Gore/Stomp/Roar are
+physical: shields hold; Leap lands on its mark: step out of the circle (and off the tile it
+will crack).
+
+**Preparation.** Mobility (step off marks and tiles), shield (blocks physical blows),
+strong hits for the kneel window.
+
+**Assumptions.** Kept the Variant mini-boss brain, two phases (sizes 2.18 both), rite,
+advancement, generic `Prelude`; old pillager escort adds and bellow/earthbreak/frenzy removed
+(no generic adds per duplicate audit). Tiles are axis-aligned world squares (not rotated);
+their hazard is soul-type and pulses from age `pulse_ticks` (not on the creation tick).
+
+**Needs in-game playtesting.** Tile size 1.0×2.18 ≈ 2.2 half (4.4-block squares) and cross
+spacing 4.4 (do tiles look like a broken floor?); pit lifetime 10 s and 3 soul/10 ticks; stomp
+kneel 16 + 1.8 s; leap height 3.5×2.18 ≈ 7.6 blocks; Roar's ring timing; phase 1 pacing; the
+Pit cap under long fights (pits auto-expire).
+
