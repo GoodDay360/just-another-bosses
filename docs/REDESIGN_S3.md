@@ -187,3 +187,168 @@ above is done.
   powder-keg fire pulse damage in practice; javelin hold timing (10–18 ticks) readability;
   smoke-step destinations inside builds; spider drop/patch/spoke radius against the 3.44x
   hitbox; spawn space for the largest sizes and whether big bosses get stuck on geometry.
+
+---
+
+# S3 tranche 2 (after main 0fc0697: neutral kit hook merged)
+
+All four were rebuilt as full kit fights in their own folders. Neutral-brain bosses
+(`spider`, `cave_spider`, `wolf`) use `common::neutral::Profile` with `kit: Some(&KIT)`;
+their `abilities` entries stay as picker metadata (weight, `early` pool gate, and the
+neutral tests' shape/cue checks) while every move is in the folder's kit. `silverfish`
+stays on `common::variant` with its own `Brain`.
+
+## Spider — The Silk Widow (superseded, commit `becbf3c`)
+
+**Web Bridges** (`web.rs`): three cobweb anchor pillars stand around her spawn in a triangle
+(straightened onto ground, 7.5 blocks out); strands of silk run between their tops. Each
+anchor carries a `minecraft:interaction` hitbox (`1.9 x 2.6`) watched by `common::strikes`;
+a cut anchor snaps, and re-spins 5.5 s later. The per-fight web state is keyed by the
+boss's entity id and taken out of its lock around every host call.
+
+- **Web Line** (signature, `[web_line]`): she shoots silk to the two standing anchors whose
+  bridge is nearest her mark and climbs onto it (telegraphed climb, then she sits at the
+  strand midpoint 4.6+ blocks up). While perched, both supporting anchors glow green and
+  ringed; **cut either support and she falls to the ground and is stunned for 3 s** (the
+  punish window). If the bridge holds, a circle tracks the mark, locks, and she drops from
+  the bridge onto it (Physical 15). Only started with 2+ standing anchors.
+- **Web Snare** (`[web_snare]`): a patch bursts (Soul 6), then the web tightens over ~0.9 s
+  (ring shrinks, locks green); anyone still inside is rooted (Slowness VI ~1.3 s, no
+  damage). Two patches below half health.
+- **Pounce** (`[pounce]`): leap onto a locked circle (Physical 14), second shorter hop
+  below half health.
+- **Brood Sac** (`[brood_sac]`, below half): 2 spider-eye sacs arc onto marks, pulse, then
+  hatch: 8-round-tick? — 8 ticks' burst and 2 cave-spiderling helpers each (shared
+  `sustain` adds, capped at 6 total, 15 s), while the sac's drop circle can be left.
+- **Web Burst** (`[web_burst]`, below half): close ring (7.5) of silk lashing out
+  (Physical 9, strong shove).
+- Presence: three orbiting fermented-spider-eye brood-lights, silk drift, intro show
+  (shockwave/column/rain/blast), one-shot 50 % web flash (no damage), death burst with
+  cobweb debris. Every anchor prop, hitbox, strike watcher, sac prop, strike watcher and
+  add is cleaned on attack end, death, unload and stop.
+
+Assumptions: a cut support during the climb immediately drops her when she reaches the
+perch; anchors placed on the surface directly below if the spot is open air (ground
+searched 4 blocks up / 9 down around the spawn height); a `minecraft:interaction` hitbox is
+struck by melee inside its box (same pattern as the Wither's rift anchors).
+
+## Cave Spider — The Deep Stalker (`bosses/cave_spider/`, commit `ce88f30`)
+
+**Venom Brood** (`venom.rs`): Venom Bite, Venom Spray, Ceiling Drop, Egg Sac hatches and the
+Toxic Veil all add venom charges (max 4) to players. The meter is a green dust halo plus a
+**Weakness** icon in the HUD (amp I–III by charge), which makes it readable and lets
+**milk** cleanse it: the meter notices the Weakness icon gone before it would expire and
+clears the charges (also removes the effect). Charges fade one per 4.5 s. At 3 charges a
+green ring tightens around the player with a hiss (warning); at 4 the venom bursts: a
+small Soul hit (4) and the meter is spent. No damage over time.
+
+- **Venom Bite** (`[venom_bite]`, Physical, blockable facing her): quick fang arc
+  (radius 4.6, 105°), bites venom on a landed hit; two bites (three below half) as 3-tick
+  `stage::Slash` sweeps.
+- **Venom Spray** (`[venom_spray]`, Soul): aimed cone (8 blocks, 48°), bites venom; a
+  second quicker spray below half.
+- **Ceiling Drop** (`[ceiling_drop]`, Physical, overhead shield blocks): silk thread,
+  hangs 7 blocks up (or under a low ceiling) for the last 9 ticks and drops onto the
+  locked circle, bites venom; a second drop below half.
+- **Egg Sacs** (`[egg_sacs]`, below half): 3 glowing `spider_eye` sacs hang overhead
+  (`sac_spot`: under a low roof within 5 blocks else 3 blocks up on a thread), each with a
+  `1.4` interaction hitbox watched by `strikes`. Break a sac to pop it harmlessly; let it
+  hatch and venom falls on its circle (Soul 5 + venom bite) and 2 cave-spiderling helpers
+  (`sustain`, 12 s). Sacs are staggered 8 ticks apart.
+- **Toxic Veil** (`[toxic_veil]`, below half, Soul): marked circle bursts 6 + venom bite,
+  then a spore mist lingers 3.2 s, biting venom (no damage) into anyone inside every 1.1 s.
+- Presence: two orbiting spider-eye lights, venom spore drift, intro, one-shot 50 % venom
+  flash, death show; cleans the meters, Weakness effects and props on leave.
+
+Assumptions: Weakness was chosen as the venom HUD tell (no DoT, cleanseable); the venom
+burst is fixed 4 Soul; broodlings are neutral-brain `sustain` adds (12 s expiry) rather than
+kept in a per-fight list (they are helpers tagged `FX_TAG`, discarded on expiry/stop).
+
+## Wolf — The Grey Alpha (`bosses/wolf/`, commit `0d5ab09`)
+
+**Pack Circle** (`[pack_circle]`, signature): three wolf-shadows ride a rotating ring
+(radius 5.2) around the mark for ~2.2 s, the ring and each shadow drawn on the ground.
+When the ring breaks, each shadow is tested: if a solid block lies between it and the prey
+(`path_clear`) it is **walled off**; if the prey's view vector points toward it
+(`watching`, dot > 0.25) it is **watched**; either way it fades with a whine. Every other
+shadow **lunges**: a locked 1.2-half lane to the prey for 10 ticks, then Physical 9
+(blockable facing the shadow's start). Keep the shadows in front of you or your back to a
+wall. Below half health the ring re-forms and lunges a second time.
+
+- **Savage Bite** (`[savage_bite]`, Physical, blockable facing her): quick 4.2-block fang
+  arc swept as `stage::Slash`, two bites (three below half), 100°.
+- **Alpha Howl** (`[alpha_howl]`, Physical, blockable facing her): wind-up with the outer
+  7-block ring marked, then a shockwave ring rolls out over 16 ticks (`ease_out`, band 1
+  block: run out past the marked ring or block facing her); calls 2 `minecraft:wolf` pack
+  helpers (`sustain`, 13 s; 3 below half) and gives her Speed II for 6 s (removed on
+  clean-up). Confirmed/tested: only metadata shape `Cleave` is marked blockable in the
+  profile, kit enforces its own shields.
+- **Pounce** (`[pounce]`, Physical, blockable facing her / the landing): a leap on an arc
+  OVER the mark onto a landing circle `over` (5.0) blocks past it; the danger is the lane
+  she leaps across (10) plus the landing circle (13, radius 2.9). Both telegraphed and
+  drawn locked through the 10-tick flight.
+- **Frenzy Run** (`[frenzy]`, below half, Physical, blockable facing her start): a
+  cover-limited lane up to 18 blocks, locked, then she runs it at 1.7 blocks/tick hitting
+  each player on the lane once (11) and skidding to a stop.
+- Presence: three orbiting bone props, moonlight-to-ember palette, intro, one-shot 50 %
+  turn, death debri/column/rain/show.
+
+Assumptions: "camera" checks use `EntityRef::view_vector` and `position` (flat dot), wall
+checks use `level.has_collisions` along the line; helper wolves from the howl are vanilla
+`minecraft:wolf` helpers (they do not reliably attack players, so the howl's bite is the
+ring, not the wolves).
+
+## Silverfish — The Infested Nest (`bosses/silverfish/`, commit `c8581ef`)
+
+**Stone Hide** (`stone_hide.rs`, signature): a 12-tick shiver ring, then the Nest merges:
+it becomes invisible (ambient Invisibility, `show_icon` off) and a `block_display` cube
+(1.8 x 1.7 x 1.8) of the **commonest local stone** (scanned from 13 stone-like blocks
+around it; plain stone fallback) appears at its spot, with a `1.9 x 1.7` interaction
+hitbox watched by `strikes`. While hidden it is rooted, gives itself away with crumbling
+block particles, periodic silverfish chitter and a 14-tick tremor, and can be flushed two
+ways: **break the block** (3 strikes on the hitbox, configurable `hits`) or **any damage**
+taken while hidden (area damage, or a swing that lands on its invisible body — health is
+compared tick over tick). Flushed → the block bursts into `Debris`, the cube is removed,
+Invisibility is lifted, and the Nest is staggered (`stagger_seconds` 2.5 s) — the punish
+window. If `hide_seconds` (5 s) runs out untouched it slips out on its own with only an
+8-tick recovery. Block id, prop, hitbox, strike watcher and Invisibility all clean up on
+flush and in `clean_up` (death, unload, stop).
+
+- **Mandible Dash** (`[mandible_dash]`, Physical, blockable facing its start): cover-
+  limited lane (9 blocks, half 0.5), locked, then a 2.4 b/t rush hitting each player on it
+  once (10); a second shorter dash below half health.
+- **Crumble** (`[crumble]`, Physical): marked circle (3.2) bursts for 9 with stone spikes
+  and debris, then a 0.72-radius ring tightens over 18 ticks and collapses for 11; a second
+  spot below half health.
+- **Gnaw** (`[gnaw]`, Physical, blockable facing her): three quick ring bites around her
+  (radius 3.4, 6 each, 4-tick fast lock); the answer to hugging her, only picked when the
+  target is within reach.
+- **Swarm** (`[swarm]`, below half, summon kept): calls 5 silverfish (`summon_adds`) with
+  its own cue, shockwave/column show and 15 s cooldown; kept until dead or fight end.
+- Presence: three orbiting cobblestone shards, stone grit and smoke, intro, one-shot 50 %
+  crack-up `SecondWind` (vortex/closing ring/spikes/debris, no damage), death burst.
+
+Assumptions: "merges into blocks" is a stone cube disguise at the Nest's own position (the
+boss entity cannot sit inside a solid block without suffocating/push-out), and "break the
+block" is the interaction hitbox's strike counter plus the damage-instantly-flushes path;
+old `[burrow]`/`[crawl]`/`[stonefall]` config sections are replaced by `[stone_hide]`/
+`[mandible_dash]`/`[crumble]` (old files keep working on defaults).
+
+## Verification (tranche 2)
+
+- `cargo horizon-mod check`: clean for all four folders (no warnings from them). Remaining
+  build warnings are shared dead code (`common/neutral/profile.rs` `Shape::Collapse`,
+  `common/summoned/moves.rs` `Rain*`) now that fewer bosses use the shared shapes/moves.
+- `cargo test --lib`: 78 passed, including neutral profile tests (unique shapes/cues, name
+  consistency, blockable metadata rules) and config-parse tests for all new sections.
+- **Needs in-game playtesting:** spider anchor height/reach and whether interaction hitboxes
+  are easy to hit (and that the pillar blends with real terrain); bridge cut during the
+  climb; perched visibility and drop timing; `sustain` adds vs boss death cleanup; cave
+  spider Venom Weakness icon/amplifier readability and milk cleanup timing at 1-4 charges;
+  egg sac hitboxes reachable on flat ground (3 blocks up) and in low roofs; wolf `watching`
+  cone sensitivity (0.25 dot) against real mouse look and whether "back to a wall" works
+  with thin/short walls; shockwave ring damage timing; silverfish disguise block choice
+  (e.g. infested blocks, deepslate), cube hiding the 5x silverfish, hit counts, stagger
+  length, and that players can actually strike the invisible body when swinging at the
+  block; all sizes in shared `sizes.toml` (spider 3.44, cave_spider 4.5, wolf 3.06,
+  silverfish 5.0) against hitboxes and reach.
