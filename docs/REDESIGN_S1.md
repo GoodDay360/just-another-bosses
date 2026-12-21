@@ -567,3 +567,81 @@ and preparation, assumptions, and what still needs in-game playtesting.
   Spike Ring band around the shared 3.1-block size; Retreat landing in water/monument corridors;
   stage-budget behaviour with several bosses (ShellGate renewals); eye prop cleanup on quit/death
   and `set_invulnerable` never leaking after `clean_up` (check health resumes normal damage).
+
+## Elder Guardian — Ancient Guardian (mini-boss, 2 phases 25/75 kept, size 5.6 → 4.8 blocks; mob brain with `kit` + Prelude)
+
+- **Fantasy:** the oldest sentinel of the drowned halls; it drew power from the Rift to keep its
+  watch and never gave that power back. Never found outside its hall (no rite; `Encounter::Lingering`
+  kept).
+- **Fight identity:** curse-and-pylon arena control around the signature **Curse Pylons** (Hall
+  Curse): it plants strikeable prismarine pylons in a ring around itself and channels the curse —
+  while any pylon stands, players in the hall are refreshed every second with **Darkness** (3.5 s)
+  and **Mining Fatigue** (2.5 s); curse-light threads run from each pylon to the Elder and purple
+  light clings to its shell. **The curse lifts only when all the pylons are broken**: shatter the
+  last one during the channel and the curse ends on the spot, the Elder reels dazed for 2.4 s (the
+  opening) and the move ends with no further effect. If the 8 s channel runs out with a pylon
+  still standing, the remaining pylons shatter as the curse burns out. Pylons are prismarine-brick
+  block-display columns (1.1 × 3.0) with `interaction` hitboxes (1.3 × 2.2, `FX_TAG`,
+  `strikes::watch`); one blow shatters one. Folder-local `pylons` registry ticked by the Presence;
+  cleared on shatter, boss death, leave, stop and attack `clean_up`.
+- **Six abilities (kept count); phase 1 (25%) teases Hall Curse and Beam Cross (`phase1_pool`
+  [0,1], `phase1_rate` 0.75); phase 2 above half uses Hall Curse, Beam Cross and Tide Push
+  (`half_pool` [0,1,2]); below half all six:**
+- **Hall Curse** (Soul-free control; no direct damage; see above).
+- **Beam Cross (Soul, unblockable):** charges ~1.3 s (faster below half) while a plus-shaped pair
+  of beams is drawn through the Elder — one arm along the bearing to its prey (tracks until the
+  last 9 ticks), one perpendicular — each arm 15 blocks long, 2.2 wide; the two crossing strips
+  are the exact hitbox. Fire: 10 soul on either strip, full at the crossing to 60% at the arm ends.
+  Stand in a corner between the arms.
+- **Tide Push (Physical, shield facing the Elder blocks):** a 9-block circle around the Elder
+  fills and locks; it bursts outward: 7 physical (50% at the rim) and a strong shove (1.5) + lift
+  (0.45) away from it. No safe centre — be beyond the circle.
+- **Phantom Charge (Physical, shield facing the charge's start blocks):** a 14-block-long,
+  2.4-wide lane from the Elder toward its prey (bearing tracks until locked); at the lock it
+  rockets down the lane in a ghost-trailed rush over 8 ticks: 12 physical on the strip, then a
+  14-tick settle at the far end (opening). Step off the lane.
+- **Whirlpool (Soul):** marks a 4.5-block circle at its prey (tracks until locked), then tears
+  open a vortex for 3.2 s: players inside are pulled toward the centre every tick (0.16/tick ≈
+  3.2 b/s; walking out works, sprinting easily) and it pulses 2.5 soul (80% at the rim) every
+  0.8 s; the locked ring is the boundary.
+- **Sweeping Beam (Soul):** charges 0.6 s with a 15-block, 150° sector scored on the floor (base
+  bearing tracks its prey until the lock); then the beam fires and sweeps across the whole sector
+  edge to edge over ~1.1 s (faster below half). The moving ray (1.1 blocks each side) is the
+  hitbox: 8 soul with falloff to 60% at the far end, each target struck once per sweep. Read the
+  sweep direction and slip out of its arc or behind the ray.
+- **Phase transition:** the compact Prelude `RisingTide` (80 ticks) plays in the silence where the
+  first body fell: a `heart_of_the_sea` rises inside five prismarine-crystal shards spiralling in
+  through an inward vortex with bubble columns and blue/curse rings, flashing as the Elder rises.
+  (MobBoss `kit.prelude()` replaced the generic mini-rise.)
+- **Tells / palette:** deep sea-blue dust (`0x2E9BFF`) while aiming, curse violet (`0xC36BFF`)
+  once locked (last 9 ticks), mint glint (`0x9FE8FF`) for beams/eyes; bubbles, splash, reverse
+  portal. Each move has its own layered score (elder guardian ambient/ambient_land/curse/hurt/
+  death, guardian ambient/attack, conduit activate/attack target/ambient/deactivate, bubble
+  columns, splash, beacon, mace, glass). Presence (`Deep`): `heart_of_the_sea` + two
+  prismarine crystals orbit it (violet when enraged), curse-light when pylons stand; arrival:
+  elder call + conduit activation + bubble shockwave/column; below-half turn (52 ticks): curse
+  vortex, orbit flies wide, three violet crystals join, flash + emitter blast + shockwave +
+  bubble column; defeat: death score, bubble column, shockwave, splash blast, prismarine-brick
+  debris, and all pylons cleared. Props removed in `clean_up`.
+- **Weakness / prep:** **break every pylon** during Hall Curse to lift the curse and stagger the
+  Elder; **milk** clears Darkness/Mining Fatigue; **night vision** helps see in the dark hall;
+  sidestep Beam Cross's arms and Sweeping Beam's arc; get outside Tide Push's 9-block circle;
+  step off Phantom Charge's lane; leave Whirlpool's ring (or outrun the pull). A shield stops
+  Tide Push and Phantom Charge; beams and the curse are soul/unblockable. Bring mobility, milk,
+  a fast weapon for pylons (or a bow), and a shield.
+- **Config:** `[hall_curse]`, `[beam_cross]`, `[tide_push]`, `[phantom_charge]`, `[whirlpool]`,
+  `[sweeping_beam]` appended to `elder_guardian.toml`; numbers scale from the shared size row
+  (`elder_guardian`, 5.6).
+- **Assumptions:** hall radius for the curse is 34 blocks from the Elder; Hall Curse's cursed
+  window is its own channel (when it finishes, remaining pylons shatter and the curse ends); the
+  curse applies only the two vanilla debuffs (no damage) refreshed every second; pylons are
+  helper entities (`FX_TAG`) and the Presence clears any left behind; `phase1_pool` keeps the
+  first phase to two teased moves as before; the Prelude replaces the generic mini-rise and is
+  cleaned up when the phase rises; no kit.rite (Elder has no altar).
+- **Needs playtesting:** Hall Curse race balance (3 pylons' hitboxes ~1.3×2.2, 8 s channel,
+  2.4 s daze reward) and whether the curse thread/curse-light feedback is obvious; Cleaning up
+  pylons on quit mid-curse (`/kill @e[tag=just_another_bosses.fx]`) and no lingering `strikes`
+  entries; Beam Cross arm length/width vs. monument rooms; Tide Push radius and shove strength;
+  Phantom Charge lane length/dash through water; Whirlpool pull vs. swim speed; Sweeping Beam
+  sweep speed and once-per-sweep hit tracking; RisingTide prelude look and cleanup; pylon props
+  and the heart/crystal Presence at the shared 4.8-block size.
