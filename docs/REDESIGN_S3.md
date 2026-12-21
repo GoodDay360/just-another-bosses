@@ -1,0 +1,189 @@
+# S3 redesign notes — first tranche (stray, spider, pillager)
+
+Branch `redesign/s3` (worktree `D:\Code\jab-s3`), one commit per boss. Only
+`src/bosses/stray/**`, `src/bosses/spider/**`, `src/bosses/pillager/**` and this file were
+touched. No shared file, `sizes.rs`/`sizes.toml`, Wither or Warden code was modified.
+
+## Stray — The Rimebound Archer (`bosses/stray/`, commit `3bf93bf`)
+
+**Fantasy.** An archer still holding a post nobody remembers giving it; the cold that keeps
+it standing now comes from the Rift. **Fight identity.** Cold attrition at range. One phase
+(kept), five abilities (kept: four attacks + Long Watch, the old guard call). Size from the
+shared table (`stray` 3.0 blocks / 1.51x; the phase fallback is set to 1.51).
+
+**Signature mechanic — Rime & Freeze** (`cold.rs`). Every frost attack lays rime charges
+(max 4) on whoever it lands on. The charges are shown as a snowflake halo orbiting the
+player and as a vanilla Slowness effect in the HUD (Slowness I–III by charge), so the meter
+is readable without custom UI. At full rime the target freezes solid for 1.4 s: Slowness
+VII (rooted) inside a cage of six blue-ice shard displays. Freeze deals no damage.
+- Counter / prep: **milk** clears the charge (detected as the Slowness icon vanishing; it
+  also frees a frozen player at once), **moving** decays a charge about 2.4x faster than
+  standing still, **heat** (fire, campfires, torches, lava, furnaces, lanterns, magma
+  within 2 blocks) melts it fastest, and **cover** denies the two lane attacks.
+- All cold state, cages, props and effects live in the archer's brain and are removed in
+  `clean_up` (cages and Slowness are stripped from every tracked player on death/unload).
+
+**Attacks (`kind`, tell, punish).**
+- **Frost Shot** (`[glacial_shot]`, Physical, blockable facing the archer) — a marked lane
+  that follows the target (cold blue), locks for the last 9 ticks (frost white), then a
+  giant arrow flies it. `lane_cover` traces solid cover: the lane, telegraph and hit all stop
+  at the first block in the way. Windup jittered, 25% held 10–20 ticks. Below half health,
+  `follow_chance` (0.55) strings a second aimed shot after the first (re-aimed at the new
+  position, shorter windup). +1 rime.
+- **Ice Lance** (`[icicle_fall]`, Physical, blockable) — a wave of packed-ice spikes (stage
+  `Spikes`) tears along the ground from the archer through the mark, following terrain
+  (`trace`): a rise of more than 1.5 blocks (wall, barricade, cliff) stops it, and the
+  telegraph draws exactly the traced path. Speed 1.3 b/t, exact moving hit segment, each
+  player hit once. Below half health three fanned lances (−0.36, 0, +0.36 rad) erupt 5 ticks
+  apart. +1 rime.
+- **Rime Field** (`[rime]`, Soul, unblockable) — a marked circle on the target bursts for
+  7 (fading to half at the rim) and leaves frozen ground for 4.5 s. The lingering field does
+  **no damage**: it feeds rime (+1 per 0.9 s inside). Below half health two fields (second on
+  another fighter or offset). +1 rime on the burst.
+- **Glacial Snap** (`[snap]`, Physical, blockable from the archer, below half health only) —
+  if the player is within ~7.5 blocks, rings a ring of ice spikes out around the archer with
+  a strong outward shove (push 1.6, lift 0.55). Short windup (16–22 + lock), chance held.
+  +1 rime.
+- **Long Watch** (`[guard]`, summon, kept) — the horn calls `guard.count` (2) strays out of
+  the snow in a ring, frost-horn cue, vortex/shockwave/column show. Won't be picked again
+  until every called stray is dead and `guard.cooldown_seconds` (15 s) has passed.
+
+**Presentation.**
+- Palette: cold blue `0x7FC8F8` while aiming, frost white `0xEAF8FF` when locked; snowflake
+  and rime-dust particles; every shape drawn from its real hitbox (strip / traced lane /
+  ring / reticle).
+- Own audio score per move (`sound::Score` via `tell::Voices`), horn + glass + snow layers.
+- Presence: three orbiting packed-ice shards, drifting snow and rime dust; they flare and
+  spin faster below half health. Intro (`Brain::enter`) plays a horn/snow score with
+  shockwave, column, snow rain and a harmless blast. Crossing 50 % queues a one-shot
+  **SecondWind** attack (Vortex, closing rime ring, ice spikes ring, shockwave; ~46 ticks,
+  no damage) before the faster rhythm (`rate` 1.4). Death shatters the shards as falling
+  debris with a death score, shockwave, column and snow rain.
+
+**Assumptions.** Cover is any block with a collision box inside the lane height
+(`has_collisions`); low slabs and stairs also stop Frost Shot/Ice Lance lanes. Rime Field is
+the fallback when the chosen lane has no line of sight, so a player behind cover still has a
+tell to read. `glacial_shot`/`icicle_fall`/`rime`/`snap`/`guard` section names and keys are
+kept for older config files; new `[chill]` keys hold the freeze tuning.
+
+## Pillager — The Raid Captain (`bosses/pillager/`, commit `535b32b`)
+
+**Fantasy.** The pillager that led a raid into the snow and lost every raider in it; the
+horn at its belt now calls raiders to a raid that never ended. **Fight identity.** Wave
+escalation and horn focus. One phase (kept), six abilities (kept: volley, mark, barrage,
+firebomb, smoke step, horn call). Size from the shared table (`pillager` 3.2 blocks /
+1.64x; phase fallback set to 1.64).
+
+**Signature mechanic — The Horn** (`horn.rs`, section `[horn_call]`). The captain raises a
+great glowing horn beside its head (22-tick blow with rising gold rings and a brass score)
+and calls **horn bearers**: 1 above half health, 2 below half. Bearers are glowing, named
+("Horn Bearer") vanilla pillagers with a raid horn in hand, rooted in place while a gold
+ring at their feet counts down a jittered channel (3.0 s ±15 %).
+- **Break the call:** kill every bearer before its ring closes → the call cuts off with a
+  sour horn/break score, nothing else comes, and the captain is left in its recovery.
+- **Or the raid answers:** at the end of the channel each surviving bearer pulls
+  `reinforcements.count` (2) raiders out of the smoke, up to `horn_call.max_adds` (4) living
+  adds total. Bearers are unpaused and join as raiders too.
+- Clean-up: all bearers/raiders are pushed into the brain's shared add list (discarded on
+  boss death/unload/stop); paused bearer AI is restored in the attack's `clean_up` and at the
+  end of the channel.
+- The horn has its own cooldown (`horn_call.cooldown_seconds`, default 16 s) and is not
+  picked while the add cap is full.
+
+**Attacks.**
+- **Raider's Mark** (`[raiders_mark]`, Physical, blockable overhead) — a reticle tracks the
+  target, stops (a "clack" tells the lock), and may hold 10–18 extra ticks (`hold_chance`
+  0.45) before turning gold in its last 9 ticks; then a giant javelin display falls from
+  16 blocks into the ring. Below half health a second reticle chases the target for a beat
+  and stabs the same spot again. 12 damage, push 0.7/0.3.
+- **Raider Volley** (`[volley]`, Physical, blockable overhead) — 3 marks (5 below half) bloom
+  in a cascade around the target, each takes an arrow out of the sky (arrow props fall the
+  last 4 ticks); below half health a second wave of marks falls on the target's new spot.
+  7 damage each, radius 2.0.
+- **Barrage** (`[barrage]`, Physical, blockable facing the captain) — 5 single bolts (7
+  below half) at 0.35 s spacing, each down its own lane that follows the target for a beat,
+  locks for 5 ticks and fires an arrow display. Cover shortens the lane. The last bolt
+  (last two below half) is a heavy slug: 1.9x lane width, 1.5x damage (7.5), stronger knock.
+- **Powder Keg** (`[firebomb]`, Soul, below half health) — a TNT display arcs onto a marked
+  circle over 0.6 s, lands, hisses through a 1.2 s fuse (`block.tnt.primed` every 12 ticks),
+  then bursts for 6 (edge 3.3) and leaves a burning ring for 3.5 s pulsing 2 Soul every
+  0.7 s to whoever stands in it (ring shrinks as it dies). Below half health a second keg is
+  hurled at another fighter 10 ticks later.
+- **Smoke Step** (`[smoke_step]`, utility, no damage) — a 0.6 s powder-charge wind-up (grey
+  smoke ring at its feet), then it vanishes in smoke and teleports behind the target (tries
+  behind, ±0.9 rad, ±2.2 rad for open ground). Below half health a glowing crossbow decoy
+  hangs in the old smoke, takes aim and "fires" a feint score before vanishing — a dodge
+  bait.
+- Dedicated `aim.rs`: raid red `0xC23B3B` aiming, gold `0xFFD26A` locked; strip lanes,
+  reticle rings, cover-shortened lanes.
+
+**Presentation.** Three orbiting arrow-shard props, red dust at the feet and smoke at the
+shoulders, gold flecks below half health; intro score (raid horn, mace smash) with
+shockwave, column, smoke rain and blast; one-shot SecondWind at 50 % (vortex, shrinking gold
+ring, mace smash, six red signal-arrow beams; no damage) before the faster rhythm (`rate`
+1.35); death score with debris from the arrow shards, column, smoke rain and blast.
+
+**Assumptions.** Bearers are ordinary helper pillagers (24 HP, so a couple of hits); they
+are rooted so the ring is a clear target and the race to kill them is fair solo or in a
+group. `horn_call` replaces the old `[reinforcements]` usage (old key `reinforcements.count`
+kept and re-used as raiders per surviving bearer). `firebomb` section name kept for the
+Powder Keg; `smoke_step.distance`/`seconds` keys kept.
+
+## Spider — The Silk Widow (`bosses/spider/`, commit `8b9bebd`)
+
+**Blocked from a full kit redesign by the shared brain.** The spider is registered by
+`src/bosses/neutrals.rs` as a `common::neutral::profile::Profile` and run by
+`common::neutral::boss::MobBoss`. Both files are shared/off-limits, and the neutral brain
+has no per-boss kit hook: a boss folder can only supply `Profile` data (`Ability` entries
+with a fixed `Shape` enum, cue, item, colour, damage, kind, radius, count, windup, weight,
+effect) plus stats. As a result the doc's planned signature (**Web Bridges: strands connect
+anchors; cut them to drop her**) and the kit-style animations/displays/rites cannot be built
+inside `src/bosses/spider/` without editing shared files. **Request to Manager:** move the
+spider to the kit-capable brain (a `common::mob::Profile` + `Kit` in `src/bosses/spider/`,
+like `blaze`/`bogged`), or add a `kit`-style hook to the neutral brain — then the web-bridge
+mechanic and a bespoke intro/transition/death can be implemented the same way as stray and
+pillager.
+
+**What was done within the neutral Profile (all in `src/bosses/spider/mod.rs`).**
+- Size fallback set to the shared table value (3.1 blocks / 3.44x); radii, damage and pools
+  scaled up for the new large, wide body.
+- Removed the shared melee **Cleave** (duplicated wolf/iron_golem) and replaced it with
+  **Silk Drop** (`Shape::Drop`): she webs the air above and bundles of silk fall onto 4
+  marked spots in turn (Physical 10, radius 3.2, 24-tick windup, jittered drop order) — an
+  arena-height attack; keep moving after the first mark.
+- **Web Lattice** (`Spokes`, below half only): 7 silk strands radiate 9 blocks out; the
+  wedges between them are safe ground. Physical 10, 26-tick windup.
+- **Web Snare** (`Patch`): 2 cobweb patches burst for 5 Soul (unblockable) and linger
+  slowing anyone inside. 4.5-block radius.
+- **Pounce** (`Leap`): 14 Physical onto a 5-block marked circle, 26-tick windup.
+- **Brood Sac** (`Swarm`, below half only): 4 glowing brood-sac displays (`fermented_spider_eye`)
+  scurry at the fighters and burst for 8 Soul with poison. 3-block radius.
+- Pools: above half = Pounce, Web Snare, Silk Drop; below half adds Web Lattice and Brood
+  Sac; cadence 0.9x above / 1.3x below. Armor 4, toughness 1, knockback 0.2, health 30x.
+- New per-ability sound cues built from spider/silk/tripwire layers (distinct per move) and
+  a silk-white / venom-green / soul-teal palette per ability. Rite, marker, advancement,
+  altar and phase count unchanged.
+
+**Weakness / prep within the neutral brain.** Sword, fire, mobility: read the spoke wedges,
+step out of patches and off pounce/drop marks, and kill or outrun the sacs. The
+"cut the web to drop her" counter is not implementable until the shared-change request
+above is done.
+
+## Verification done / still needed
+
+- `cargo horizon-mod check` clean for the three folders (zero warnings from them). The build
+  now reports dead-code warnings in `src/common/summoned/moves.rs` (`Rain`, `RainDefaults`,
+  `rain_config`, `RainSettings`, `Shot` etc.) because stray and pillager no longer use the
+  shared summoned `Line/Steps/Zone/Burst/Rain` moves; left untouched (shared file).
+- `cargo test --lib`: 78 passed, including `every_default_config_parses_cleanly` (the new
+  `[chill]`, `[glacial_shot]`, `[icicle_fall]`, `[rime]`, `[snap]`, `[guard]`, `[volley]`,
+  `[raiders_mark]`, `[barrage]`, `[firebomb]`, `[smoke_step]`, `[horn_call]`,
+  `[reinforcements]` sections and spider's profile parse without warnings).
+- **Needs in-game playtesting (not run here):** freeze timing and Slowness amplifier feel
+  (1.4 s at level 4 charge) and whether milk detection is reliable in real play; heat scan
+  radius (2 blocks, 27 samples every 16 ticks) cost and feel; cover length/threshold for
+  Frost Shot vs Ice Lance (1.5-block rise) on real terrain; stray second-wind cadence;
+  horn-bearer HP/kill-race feel solo and with 2+ players; add cap 4 with horn at 16 s;
+  powder-keg fire pulse damage in practice; javelin hold timing (10–18 ticks) readability;
+  smoke-step destinations inside builds; spider drop/patch/spoke radius against the 3.44x
+  hitbox; spawn space for the largest sizes and whether big bosses get stuck on geometry.
