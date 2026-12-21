@@ -21,6 +21,7 @@ use crate::common::phases::Prelude;
 use crate::common::rng::Rng;
 
 use super::moves;
+use super::watcher;
 
 pub const BARK: u32 = 0xD9D4CC;
 pub const HEART: u32 = 0xFF8A2A;
@@ -48,10 +49,16 @@ impl Kit for CreakingKit {
     }
 
     fn start(&self, index: usize, cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Box<dyn Attack>> {
+        // The Watcher: while it still holds its heart and someone is looking at it, it does
+        // not even begin a move.
+        let phase = crate::common::phases::saved_phase(&*cx.host, cx.entity).unwrap_or(0);
+        if phase == 0 && watcher::stared(cx) {
+            return None;
+        }
         match index {
-            0 => Some(Box::new(moves::Stillbreak::start(cx, rng, focus, enraged)?)),
-            1 => Some(Box::new(moves::Rootsquares::start(cx, rng, focus, enraged)?)),
-            2 => Some(Box::new(moves::Heartbeat::start(cx, rng)?)),
+            0 => Some(Box::new(moves::StillnessAdvance::start(cx, rng, focus, enraged)?)),
+            1 => Some(Box::new(moves::RootSnare::start(cx, rng, focus, enraged)?)),
+            2 => Some(Box::new(moves::TrunkSlam::start(cx, rng, focus)?)),
             3 => Some(Box::new(moves::PaleGrove::start(cx, rng)?)),
             _ => None,
         }
@@ -122,6 +129,8 @@ struct Heartwood {
     moss: Vec<Prop>,
     tick: i32,
     sound: Option<Playing>,
+    last_health: f32,
+    watching: bool,
 }
 
 impl Heartwood {
@@ -157,6 +166,47 @@ impl Presence for Heartwood {
         self.ensure(cx, mood.phase);
         self.tick += 1;
         let Some(at) = cx.position() else { return };
+        // The Watcher: in its heart phase the hiding bark soaks part of any hit landed while
+        // nobody is looking at it; stared at, the heart is open and takes the full blow.
+        let health = cx.living.health(&*cx.host).unwrap_or(0.0);
+        let stared = watcher::stared(cx);
+        if self.last_health <= 0.0 {
+            self.last_health = health;
+        }
+        if health < self.last_health - 1e-3 {
+            let damage = self.last_health - health;
+            if mood.phase == 0 && !stared {
+                let soak = watcher::unobserved_soak();
+                if soak > 0.0 {
+                    cx.living.heal(cx.host, damage * soak);
+                }
+            }
+            self.last_health = cx.living.health(&*cx.host).unwrap_or(health);
+        } else {
+            self.last_health = health;
+        }
+        if stared && mood.phase == 0 {
+            if !self.watching {
+                self.watching = true;
+                if let Some(h) = &mut self.heart {
+                    h.pose(cx.host, Pose::block_centred([0.78; 3]), 6, Tier::Show);
+                }
+            }
+            if self.tick % 4 == 0 {
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::dust(HEART, 1.9).spread(0.3, 0.3, 0.3).count(6),
+                    shape::up(at, 1.45 * mood.size),
+                    Tier::Show,
+                );
+            }
+        } else if self.watching {
+            self.watching = false;
+            if let Some(h) = &mut self.heart {
+                h.pose(cx.host, Pose::block_centred([0.6; 3]), 6, Tier::Show);
+            }
+        }
         if let Some(h) = &mut self.heart {
             if self.tick % 2 == 0 {
                 h.glide(cx.host, shape::up(at, 1.45 * mood.size), Some([(self.tick * 3) as f32, 0.0]));

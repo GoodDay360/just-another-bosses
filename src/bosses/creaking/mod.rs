@@ -1,12 +1,17 @@
 //! Pale Creaking: the Creaking's boss version, a two-phase mini-boss.
 //!
-//! The first phase is the heart-bound shell: it holds the fight with roots and a pale stare.
-//! At 25% its heart shatters; its icon pieces pull together and the heartless thing rises,
-//! bigger and faster, with the full kit. The boss is summoned without a creaking-heart link, so
-//! it can be hurt; the heart is a display, not a block.
-//! Its kit (`kit`): Stillbreak, Rootsquares, Heartbeat and, in its second wind, the Pale Grove.
+//! **The Watcher** (`watcher`, `kit`, `moves`): it only moves when it is not looked at. In its
+//! first phase it is the heart-bound shell: a creaking heart beats in its chest; while a
+//! player stares at it (view cone + line of sight) it freezes and the heart opens (hits land in
+//! full), while unobserved its bark hides the heart and soaks half of every hit. At 25% the
+//! heart shatters; its icon pieces pull together and the heartless thing rises, bigger and
+//! faster — from then on a stare only slows it (half speed), and the full kit is its own.
+//! Its moves: Stillness Advance, Root Snare, Trunk Slam and, in its second wind, the Pale
+//! Grove. The boss is summoned without a creaking-heart link, so it can be hurt; the heart is
+//! a display, not a block.
 mod kit;
 mod moves;
+mod watcher;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;
 
@@ -15,6 +20,8 @@ use crate::common::mob::profile::*;
 pub const KIND: &str = "minecraft:creaking";
 pub const NAME: &str = "creaking";
 const TITLE: &str = "Pale Creaking";
+/// The fight reach the profile and the watcher share.
+pub(crate) const REACH: f64 = 40.0;
 
 /// Its rite (`common::altar`).
 pub const ALTAR: Altar = Altar {
@@ -45,7 +52,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "",
         rise_line: "I guarded this pale garden until the Rift took my heart.",
         text_color: "gray",
-        size: 2.2,
+        size: 2.59,
     },
     PhaseSpec {
         key: "phase_2",
@@ -58,7 +65,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "The keeper of the garden wakes",
         rise_line: "Now the thing the Rift planted in me can move freely.",
         text_color: "dark_red",
-        size: 2.4,
+        size: 2.59,
     },
 ];
 
@@ -69,7 +76,7 @@ pub static PROFILE: Profile = Profile {
     title: TITLE,
     advancement: ADVANCEMENT,
     phases: &PHASES,
-    reach: 40.0,
+    reach: REACH,
     first_cooldown: 60,
     spawn_chance: 0.5,
     natural_only: false,

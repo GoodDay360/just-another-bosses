@@ -1,26 +1,14 @@
 # S2 boss redesign — resume state
 
-> **Resume state (updated 2026-12-21, final tranche, LAST boss in progress).**
-> Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
+> **Resume state (updated 2026-12-21): S2 batch COMPLETE.** Branch `redesign/s2` in
+> `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
 > **Done + committed:** Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`;
 > Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin
 > `dece47c`; Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`,
-> zoglin `0fcde0b`; docs+graph `265609f`; final tranche: ravager `bb6e650`, iron_golem `476b9fd`.
-> **Remaining: creaking only** — mob brain (`MobBoss` via `bosses/mobs.rs`), PROFILE in
-> `src/bosses/creaking/mod.rs` (`kit: Some(&kit::KIT)` already set; `abilities: &[]`,
-> `half_pool: [0,1,2]`, `phase1_pool: [0,1]`; kit count 4; mobs.rs test requires kit count
-> 4..=6 for kit profiles). Existing files: `kit.rs` (Heartwood presence with heart prop / pale
-> moss, Knot prelude, EyesInThePale rite, Eyes stage effect, palette BARK/HEART/PALETTE,
-> SPLINTER blast) and `moves.rs` (Stillbreak, Rootsquares, Heartbeat, PaleGrove, CONFIG). Task:
-> redesign into **"The Watcher"** — *only moves when not looked at* (check players' look /
-> line of sight toward it in the presence and/or move ticks), new moves: **Root Snare**,
-> **Trunk Slam**, **Pale Grove**, **heart weak point** (heart display in phase 1: the heart is
-> the weak point — e.g. damage taken while the heart is exposed / break the heart to open the
-> phase; keep the heart-binding display); keep `Knot` prelude, `EyesInThePale` rite,
-> advancement/ADVANCEMENT, phase specs (sizes via shared table 2.59; update fallbacks to 2.59).
-> After creaking: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
-> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; refresh `graphify update .` and commit
-> `graphify-out/` with it; don't push; report per boss.
+> zoglin `0fcde0b`; docs+graph `265609f`; final tranche: ravager `bb6e650`, iron_golem `476b9fd`,
+> iron_golem docs `7d9fc75`-era commit, creaking (this commit). `graphify-out/` refreshed after
+> the final boss. All 13 S2 bosses are redesigned; see each section below for attacks,
+> assumptions and playtest notes. Nothing pushed.
 
 # Boss redesign — S2 (melee / brute / undead)
 
@@ -947,4 +935,74 @@ direction: with a flanker present any hit counts as flanked (intended for co-op)
 75/50/25% per phase; flank half-plane test reach 4×bulk ≈ 11 blocks solo vs co-op; Shield Wall
 50 ticks; Plate Break 18 soul / 30-tick wind; Fist Slam shove; Vine Grasp pull/slow; plate prop
 alignment on the 2.78× body; `apply_looks` every second keeps base armor while modifier holds.
+
+---
+
+## Creaking — Pale Creaking (done) — final tranche
+
+**Identity.** The guardian of the pale garden whose heart the Rift cut out and replaced: mini-boss,
+two phases kept (25% / 75%, 6 s silence, heart-binding display / `Knot` prelude). **The Watcher**:
+it only moves when it is not looked at. Palette: bark-pale (`#D9D4CC`) aiming, heart orange
+(`#FF8A2A`) locked, pale-oak props, pale leaves/ash. Audio: `entity.creaking.*`,
+`block.creaking_heart.*`, `block.roots.*`, `block.wood.*`, `block.rooted_dirt.*`,
+`block.cherry_wood.place`, `entity.generic.explode`, `block.anvil.place`-family.
+
+**Signature — The Watcher** (`watcher.rs`, `kit.rs` presence, `[watcher]` config):
+- `stared(cx)`: any player in the fight within `glare_cone_degrees = 50` of their look direction,
+  `glare_range = 24` blocks, with clear `line_of_sight` to the boss's eyes, freezes the fight.
+- **Phase 1 (heart phase):** while stared at, `Kit::start` returns `None` (it never begins a
+  move) and any move already running **holds still** (`stalled`); the heart prop opens
+  (scales up, heart-orange dust, `watching` flag) and hits land in full. While **unobserved**
+  its bark hides the heart and it **soaks `unobserved_soak = 0.5`** of every hit (presence heals
+  half the drop back in the same tick). So: hold your gaze on it to freeze and open the heart,
+  then strike; look away and it moves and its hide returns.
+- **Phase 2 (heartless):** after the heart shatters it can no longer be frozen: under a stare
+  its moves still advance, only at **half speed** (global frame gate, every other tick), and
+  the soak is gone. It is faster and carries the full kit (Trunk Slam unlocked).
+- Kept: `Heartwood` presence (heart display in phase 1, pale hanging moss in phase 2, arrival,
+  second-wind swell with three rings of roots, heart-break and last-death shows), `Knot`
+  prelude (roots knot together before phase 2 rises), `EyesInThePale` rite, `Eyes` stage effect,
+  advancement (`BossAdvancement` "Pale Creaking"), phases' names/lines, `PROFILE` (mob brain via
+  `bosses/mobs.rs`, `kit: Some(&KIT)`, `half_pool [0,1,2]`, `phase1_pool [0,1]`, kit count 4).
+
+**Moves / config** (`config/just_another_bosses/creaking.toml`, mob brain + `kit`; 4 moves):
+- **Stillness Advance** (index 0, `[stillness_advance]` range 18, damage 11): goes rigid and
+  twitching, draws a lane (10 blocks long, 1.3 half), then is suddenly at the far end, leaving
+  pale-oak silhouettes; physical lane hit (blockable). Twice in the second wind. Holds under a
+  stare (`stalled`).
+- **Root Snare** (index 1, `[root_snare]` range 28, damage 7, squares 3 / 5 enraged,
+  snare_seconds 1.6): squares of ground around the target/fighters (rooted-dirt colour), roots
+  burst from each (physical, small lift) and **snare** those caught with Slowness III for 1.6 s.
+  Countdowns pause while froze-stared.
+- **Trunk Slam** (index 2, `[trunk_slam]` damage 14, push 0.9, lift 0.4, length 3.0×bulk,
+  half_width 1.2×bulk): a bough comes down along a lane in front of it (tracked→locked, 24-tick
+  wind + jitter 6, 25% held) — physical, blockable; roots erupt along the lane; 12-tick settle.
+- **Pale Grove** (index 3, second wind only, `[pale_grove]` damage 9, trunks 10): trunks tear
+  up out of marked squares around the fight (square marks, pale-oak spikes, splinter blasts).
+  Holds under a stare like the rest.
+- Phase pools (metadata in `PROFILE`): phase 1 → Stillness Advance + Root Snare; phase 2 above
+  half → + Trunk Slam; below half → all four (Pale Grove joins).
+
+**Weakness / counterplay.** **Look at it**: in its heart phase a sustained stare freezes it and
+opens its heart to full damage; in the heartless phase a stare only halves its speed. Strike the
+heart while it is frozen, then keep your crosshair on it when you can — but you must look away
+to dodge, and the moment you do it advances. Its lane (Stillness Advance, Trunk Slam) and Root
+Snare squares are readable; a shield turns Stillness Advance and Trunk Slam; step off Root Snare
+squares or accept the snare (Slowness III).
+
+**Preparation.** Shield (blocks the physical moves), positioning (stare from safety, line of
+sight to keep it frozen; cover blocks the stare), mobility to leave Root Snare and lane marks.
+
+**Assumptions.** Kept mob-brain registration, phases, `Knot` prelude and `EyesInThePale` rite;
+renamed the old Stillbreak/Rootsquares/Heartbeat to Stillness Advance/Root Snare/Trunk Slam
+(Heartbeat's ring pulse replaced by Trunk Slam's lane) and kept Pale Grove; config sections
+renamed accordingly (`stillness_advance`, `root_snare`, `trunk_slam`, `pale_grove`, `watcher`).
+`stalled` uses a process-wide frame counter for the phase-2 half-speed gate; phase read via
+`phases::saved_phase`. Watcher checks `fighter_entities` (survival/adventure alive players).
+
+**Needs in-game playtesting.** Stare cone 50° / range 24 / line of sight feel (is vanilla
+Creaking's own look-freeze also active and stacking?); phase-1 soak 0.5 vs. burst windows;
+phase-2 half-speed stall; Stillness Advance 10-block lunge and 2 lunges in enraged; Root Snare
+Slowness III 1.6 s and squares 3/5; Trunk Slam reach 3.0×2.59 ≈ 7.8 blocks, 14 physical;
+Pale Grove quantity/size; heart prop scale changes on watch.
 

@@ -1,14 +1,18 @@
-//! The Pale Creaking's moves.
+//! The Pale Creaking's moves — the Watcher's hands.
 //!
-//! - **Stillbreak**: it goes rigid, twitching, a lane drawn from it to its target; then it is
-//!   suddenly at the far end, pale silhouettes left standing where it passed (physical). Twice
-//!   in its second wind.
-//! - **Rootsquares**: squares of ground under the fight, each crossed corner to corner; roots
-//!   burst out of each (physical, thrown up). More squares in its second wind.
-//! - **Heartbeat**: its chest flares; a ring of force rolls out from it, ankle high: jump it
-//!   (soul). Three beats.
+//! It only moves when it is not looked at (`watcher`): every move below holds still under a
+//! stare (outright while it still has its heart, every other tick once the heart is gone).
+//! - **Stillness Advance**: it goes rigid, twitching, a lane drawn from it to its target; then
+//!   it is suddenly at the far end, pale silhouettes left standing where it passed (physical).
+//!   Twice in its second wind.
+//! - **Root Snare**: squares of ground under the fight, each crossed corner to corner; roots
+//!   burst out (physical) and snare (Slowness) whoever they catch. More squares in its second
+//!   wind.
+//! - **Trunk Slam**: it raises a bough and brings it down along a lane in front of it
+//!   (physical, blockable), pale splinters flying; a short settle after.
 //! - **Pale Grove** (second wind only): it roots itself and the grove answers, trunks tearing up
 //!   out of marked squares all around, many on the fighters.
+use mod_api::ActiveEffect;
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -26,24 +30,38 @@ use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
 
 use super::kit::{BARK, HEART, LOG, PALETTE, SPLINTER};
+use super::watcher;
 
 pub const CONFIG: &str = "\
-[stillbreak]
+[watcher]
+# The Watcher: while a player looks straight at it (within glare_cone_degrees of their look, up
+# to glare_range blocks, with line of sight) it freezes in its heart phase — it does not start
+# or advance moves and its heart is open; unobserved, its bark soaks unobserved_soak of each
+# hit. Once the heart is gone a stare only halves its speed and nothing is soaked.
+glare_cone_degrees = 50
+glare_range = 24
+unobserved_soak = 0.5
+
+[stillness_advance]
 # It goes still, then is suddenly at the end of a marked lane (twice in its second wind).
 range = 18.0
 damage = 11.0
 
-[rootsquares]
-# Roots burst from marked squares under the fight.
+[root_snare]
+# Roots burst from marked squares under the fight, damage and snare (Slowness) those caught.
 range = 28.0
-damage = 8.0
+damage = 7.0
 squares = 3
 squares_enraged = 5
+snare_seconds = 1.6
 
-[heartbeat]
-# Rings of force roll out from it, ankle high: jump them.
-damage = 6.0
-beats = 3
+[trunk_slam]
+# A bough brought down along a lane in front of it. Physical, blockable.
+damage = 14.0
+push = 0.9
+lift = 0.4
+length = 3.0
+half_width = 1.2
 
 [pale_grove]
 # Second wind only: trunks tear up out of marked squares all around.
@@ -59,6 +77,26 @@ fn ground(cx: &Ctx<'_>, at: P) -> P {
     cx.ground_below(shape::up(at, 1.0), 3.0, 8.0).unwrap_or(at)
 }
 
+fn bulk(cx: &Ctx<'_>) -> f64 {
+    let h = cx.entity.dimensions(&*cx.host).map(|d| d[1]).unwrap_or(1.95);
+    (h / 1.95).clamp(0.6, 4.0)
+}
+
+fn phase_of(cx: &Ctx<'_>) -> usize {
+    crate::common::phases::saved_phase(&*cx.host, cx.entity).unwrap_or(0)
+}
+
+/// The little tell that it is being watched and holding still.
+fn frozen_mist(cx: &mut Ctx<'_>, at: P, k: f64) {
+    look::puff(
+        cx.host,
+        cx.level,
+        &Look::of(Pt::WhiteAsh).spread(0.4 * k, 0.9 * k, 0.4 * k).count(2),
+        shape::up(at, 1.6 * k),
+        Tier::Ambient,
+    );
+}
+
 /// A square of `half` blocks each way around `at`, along `dir`, crossed corner to corner.
 fn square_points(at: P, dir: [f64; 2], half: f64) -> Vec<P> {
     let from = shape::ahead(at, dir, -half);
@@ -70,10 +108,10 @@ fn square_points(at: P, dir: [f64; 2], half: f64) -> Vec<P> {
     pts
 }
 
-// --- Stillbreak -----------------------------------------------------------------------------
+// --- Stillness Advance ----------------------------------------------------------------------
 
-const LUNGE_LENGTH: f64 = 15.0;
-const LUNGE_HALF: f64 = 1.1;
+const LUNGE_LENGTH: f64 = 10.0;
+const LUNGE_HALF: f64 = 1.3;
 const DASH: i32 = 4;
 
 const STILL: Score = &[hit(0, "entity.creaking.freeze", 0.5, 4.0), roll(2, "entity.creaking.twitch", 0.5, 3.0, 6, 4, 0.06)];
@@ -84,7 +122,7 @@ const BREAK: Score = &[
     hit(3, "entity.player.attack.knockback", 0.5, 3.0),
 ];
 
-pub struct Stillbreak {
+pub struct StillnessAdvance {
     focus: Option<u32>,
     from: P,
     dir: [f64; 2],
@@ -93,19 +131,26 @@ pub struct Stillbreak {
     lunges: i32,
     damage: f32,
     voices: Voices,
+    tick: i32,
 }
 
-impl Stillbreak {
+impl StillnessAdvance {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        cx.aim_at(focus, value("stillbreak.range", 18.0, 4.0, 48.0) * 1.5)?;
+        cx.aim_at(focus, value("stillness_advance.range", 18.0, 4.0, 48.0) * 1.5)?;
         let mut voices = Voices::default();
         voices.play(cx.position()?, STILL);
-        Some(Self { focus, from: cx.position()?, dir: [0.0, 1.0], left: tell::windup(rng, 18, 10, 0.3) + PALETTE.lock, dash: -1, lunges: if enraged { 2 } else { 1 }, damage: value("stillbreak.damage", 11.0, 0.0, 1000.0) as f32, voices })
+        Some(Self { focus, from: cx.position()?, dir: [0.0, 1.0], left: tell::windup(rng, 18, 10, 0.3) + PALETTE.lock, dash: -1, lunges: if enraged { 2 } else { 1 }, damage: value("stillness_advance.damage", 11.0, 0.0, 1000.0) as f32, voices, tick: 0 })
     }
 }
 
-impl Attack for Stillbreak {
+impl Attack for StillnessAdvance {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        let phase = phase_of(cx);
+        if watcher::stalled(cx, self.tick, phase) {
+            frozen_mist(cx, self.from, 2.6);
+            return Progress::Running;
+        }
+        self.tick += 1;
         if self.left > 0 {
             if self.left > PALETTE.lock
                 && let (Some(me), Some(target)) = (cx.position(), cx.aim_at(self.focus, 48.0))
@@ -166,7 +211,7 @@ impl Attack for Stillbreak {
     fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
 }
 
-// --- Rootsquares ----------------------------------------------------------------------------
+// --- Root Snare -----------------------------------------------------------------------------
 
 const SQUARE_HALF: f64 = 1.6;
 
@@ -179,18 +224,20 @@ struct Square {
     left: i32,
 }
 
-pub struct Rootsquares {
+pub struct RootSnare {
     squares: Vec<Square>,
     damage: f32,
+    snare: i32,
     voices: Voices,
     after: i32,
+    tick: i32,
 }
 
-impl Rootsquares {
+impl RootSnare {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let range = value("rootsquares.range", 28.0, 4.0, 64.0);
+        let range = value("root_snare.range", 28.0, 4.0, 64.0);
         let first = cx.aim_at(focus, range)?;
-        let n = if enraged { value("rootsquares.squares_enraged", 5.0, 1.0, 12.0) } else { value("rootsquares.squares", 3.0, 1.0, 12.0) } as usize;
+        let n = if enraged { value("root_snare.squares_enraged", 5.0, 1.0, 12.0) } else { value("root_snare.squares", 3.0, 1.0, 12.0) } as usize;
         let mut spots = vec![first];
         spots.extend(cx.fighters(range).into_iter().filter(|p| shape::flat_distance(*p, first) > 3.5));
         while spots.len() < n {
@@ -207,12 +254,30 @@ impl Rootsquares {
             .collect();
         let mut voices = Voices::default();
         voices.play(me, ROOT_CALL);
-        Some(Self { squares, damage: value("rootsquares.damage", 8.0, 0.0, 1000.0) as f32, voices, after: 8 })
+        Some(Self {
+            squares,
+            damage: value("root_snare.damage", 7.0, 0.0, 1000.0) as f32,
+            snare: (value("root_snare.snare_seconds", 1.6, 0.0, 20.0) * 20.0).round() as i32,
+            voices,
+            after: 8,
+            tick: 0,
+        })
     }
 }
 
-impl Attack for Rootsquares {
+impl Attack for RootSnare {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        let phase = phase_of(cx);
+        if watcher::stalled(cx, self.tick, phase) {
+            for s in &self.squares {
+                PALETTE.draw(cx, &square_points(s.at, s.dir, SQUARE_HALF), s.left.max(1));
+            }
+            if let Some(s) = self.squares.first() {
+                frozen_mist(cx, s.at, 1.0);
+            }
+            return Progress::Running;
+        }
+        self.tick += 1;
         let mut burst = Vec::new();
         for s in &mut self.squares {
             let pts = square_points(s.at, s.dir, SQUARE_HALF);
@@ -224,14 +289,23 @@ impl Attack for Rootsquares {
         }
         self.squares.retain(|s| s.left > 0);
         for (at, dir) in burst {
-            let blow = Blow::new(self.damage, Kind::Physical).push(0.4, 1.0);
-            strike::lane(cx, shape::ahead(at, dir, -SQUARE_HALF), dir, SQUARE_HALF * 2.0, SQUARE_HALF, 3.5, blow, None);
+            let blow = Blow::new(self.damage, Kind::Physical).push(0.2, 0.4);
+            let caught = strike::lane(cx, shape::ahead(at, dir, -SQUARE_HALF), dir, SQUARE_HALF * 2.0, SQUARE_HALF, 3.5, blow, None);
+            if self.snare > 0
+                && let Some(key) = cx.host.effect_key("minecraft:slowness")
+            {
+                for victim in caught {
+                    if let Some(living) = cx.host.living(victim) {
+                        living.add_effect(cx.host, &ActiveEffect::new(key, self.snare, 3, false, true, true));
+                    }
+                }
+            }
             let side = shape::turn(dir, std::f64::consts::FRAC_PI_2);
             let mut pts = vec![at];
             for (a, b) in [(-0.7, -0.7), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7)] {
                 pts.push(shape::ahead(shape::ahead(at, dir, a * SQUARE_HALF), side, b * SQUARE_HALF));
             }
-            Spikes::erupt(cx.host, cx.dimension, LOG, &pts, 3.0, 0.5, 3, 22, 10, rng);
+            Spikes::erupt(cx.host, cx.dimension, LOG, &pts, 2.6, 0.5, 3, 22, 10, rng);
             look::puff(cx.host, cx.level, &Look::block("minecraft:rooted_dirt").spread(1.0, 0.2, 1.0).speed(0.25).count(24), at, Tier::Show);
             look::puff(cx.host, cx.level, &Look::of(Pt::PaleLeaves).spread(1.0, 1.0, 1.0).count(10), shape::up(at, 1.5), Tier::Show);
             self.voices.play(at, ROOT_BURST);
@@ -249,88 +323,151 @@ impl Attack for Rootsquares {
     fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
 }
 
-// --- Heartbeat ------------------------------------------------------------------------------
+// --- Trunk Slam -----------------------------------------------------------------------------
 
-const RING_FROM: f64 = 1.5;
-const RING_TO: f64 = 16.0;
-const RING_TICKS: i32 = 14;
-const RING_THICK: f64 = 1.2;
-/// The ring is this high off the ground: jump it.
-const RING_HEIGHT: f64 = 0.9;
-const BEAT_TELL: i32 = 12;
-const BEAT_GAP: i32 = 20;
+const SLAM_WIND: i32 = 24;
+const SETTLE: i32 = 12;
 
-const PULSE: Score = &[hit(0, "block.creaking_heart.hurt", 0.5, 4.0), hit(3, "entity.creaking.twitch", 0.5, 3.0)];
-const ROLL: Score = &[hit(0, "block.creaking_heart.idle", 0.5, 5.0), hit(0, "entity.generic.explode", 0.7, 2.0), roll(1, "block.wood.hit", 0.5, 2.0, 4, 2, 0.1)];
+const TRUNK_CALL: Score = &[
+    hit(0, "entity.creaking.ambient", 0.5, 4.0),
+    roll(2, "block.wood.hit", 0.5, 3.0, 3, 4, 0.05),
+    hit(10, "entity.creaking.attack", 0.5, 3.5),
+];
+const TRUNK_HIT: Score = &[
+    hit(0, "block.wood.break", 0.5, 4.5),
+    hit(0, "block.creaking_heart.hurt", 0.5, 4.0),
+    hit(1, "block.roots.break", 0.5, 3.5),
+    roll(2, "entity.player.attack.knockback", 0.5, 3.0, 2, 3, -0.04),
+];
 
-pub struct Heartbeat {
-    ground: P,
-    beats: i32,
-    t: i32,
-    rings: Vec<(i32, Vec<u32>)>,
-    damage: f32,
-    voices: Voices,
+enum SlamStep {
+    Wind {
+        left: i32,
+        dir: [f64; 2],
+    },
+    Settle {
+        left: i32,
+    },
 }
 
-impl Heartbeat {
-    pub fn start(cx: &mut Ctx<'_>, _rng: &mut Rng) -> Option<Self> {
-        if cx.fighters(24.0).is_empty() && cx.target().is_none() {
-            return None;
-        }
-        Some(Self { ground: ground(cx, cx.position()?), beats: value("heartbeat.beats", 3.0, 1.0, 8.0) as i32, t: 0, rings: Vec::new(), damage: value("heartbeat.damage", 6.0, 0.0, 1000.0) as f32, voices: Voices::default() })
+pub struct TrunkSlam {
+    focus: Option<u32>,
+    k: f64,
+    step: SlamStep,
+    damage: f32,
+    voices: Voices,
+    tick: i32,
+}
+
+impl TrunkSlam {
+    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>) -> Option<Self> {
+        let me = cx.position()?;
+        let aim = cx.aim_at(focus, 28.0)?;
+        let dir = shape::flat_dir(me, aim);
+        let mut voices = Voices::default();
+        voices.play(me, TRUNK_CALL);
+        Some(Self {
+            focus,
+            k: bulk(cx),
+            step: SlamStep::Wind {
+                left: tell::windup(rng, SLAM_WIND, 6, 0.25).max(PALETTE.lock + 2),
+                dir,
+            },
+            damage: value("trunk_slam.damage", 14.0, 0.0, 1000.0) as f32,
+            voices,
+            tick: 0,
+        })
+    }
+
+    fn cut(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, me: P, dir: [f64; 2]) {
+        let k = self.k;
+        let len = value("trunk_slam.length", 3.0, 0.5, 10.0) * k;
+        let half = value("trunk_slam.half_width", 1.2, 0.2, 5.0) * k;
+        let push = value("trunk_slam.push", 0.9, 0.0, 10.0);
+        let lift = value("trunk_slam.lift", 0.4, 0.0, 4.0);
+        let blow = Blow::new(self.damage, Kind::Physical).push(push, lift);
+        strike::lane(cx, me, dir, len, half, 3.5 * k, blow, None);
+        let start = shape::ahead(me, dir, 0.4);
+        let n = ((len / 1.4) as usize).max(3);
+        let roots: Vec<P> = (0..n)
+            .map(|i| ground(cx, shape::ahead(start, dir, len * (i as f64 + 0.5) / n as f64)))
+            .collect();
+        Spikes::erupt(cx.host, cx.dimension, LOG, &roots, 1.8, 0.5, 3, 16, 8, rng);
+        let trail = shape::line(shape::up(me, 1.2 * k), shape::up(shape::ahead(me, dir, len), 0.8 * k), 10);
+        look::draw(cx.host, cx.level, &Look::of(Pt::PaleLeaves).spread(0.25, 0.25, 0.25).count(3), &trail, Tier::Show);
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::block("minecraft:rooted_dirt").spread(half * 0.7, 0.2, half * 0.7).speed(0.15).count(18),
+            shape::up(shape::ahead(me, dir, len * 0.8), 0.3),
+            Tier::Show,
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::LargeSmoke).spread(half * 0.5, 0.3, half * 0.5).speed(0.05).count(10),
+            shape::up(shape::ahead(me, dir, len * 0.8), 0.5),
+            Tier::Show,
+        );
+        impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(shape::ahead(me, dir, len * 0.8), 0.5), &Blast { radius: 2.5, ..SPLINTER }, Tier::Show);
+        self.voices.play(shape::up(me, 0.8), TRUNK_HIT);
     }
 }
 
-impl Attack for Heartbeat {
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
-        let t = self.t;
-        self.t += 1;
-        let period = BEAT_TELL + BEAT_GAP;
-        let beat = t / period;
-        let phase = t % period;
-        if beat < self.beats {
-            if phase < BEAT_TELL {
-                // The tell: the chest flares and the first ring glows at its feet.
-                let ring = shape::ring(shape::up(self.ground, 0.15), RING_FROM, 14, 0.0);
-                PALETTE.draw(cx, &ring, BEAT_TELL - phase);
-                if phase == 0 {
-                    self.voices.play(self.ground, PULSE);
-                    impact::flash(cx.host, cx.level, shape::up(self.ground, 2.0), HEART, Tier::Show);
-                }
+impl Attack for TrunkSlam {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        let phase = phase_of(cx);
+        if watcher::stalled(cx, self.tick, phase) {
+            if let Some(me) = cx.position() {
+                frozen_mist(cx, me, 2.6);
             }
-            if phase == BEAT_TELL {
-                self.rings.push((0, Vec::new()));
-                self.voices.play(self.ground, ROLL);
-            }
+            return Progress::Running;
         }
-        let blow = Blow::new(self.damage, Kind::Soul).push(0.8, 0.3);
-        let ground = self.ground;
-        let mut hits = Vec::new();
-        for (rt, struck) in &mut self.rings {
-            let r0 = RING_FROM + (RING_TO - RING_FROM) * (*rt as f64 / RING_TICKS as f64);
-            let r1 = RING_FROM + (RING_TO - RING_FROM) * ((*rt + 1) as f64 / RING_TICKS as f64);
-            let n = (r1 * 5.0) as usize + 12;
-            look::draw(cx.host, cx.level, &PALETTE.locked, &shape::ring(shape::up(ground, 0.4), r1, n, 0.0), Tier::Danger);
-            look::draw(cx.host, cx.level, &Look::of(Pt::PaleLeaves), &shape::ring(shape::up(ground, 0.2), r1, n / 2, 0.3), Tier::Show);
-            look::draw(cx.host, cx.level, &Look::block("minecraft:rooted_dirt").speed(0.15), &shape::ring(ground, r1 - 0.3, n / 3, 0.6), Tier::Ambient);
-            for (entity, at) in strike::within(cx, ground, r1 + RING_THICK / 2.0, 3.0) {
-                let d = shape::flat_distance(at, ground);
-                let low = at[1] < ground[1] + RING_HEIGHT;
-                if d >= r0 - RING_THICK / 2.0 && low && !struck.contains(&entity.id()) {
-                    struck.push(entity.id());
-                    hits.push(entity);
-                }
-            }
-            *rt += 1;
-        }
-        for e in hits {
-            strike::land(cx, e, ground, blow, None);
-        }
-        self.rings.retain(|(rt, _)| *rt < RING_TICKS);
-        self.voices.tick(cx.host, cx.level);
-        if beat >= self.beats && self.rings.is_empty() {
+        self.tick += 1;
+        let Some(me) = cx.position() else {
             return Progress::Done;
-        }
+        };
+        let k = self.k;
+        let len = value("trunk_slam.length", 3.0, 0.5, 10.0) * k;
+        let half = value("trunk_slam.half_width", 1.2, 0.2, 5.0) * k;
+        let step = std::mem::replace(&mut self.step, SlamStep::Settle { left: 0 });
+        self.step = match step {
+            SlamStep::Wind { left, mut dir } => {
+                if left > PALETTE.lock
+                    && let Some(aim) = cx.aim_at(self.focus, 28.0)
+                {
+                    dir = shape::flat_dir(me, aim);
+                }
+                let pts = shape::strip(shape::up(me, 0.12), dir, len, half, 14, 4);
+                PALETTE.draw(cx, &pts, left);
+                if left == PALETTE.lock {
+                    sound::play(cx.host, cx.level, "entity.creaking.attack", shape::up(me, 1.6 * k), 2.0, 0.6, Tier::Danger);
+                }
+                if left <= 1 {
+                    self.cut(cx, rng, me, dir);
+                    SlamStep::Settle { left: SETTLE }
+                } else {
+                    SlamStep::Wind { left: left - 1, dir }
+                }
+            }
+            SlamStep::Settle { left } => {
+                if left % 4 == 0 {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::of(Pt::WhiteAsh).spread(0.6 * k, 0.2, 0.6 * k).speed(0.02).count(2),
+                        shape::up(me, 0.4),
+                        Tier::Ambient,
+                    );
+                }
+                if left <= 1 {
+                    self.voices.tick(cx.host, cx.level);
+                    return Progress::Done;
+                }
+                SlamStep::Settle { left: left - 1 }
+            }
+        };
+        self.voices.tick(cx.host, cx.level);
         Progress::Running
     }
 
@@ -374,6 +511,14 @@ impl PaleGrove {
 
 impl Attack for PaleGrove {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        let phase = phase_of(cx);
+        if watcher::stalled(cx, self.t, phase) {
+            for s in &self.squares {
+                PALETTE.draw(cx, &square_points(s.at, s.dir, TRUNK_HALF), s.left.max(1));
+            }
+            frozen_mist(cx, self.ground, 2.6);
+            return Progress::Running;
+        }
         self.t += 1;
         let every = (GROVE_TICKS / (self.to_place.max(1) + 1)).max(3);
         if self.to_place > 0 && self.t % every == 0 {
