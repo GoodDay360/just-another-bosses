@@ -352,3 +352,81 @@ and preparation, assumptions, and what still needs in-game playtesting.
   the pass dash height clipping terrain; Perch hover timing/telegraph; Wing Gale band geometry
   and push strength; Night Echo flanking circle placement near walls; Phantom teleports into
   low ceilings / water; clean-up of the membranes, rite props and invisibility after quit/death.
+
+## Endermite — Pearl Endermite (1 phase, size 4.5 → 1.35 blocks; mob brain with `kit`)
+
+- **Fantasy:** a pearl debt collector — it came through an ender pearl when it was thrown, and
+  each time it returns it is more certain the debt belongs to whoever threw it.
+- **Fight identity:** close-quarters portal chase built on **pearls**: it leaves glowing ender
+  pearls standing in the arena (item-display pearls with strikeable `interaction` hitboxes, via
+  `common::strikes`, tracked in a folder-local `pearls` registry like the Wither's anchors) and
+  blinks, bites, rushes and discharges through them. Five abilities (kept count); above half
+  health Gate Rush, Blink Bite and Orbit Spin (`half_pool` [0,1,3]); below half Debt Mark and
+  Burrow Bite join in and every move turns up through `enraged`.
+- **Signature — Pearl Gates (Gate Rush, Physical, shield facing a pearl blocks its burst):** it
+  tops its standing pearls up to three (new ones planted around its prey: on them and to either
+  side), dissolves into smoke, and a 2.2-block burst circle opens on every pearl it holds (violet
+  → mint for the last 9 ticks). At the fuse it rushes through the pearls one after another, six
+  ticks apart, teleporting to each: 8 physical in its circle (60% at the rim), a portal column and
+  shockwave, and **the pearl is spent**. If every pearl is smashed before the fuse ends the
+  rush collapses immediately: it stumbles out where it hid, dazed 40 ticks (the opening). During
+  the fuse, breaking one pearl fizzles its circle; the rush skips it.
+- **Blink Bite (Physical, shield facing the pearl blocks it):** picks the **nearest standing
+  pearl to its prey**, marks a bite lane from that pearl through its prey (a 1.6-block-wide strip,
+  traced until locked; bite circle 2.0 blocks at the prey, traced until locked) and at the lock
+  blinks to the pearl and snaps down the lane: 9 physical on the lane, 11 in the bite circle
+  (each target once). If the chosen pearl is smashed mid-fuse it picks another; if **no pearl
+  stands**, the blink fails: it twitches in place, dazed 34 ticks (opening). 14-tick settle after.
+- **Debt Mark (Soul; milk lifts the slowness):** marks a 2.8-block debt circle under its prey
+  that follows them until it locks mint-white, then snaps: 8 soul (40% at the rim) + Slowness
+  for 3 s. **A pearl inside the circle pays the debt instead**: the pearl shatters (portal
+  discharge, no damage and no slowness). If no pearl is inside, dodge the locked ring.
+- **Orbit Spin (Physical, shield facing the Endermite blocks it):** it marks a dim orbit track
+  at 3.4 blocks around its prey and a burst circle at one point on the ring, then blinks onto the
+  ring and spins around its prey like a saw blade for 26 ticks (0.42 rad/tick, about 1.7 turns).
+  The 1.8-block circle it carries (drawn locked mint) is the hitbox: 8 physical (70% at the rim),
+  each target struck at most once per spin. Step out of the ring, step through where the blade
+  has already passed, or stay in the centre; 10-tick settle after.
+- **Burrow Bite (Physical, shield facing the burst blocks it):** dives into the floor (dust and
+  portal puff), tunnels under the ground toward its prey — a trail of stone bits and portal light
+  marches from where it burrowed toward a 2.4-block circle that follows the prey and locks — then
+  bursts straight up through it: 10 physical (50% at the rim), launch, stone/ash column; 12-tick
+  settle while it sits in the open.
+- **Tells / palette:** pearl teal dust (`0x2FE0B8`) while aiming, pale mint (`0xEAFFF8`) once
+  locked; deep teal (`0x1E6F60`) for the orbit track; portal/reverse-portal particles, stone
+  bits, sweeps and crit sparks. Each move has its own layered score (endermite
+  ambient/hurt/death, enderman teleport, portal ambient, chorus flower grow, mace smash, glass,
+  beacon deactivate). Presence (`Loom`): two pearl orbs wheel around it (teal glow, turning hot
+  pink below half), arrival: score + teal shockwave + reverse-portal column + smoke, then it
+  **plants three pearls** around itself for the fight's first anchors. Below-half turn (44 ticks):
+  vortex, orbs fly wide, two hot echo orbs join, flash + emitter blast + shockwave + column.
+  Defeat: death score, column, shockwave, blast, obsidian debris, and **every pearl shatters**
+  (`pearls::clear_boss`). Rite show `PearlDoor` (100 ticks): four pearls spiral into a rising
+  core in the altar, portal rain, vortex, finale burst. All display props removed in `clean_up`;
+  pearls removed (display + hitbox + `strikes::forget`) in `death` and `clean_up`.
+- **Weakness / prep:** **destroy the pearls** — each hit on a pearl's hitbox shatters it and
+  closes an exit: Gate Rush fizzles when none remain, Blink Bite fails without one, Debt Mark can
+  be paid by a pearl inside it; **a shield** blocks Gate Rush bursts, Blink Bite (face the pearl),
+  Orbit Spin (face the Endermite) and Burrow Bite; step out of marked rings; for Orbit Spin leave
+  its 3.4-block ring or dodge the saw. Bring a fast weapon or a bow (pearls have 0.95-block
+  hitboxes; ranged breaks them from safety), milk for Debt Mark's slowness.
+- **Config:** `[gate_rush]`, `[blink_bite]`, `[debt_mark]`, `[orbit_spin]`, `[burrow_bite]`
+  appended to `endermite.toml`; numbers scale from the shared size row (`endermite`, 4.5).
+- **Assumptions:** pearls are helper entities (`FX_TAG`); their display is an `item_display` and
+  their strike box an `interaction` of width/height 0.95 (same pattern as the Wither's anchors)
+  watched by `strikes::watch`, ticked from the presence every server tick; pearls are planted by
+  the arrival (three around the boss) and by Gate Rush (topping the count up to three around the
+  prey — so the first Gate Rush of a fresh reload uses existing ones), and are spent by a Gate
+  Rush burst; a save/reload loses pearls as uncarried helpers (the boss still works: Gate Rush
+  plants, Blink Bite fizzles); Gate Rush's start hides the boss with `set_invisible` and its
+  `clean_up` restores visibility (same for Burrow Bite); the below-half turn is the mob brain's
+  existing enrage; Debt Mark's pearl discharge fires if any pearl lies within the burst radius
+  regardless of height.
+- **Needs playtesting:** pearl hitbox size/readability with a sword (0.95 box, floats at 0.85) and
+  whether breaking three during a 1.2 s Gate Rush fuse is feasible/fun; first-fight Gate Rush
+  using the arrival pearls vs. later ones planted around the prey; Blink Bite lane length/width
+  and 1.0 s fuse; Orbit Spin speed vs. walking pace and whether a 1.8-block moving blade reads
+  clearly; Debt Mark tracking-to-lock timing and pearl discharge; Burrow Bite trail readability
+  over grass/slabs; pearl cleanup on death, quit and server stop (`/kill @e[tag=just_another_bosses.fx]`
+  and no dangling `strikes` watch entries); invisibility restored if the fight is interrupted
+  mid-Gate Rush/Burrow.
