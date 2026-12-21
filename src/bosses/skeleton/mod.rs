@@ -1,11 +1,18 @@
 //! The Bonewright: a skeleton lord in old diamond armor, with a bow it never let fall.
 //!
 //! Only a summoned skeleton is a boss: the summon tags it with [`MARKER_TAG`], so ordinary
-//! skeletons are left alone. It fights with a vanilla skeleton's own bow, made a boss's bow:
-//! Power V, Punch II, Flame I, Infinity I and Unbreaking III, and with one signature move of its
-//! own: an arrow rain that marches a 3x3 patch down the line to its target (`arrow_rain`). Its
-//! armor and its hide beneath are the Hollow's (the zombie lord's): a full diamond set at 5–15%
-//! durability, and 10 base armor with 4 toughness, so a broken set leaves it scarred, not bare.
+//! skeletons are left alone. Its **Endless Quiver** (`quiver`) is its signature: every arrow that
+//! misses sticks into the ground as a breakable, glowing arrow with an `interaction` hitbox and
+//! looses itself again a few seconds later along a lane drawn toward the nearest player — unless
+//! a player breaks it first. Its own moves are its own (`volley`, `shot`, `knock`, `wheel`):
+//! - `Stuck Arrow Volley`: a fan of marked circles; missed arrows stick.
+//! - `Bone Shot`: a long, narrow lane that stops at cover; a miss sticks.
+//! - `Knockback Shot`: a wide shove that throws you back; a miss sticks.
+//! - `Wheel`: a spinning wheel of arrow spokes around itself (second wind: a second, rotated
+//!   turn) that stops at cover.
+//! Between moves its own vanilla bow (Power V, Punch II, Flame I, Infinity, Unbreaking III)
+//! keeps shooting, and its armor (5–15% durability per piece, Protection V, Unbreaking I) wears
+//! down as it is hit; the hide beneath is 10 armor / 4 toughness.
 //!
 //! Its rite: bone blocks at the corners, diamond blocks at the edges, and 64 arrows offered in
 //! the middle. A command can also summon one directly:
@@ -26,12 +33,16 @@ use crate::common::rite::RiteSpec;
 use crate::common::rng::Rng;
 use crate::common::speech;
 
-mod arrow_rain;
+mod hit;
+mod knock;
+mod quiver;
+mod shot;
+mod volley;
+mod wheel;
 
 pub const KIND: &str = "minecraft:skeleton";
 /// Its config file's name: `config/just_another_bosses/skeleton.toml`.
 pub const NAME: &str = "skeleton";
-
 
 /// Its rite (`common::altar`).
 pub const ALTAR: Altar = Altar {
@@ -64,8 +75,8 @@ pub const RITE: RiteSpec = RiteSpec {
 
 const OWN_NAME: &str = "The Bonewright";
 const REACH: f64 = 40.0;
-/// Ticks before its first arrow rain.
-const FIRST_COOLDOWN: i32 = 60;
+/// Ticks before its first move.
+const FIRST_COOLDOWN: i32 = 50;
 /// The fight's health, in times vanilla's: 25 x a skeleton's 20 HP = 500 effective HP for one
 /// player, the Hollow's. It has a single phase (100% of that).
 const FIGHT_SCALE: f64 = 25.0;
@@ -116,7 +127,7 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "Still on Watch|The Rift will not let me rest, so I keep my watch. You will not pass it either.",
     text_color: "gray",
-    size: 1.0,
+    size: 2.11,
 }];
 
 /// Its config file's default text.
@@ -132,7 +143,16 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(Tuning::ATTACK_TEXT);
+    for section in [
+        quiver::CONFIG,
+        volley::CONFIG,
+        shot::CONFIG,
+        knock::CONFIG,
+        wheel::CONFIG,
+    ] {
+        text.push('\n');
+        text.push_str(section);
+    }
     text.push_str(
         "\n[rite]\n\
          # How many spectral arrows the altar's offering needs.\n\
@@ -171,16 +191,7 @@ pub struct Tuning {
     pub base_armor: f64,
     pub base_toughness: f64,
     pub knockback: f64,
-    pub rain_aim: i32,
-    pub rain_duration: i32,
-    pub rain_wave: i32,
-    pub rain_warn: i32,
-    pub rain_height: f64,
-    pub rain_damage: f32,
-    pub rain_radius: f64,
-    pub rain_spacing: f64,
-    pub rain_range: f64,
-    pub rain_recovery: i32,
+    pub recovery_seconds: f64,
 }
 
 impl Tuning {
@@ -188,30 +199,8 @@ impl Tuning {
 base_armor = 10
 base_toughness = 4
 knockback_resistance = 1.0
-";
-
-    const ATTACK_TEXT: &str = "
-[arrow_rain]
-# Ticks it holds the bow to the sky before loosing the signal arrow.
-aim_ticks = 30
-# Ticks the arrows rain (about 8 s).
-duration_ticks = 160
-# Ticks between waves.
-wave_ticks = 20
-# Ticks each wave's arrows take to fall (its warning).
-warn_ticks = 12
-# How high above the ground the arrows start, in blocks.
-height = 30
-# Physical damage a wave deals: a target is hit at most once per wave.
-damage = 4
-# How close to a landing cell a target is hit, in blocks.
-radius = 0.7
-# Blocks between the 3x3 cells.
-spacing = 1.0
-# How far away it picks a target, in blocks.
-range = 40
-# Ticks it stands exposed after the last wave.
-recovery_ticks = 20
+# Seconds it stands open after a move: the window to close in and punish it.
+recovery_seconds = 1.6
 ";
 
     fn load(values: &config::Values) -> Self {
@@ -219,27 +208,26 @@ recovery_ticks = 20
             base_armor: values.ranged("boss.base_armor", 10.0, 0.0, 30.0),
             base_toughness: values.ranged("boss.base_toughness", 4.0, 0.0, 20.0),
             knockback: values.ranged("boss.knockback_resistance", 1.0, 0.0, 1.0),
-            rain_aim: values.ranged("arrow_rain.aim_ticks", 30.0, 10.0, 200.0) as i32,
-            rain_duration: values.ranged("arrow_rain.duration_ticks", 160.0, 20.0, 1200.0) as i32,
-            rain_wave: values.ranged("arrow_rain.wave_ticks", 20.0, 4.0, 200.0) as i32,
-            rain_warn: values.ranged("arrow_rain.warn_ticks", 12.0, 4.0, 200.0) as i32,
-            rain_height: values.ranged("arrow_rain.height", 30.0, 2.0, 200.0),
-            rain_damage: values.ranged("arrow_rain.damage", 4.0, 0.0, 200.0) as f32,
-            rain_radius: values.ranged("arrow_rain.radius", 0.7, 0.1, 10.0),
-            rain_spacing: values.ranged("arrow_rain.spacing", 1.0, 0.5, 10.0),
-            rain_range: values.ranged("arrow_rain.range", 40.0, 1.0, 100.0),
-            rain_recovery: values.ranged("arrow_rain.recovery_ticks", 20.0, 0.0, 200.0) as i32,
+            recovery_seconds: values.ranged("boss.recovery_seconds", 1.6, 0.0, 30.0),
         }
+    }
+
+    fn recovery_ticks(&self) -> i32 {
+        (self.recovery_seconds * 20.0).round().max(1.0) as i32
     }
 }
 
 enum State {
-    /// The vanilla bow; waiting to call the rain.
+    /// The vanilla bow; waiting for the next move.
     Idle {
         cooldown: i32,
     },
-    /// Its bow is up; it stands still while the rain runs.
+    /// A signature move is running; it stands still while it plays.
     Attacking(Box<dyn Attack>),
+    /// The opening after a move.
+    Recovering {
+        left: i32,
+    },
     Dead,
 }
 
@@ -266,10 +254,14 @@ pub struct Skeleton {
     refresh_in: i32,
     state: State,
     cadence: Cadence,
-    /// The last player the rain went for, less likely next time.
+    /// The last player the moves went for, less likely next time.
     last_target: Option<u32>,
+    /// The last move's index, less likely to repeat.
+    last_ability: Option<usize>,
     /// Whether we paused its vanilla bow AI.
     paused: bool,
+    /// The Endless Quiver: stuck arrows lying in wait, re-firing, or broken by a player.
+    quiver: quiver::Quiver,
 }
 
 impl Skeleton {
@@ -292,16 +284,19 @@ impl Skeleton {
             },
             cadence: Cadence::default(),
             last_target: None,
+            last_ability: None,
             paused: false,
+            quiver: quiver::Quiver::new(),
         }
     }
 
-    fn next_cooldown(&mut self) -> i32 {
+    fn next_cooldown(&mut self, fraction: f32) -> i32 {
+        let rate = if fraction <= 0.5 { 1.3 } else { 1.0 };
         self.cadence
-            .next(&mut self.rng, &self.settings.cadence, 1.0)
+            .next(&mut self.rng, &self.settings.cadence, rate)
     }
 
-    /// Pauses or resumes its vanilla bow (the arrow rain).
+    /// Pauses or resumes its vanilla bow (the signature moves).
     fn set_paused(&mut self, host: &mut dyn ServerHost, paused: bool) {
         if self.paused == paused {
             return;
@@ -315,8 +310,45 @@ impl Skeleton {
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(&mut self.rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
-        let rain = arrow_rain::ArrowRain::new(cx, target.id(), self.settings.tuning.clone())?;
-        Some(Box::new(rain))
+        let low = cx.health_fraction() <= 0.5;
+        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0), (2, 0.9), (3, 0.9)];
+        if self.quiver.count() == 0 {
+            // Seed the quiver: a volley that misses leaves arrows in the ground.
+            options[0].1 *= 1.3;
+        }
+        if let Some(last) = self.last_ability {
+            for (index, weight) in options.iter_mut() {
+                if *index == last {
+                    *weight *= 0.35;
+                }
+            }
+        }
+        let total: f64 = options.iter().map(|(_, w)| *w).sum();
+        let mut roll = self.rng.unit() * total;
+        let mut pick = options.last().map(|(index, _)| *index).unwrap_or(0);
+        for (index, weight) in &options {
+            roll -= *weight;
+            if roll < 0.0 {
+                pick = *index;
+                break;
+            }
+        }
+        let board = self.quiver.board();
+        let attack: Option<Box<dyn Attack>> = match pick {
+            0 => volley::StuckVolley::start(cx, &mut self.rng, Some(target.id()), board)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            1 => shot::BoneShot::start(cx, &mut self.rng, Some(target.id()), board)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            2 => knock::KnockbackShot::start(cx, &mut self.rng, Some(target.id()), board)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            3 => wheel::Wheel::start(cx, &mut self.rng, low)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            _ => None,
+        };
+        if attack.is_some() {
+            self.last_ability = Some(pick);
+        }
+        attack
     }
 
     fn current_phase(&mut self) -> Arc<Phase> {
@@ -489,12 +521,13 @@ impl Skeleton {
         }
     }
 
-    /// It died: its last words and its bar.
+    /// It died: its last words, its bar, and its stuck arrows.
     fn die(&mut self, cx: &mut Ctx<'_>) {
         self.dead = true;
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(cx.host);
         }
+        self.quiver.clean_up(cx.host);
         self.set_paused(cx.host, false);
         self.bar.remove(cx.host);
         health::clear(self.id);
@@ -552,21 +585,37 @@ impl Boss for Skeleton {
         self.check_breaks(cx);
         // The sun never burns through a helm, and the ward keeps what is left of it from fire.
         cx.entity.extinguish_fire(cx.host);
-        // The vanilla bow between arrow rains, still while its own rain runs.
+        // The Endless Quiver lies in wait whether the Bonewright is attacking or not.
+        self.quiver.tick(cx, &mut self.rng);
+        // The vanilla bow between moves, still while a move of its own runs.
         let state = std::mem::replace(&mut self.state, State::Dead);
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
                 if attack.tick(cx, &mut self.rng) == Progress::Done {
+                    attack.clean_up(cx.host);
                     self.set_paused(cx.host, false);
-                    State::Idle {
-                        cooldown: self.next_cooldown(),
+                    State::Recovering {
+                        left: self.settings.tuning.recovery_ticks(),
                     }
                 } else {
                     State::Attacking(attack)
                 }
             }
+            State::Recovering { left } => {
+                self.set_paused(cx.host, true);
+                if left <= 1 {
+                    self.set_paused(cx.host, false);
+                    let fraction = cx.health_fraction();
+                    State::Idle {
+                        cooldown: self.next_cooldown(fraction),
+                    }
+                } else {
+                    State::Recovering { left: left - 1 }
+                }
+            }
             State::Idle { cooldown } => {
+                self.set_paused(cx.host, false);
                 let cooldown = cooldown - 1;
                 if cooldown > 0 {
                     State::Idle { cooldown }
@@ -585,6 +634,7 @@ impl Boss for Skeleton {
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(host);
         }
+        self.quiver.clean_up(host);
         self.set_paused(host, false);
         self.bar.remove(host);
         health::clear(self.id);

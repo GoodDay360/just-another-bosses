@@ -152,6 +152,78 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Skeleton — The Bonewright (done) — tranche 2
+
+**Identity.** The hunter who never put the bow down, 4.2 blocks tall (shared scale 2.11), in old
+diamond armor with its enchanted bow. A persistent-field arrow duel: misses do not vanish, they
+stick and fire again; cover stops his shots; the fight is about closing in, breaking his stuck
+arrows, and surviving the wheel. Palette: cold steel-grey (`#9FB4C7`) aiming, moonlit
+bone-white (`#F2F7FF`) locked; stuck arrows glow a deeper blue (`#8FB2D9`). Audio:
+`entity.skeleton.ambient/shoot/hurt`, `entity.arrow.shoot/hit`, `item.crossbow.loading_*`,
+`block.bone_block.break`, `item.goat_horn.sound.6` for the wheel, `item.trident.throw` for the
+knocker.
+
+**Signature — Endless Quiver** (`quiver.rs`, owned by the `Skeleton` brain, ticked every tick):
+- Every arrow that misses (`Stuck Arrow Volley`, `Bone Shot`, `Knockback Shot`) sticks where it
+  lands: an arrow display leaning in the ground + an invisible `interaction` hitbox (tracked
+  helper, `common::strikes::watch`). A shrinking ring at its base counts down `refire_seconds`.
+- A player can **break a stuck arrow** by striking it (the `attack_entity` hook cancels the
+  blow, the arrow puffs and is gone; a `strikes::forget` + helper discard).
+- Unbroken, after its countdown it lifts, draws a lane (`refire_wind_ticks`, half-width 0.45×bulk,
+  **stopped by solid cover** via `hit::trace_len`) toward the nearest player and fires itself
+  for `refire_damage = 8` physical (blockable). If cover is right in front or nobody is around,
+  it simply lies down again (is discarded). Up to `max_arrows = 10` lie at once.
+- All helpers removed in `Quiver::clean_up` (called from `Skeleton::die` and `clean_up`).
+
+**Attacks / config** (`config/just_another_bosses/skeleton.toml`, custom brain, 4 moved + the
+quiver signature; old single `arrow_rain` removed):
+- `[stuck_volley]` `damage = 7`, `marks = 5`, `spread = 1.6`, `mark_radius = 0.8`,
+  `wind_up_ticks = 22` (+ jitter 8, 20% hold), `fall_height = 14`, `fall_ticks = 10` (index 0).
+  Fan of 5 circles around the target tracking until lock; arrows fall from the sky; every
+  circle that hit nobody sticks.
+- `[bone_shot]` `damage = 14`, `wind_up_ticks = 22` (+ jitter 8, 25% hold), `length = 5.0`,
+  `half_width = 0.32`, `flight_ticks = 4` (index 1). Long narrow lane from bow to target,
+  stopped by cover; fast arrow; a miss sticks at the lane end. Physical, blockable.
+- `[knockback_shot]` `damage = 5`, `push = 2.6`, `lift = 0.5`, `wind_up_ticks = 16` (+ jitter 6,
+  25% hold), `length = 9.0`, `half_width = 0.55`, `flight_ticks = 3` (index 2). Heavy wide arrow;
+  shoves whoever it catches hard (a shield turns it and cuts the shove to 35%); a miss sticks.
+- `[wheel]` `damage = 9`, `second_damage = 8`, `spokes = 8` (10 in second wind),
+  `radius = 3.4`, `half_width = 0.34`, `wind_up_ticks = 28` (+ jitter 8), `spin_degrees_per_tick = 2`,
+  `second_beat_ticks = 14` (index 3). Spokes of lanes radiate from him and slowly spin, each cut
+  short by cover; lock freezes; all loose at once (stand in the gaps). Second wind only: after
+  14 ticks the wheel turns again rotated half a gap. Physical, blockable.
+- Unified opening: `Recovering` for `boss.recovery_seconds = 1.6` after every move (AI paused),
+  then cadence (×1.3 below half health). Vanilla bow AI stays active between moves (the
+  vanilla Power V / Punch II / Flame / Infinity bow), armor wear (5–15% durability, Protection V
+  / Unbreaking I), fire resistance and the old armor break lines kept. `PHASES.size` 2.11.
+
+**Weakness / counterplay.** Close the distance and punish during recoveries; break stuck arrows
+before they refire (a hit each); use cover (pillars/walls stop Bone Shot, Knockback Shot, Wheel
+spokes and refiring arrows, and a shield blocks all of his shots); sidestep into the gaps of the
+Wheel (remember the second turn below half). Avoid the Knockback Shot's line so you aren't thrown
+into a stuck arrow's wake.
+
+**Preparation.** Shield (turns arrows), cover (blocks lanes and stops refire), speed to close in.
+
+**Clean-up.** Arrow/stuck props + interaction hitboxes are tracked helpers, all removed and
+forgotten from `strikes` when broken, fired, or on `die`/`clean_up`; the flight/aim props are
+`Prop`s removed on `clean_up`.
+
+**Assumptions.** Kept the custom Bonewright brain (armor wear, bow, one phase, rite, advancement,
+config name). The 2 unit tests that lived in the removed `arrow_rain.rs` are gone (test count
+78 → 76). Refiring arrows only target the nearest player (`cx.aim_at(None, REACH)`). Wheel's
+spokes ignore players standing on top of the boss (they start at his feet). Cover tracing uses
+`level.has_collisions` (any collision box, including leaves/glass).
+
+**Needs in-game playtesting.** Stuck-arrow refire timing (3.2 s) and break hitbox size
+(interaction 0.6×1.2 × bulk, response 1) — is breaking easy to find/read? Arrow volley marks
+(0.8×bulk ≈ 1.7 blocks radius) and spread (1.6×bulk ≈ 3.4 blocks); Bone Shot thickness at range;
+Knockback Shot push 2.6; Wheel spin speed / gap width (8 spokes at 3.4×bulk ≈ 7.3 block radius)
+and the second-beat timing; refire lanes vs cover in tight rooms; particle load of volley +
+quiver at once.
+
+---
+
 ## Zombie Villager — The Rotting Villager (done) — tranche 2
 
 **Identity.** The merchant who never closed his stall, 2.8 blocks tall (shared scale 1.44),
