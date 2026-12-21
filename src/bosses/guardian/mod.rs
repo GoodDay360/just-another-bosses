@@ -1,15 +1,39 @@
-//! Tide Guardian: the Guardian's boss version. A beam, a ring of spines, the tide's pull,
-//! prismarine shots and a lock that falls from above.
+//! Tide Guardian: the Guardian's boss version. A watcher of the drowned hall with one open eye.
+//!
+//! Its kit (`kit`) is all its own: **The Watchful Eye** — while its shell is sealed between moves
+//! it cannot be hurt; every attack parts the shell for a moment (a bright eye glints at its face)
+//! and that is when it can be struck. **Watchful Beam** (the signature: eye open while a wide beam
+//! wedge charges and while it recovers after firing), **Blinding Flash** (a short soul cone that
+//! blinds), **Tail Sweep** (an arc band lashed around it, the shell cracking open after),
+//! **Spike Ring** (prisms erupt in a ring around it, then it peeks out) and **Retreat** (seals the
+//! shell and glides out of reach). Above half health it uses Watchful Beam, Blinding Flash and
+//! Spike Ring; below half health Tail Sweep and Retreat join in and every move turns up.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::mob::profile::*;
 
+mod beam;
+mod flash;
+mod gate;
+mod kit;
+mod retreat;
+mod ring;
+mod tail;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    apply_effect, danger, eye_flag, glint, ground_at, landing, score, set_eye, warn_sound, CORAL,
+    GLINT, LOCK, TIDE, TIDE_BLAST,
+};
+
 pub const KIND: &str = "minecraft:guardian";
 pub const NAME: &str = "guardian";
 const TITLE: &str = "Tide Guardian";
+/// How far it looks for its prey (also the reach the shell watcher counts players within).
+pub const REACH: f64 = 40.0;
+/// 16 x a Guardian's 30 HP = 480 effective HP.
+pub const FIGHT_SCALE: f64 = 16.0;
 
 /// Its rite (`common::altar`).
 pub const ALTAR: Altar = Altar {
@@ -28,7 +52,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
+pub const PHASE: PhaseSpec = PhaseSpec {
     key: "phase_1",
     name: TITLE,
     bar_color: "aqua",
@@ -39,135 +63,9 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I kept this watch long after the drowned hall forgot me.",
     text_color: "dark_aqua",
-    size: 1.8,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 3.6,
 };
-
-const CUE_SWEEP: Cue = &[
-    cue::layer(0, "entity.guardian.attack", 0.5, 3.0),
-    cue::layer(4, "block.conduit.attack.target", 0.6, 2.0),
-    cue::layer(14, "entity.guardian.death", 0.7, 1.5),
-];
-const CUE_PILLARS: Cue = &[
-    cue::layer(0, "entity.guardian.ambient", 0.5, 2.5),
-    cue::layer(0, "block.coral_block.break", 0.6, 2.0),
-    cue::layer(10, "entity.guardian.hurt", 0.7, 1.5),
-];
-const CUE_ORBIT: Cue = &[
-    cue::layer(0, "block.bubble_column.upwards_inside", 0.5, 2.5),
-    cue::layer(4, "entity.guardian.ambient", 0.6, 2.0),
-    cue::layer(12, "entity.guardian.attack", 0.7, 1.6),
-];
-const CUE_CAGE: Cue = &[
-    cue::layer(0, "block.conduit.ambient", 0.5, 3.0),
-    cue::layer(4, "entity.guardian.attack", 0.6, 2.0),
-    cue::layer(16, "entity.guardian.death", 0.8, 1.5),
-];
-const CUE_WALL: Cue = &[
-    cue::layer(0, "entity.guardian.ambient", 0.5, 3.5),
-    cue::layer(4, "block.coral_block.break", 0.6, 2.2),
-    cue::layer(16, "block.bubble_column.whirlpool_inside", 0.7, 1.5),
-];
-
-const ABILITIES: [Ability; 5] = [
-    Ability {
-        name: "beam_sweep",
-        cue: CUE_SWEEP,
-        pattern: Pattern::Sweep(crate::common::mob::profile::SweepSpec {
-            damage: 7.0,
-            length: 12.0,
-            width: 1.5,
-            arc_degrees: 160.0,
-            height: 2.2,
-            windup: 24,
-            lock: 10,
-            sweep_ticks: 32,
-            kind: Kind::Soul,
-            particle: P::Electric,
-            display: Some("minecraft:prismarine_shard"),
-            display_scale: 2.0,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "prismarine_pillars",
-        cue: CUE_PILLARS,
-        pattern: Pattern::Pillar(crate::common::mob::profile::PillarSpec {
-            damage: 8.0,
-            radius: 2.6,
-            rise: 2.8,
-            height: 3.5,
-            count: 3,
-            aim: 24,
-            lock: 8,
-            rise_ticks: 16,
-            spacing: 14,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("minecraft:prismarine_crystals"),
-            display_scale: 1.5,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "spike_orbit",
-        cue: CUE_ORBIT,
-        pattern: Pattern::Orbit(crate::common::mob::profile::OrbitSpec {
-            damage: 7.0,
-            radius: 4.0,
-            width: 1.0,
-            height: 1.6,
-            orbit_y: 1.2,
-            blades: 3,
-            windup: 22,
-            lock: 8,
-            spin_ticks: 32,
-            kind: Kind::Soul,
-            particle: P::Electric,
-            display: Some("minecraft:prismarine_shard"),
-            display_scale: 1.4,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "bubble_cage",
-        cue: CUE_CAGE,
-        pattern: Pattern::Cage(crate::common::mob::profile::CageSpec {
-            damage: 5.0,
-            radius: 6.0,
-            inner: 2.0,
-            width: 0.9,
-            height: 3.0,
-            pillars: 8,
-            windup: 24,
-            lock: 8,
-            shrink_ticks: 28,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:prismarine"),
-            display_scale: 0.5,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "tidal_wall",
-        cue: CUE_WALL,
-        pattern: Pattern::Wall(crate::common::mob::profile::WallSpec {
-            damage: 7.0,
-            width: 2.5,
-            length: 12.0,
-            height: 2.8,
-            columns: 5,
-            windup: 24,
-            lock: 8,
-            travel_ticks: 24,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:prismarine"),
-            display_scale: 0.5,
-            glow: 0x33ffff,
-        }),
-    },
-];
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
@@ -175,7 +73,7 @@ pub static PROFILE: Profile = Profile {
     title: TITLE,
     advancement: ADVANCEMENT,
     phases: &[PHASE],
-    reach: 40.0,
+    reach: REACH,
     first_cooldown: 55,
     spawn_chance: 0.0,
     natural_only: true,
@@ -185,15 +83,16 @@ pub static PROFILE: Profile = Profile {
     base_toughness: 2.0,
     melee_damage: 6.0,
     knockback: 0.6,
-    health_scale: 16.0,
+    health_scale: FIGHT_SCALE,
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
     vanilla_melee: 6.0,
     effects: &["minecraft:water_breathing"],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[0, 2],
+    abilities: &[],
+    // Above half health: Watchful Beam, Blinding Flash and Spike Ring. Below half: all five.
+    half_pool: &[0, 1, 3],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -216,15 +115,14 @@ pub static PROFILE: Profile = Profile {
         glow: 0x33ffff,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "minecraft:prismarine_crystals",
         count: 3,
         radius: 1.8,
-        height: 1.4,
-        scale: 1.1,
+        height: 1.2,
+        scale: 1.0,
         glow: 0x33ffff,
-        enrage_glow: 0xaa55ff,
+        enrage_glow: 0xff8a5c,
         spin: 0.14,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

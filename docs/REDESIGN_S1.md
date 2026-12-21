@@ -498,3 +498,72 @@ and preparation, assumptions, and what still needs in-game playtesting.
   pulse/final numbers and whether the Vex lands in melee reach beside the prey; Wail band gap
   widths (1.1 blocks) at small size; Grudge Blades tracking-to-lock timing and overlapping casts;
   config saves missing new keys; clean-up of sword props on quit mid-flight.
+
+## Guardian — Tide Guardian (1 phase, size 3.6 → 3.1 blocks; mob brain with `kit`)
+
+- **Fantasy:** it watched a drowned hall until the hall forgot it was watched; the Rift offered it
+  something older than duty and it accepted.
+- **Fight identity:** eye-contact beam duel around the signature **The Watchful Eye**: while the
+  shell is sealed between moves the Guardian takes no damage; every attack parts its shell for a
+  window (a bright `ender_eye` glints at its face and a mint ring pulses around it — `glint()`),
+  and only then does it have its real health scale and can be hurt. Five attacks (kept count);
+  above half Watchful Beam, Blinding Flash and Spike Ring (`half_pool` [0,1,3]); below half Tail
+  Sweep and Retreat join in (`enraged` speeds up charges/fuses).
+- **Watchful Beam (signature attack; Soul; the eye stays open from charge through recoil):** eye
+  opens, it charges ~1.4 s (faster below half) while a 14-block, 110° wedge follows its prey
+  (sea-cyan, locking coral for the last 9 ticks; edges, three arcs and a filling arc are drawn).
+  Fire: 10 soul in the wedge, full near the eye to 60% at the far arc (armour does not help;
+  sidestep the wedge). Then **recoil 1.4 s with the eye still open** — the big punish window.
+- **Blinding Flash (Soul; eye open through charge and 0.5 s after):** ~0.8 s charge of an 8-block,
+  80° cone (same tracking/lock); 6 soul (70% at the far arc) and **Blindness 3 s** (milk lifts).
+- **Spike Ring (Physical; shell sealed during the charge; eye opens 0.8 s after):** a ring band
+  around the Guardian (2.6–4.2 blocks; its own centre and ground beyond 4.2 are safe) is drawn as
+  two boundary rings plus a filling ring, locks coral, then 12 prismarine-brick spikes erupt
+  (`stage::Spikes`) with `strike::band`: 8 physical + launch (shield facing the Guardian blocks).
+  Then it peeks out (eye open window).
+- **Tail Sweep (Physical; shell sealed during wind-up/lash; eye opens 0.8 s after):** an arc band
+  2.6–4.8 blocks out, 200° wide, tracks its prey's bearing then locks coral; the armoured tail
+  lashes across it (`stage::Slash` arc): 9 physical + strong outward shove (shield facing the
+  Guardian blocks). Inside 2.6 or outside 4.8 (or behind the arc) is safe. Then the shell cracks
+  open (eye open window).
+- **Retreat (sealed — immune, no window):** seals the shell (`set_eye(false)`), puffs water, and
+  at mid-move teleports 8 blocks straight back from its prey (ground-snapped) with a bubble wake
+  and small shockwave. A range/rhythm reset; below half health only.
+- **Tells / palette:** sea-cyan dust (`0x18C8E8`) while aiming, warm coral (`0xFF8A5C`) once
+  locked (last 9 ticks), mint (`0x8FFFF0`) eye glints and beam/flash lines; bubbles, splash,
+  `glow`, prismarine crystals. Each move has its own layered score (guardian ambient/attack/hurt,
+  conduit activate/attack/deactivate, bubble column, mace smash, stone, sweep, glass). Presence:
+  three orbiting `prismarine_crystals` (coral when enraged) plus the floating `ender_eye` that
+  appears whenever the eye flag is open; arrival: guardian call + conduit activation + bubble
+  column + shockwave; below-half turn (50 ticks): bubble vortex, crystals fly wide, three coral
+  echoes join, flash + emitter blast + shockwave + bubble column. Defeat: death score, bubble
+  column, shockwave, splash blast, prismarine-brick debris. Rite show `TideWard` (110 ticks): a
+  `heart_of_the_sea` rises inside four circling prismarine crystals with a bubble vortex and a
+  burst. All props removed in `clean_up`; the eye gate is sealed there and on death.
+- **How the shell works (`gate.rs`):** per-fight eye flag (`Arc<AtomicBool>` keyed by boss id) +
+  a stage effect `ShellGate` renewed every 5 ticks by the Presence; the effect runs after the
+  mob brain's own `Scaling` tick and either calls `health::set_invulnerable(id)` (shell sealed)
+  or writes the real scale (`health::scale_for` with the config formula and players in reach) —
+  so the shell never flickers open on a scaling recount. Every attack sets the flag for its eye
+  windows and clears it in `clean_up`.
+- **Weakness / prep:** only strike in the open-eye windows (watch for the floating eye and the
+  mint glint; the best is Watchful Beam's charge + recoil, and the cracks after Tail Sweep/Spike
+  Ring); **sidestep the drawn wedge/cone** (soul, a shield won't help); **raise a shield facing
+  the Guardian** to stop Spike Ring and Tail Sweep; stand inside 2.6 or beyond 4.8 for Tail
+  Sweep and inside 2.6 or beyond 4.2 for Spike Ring; **milk** lifts Blindness. Bring a shield and
+  mobility; it is fireproof of nothing special, water-breathing itself.
+- **Config:** `[watchful_beam]`, `[blinding_flash]`, `[tail_sweep]`, `[spike_ring]`, `[retreat]`
+  appended to `guardian.toml`; numbers scale from the shared size row (`guardian`, 3.6).
+- **Assumptions:** invulnerability gating via the stage effect (mob brain has no brain-tick hook
+  to re-apply after its scaling); the effect stops by itself if the boss leaves or the flag is
+  sealed; a stage eviction under heavy load could drop one tick of gating until the next 5-tick
+  renewal; beam/cone/wedge hits are flat distance + bearing angles with a ±2.5/4-block vertical
+  band; Spike Ring/Tail Sweep use `strike::band`/`within` around the Guardian's ground point at
+  cast (it stays still while paused); Retreat's destination is snapped to ground within 10
+  blocks below or keeps its height over open water.
+- **Needs playtesting:** readability of the open-eye window (floating eye prop + glint ring) and
+  whether it is clear the shell shrugs hits off outside it; wedge/cone tracking speed and lock;
+  whether the 14-block wedge is too wide/long in monument rooms; Tail Sweep arc tracking and shove;
+  Spike Ring band around the shared 3.1-block size; Retreat landing in water/monument corridors;
+  stage-budget behaviour with several bosses (ShellGate renewals); eye prop cleanup on quit/death
+  and `set_invulnerable` never leaking after `clean_up` (check health resumes normal damage).
