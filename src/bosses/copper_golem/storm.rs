@@ -22,9 +22,10 @@ use crate::common::cine::sound;
 use crate::common::cine::stage::{self, Shockwave};
 use crate::common::damage::Kind;
 use crate::common::fx;
+use crate::common::strike::{self, Blow};
 use crate::common::strikes;
 
-use super::aim::{self, LOCKED, PALETTE};
+use super::aim::{self, AIM, LOCKED, PALETTE};
 
 /// The strike hitbox on a rod (blocks).
 const HITBOX: (f32, f32) = (1.1, 1.9);
@@ -96,11 +97,6 @@ pub fn ensure(owner: u32) {
     }
 }
 
-/// How many standing rods there are (for the kit's pack limit).
-pub fn rod_count(owner: u32) -> usize {
-    storms().iter().find(|s| s.owner == owner).map_or(0, |s| s.rods.iter().filter(|r| r.hitbox.is_some()).count())
-}
-
 /// Hastens the next `n` beats to half interval (Bell Toll).
 pub fn hasten(owner: u32, n: u8) {
     if let Some(s) = storms().iter_mut().find(|s| s.owner == owner) {
@@ -147,15 +143,6 @@ pub fn plant_rod(cx: &mut Ctx<'_>, owner: u32, at: P) -> bool {
     true
 }
 
-/// Breaks `n` rods at once? No: breaks one rod nearest `at` (unused helper kept simple).
-pub fn rod_positions(owner: u32) -> Vec<P> {
-    storms()
-        .iter()
-        .find(|s| s.owner == owner)
-        .map(|s| s.rods.iter().filter(|r| r.hitbox.is_some()).map(|r| r.at).collect())
-        .unwrap_or_default()
-}
-
 /// One tick of the storm for `owner`: rod strikes/expiry, the bell's marks, and the toll.
 pub fn tick(cx: &mut Ctx<'_>, owner: u32, tick: i32) {
     let Some(mut state) = take(owner) else { return };
@@ -177,7 +164,6 @@ pub fn tick(cx: &mut Ctx<'_>, owner: u32, tick: i32) {
             sound::play(cx.host, cx.level, "block.copper_grate.break", at, 2.6, 0.9, Tier::Danger);
             sound::play(cx.host, cx.level, "block.copper_bulb.break", at, 2.2, 0.8, Tier::Show);
             rod.left = 0;
-            rod.at = rod.at;
             continue;
         }
         if rod.hitbox.is_none() {
@@ -227,14 +213,17 @@ pub fn tick(cx: &mut Ctx<'_>, owner: u32, tick: i32) {
             }
             state.marks = marks;
             if !state.marks.is_empty() {
-                sound::play(cx.host, cx.level, "block.bell.resonate", shape::up(aim::ground(cx, boss_at), 1.2), 2.0, 0.8, Tier::Danger);
+                let g2 = aim::ground(cx, boss_at);
+                sound::play(cx.host, cx.level, "block.bell.resonate", shape::up(g2, 1.2), 2.0, 0.8, Tier::Danger);
             }
         }
     }
-    // Draw the closing rings.
-    for m in &state.marks {
-        let pts = aim::circle_points(m.at, m.radius, m.left, m.total);
-        PALETTE.draw(cx, &pts, m.left);
+    // Draw the closing rings; each closes one tick at a time until the toll.
+    for m in &mut state.marks {
+        m.left -= 1;
+        let left = m.left.max(1);
+        let pts = aim::circle_points(m.at, m.radius, left, m.total);
+        PALETTE.draw(cx, &pts, left);
         if tick % 3 == 0 {
             look::puff(
                 cx.host,
@@ -251,8 +240,9 @@ pub fn tick(cx: &mut Ctx<'_>, owner: u32, tick: i32) {
         let marks = std::mem::take(&mut state.marks);
         if !marks.is_empty() {
             if let Some(boss_at) = cx.position() {
-                sound::play(cx.host, cx.level, "block.bell.use", shape::up(aim::ground(cx, boss_at), 1.5), 4.0, 0.7, Tier::Danger);
-                sound::play(cx.host, cx.level, "entity.lightning_bolt.thunder", shape::up(aim::ground(cx, boss_at), 1.5), 2.5, 0.6, Tier::Danger);
+                let g3 = aim::ground(cx, boss_at);
+                sound::play(cx.host, cx.level, "block.bell.use", shape::up(g3, 1.5), 4.0, 0.7, Tier::Danger);
+                sound::play(cx.host, cx.level, "entity.lightning_bolt.thunder", shape::up(g3, 1.5), 2.5, 0.6, Tier::Danger);
             }
             for m in &marks {
                 let at = m.at;
@@ -262,7 +252,7 @@ pub fn tick(cx: &mut Ctx<'_>, owner: u32, tick: i32) {
                 let _ = cx.level.strike_lightning(cx.host, strike_pos, true);
                 let blow = Blow::new(beat_damage(), Kind::Soul).push(0.4, 0.2);
                 for (entity, _) in aim::near(cx, ground, radius) {
-                    crate::common::strike::land(cx, entity, ground, blow, None);
+                    strike::land(cx, entity, ground, blow, None);
                 }
                 look::puff(cx.host, cx.level, &Look::of(Pt::ElectricSpark).spread(0.6, 0.4, 0.6).count(10), shape::up(ground, 0.4), Tier::Show);
                 stage::play(cx.host, cx.dimension, Shockwave::new(ground, radius + 0.8, 5, Look::of(Pt::ElectricSpark).count(1)));
@@ -309,6 +299,3 @@ pub fn remove(owner: u32, host: &mut dyn ServerHost) {
         }
     }
 }
-
-// Re-exported for the kit modules that hit the storm directly.
-pub use crate::common::strike::{self, Blow};
