@@ -150,3 +150,11 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
    tarball). Do NOT publish the draft.
 7. Report per-boss changes, assumptions and the in-game playtesting list (all 42 bosses'
    playtest notes live in `docs/REDESIGN_S{1,2,3}.md`).
+
+
+## Done — 2026-12-21
+
+- Release 0.3.0 committed (`120e18f`), docs merged (`d71edd4`), pushed to `origin/main` and `origin/build`.
+- GitHub workflow run 50837547258 (Build mod) completed **success**; draft release `v0.3.0` created with the `.hmod`, `.sha256` and graph tarball. Draft is NOT published.
+- Wither and Warden untouched. All 42 other bosses redesigned.
+- Playtesting notes are in `docs/REDESIGN_S1.md`, `docs/REDESIGN_S2.md`, `docs/REDESIGN_S3.md`.
