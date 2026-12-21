@@ -430,3 +430,71 @@ and preparation, assumptions, and what still needs in-game playtesting.
   over grass/slabs; pearl cleanup on death, quit and server stop (`/kill @e[tag=just_another_bosses.fx]`
   and no dangling `strikes` watch entries); invisibility restored if the fight is interrupted
   mid-Gate Rush/Burrow.
+
+## Vex — The Unbidden Vex (1 phase, size 3.0 → 2.4 blocks; variant brain)
+
+- **Fantasy:** an evoker summoned it and died before dismissing it; the Rift's power held it in the
+  world. It does not intend to be sent back.
+- **Fight identity:** a rhythm puzzle around the signature **Untouchable**. Between its moves the
+  Vex is a ghost (spectral wisps trail off it) and takes no damage — its brain sets
+  `common::health::set_invulnerable` every tick it is not solid. Each move opens short **swing
+  windows** where it turns **solid** (a golden ring glints at its feet — `solid()` particles every
+  tick): only then does it have its real health scale back (`refresh_scale`, same formula as
+  `health::Scaling`) and can be hurt. Five attacks (kept count); below half health every move
+  turns up (`Brain::rate` 1.45).
+- **Phase Slash (Physical, shield facing the Vex blocks):** a ghost ring marks a spot 1.5 blocks
+  beside its prey; it phases there and turns **solid for a 16-tick swing window** while a 2.3-block
+  circle under it shrinks, locks amber for the last 9 ticks and cuts: 9 physical (70% at the rim).
+  2 cuts (3 below half), each from a new angle. The solid window is exactly the circle's countdown.
+- **Cross Step (Physical, shield facing an arm's start blocks):** two (3 below half; third is
+  diagonal) broad lanes cross at the prey's spot at cast (5 blocks each side, 0.9 half-width),
+  drawn as strips. For each arm it blinks to the arm's start, turns **solid for 14 ticks** while
+  the strip locks amber, then dashes down the arm: 8 physical on the strip (exact hitbox,
+  `strike::lane`), then blinks to the next arm.
+- **Latched Grudge (Soul):** blinks down beside its prey (2.4 blocks away, low enough to hit) and
+  a grudge clings: a 1.8-block pulse ring follows the prey, locking each 0.8 s and pulsing 2.5
+  soul (80% rim) + 2 s slowness, with a 2.8-block final-collection ring outlined around it. It
+  cannot be outrun; **break it by hitting the Vex**: twice (3 below half) it stops and wrenches
+  the grudge, turning **solid for 14 ticks** (`window_every_ticks` 26 apart, first after 22). Any
+  hit during a wrench shatters the grudge (puff, shockwave, no further pulses, no collection);
+  otherwise at the end it collects 9 soul (40% rim) in 2.8 blocks. Contact wraith: pulses are
+  centred on the latched prey, so bystanders inside 1.8 are hit too.
+- **Wail (Soul; the wind-up is the window):** winds up ~1 s completely **solid** (golden glint);
+  **a hit during the wind-up breaks the scream** (staggers, no rings). Left alone it wails:
+  3 concentric ring bands around it (centres 2.4/4.8/7.2, half-width 0.65; safe centre <1.75,
+  1.1-wide gaps between bands, outside >7.85) burst from the inside out 8 ticks apart, 7 soul
+  each; each band's boundary rings turn amber 9 ticks before their own burst. 4 bands below half.
+- **Grudge Blades (Physical, shield facing the Vex blocks):** throws 3 (4 below half) spectral
+  iron-sword displays in arcs at marked 2.0-block circles; each throw winds up with the Vex
+  **solid for ~12 ticks**, the mark tracks the prey while blue and locks amber 9 ticks before the
+  blade lands for 7 physical (60% rim). The next throw starts a 4-tick gap after the last launch;
+  blades in flight and casts overlap.
+- **Tells / palette:** spectral blue (`0x8FB4FF`) while aiming, sold amber (`0xFFE27A`) once locked
+  (last 9 ticks), ghost blue (`0x4C6BAA`) for phase-in rings, and the golden solid glint
+  (`0xFFD75A` ring + `enchanted_hit` sparks) for every swing window. Each move has its own layered
+  score (vex ambient/charge/attack/death/hurt, teleport, sweep, trident throw/hit, soul sand
+  break, glass). Intro: arrival score + blue shockwave + enchanted-hit column + smoke; defeat:
+  death score, smoke column, blue shockwave, enchanted sparks. Gear: **The Grudge** (iron sword).
+  No adds; `clean_up` on every attack and the brain clears the tangible flag.
+- **Weakness / prep:** **learn the glint** — only attack inside swing windows (Phase Slash and
+  Cross Step when it phases in beside you, Latched Grudge's wrenches, Wail's wind-up, Grudge
+  Blade casts); hit the Wail wind-up or the Grudge wrench to cancel those moves outright; **a
+  shield** facing the Vex blocks Phase Slash, Cross Step lanes and Grudge Blades; leave the
+  marked circles and cross lanes; for Wail stand in a gap between bands or outside the last ring;
+  **milk** clears the grudge's slowness. A fast weapon with reach helps reach the windows.
+- **Config:** `[phase_slash]`, `[cross_step]`, `[latched_grudge]`, `[wail]`, `[grudge_blades]` +
+  `[rite] offerings = 1` in `vex.toml`; numbers scale from the shared size row (`vex`, 3.0).
+- **Assumptions:** tangibility is implemented with `common::health::set_invulnerable` /
+  `health::update` from the Vex brain (the Variant brain has no shield field of its own; its
+  `Scaling` tick runs before `Brain::tick`, so the brain re-applies the right state every tick),
+  shared with attacks through an `Arc<AtomicBool>`; the revived scale replays the config formula
+  `scale_for(health_scale, extra_player_health_scale, players in reach, max_scaled_players)`
+  with the single phase's share = 1.0; hits are detected for cancel/break effects by the Vex's
+  health dropping since the window opened (`struck`); `entity.vex.hurt` is used in cues.
+- **Needs playtesting:** the core feel of Untouchable — are 14-16 tick swing windows readable
+  and reachable with a sword at the shared 2.4-block size? Is the golden glint obvious enough?
+  Is the Vex ever accidentally hittable between windows (check health bar flinch/damage when
+  intangible)? Phase Slash cut cadence; Cross Step arm lengths and dash speed; Latched Grudge
+  pulse/final numbers and whether the Vex lands in melee reach beside the prey; Wail band gap
+  widths (1.1 blocks) at small size; Grudge Blades tracking-to-lock timing and overlapping casts;
+  config saves missing new keys; clean-up of sword props on quit mid-flight.
