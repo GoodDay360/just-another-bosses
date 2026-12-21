@@ -62,11 +62,11 @@ files in the worktree); **todo** = not started.
 | vex | done | `4fa83d0` — Untouchable swing windows, phase slash, cross step, latched grudge, wail |
 | guardian | done | `85bd8d7` — Watchful Eye shell gate, beam, blinding flash, tail sweep, spike ring, retreat |
 | elder_guardian | done | `d76ce6f` — Curse pylons, beam cross, tide push, phantom charge, whirlpool, sweep |
-| drowned | **wip** | tranche 3 (neutral kit) |
-| blaze | todo | |
-| bogged | todo | |
-| breeze | todo | |
-| parched | todo | |
+| drowned | **wip** | S1 in progress (neutral kit — Anchor Chain) |
+| blaze | **wip** | reassigned to S2 assist (tranche 5, mob kit — Cinder Lattice) |
+| bogged | **wip** | reassigned to S2 assist (tranche 5, mob kit — Rootsnare) |
+| breeze | **wip** | reassigned to S2 assist (tranche 5, mob kit — Wind Currents) |
+| parched | **wip** | reassigned to S2 assist (tranche 5, mob kit — The Debt) |
 
 ### S2 — `D:\Code\jab-s2`, branch `redesign/s2` (notes: `docs/REDESIGN_S2.md`)
 
@@ -83,9 +83,9 @@ files in the worktree); **todo** = not started.
 | piglin_brute | done | `1575ef9` — Gilded Crown soak blocks, Reforge, Axe Cyclone, Golden Rush, Crown Guard |
 | zombified_piglin | done | `b97f293` — Wrath Meter eruption, Reaping Arc, Frenzy Leap, Grave Miasma |
 | zoglin | done | `0fcde0b` — Wall Runner charge + wall daze, Wall Bounce, Tusks, Trample |
-| ravager | **wip** | tranche 4 (mini, variant — Shatterfloor) |
-| iron_golem | **wip** | tranche 4 (mini, neutral kit — Ironhide) |
-| creaking | **wip** | tranche 4 (mini — The Watcher) |
+| ravager | done | `bb6e650` — Shatterfloor hazard tiles, Rampage Stomp, Gore, Roar, Leap (mini, variant) |
+| iron_golem | done | `476b9fd` — Ironhide plates/armor gates, Shield Wall flank, Fist Slam, Plate Break, Vine Grasp (mini, neutral kit) |
+| creaking | done | `8c82aa9` — The Watcher stare-freeze + heart exposure, Stillness Advance, Root Snare, Trunk Slam, Pale Grove (mini, mob kit) |
 
 ### S3 — `D:\Code\jab-s3`, branch `redesign/s3` (notes: `docs/REDESIGN_S3.md`)
 
@@ -103,14 +103,14 @@ files in the worktree); **todo** = not started.
 | snow_golem | done | `2015bea` — Whiteout blizzard + decoys, volley, ice lance, powder roll, sentinels |
 | copper_golem | **wip** | tranche 4 (passive kit — Clockwork Storm) |
 | sniffer | **wip** | tranche 4 (passive kit — Buried Things) |
-| polar_bear | **wip** | tranche 4 (mini, passive kit — The Long Winter) |
+| polar_bear | **wip** | reassigned to S1 assist (mini, passive kit — The Long Winter) |
 | ender_dragon | **wip** | tranche 4 (final boss — The Vigil) |
 
-## Next tranches once current WIP lands
+## Remaining work (all in flight)
 
-- S1: vex, guardian, elder_guardian, drowned → then blaze, bogged, breeze, parched.
-- S2: piglin, piglin_brute, zombified_piglin, zoglin → then ravager, iron_golem, creaking.
-- S3: slime, magma_cube, creeper, snow_golem → then copper_golem, sniffer, polar_bear, ender_dragon.
+- S1 (`jab-s1`): finish drowned, then polar_bear (assist), then final report.
+- S2 (`jab-s2`): full batch done; assist tranche 5 — blaze, bogged, breeze, parched (in `jab-s2`, commit per boss).
+- S3 (`jab-s3`): copper_golem, sniffer, ender_dragon (polar_bear reassigned to S1).
 
 ## Known notes carried forward
 
