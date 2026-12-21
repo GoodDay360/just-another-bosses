@@ -210,4 +210,5 @@ pub static PROFILE: Profile = Profile {
     voice: "minecraft:entity.iron_golem.attack",
     cadence_rate_above: 0.85,
     cadence_rate_below: 1.2,
+    kit: None,
 };

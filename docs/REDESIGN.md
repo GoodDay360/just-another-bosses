@@ -12,6 +12,7 @@ punish window; every boss has at least one arena-using attack; every boss has de
 and combos with branches; every attack shows its real hitbox in particles.
 
 Owners: **S1** caster/spectral/tide/ranged · **S2** melee/brute/undead · **S3** swift/beast/major.
+The **Wither** and the **Warden** are kept exactly as they are: original code and original size, do not modify.
 
 | Boss | Owner | Fantasy | Fight identity | Tier | Height (scale) | Signature mechanic (unique) | Attacks (working set) | Weakness | Prep |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,7 +45,7 @@ Owners: **S1** caster/spectral/tide/ranged · **S2** melee/brute/undead · **S3*
 | Ravager (mini) | S2 | Unyoked beast that breaks roads | Terrain-destruction fight | Large brute | 4.8 (2.18) | **Shatterfloor**: stomps break floor tiles into hazard pits | Rampage Stomp, Gore, Roar, Leap | Keep to intact tiles; punish stomp | Mobility, blocks |
 | Iron Golem (mini) | S2 | Warden of a dead village | Armor-stage tank with flank weakness | Giant | 7.5 (2.78) | **Ironhide**: plates fall off at health gates, changing moves | Plate Break, Fist Slam, Shield Wall, Vine Grasp | Flank the shield; strip plates | Mobility, poison/strong hits |
 | Creaking (mini) | S2 | Heart taken by the Rift | Weeping-angel stalker | Giant | 7.0 (2.59) | **The Watcher**: only moves when you are not looking at it | Stillness Advance, Root Snare, Trunk Slam, Pale Grove | Look at it to freeze it, then strike the heart | Shield, positioning |
-| Warden | S2 | What the silence hid | Stealth/sound hunt boss | Giant | 7.5 (2.59) | **Vibrations**: hears sprinting, attacks and blocks; sneak or distract | Sonic Boom, Sound Hunt, Tremor, Darkness | Sneak, stay still, throw decoys | Snowballs/arrows as decoys, wool/stealth |
+| Warden | — (unchanged) | What the silence hid | Original boss kept as-is | — | original | **Vibrations**: hears sprinting, attacks and blocks; sneak or distract | Sonic Boom, Sound Hunt, Tremor, Darkness | Sneak, stay still, throw decoys | Snowballs/arrows as decoys, wool/stealth |
 | Spider | S3 | Web that kept every soul it caught | Vertical web-terrain fight | Large beast (wide) | 3.1 (3.44) | **Web Bridges**: strands connect anchors; cut them to drop her | Web Line, Web Snare, Pounce, Brood Sac | Cut webs, deny perches | Sword, fire, mobility |
 | Cave Spider | S3 | Nest over the miners' bodies | Venom stacking and ceiling ambush | Humanoid duelist (wide) | 2.25 (4.5) | **Venom Brood**: stacks venom; egg sacs on the ceiling hatch | Venom Bite, Egg Sacs, Ceiling Drop, Venom Spray | Break sacs; cleanse venom | Milk, AoE |
 | Silverfish | S3 | Whole nest in one will | Hide-and-seek in the walls | Humanoid duelist (small) | 1.5 (5.0) | **Stone Hide**: merges into blocks; break the block to flush it | Stone Merge, Crumble, Swarm, Mandible Dash | Break the hiding block | Pickaxe/AoE, awareness |
@@ -57,7 +58,7 @@ Owners: **S1** caster/spectral/tide/ranged · **S2** melee/brute/undead · **S3*
 | Copper Golem | S3 | Clock that keeps hours for a dead city | Metronome timing boss | Humanoid duelist (small) | 2.6 (2.6) | **Clockwork Storm**: bell tolls set lightning phases; rods conduct | Bell Toll, Rod Grid, Arc Discharge, Magnet Pull | Pull/break rods, move on off-beats | Shield, positioning |
 | Sniffer | S3 | Keeper of things older than the seal | Excavation and buried hazards | Giant beast | 6.5 (3.71) | **Buried Things**: digs up relics and hazards from the arena floor | Burrow Dig, Root Eruption, Ancient Stomp, Seed Pods | Read dig marks; punish slow turns | Mobility, range |
 | Polar Bear (mini) | S3 | Winter that never ended | Freeze-clock ramp fight | Large beast | 4.5 (3.21) | **The Long Winter**: cold meter builds; phase 2 blizzard; hibernates to heal | Blizzard Aura, Ice Armor, Charge, Hibernate, Snow Quake | Interrupt hibernation; keep moving | Fire, milk, wool |
-| Wither | S3 | Devourer of souls | Phase-soul feeding and rebirth | Colossal | 10.0 (2.86) | **Devourer**: eats souls of the fallen to heal; destroy soul caches | Wither Barrage, Soul Drain, Soul Rend, Rebirth, Panic Rift | Starve its soul caches; burst openings | Milk, shield, bow |
+| Wither | — (unchanged) | Devourer of souls | Original boss kept as-is | — | original | **Devourer**: eats souls of the fallen to heal; destroy soul caches | Wither Barrage, Soul Drain, Soul Rend, Rebirth, Panic Rift | Starve its soul caches; burst openings | Milk, shield, bow |
 | Ender Dragon | S3 | Keeper of the Rift | Final exam: crystals and sky control | Colossal | 12.0 (1.5) | **The Vigil**: crystals keep its guard; break them to wound it | Crystal Guard, Breath, Wing Gale, Skyfall, Turning Eye, The Yielding | Break crystals, hold center | Bow, water, blocks |
 
 ## Duplicate audit
