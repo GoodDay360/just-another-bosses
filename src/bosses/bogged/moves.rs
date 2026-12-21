@@ -2,14 +2,18 @@
 //!
 //! - **Fen Rain**: one arrow loosed straight up; marks bloom one after another around its
 //!   target, and each takes an arrow out of the sky (physical; a shield held up holds).
-//! - **Rootsnare**: a lane from the archer to its target; roots tear up along it in a wave from
-//!   the archer outward, throwing what stands there up (physical). Three lanes, fanned, in its
-//!   second wind.
+//! - **Rootsnare** (the signature): **roots coil only while you stand still** — a ring of roots
+//!   winds tighter around every fighter who stays in one place; stand still for `coil_ticks`
+//!   and the roots seize (physical damage and Slowness), move and the coils snap. On top of
+//!   that a lane from the archer to its target tears open in a wave of roots from the archer
+//!   outward (physical); three lanes, fanned, in its second wind.
 //! - **Spore Bloom**: a giant mushroom swells out of the ground on its target over a marked
 //!   ring, then bursts in a cloud of spores (soul). Two in its second wind.
 //! - **Drowning Shot** (second wind only): it draws an arrow as long as a boat, water whirling
 //!   into it, along a marked lane; loosed, it tears the lane open in a torrent (physical).
-use mod_api::{EntityRef, ServerHost};
+use std::collections::HashMap;
+
+use mod_api::{ActiveEffect, EntityRef, ServerHost};
 
 use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::cine::budget::Tier;
@@ -36,9 +40,14 @@ arrows = 5
 arrows_enraged = 7
 
 [rootsnare]
-# Roots tear up along a lane from the archer to its target (three, fanned, in its second wind).
+# Roots coil only while you stand still: stand still `coil_ticks` and they seize (physical
+# damage + Slowness for snare_seconds); move to snap the coils. A lane from the archer to its
+# target also tears up in a wave (three, fanned, in its second wind).
 range = 24.0
 damage = 9.0
+coil_ticks = 18
+snare_damage = 6.0
+snare_seconds = 2.0
 
 [spore_bloom]
 # A mushroom swells on the target over a marked ring and bursts (two in its second wind).
@@ -223,14 +232,25 @@ struct Lane {
     head: f64,
 }
 
+/// One fighter's standing-still root coils.
+struct Coil {
+    last: P,
+    still: i32,
+}
+
 pub struct Rootsnare {
     lanes: Vec<Lane>,
     left: i32,
     damage: f32,
+    snare_damage: f32,
+    snare_ticks: i32,
+    coil_ticks: i32,
+    coils: HashMap<u32, Coil>,
     struck: Vec<u32>,
     voices: Voices,
     focus: Option<u32>,
     enraged: bool,
+    tick: i32,
 }
 
 impl Rootsnare {
@@ -238,9 +258,102 @@ impl Rootsnare {
         cx.aim_at(focus, value("rootsnare.range", 24.0, 4.0, 64.0))?;
         let mut voices = Voices::default();
         voices.play(cx.position()?, SNARE_CALL);
-        let mut me = Self { lanes: Vec::new(), left: tell::windup(rng, 22, 8, 0.25) + PALETTE.lock, damage: value("rootsnare.damage", 9.0, 0.0, 1000.0) as f32, struck: Vec::new(), voices, focus, enraged };
+        let mut me = Self {
+            lanes: Vec::new(),
+            left: tell::windup(rng, 22, 8, 0.25) + PALETTE.lock,
+            damage: value("rootsnare.damage", 9.0, 0.0, 1000.0) as f32,
+            snare_damage: value("rootsnare.snare_damage", 6.0, 0.0, 1000.0) as f32,
+            snare_ticks: (value("rootsnare.snare_seconds", 2.0, 0.0, 20.0) * 20.0).round() as i32,
+            coil_ticks: value("rootsnare.coil_ticks", 18.0, 6.0, 80.0) as i32,
+            coils: HashMap::new(),
+            struck: Vec::new(),
+            voices,
+            focus,
+            enraged,
+            tick: 0,
+        };
         me.aim(cx);
         Some(me)
+    }
+
+    /// The standing-still coils: roots wind around anyone who does not move; they snap when the
+    /// fighter moves and seize when they are held for `coil_ticks`.
+    fn coil(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) {
+        let fighters: Vec<(EntityRef, P)> = cx
+            .fighter_entities(40.0)
+            .into_iter()
+            .filter_map(|e| Some((e, e.position(&*cx.host)?)))
+            .collect();
+        let mut present = Vec::with_capacity(fighters.len());
+        for (entity, at) in fighters {
+            let id = entity.id();
+            present.push(id);
+            let coil_ticks = self.coil_ticks.max(1);
+            let entry = self.coils.entry(id).or_insert(Coil { last: at, still: 0 });
+            let moved = shape::flat_distance(entry.last, at);
+            entry.last = at;
+            if moved > 0.035 {
+                if entry.still > 0 && self.tick % 2 == 0 {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::block("minecraft:mangrove_roots").spread(0.4, 0.2, 0.4).speed(0.1).count(5),
+                        shape::up(at, 0.3),
+                        Tier::Show,
+                    );
+                }
+                entry.still = 0;
+            } else {
+                entry.still += 1;
+            }
+            if entry.still > 0 {
+                let frac = (entry.still as f64 / coil_ticks as f64).clamp(0.0, 1.0);
+                let ring = shape::ring(shape::up(at, 0.12), 0.5 + 1.0 * frac, 14, self.tick as f64 * 0.15);
+                look::draw(cx.host, cx.level, &Look::of(Pt::SporeAir), &ring, Tier::Danger);
+                if self.tick % 3 == 0 {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::block("minecraft:mangrove_roots").spread(0.35, 0.15, 0.35).count(2),
+                        shape::up(at, 0.25),
+                        Tier::Ambient,
+                    );
+                }
+            }
+            if entry.still >= coil_ticks {
+                entry.still = 0;
+                // Seized: the roots take hold.
+                let blow = Blow::new(self.snare_damage, Kind::Physical).push(0.0, 0.15);
+                strike::land(cx, entity, at, blow, None);
+                if self.snare_ticks > 0
+                    && let Some(key) = cx.host.effect_key("minecraft:slowness")
+                    && let Some(living) = cx.host.living(entity)
+                {
+                    living.add_effect(cx.host, &ActiveEffect::new(key, self.snare_ticks, 3, false, true, true));
+                }
+                Spikes::erupt(
+                    cx.host,
+                    cx.dimension,
+                    "minecraft:mangrove_roots",
+                    &shape::ring(at, 0.8, 4, rng.unit()),
+                    1.8,
+                    0.4,
+                    2,
+                    12,
+                    8,
+                    rng,
+                );
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::block("minecraft:mud").spread(0.5, 0.2, 0.5).speed(0.2).count(10),
+                    shape::up(at, 0.3),
+                    Tier::Show,
+                );
+                sound::play(cx.host, cx.level, "block.roots.break", at, 2.0, 0.8, Tier::Danger);
+            }
+        }
+        self.coils.retain(|id, _| present.contains(id));
     }
 
     fn aim(&mut self, cx: &Ctx<'_>) {
@@ -254,6 +367,8 @@ impl Rootsnare {
 
 impl Attack for Rootsnare {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        self.tick += 1;
+        self.coil(cx, rng);
         if self.left > 0 {
             if self.left > PALETTE.lock {
                 self.aim(cx);

@@ -1,11 +1,17 @@
-//! Ember Lattice: the Blaze burns a grid into the ground around its target. First one set of
-//! parallel lanes is drawn (one through the target), and erupts in walls of flame; then a
-//! second set across the first. The safe ground is the squares between: read the lanes, step
-//! into a gap, then into a gap of the second set. In its second wind the lanes come closer and
-//! the second set turns on a slant.
+//! Cinder Lattice: the Blaze plants rods into the ground around its target; each rod holds a
+//! lane of fire. First one set of parallel lanes is drawn (one through the target) and erupts
+//! in walls of flame; then a second set across the first. The safe ground is the squares
+//! between: read the lanes, step into a gap, then into a gap of the second set. In its second
+//! wind the lanes come closer and the second set turns on a slant.
+//!
+//! **Smash a rod for a gap**: every lane is anchored by a planted rod (a glowing blaze-rod prop
+//! with an `interaction` hitbox, watched by `common::strikes`). Strike a rod before its set
+//! locks and the rod shatters: that lane is snuffed out and never erupts — one more gap in the
+//! grid. Rods are tracked helpers, removed when broken, when their set erupts, and in
+//! `clean_up`.
 //!
 //! Soul fire: armor and shields don't help; stand off the drawn strips.
-use mod_api::{LevelRef, ServerHost};
+use mod_api::{LevelRef, ServerHost, Tag};
 
 use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::cine::budget::Tier;
@@ -14,16 +20,20 @@ use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::shape::{self, P};
 use crate::common::cine::sound::{self, Playing, Score, hit, roll};
 use crate::common::cine::stage::{self, Effect};
+use crate::common::cine::prop::{Body, Pose, Prop, Style};
 use crate::common::config;
 use crate::common::damage::Kind;
+use crate::common::fx;
 use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
+use crate::common::strikes;
 
 use super::kit::{self, FIRE_BLAST, LOCK};
 
 pub const CONFIG: &str = "\
 [ember_lattice]
-# Two sets of burning lanes around the target, one after the other: stand in the gaps.
+# Cinder Lattice: two sets of burning lanes around the target, one after the other: stand in
+# the gaps — or smash one of the planted rods (one per lane) to snuff that lane before it fires.
 range = 28.0
 damage = 8.0
 lanes = 3
@@ -51,6 +61,55 @@ const ERUPT: Score = &[
     hit(3, "entity.generic.explode", 0.6, 2.0),
 ];
 
+/// A planted rod holding one lane of the lattice.
+struct Rod {
+    lane: usize,
+    prop: Option<Prop>,
+    hitbox: Option<u32>,
+    broken: bool,
+}
+
+fn plant_rod(cx: &mut Ctx<'_>, at: P) -> Option<(Option<Prop>, Option<u32>)> {
+    let prop = Prop::spawn(
+        cx.host,
+        cx.dimension,
+        Body::Item("minecraft:blaze_rod"),
+        shape::up(at, 1.1),
+        [0.0, 0.0],
+        Pose::sized(1.7),
+        Style::glowing(super::kit::EMBER as i32).glide(2),
+    );
+    let Tag::Compound(hitbox) = fx::compound(vec![
+        ("width", fx::float(1.1)),
+        ("height", fx::float(1.9)),
+        ("response", Tag::Byte(1)),
+        ("Tags", Tag::List(vec![fx::string(crate::FX_TAG)])),
+    ]) else {
+        return Some((prop, None));
+    };
+    let id = fx::summon_helper(
+        cx.host,
+        cx.dimension,
+        "minecraft:interaction",
+        shape::up(at, 0.95),
+        hitbox,
+    );
+    if let Some(id) = id {
+        strikes::watch(id);
+    }
+    Some((prop, id))
+}
+
+fn remove_rod(host: &mut dyn ServerHost, rod: &mut Rod) {
+    if let Some(prop) = rod.prop.take() {
+        prop.remove(host);
+    }
+    if let Some(id) = rod.hitbox.take() {
+        strikes::forget(id);
+        fx::discard_helper(host, id);
+    }
+}
+
 struct Set {
     /// Each lane's start (one end) and the shared direction.
     starts: Vec<P>,
@@ -60,6 +119,8 @@ struct Set {
     /// It is drawn from this many ticks before its eruption.
     shown: i32,
     erupted: bool,
+    /// One planted rod per lane: smash it before the set fires to snuff that lane.
+    rods: Vec<Rod>,
 }
 
 pub struct EmberLattice {
@@ -104,13 +165,36 @@ impl EmberLattice {
                 left,
                 shown,
                 erupted: false,
+                rods: Vec::new(),
             }
         };
         let shift = if lanes % 2 == 0 { spacing / 2.0 } else { 0.0 };
-        let sets = vec![set(first, shift, wind, i32::MAX),
+        let mut sets = vec![set(first, shift, wind, i32::MAX),
             // The second set shows as the first locks: one thing to read at a time.
             set(second, spacing / 2.0 + shift, wind + SECOND_AFTER, SECOND_AFTER + LOCK + 6),
         ];
+        // Plant a rod mid-lane for every lane of both sets.
+        for set in &mut sets {
+            let half = LENGTH * 0.5;
+            for (i, start) in set.starts.iter().enumerate() {
+                let at = shape::ahead(*start, set.dir, half);
+                if let Some((prop, hitbox)) = plant_rod(cx, at) {
+                    set.rods.push(Rod {
+                        lane: i,
+                        prop,
+                        hitbox,
+                        broken: false,
+                    });
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::of(Pt::Flame).spread(0.2, 0.3, 0.2).count(5),
+                        shape::up(at, 1.0),
+                        Tier::Show,
+                    );
+                }
+            }
+        }
         Some(Self {
             sets,
             damage: v.ranged("ember_lattice.damage", 8.0, 0.0, 1000.0) as f32,
@@ -119,15 +203,55 @@ impl EmberLattice {
             tick: 0,
         })
     }
+
+    /// One rod struck: it shatters and its lane is snuffed out.
+    fn shatter(&self, cx: &mut Ctx<'_>, at: P) {
+        let center = shape::up(at, 1.0);
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::Crit).spread(0.5, 0.5, 0.5).speed(0.1).count(12),
+            center,
+            Tier::Show,
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::LargeSmoke).spread(0.4, 0.5, 0.4).speed(0.05).count(8),
+            center,
+            Tier::Show,
+        );
+        impact::flash(cx.host, cx.level, center, super::kit::WHITE_HOT, Tier::Show);
+        sound::play(cx.host, cx.level, "entity.blaze.hurt", center, 2.0, 0.8, Tier::Show);
+        sound::play(cx.host, cx.level, "block.glass.break", center, 1.6, 0.9, Tier::Show);
+    }
 }
 
 impl Attack for EmberLattice {
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
         self.tick += 1;
         let mut new_sounds = Vec::new();
+        let mut shattered: Vec<P> = Vec::new();
         for set in &mut self.sets {
             if set.erupted {
                 continue;
+            }
+            // A rod struck by a player shatters: its lane is snuffed out.
+            for rod in &mut set.rods {
+                if rod.broken {
+                    continue;
+                }
+                let struck = rod.hitbox.is_some_and(|id| strikes::take(id));
+                if struck {
+                    rod.broken = true;
+                    let at = rod
+                        .prop
+                        .as_ref()
+                        .and_then(|p| p.position(&*cx.host))
+                        .unwrap_or(set.starts[rod.lane]);
+                    shattered.push(at);
+                    remove_rod(cx.host, rod);
+                }
             }
             if set.left > set.shown {
                 set.left -= 1;
@@ -135,7 +259,10 @@ impl Attack for EmberLattice {
             }
             let locked = set.left <= LOCK;
             if self.tick % 2 == 0 || locked {
-                for start in &set.starts {
+                for (i, start) in set.starts.iter().enumerate() {
+                    if set.rods.iter().any(|r| r.lane == i && r.broken) {
+                        continue;
+                    }
                     let lane = shape::strip(*start, set.dir, LENGTH, HALF, 18, 3);
                     kit::danger(cx, &lane, locked);
                 }
@@ -147,15 +274,24 @@ impl Attack for EmberLattice {
             if set.left <= 0 {
                 set.erupted = true;
                 let blow = Blow::new(self.damage, Kind::Soul).push(0.4, 0.7);
-                for start in &set.starts {
+                for (i, start) in set.starts.iter().enumerate() {
+                    if set.rods.iter().any(|r| r.lane == i && r.broken) {
+                        continue;
+                    }
                     strike::lane(cx, *start, set.dir, LENGTH, HALF, 3.5, blow, None);
                     stage::play(cx.host, cx.dimension, FireWall { from: *start, dir: set.dir, t: 0 });
+                }
+                for rod in &mut set.rods {
+                    remove_rod(cx.host, rod);
                 }
                 let mid = set.starts[set.starts.len() / 2];
                 let centre = shape::ahead(mid, set.dir, LENGTH / 2.0);
                 impact::blast(cx.host, cx.level, Some(cx.entity), centre, &FIRE_BLAST, Tier::Show);
                 new_sounds.push((centre, Playing::new(ERUPT)));
             }
+        }
+        for at in shattered {
+            self.shatter(cx, at);
         }
         self.sound.extend(new_sounds);
         self.sound.retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
@@ -168,7 +304,13 @@ impl Attack for EmberLattice {
         Progress::Running
     }
 
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for set in &mut self.sets {
+            for rod in &mut set.rods {
+                remove_rod(host, rod);
+            }
+        }
+    }
 }
 
 /// A wall of flame along a lane, rising and dying (cosmetic: the lane hurt once already).

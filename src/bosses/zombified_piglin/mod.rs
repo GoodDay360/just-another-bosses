@@ -1,6 +1,19 @@
 //! The Wrathful Dead: the Zombified Piglin's boss version. Killed in a fight it only remembers
-//! as anger, kept walking by power from the Rift. It cleaves, leaps, and lets the rot rise
-//! around it.
+//! as anger, kept walking by power from the Rift — 4.0 blocks tall (shared scale 2.05).
+//!
+//! Its **Wrath Meter** (`kit`, `wrath`): every hit a player lands on it builds its rage (a ring
+//! of embers around it and an action bar meter); at full it erupts as **Wrath Unbound**
+//! (`unbound`) and the meter drains. Around that its own moves (`arc`, `leap`, `miasma`):
+//! Reaping Arc, Frenzy Leap and Grave Miasma. Stop hitting before the meter fills; burst when
+//! it has just erupted.
+mod arc;
+mod hit;
+mod kit;
+mod leap;
+mod miasma;
+mod unbound;
+mod wrath;
+
 use crate::common::altar::{Altar, Trigger};
 use mod_api::EquipmentSlot;
 
@@ -17,6 +30,8 @@ use crate::common::passive::profile::{
 pub const KIND: &str = "minecraft:zombified_piglin";
 pub const NAME: &str = "zombified_piglin";
 const TITLE: &str = "The Wrathful Dead";
+/// The fight reach the profile and the moves share.
+pub(crate) const REACH: f64 = 40.0;
 
 
 /// Its rite (`common::altar`).
@@ -47,7 +62,7 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I died here long ago. I rose again, and the anger stayed.",
     text_color: "dark_red",
-    size: 1.9,
+    size: 2.05,
 };
 
 const CUE_REAP: Cue = &[
@@ -191,7 +206,7 @@ pub static PROFILE: Profile = Profile {
     title: TITLE,
     advancement: ADVANCEMENT,
     phases: &[PHASE],
-    reach: 40.0,
+    reach: REACH,
     first_cooldown: 80,
     marker: "just_another_bosses.the_unquiet",
     rite: RiteDef {
@@ -215,8 +230,11 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 5.0,
     effects: &[],
     defuse: false,
+    // The pool indices are the kit's: 0 Reaping Arc, 1 Frenzy Leap, 2 Grave Miasma. The fourth
+    // (Wrath Unbound, index 3) only fires when the Wrath Meter is full. (The shared entries
+    // below only keep the profile tests' counts; the kit replaces them at runtime.)
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 1, 2],
     phase1_pool: &[],
     gear: &GEAR,
     offhand: None,
@@ -238,5 +256,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.zombified_piglin.death",
         glow: 0x7a3355,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

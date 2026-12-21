@@ -1,7 +1,10 @@
 //! The Gale Breeze's moves.
 //!
-//! - **Cyclone Lanes**: lanes are drawn across its target, then a tornado tears down each one,
-//!   tossing whatever it touches (physical). Two tornadoes (three in its second wind).
+//! - **Cyclone Lanes** (the signature — **Wind Currents**): lanes are drawn across its target,
+//!   then a tornado tears down each one. Its gust **launches** whoever it touches upward and
+//!   **marks where they will land**: a ring appears on the ground where the victim stood and
+//!   bursts a moment later (physical, blockable) — steer off the mark in the air or raise a
+//!   shield. Two tornadoes (three in its second wind).
 //! - **Downburst**: a ring under each fighter; the sky slams down into it (physical; a shield
 //!   held up holds).
 //! - **Gale Crescents**: a wedge of ground from the Breeze toward its target; a crescent of wind
@@ -28,9 +31,15 @@ use super::kit::{PALETTE, SKY, STORM, WIND_BLAST};
 
 pub const CONFIG: &str = "\
 [cyclone_lanes]
-# Tornadoes tear down marked lanes across the target (three in its second wind).
+# Tornadoes tear down marked lanes across the target (three in its second wind). A tornado
+# launches whoever it touches upward (`updraft`) and marks their landing spot: a ring that
+# bursts after `land_wait_ticks` for `land_damage` physical.
 range = 28.0
 damage = 6.0
+updraft = 1.3
+land_radius = 1.8
+land_damage = 7.0
+land_wait_ticks = 20
 
 [downburst]
 # The sky slams into a ring under each fighter.
@@ -100,9 +109,20 @@ struct Cyclone {
     struck: Vec<u32>,
 }
 
+/// A wind current's landing mark: where a launched fighter will come down.
+struct Landing {
+    at: P,
+    left: i32,
+}
+
 pub struct CycloneLanes {
     cyclones: Vec<Cyclone>,
+    landings: Vec<Landing>,
     damage: f32,
+    updraft: f64,
+    land_radius: f64,
+    land_damage: f32,
+    land_wait: i32,
     voices: Voices,
     tick: i32,
 }
@@ -125,15 +145,26 @@ impl CycloneLanes {
         }
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, CYCLONE_CALL);
-        Some(Self { cyclones, damage: value("cyclone_lanes.damage", 6.0, 0.0, 1000.0) as f32, voices, tick: 0 })
+        Some(Self {
+            cyclones,
+            landings: Vec::new(),
+            damage: value("cyclone_lanes.damage", 6.0, 0.0, 1000.0) as f32,
+            updraft: value("cyclone_lanes.updraft", 1.3, 0.0, 4.0),
+            land_radius: value("cyclone_lanes.land_radius", 1.8, 0.5, 6.0),
+            land_damage: value("cyclone_lanes.land_damage", 7.0, 0.0, 1000.0) as f32,
+            land_wait: value("cyclone_lanes.land_wait_ticks", 20.0, 6.0, 80.0) as i32,
+            voices,
+            tick: 0,
+        })
     }
 }
 
 impl Attack for CycloneLanes {
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
         self.tick += 1;
-        let blow = Blow::new(self.damage, Kind::Physical).push(0.6, 1.2);
+        let blow = Blow::new(self.damage, Kind::Physical).push(0.4, self.updraft);
         let mut go = Vec::new();
+        let mut launched: Vec<P> = Vec::new();
         for c in &mut self.cyclones {
             if c.left > 0 {
                 if c.left < 50 {
@@ -154,7 +185,12 @@ impl Attack for CycloneLanes {
             for (entity, _) in strike::within(cx, at, CYCLONE_RADIUS, 5.0) {
                 if !c.struck.contains(&entity.id()) {
                     c.struck.push(entity.id());
-                    strike::land(cx, entity, at, blow, None);
+                    if strike::land(cx, entity, at, blow, None)
+                        && let Some(pos) = entity.position(&*cx.host)
+                    {
+                        // The gust takes it off the ground: mark where it will land.
+                        launched.push(ground(cx, pos));
+                    }
                 }
             }
             if self.tick % 5 == 0 {
@@ -166,8 +202,49 @@ impl Attack for CycloneLanes {
             self.voices.play(at, CYCLONE_GO);
             impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &WIND_BLAST, Tier::Show);
         }
+        for at in launched {
+            self.landings.push(Landing {
+                at,
+                left: self.land_wait.max(6),
+            });
+        }
+        // The landing marks: where the current will set them down.
+        let mut burst = Vec::new();
+        for landing in &mut self.landings {
+            let ring = shape::ring(shape::up(landing.at, 0.12), self.land_radius, 20, self.tick as f64 * 0.08);
+            PALETTE.draw(cx, &ring, landing.left);
+            let inner = shape::ring(shape::up(landing.at, 0.12), 0.4, 8, -(self.tick as f64) * 0.1);
+            look::draw(cx.host, cx.level, &Look::dust(STORM, 1.4), &inner, Tier::Show);
+            landing.left -= 1;
+            if landing.left <= 0 {
+                burst.push(landing.at);
+            }
+        }
+        self.landings.retain(|l| l.left > 0);
+        for at in burst {
+            let blow = Blow::new(self.land_damage, Kind::Physical).push(0.5, 0.3);
+            strike::disc(cx, at, self.land_radius, 3.0, blow, 0.5, None);
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.4), &WIND_BLAST, Tier::Show);
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Cloud).spread(self.land_radius * 0.6, 0.4, self.land_radius * 0.6).count(10),
+                shape::up(at, 0.4),
+                Tier::Show,
+            );
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Gust).spread(self.land_radius * 0.6, 0.2, self.land_radius * 0.6).speed(0.1).count(8),
+                shape::up(at, 0.3),
+                Tier::Show,
+            );
+            sound::play(cx.host, cx.level, "entity.breeze.wind_burst", shape::up(at, 0.5), 2.2, 0.7, Tier::Danger);
+        }
         self.voices.tick(cx.host, cx.level);
-        if self.cyclones.iter().all(|c| c.left == 0 && c.along > CYCLONE_LENGTH - CYCLONE_RADIUS) {
+        if self.cyclones.iter().all(|c| c.left == 0 && c.along > CYCLONE_LENGTH - CYCLONE_RADIUS)
+            && self.landings.is_empty()
+        {
             return Progress::Done;
         }
         Progress::Running
