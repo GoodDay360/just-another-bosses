@@ -1,8 +1,10 @@
 //! The Rift Seer, an enderman that carries part of the Rift in its stare.
 //!
-//! A normal boss whose identity is the stare and the rift: crossing slash wounds, a blink
-//! strike, a giant eye that locks a tether on you, and (below half) a gravity well and a bloom
-//! of eye-petals with safe gaps between them.
+//! Its kit (`kit`) is all its own: **Staring Tether** (the signature — a gaze tether that only
+//! breaks on cover or water), **Blink Strike** (a blink beyond its prey and a crossing slash),
+//! **Pillar Take** (obsidian pillars torn from the floor — terrain that can hide you from the
+//! Gaze), **Rift Step** (a delayed blink onto your marked spot that bursts) and **Rift Bloom**
+//! (a ring of eye-petals with safe gaps around it). Below half health each move turns up.
 use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::cue::{self, Cue};
@@ -10,6 +12,20 @@ use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::neutral::profile::{Ability, Profile, Shape};
+
+mod blink;
+mod bloom;
+mod kit;
+mod pillars;
+mod step;
+mod take;
+mod tether;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    apply_effect, danger, gaze_clear, hit_disc, in_water, landing, look_puff, mark_points, score,
+    warn_sound, FLARE, LOCK, RIFT_BLAST, VIOLET,
+};
 
 pub const KIND: &str = "minecraft:enderman";
 pub const NAME: &str = "enderman";
@@ -34,7 +50,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
+pub const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     key: "phase_1",
     name: "The Rift Seer",
     bar_color: "purple",
@@ -45,68 +61,72 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "I saw what lies behind the Rift, and I cannot look away.",
     text_color: "dark_purple",
-    size: 1.45,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 1.21,
 }];
 
-const CLEAVE_CUE: Cue = &[
-    cue::layer(0, "entity.enderman.scream", 0.8, 2.4),
-    cue::layer(3, "entity.player.attack.sweep", 1.1, 1.6),
-    cue::layer(8, "entity.enderman.stare", 0.9, 1.6),
+const TETHER_CUE: Cue = &[
+    cue::layer(0, "entity.enderman.stare", 0.7, 2.4),
+    cue::layer(4, "entity.enderman.ambient", 1.2, 1.8),
+    cue::layer(14, "block.respawn_anchor.charge", 0.6, 2.0),
+];
+const BLINK_CUE: Cue = &[
+    cue::layer(0, "entity.enderman.teleport", 0.8, 2.2),
+    cue::layer(3, "entity.player.attack.sweep", 1.4, 1.6),
+    cue::layer(8, "entity.enderman.scream", 1.2, 1.8),
+];
+const PILLAR_CUE: Cue = &[
+    cue::layer(0, "block.stone.break", 0.6, 2.2),
+    cue::layer(2, "entity.enderman.stare", 0.6, 2.0),
+    cue::layer(10, "block.anvil.land", 0.7, 1.8),
 ];
 const STEP_CUE: Cue = &[
-    cue::layer(0, "entity.enderman.teleport", 1.2, 2.2),
-    cue::layer(4, "entity.enderman.stare", 0.8, 1.8),
-    cue::layer(9, "entity.enderman.teleport", 0.7, 1.6),
-];
-const GAZE_CUE: Cue = &[
-    cue::layer(0, "entity.enderman.stare", 0.9, 2.4),
-    cue::layer(6, "entity.enderman.ambient", 1.4, 1.6),
-    cue::layer(14, "block.respawn_anchor.charge", 0.7, 1.8),
-];
-const PULL_CUE: Cue = &[
-    cue::layer(0, "block.portal.travel", 0.6, 2.4),
-    cue::layer(6, "entity.enderman.stare", 0.9, 2.0),
-    cue::layer(12, "block.portal.ambient", 0.6, 1.8),
+    cue::layer(0, "block.portal.trigger", 0.8, 2.2),
+    cue::layer(5, "entity.enderman.teleport", 0.9, 1.8),
+    cue::layer(12, "block.portal.travel", 0.7, 2.0),
 ];
 const BLOOM_CUE: Cue = &[
-    cue::layer(0, "entity.enderman.death", 0.7, 2.4),
-    cue::layer(5, "block.portal.trigger", 0.6, 2.0),
-    cue::layer(12, "entity.enderman.scream", 1.1, 1.8),
+    cue::layer(0, "entity.enderman.death", 0.75, 2.4),
+    cue::layer(6, "block.respawn_anchor.deplete", 0.7, 2.0),
+    cue::layer(12, "entity.enderman.scream", 1.3, 1.8),
 ];
 
+// The neutral brain reads these entries for which moves are available above and below half
+// health and for their weights; the moves themselves are the kit's (`kit`), each with its own
+// soundtrack there.
 const ABILITIES: [Ability; 5] = [
     Ability {
-        section: "void_cleave",
-        shape: Shape::Cross,
-        cue: CLEAVE_CUE,
+        section: "staring_tether",
+        shape: Shape::Gaze,
+        cue: TETHER_CUE,
         item: "minecraft:ender_eye",
         color: [0.55, 0.20, 0.85],
-        damage: 13.0,
-        kind: Kind::Physical,
-        blockable: true,
-        radius: 5.0,
-        count: 2,
-        windup: 24,
-        weight: 1.0,
+        damage: 10.0,
+        kind: Kind::Soul,
+        blockable: false,
+        radius: 3.0,
+        count: 1,
+        windup: 48,
+        weight: 1.15,
         tease: false,
         early: true,
-        sound: "minecraft:entity.enderman.scream",
+        sound: "minecraft:entity.enderman.stare",
         summon: None,
-        effect: None,
+        effect: Some("minecraft:blindness"),
     },
     Ability {
-        section: "rift_step",
+        section: "blink_strike",
         shape: Shape::Blink,
-        cue: STEP_CUE,
+        cue: BLINK_CUE,
         item: "minecraft:ender_pearl",
         color: [0.55, 0.20, 0.85],
-        damage: 14.0,
+        damage: 11.0,
         kind: Kind::Physical,
         blockable: true,
-        radius: 2.6,
+        radius: 2.2,
         count: 1,
-        windup: 26,
-        weight: 1.1,
+        windup: 22,
+        weight: 1.0,
         tease: false,
         early: true,
         sound: "minecraft:entity.enderman.teleport",
@@ -114,56 +134,56 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
-        section: "long_look",
-        shape: Shape::Gaze,
-        cue: GAZE_CUE,
+        section: "pillar_take",
+        shape: Shape::Verdict,
+        cue: PILLAR_CUE,
+        item: "minecraft:obsidian",
+        color: [0.55, 0.20, 0.85],
+        damage: 10.0,
+        kind: Kind::Physical,
+        blockable: false,
+        radius: 1.9,
+        count: 3,
+        windup: 28,
+        weight: 0.95,
+        tease: false,
+        early: true,
+        sound: "minecraft:block.anvil.land",
+        summon: None,
+        effect: None,
+    },
+    Ability {
+        section: "rift_step",
+        shape: Shape::Cross,
+        cue: STEP_CUE,
+        item: "minecraft:ender_pearl",
+        color: [0.55, 0.20, 0.85],
+        damage: 8.0,
+        kind: Kind::Soul,
+        blockable: false,
+        radius: 2.4,
+        count: 1,
+        windup: 26,
+        weight: 0.9,
+        tease: false,
+        early: false,
+        sound: "minecraft:block.portal.travel",
+        summon: None,
+        effect: None,
+    },
+    Ability {
+        section: "rift_bloom",
+        shape: Shape::Bloom,
+        cue: BLOOM_CUE,
         item: "minecraft:ender_eye",
         color: [0.55, 0.20, 0.85],
         damage: 9.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 2.8,
-        count: 1,
+        radius: 1.6,
+        count: 6,
         windup: 32,
-        weight: 0.9,
-        tease: false,
-        early: true,
-        sound: "minecraft:entity.enderman.stare",
-        summon: None,
-        effect: None,
-    },
-    Ability {
-        section: "gravity_well",
-        shape: Shape::Pull,
-        cue: PULL_CUE,
-        item: "minecraft:ender_pearl",
-        color: [0.55, 0.20, 0.85],
-        damage: 12.0,
-        kind: Kind::Soul,
-        blockable: false,
-        radius: 9.0,
-        count: 1,
-        windup: 38,
-        weight: 0.9,
-        tease: false,
-        early: false,
-        sound: "minecraft:entity.enderman.stare",
-        summon: None,
-        effect: None,
-    },
-    Ability {
-        section: "void_bloom",
-        shape: Shape::Bloom,
-        cue: BLOOM_CUE,
-        item: "minecraft:ender_eye",
-        color: [0.55, 0.20, 0.85],
-        damage: 10.0,
-        kind: Kind::Soul,
-        blockable: false,
-        radius: 7.0,
-        count: 5,
-        windup: 34,
-        weight: 0.9,
+        weight: 0.85,
         tease: false,
         early: false,
         sound: "minecraft:entity.enderman.death",
@@ -191,8 +211,8 @@ pub static PROFILE: Profile = Profile {
     weapon_enchantments: &[],
     death_color: [0.55, 0.2, 0.85],
     death_item: "minecraft:ender_pearl",
-    voice: "minecraft:entity.enderman.scream",
+    voice: "minecraft:enderman.scream",
     cadence_rate_above: 0.85,
     cadence_rate_below: 1.25,
-    kit: None,
+    kit: Some(&kit::KIT),
 };

@@ -1,23 +1,30 @@
-//! The Coven Matriarch: a witch whose brews kept working after the brewer was gone. One phase.
-//! Its flasks circle it before flying, the ground boils where it decides, and it calls the coven
-//! when pressed.
+//! The Coven Matriarch: the Witch's boss version. Her potions no longer fade.
+//!
+//! Her fight is a risk-and-interruption puzzle: she plants a cauldron and channels **The Brew** —
+//! break her channel with any hit and it spoils harmlessly while she reels; let it finish and the
+//! flask lands as a curse. Around it she lobs arcing flasks whose pools linger (overhead cover
+//! catches them before they reach the mark), raises a triangle of three brewing stands that hex
+//! everyone inside, and vanishes behind a delayed flask. Milk lifts her hexes.
 use crate::common::altar::{Altar, Trigger};
-use mod_api::{EquipmentSlot, Host, ServerHost};
+use mod_api::{ActiveEffect, EntityRef, EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::{Attack, Boss, Ctx};
-use crate::common::config;
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
-use crate::common::fx;
+use crate::common::cine::budget::Tier as FxTier;
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::shape::{self, P};
+use crate::common::cine::sound::{Score, hit, roll};
+use crate::common::cine::stage::{self, Column, Shockwave};
+use crate::common::cine::tell::Palette;
 use crate::common::phases::PhaseSpec;
 use crate::common::rng::Rng;
+use crate::common::sizes;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use crate::common::summoned::moves::{self, Ring, RingDefaults, Style};
-use crate::common::summoned::specials::{self, Orbit, OrbitDefaults, Zone, ZoneDefaults};
-
+mod brew;
+mod circle;
+mod toss;
 mod vanish;
 
 pub const KIND: &str = "minecraft:witch";
@@ -50,7 +57,8 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "I brewed these potions with power from the Rift, and they are mine.",
     text_color: "light_purple",
-    size: 1.2,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 1.54,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
@@ -73,60 +81,30 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.witch.ambient",
 };
 
-const FLASKS: OrbitDefaults = OrbitDefaults {
-    shots: 4.0,
-    wind_up: 0.5,
-    interval: 0.5,
-    fall: 0.7,
-    warn: 0.4,
-    radius: 2.4,
-    damage: 5.0,
-    scale: 1.1,
-    range: 34.0,
-    blocks: false,
-};
+// --- The palette: cauldron violet while a danger is still choosing, acid green once it locks ---
 
-const HEX: RingDefaults = RingDefaults {
-    wind_up: 1.1,
-    jitter: 0.4,
-    warn: 0.5,
-    radius: 3.5,
-    damage: 6.0,
-    ground: 1.2,
-    height: 1.0,
-    scale: 1.0,
-};
+/// A danger still being aimed.
+pub const VIOLET: u32 = 0x9B30FF;
+/// A danger locked in: it lands where it is drawn.
+pub const ACID: u32 = 0xE6FF8A;
+/// Ticks a danger stays acid green before it lands.
+pub const LOCK: i32 = 9;
 
-const OVERBOIL: ZoneDefaults = ZoneDefaults {
-    wind_up: 1.2,
-    jitter: 0.4,
-    warn: 0.5,
-    radius: 4.0,
-    duration: 4.5,
-    pulse: 0.8,
-    damage: 4.0,
-    scale: 1.0,
-};
+pub const AIM: Look = Look::dust(VIOLET, 1.5);
+pub const LOCKED: Look = Look::dust(ACID, 1.8);
+pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
-const FLASKS_CUE: Cue = &[
-    cue::layer(0, "entity.witch.throw", 1.0, 1.7),
-    cue::layer(0, "entity.witch.ambient", 0.7, 1.9),
-    cue::layer(6, "entity.splash_potion.break", 0.8, 1.5),
+const ARRIVAL: Score = &[
+    hit(0, "entity.witch.ambient", 0.55, 4.0),
+    hit(4, "block.brewing_stand.brew", 0.55, 3.5),
+    roll(8, "block.brewing_stand.brew", 0.5, 2.5, 6, 5, 0.07),
+    hit(34, "entity.witch.ambient", 0.7, 3.5),
 ];
-const HEX_CUE: Cue = &[
-    cue::layer(0, "entity.witch.ambient", 1.0, 2.0),
-    cue::layer(0, "block.brewing_stand.brew", 0.7, 1.8),
-    cue::layer(4, "entity.witch.throw", 0.7, 1.5),
-];
-const OVERBOIL_CUE: Cue = &[
-    cue::layer(0, "block.brewing_stand.brew", 0.9, 1.3),
-    cue::layer(0, "entity.witch.ambient", 0.8, 1.5),
-    cue::layer(5, "entity.generic.extinguish_fire", 0.6, 1.2),
-];
-const COVEN_CUE: Cue = &[
-    cue::layer(0, "entity.witch.ambient", 1.2, 2.0),
-    cue::layer(0, "entity.witch.throw", 0.8, 1.8),
-    cue::layer(4, "block.brewing_stand.brew", 0.7, 1.5),
+const DEATH: Score = &[
+    hit(0, "entity.witch.death", 0.5, 4.0),
+    hit(0, "block.brewing_stand.brew", 0.5, 4.0),
+    roll(4, "entity.splash_potion.break", 0.6, 2.5, 4, 5, 0.08),
+    hit(24, "entity.generic.extinguish_fire", 0.5, 3.0),
 ];
 
 static SPEC: VariantSpec = VariantSpec {
@@ -141,8 +119,8 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
-    recovery_seconds: 1.3,
+    first_cooldown: 36,
+    recovery_seconds: 1.5,
     base_armor: 6.0,
     base_toughness: 2.0,
     melee_damage: 8.0,
@@ -174,77 +152,126 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&specials::orbit_config("flasks", &FLASKS));
-    text.push_str(&moves::ring_config("hex", &HEX));
-    text.push_str(&specials::zone_config("overboil", &OVERBOIL));
-    text.push_str(
-        "\n[vanish]\n\
-         # How far it slips away, and how long the puff hangs.\n\
-         distance = 8\n\
-         seconds = 0.4\n",
-    );
-    text.push_str(
-        "\n[coven]\n\
-         # How many witches answer the call.\n\
-         count = 2\n",
-    );
+    text.push_str(brew::CONFIG);
+    text.push_str(toss::CONFIG);
+    text.push_str(circle::CONFIG);
+    text.push_str(vanish::CONFIG);
     text
 }
 
-struct Settings {
-    coven: usize,
+// --- Shared helpers -------------------------------------------------------------------------
+
+/// The boss's scale relative to this file's tuned constants: 1.0 at the shared table's scale for
+/// her, more or less if the table is retuned. Attack radii, arcs and props multiply by it.
+pub fn scaled(base: f64) -> f64 {
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
-impl Settings {
-    fn load() -> Self {
-        let values = config::current(NAME);
-        Self {
-            coven: values.count("coven.count", 2, 0, 8),
+/// Draws a danger in the Matriarch's palette: violet while aiming, acid green once locked.
+pub fn danger(cx: &mut Ctx<'_>, points: &[P], left: i32) {
+    PALETTE.draw(cx, points, left);
+}
+
+/// Draws one `Look` once at `at` in `tier`.
+pub fn look_puff(cx: &mut Ctx<'_>, look: &Look, at: P, tier: FxTier) {
+    look::puff(cx.host, cx.level, look, at, tier);
+}
+
+/// A marked circle: the outer ring is the true hitbox and the inner ring grows to meet it as
+/// `left` runs out (the last `LOCK` ticks in the locked look).
+pub fn mark_points(at: P, radius: f64, left: i32, total: i32) -> Vec<P> {
+    let ground = shape::up(at, 0.12);
+    let n = ((radius * 8.0) as usize).clamp(12, 56);
+    let mut points = shape::ring(ground, radius, n, 0.0);
+    let grow = 1.0 - (left - 1).max(0) as f64 / total.max(1) as f64;
+    let inner = (radius * grow).max(0.25);
+    points.extend(shape::ring(
+        ground,
+        inner,
+        ((n as f64) * grow) as usize + 4,
+        left as f64 * 0.15,
+    ));
+    points
+}
+
+/// The ground under a spot where an attack will land: where `target` stands, snapped down.
+pub fn landing(cx: &Ctx<'_>, target: P) -> P {
+    cx.ground_below(shape::up(target, 0.5), 2.0, 6.0).unwrap_or(target)
+}
+
+/// Puts vanilla effects on `victims`: each `(effect, ticks, amplifier)`. Milk clears them.
+pub fn hex(cx: &mut Ctx<'_>, victims: &[EntityRef], effects: &[(&str, i32, i32)]) {
+    for &(name, ticks, amplifier) in effects {
+        let Some(key) = cx.host.effect_key(name) else {
+            continue;
+        };
+        let active = ActiveEffect::new(key, ticks.max(1), amplifier, false, true, true);
+        for &entity in victims {
+            if let Some(living) = cx.host.living(entity) {
+                living.add_effect(cx.host, &active);
+            }
         }
     }
 }
 
-pub struct Hex {
-    last: Option<u32>,
-    adds: Vec<u32>,
-    summon_in: i32,
+/// The flask prop: a splash potion, glowing violet.
+pub fn flask_prop(cx: &mut Ctx<'_>, at: P, scale: f32) -> Option<crate::common::cine::prop::Prop> {
+    use crate::common::cine::prop::{Body, Pose, Prop, Style};
+    Prop::spawn(
+        cx.host,
+        cx.dimension,
+        Body::Item("minecraft:splash_potion"),
+        at,
+        [0.0, 0.0],
+        Pose::sized(scale),
+        Style::glowing(VIOLET as i32).glide(2),
+    )
+}
+
+// --- The brain ------------------------------------------------------------------------------
+
+struct Hex {
+    last_target: Option<u32>,
+    last_move: Option<u8>,
+    circle_in: i32,
     aura_in: i32,
 }
 
 impl Hex {
     fn new() -> Self {
         Self {
-            last: None,
-            adds: Vec::new(),
-            summon_in: 0,
+            last_target: None,
+            last_move: None,
+            circle_in: 0,
             aura_in: 0,
         }
     }
 
-    fn alive(cx: &Ctx<'_>, id: u32) -> bool {
-        cx.host
-            .entity(id)
-            .and_then(|entity| cx.host.living(entity))
-            .and_then(|living| living.health(&*cx.host))
-            .is_some_and(|health| health > 0.0)
-    }
-
-    fn call(&mut self, cx: &mut Ctx<'_>, style: Style) -> Option<Box<dyn Attack>> {
-        let settings = Settings::load();
-        if settings.coven == 0 || self.summon_in > 0 || !self.adds.is_empty() {
-            return None;
+    fn choose(&self, rng: &mut Rng, low: bool) -> u8 {
+        let mut options: Vec<(u8, f64)> = vec![
+            (0, if low { 1.5 } else { 1.25 }), // Cauldron Hex (The Brew)
+            (1, 1.0),                          // Bottle Toss
+            (3, if low { 0.95 } else { 0.7 }), // Vanish
+        ];
+        if self.circle_in <= 0 {
+            options.push((2, if low { 1.1 } else { 0.85 })); // Coven Circle
         }
-        self.adds = moves::summon_adds(cx, KIND, settings.coven, 3.0);
-        self.summon_in = 300;
-        if let Some(eyes) = cx.eyes() {
-            let mut cue = cue::Playing::new(style.cue);
-            while cue.tick(cx.host, cx.level, eyes) {}
-            fx::sound(cx.host, cx.level, style.impact_sound, eyes, 3.0, 0.7);
-            if let Some(particles) = fx::particles() {
-                fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.0; 3], 0.05, 30);
+        if let Some(last) = self.last_move {
+            for (move_, weight) in options.iter_mut() {
+                if *move_ == last {
+                    *weight *= 0.25;
+                }
             }
         }
-        None
+        let total: f64 = options.iter().map(|(_, w)| w).sum();
+        let mut roll = rng.unit() * total;
+        for (move_, weight) in &options {
+            roll -= weight;
+            if roll < 0.0 {
+                return *move_;
+            }
+        }
+        options.last().map_or(0, |(m, _)| *m)
     }
 }
 
@@ -262,146 +289,149 @@ impl Brain for Hex {
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
-        let Some(particles) = fx::particles() else {
-            return None;
-        };
-        let target = cx.pick_target(rng, REACH, self.last)?;
-        self.last = Some(target.id());
-
-        let flasks = Style {
-            cue: FLASKS_CUE,
-            ground: particles.reverse_portal,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.splash_potion.break",
-            kind: Kind::Soul,
-            icon: POTION,
-            glow: 0xA050B0,
-        };
-        let hex = Style {
-            cue: HEX_CUE,
-            ground: particles.reverse_portal,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:block.brewing_stand.brew",
-            kind: Kind::Soul,
-            icon: "minecraft:nether_wart",
-            glow: 0xA050B0,
-        };
-        let overboil = Style {
-            cue: OVERBOIL_CUE,
-            ground: particles.reverse_portal,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:block.brewing_stand.brew",
-            kind: Kind::Soul,
-            icon: "minecraft:cauldron",
-            glow: 0xA050B0,
-        };
-        let coven = Style {
-            cue: COVEN_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.witch.ambient",
-            kind: Kind::Soul,
-            icon: "",
-            glow: 0,
-        };
-
+        let target = cx.pick_target(rng, REACH, self.last_target)?;
+        self.last_target = Some(target.id());
         let low = cx.health_fraction() <= 0.5;
-        let roll = rng.unit();
-        if !low {
-            if roll < 0.45 {
-                Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.75 {
-                vanish::Vanish::start(cx, rng, target.id())
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else {
-                self.adds.retain(|id| Self::alive(cx, *id));
-                if self.adds.is_empty() {
-                    self.call(cx, coven)
-                } else {
-                    Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
-                        .map(|move_| Box::new(move_) as Box<dyn Attack>)
+        let move_ = self.choose(rng, low);
+        let k = scaled(1.0);
+        let attack: Option<Box<dyn Attack>> = match move_ {
+            0 => brew::Brew::start(cx, rng, target.id(), low, k)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            1 => toss::BottleToss::start(cx, rng, target.id(), low, k)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            2 => {
+                let started = circle::CovenCircle::start(cx, rng, target.id(), low, k)
+                    .map(|a| Box::new(a) as Box<dyn Attack>);
+                if started.is_some() {
+                    self.circle_in = 360;
                 }
+                started
             }
-        } else if roll < 0.22 {
-            Orbit::start(cx, rng, target.id(), NAME, "flasks", &FLASKS, flasks)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.42 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "hex", &HEX, hex)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.62 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Zone::start(cx, rng, aim, NAME, "overboil", &OVERBOIL, overboil)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.80 {
-            vanish::Vanish::start(cx, rng, target.id())
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else {
-            self.adds.retain(|id| Self::alive(cx, *id));
-            if self.adds.is_empty() {
-                self.call(cx, coven)
-            } else {
-                let aim = cx.aim_at(Some(target.id()), REACH)?;
-                Zone::start(cx, rng, aim, NAME, "overboil", &OVERBOIL, overboil)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            }
+            _ => vanish::Vanish::start(cx, rng, target.id(), k)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+        };
+        if attack.is_some() {
+            self.last_move = Some(move_);
         }
+        attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
-        if self.summon_in > 0 {
-            self.summon_in -= 1;
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) {
+        if self.circle_in > 0 {
+            self.circle_in -= 1;
         }
         self.aura_in -= 1;
         if self.aura_in <= 0 {
-            self.aura_in = 6;
-            if let (Some(particles), Some(at)) = (fx::particles(), cx.position()) {
-                let ring = fx::ring([at[0], at[1] + 0.1, at[2]], 1.0, 8, 0.0);
-                fx::points(cx.host, cx.level, particles.reverse_portal, &ring);
+            self.aura_in = 4;
+            let k = scaled(1.0);
+            if let (Some(feet), Some(eyes)) = (cx.position(), cx.eyes()) {
+                // Brew fumes curl up from her hem, and now and then a violet mote at her hand.
+                let low = shape::up(feet, 0.4 * k);
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::of(Pt::Witch).spread(0.45 * k, 0.25 * k, 0.45 * k).speed(0.02).count(2),
+                    low,
+                    FxTier::Ambient,
+                );
+                if rng.unit() < 0.3 {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::tinted(Pt::Effect, VIOLET).spread(0.25, 0.25, 0.25).count(1),
+                        eyes,
+                        FxTier::Ambient,
+                    );
+                }
             }
         }
     }
 
     fn enter(&mut self, cx: &mut Ctx<'_>, _phase: usize) {
-        if let (Some(eyes), Some(particles)) = (cx.eyes(), fx::particles()) {
-            fx::sound(
-                cx.host,
-                cx.level,
-                "minecraft:entity.witch.ambient",
-                eyes,
-                3.0,
-                0.7,
-            );
-            fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [0.9; 3], 0.05, 30);
-            fx::burst(cx.host, cx.level, particles.reverse_portal, eyes, [0.6; 3], 0.05, 20);
-        }
+        let Some(feet) = cx.position() else {
+            return;
+        };
+        let k = scaled(1.0);
+        let at = shape::up(feet, 0.1);
+        stage::play(
+            cx.host,
+            cx.dimension,
+            stage::Sound::new(shape::up(feet, 1.4 * k), ARRIVAL),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Column::new(
+                at,
+                3.4 * k,
+                0.8 * k,
+                14,
+                24,
+                look::Look::of(Pt::Witch).spread(0.15, 0.35, 0.15),
+            ),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Shockwave::new(at, 5.2 * k, 18, Look::dust(VIOLET, 1.6)).trail(Look::of(Pt::LargeSmoke)),
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::LargeSmoke).spread(0.8 * k, 0.4, 0.8 * k).count(24),
+            shape::up(feet, 0.5),
+            FxTier::Show,
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::Splash).spread(0.6, 0.3, 0.6).count(16),
+            shape::up(feet, 0.9),
+            FxTier::Show,
+        );
     }
 
     fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.5 }
+        if health > 0.5 { 1.0 } else { 1.45 }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {
-        if let (Some(at), Some(particles)) = (cx.position(), fx::particles()) {
-            fx::burst(
-                cx.host,
-                cx.level,
-                particles.large_smoke,
+        let Some(feet) = cx.position() else {
+            return;
+        };
+        let k = scaled(1.0);
+        let at = shape::up(feet, 0.1);
+        stage::play(
+            cx.host,
+            cx.dimension,
+            stage::Sound::new(shape::up(feet, 1.2), DEATH),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Column::new(
                 at,
-                [0.9; 3],
-                0.1,
-                40,
-            );
-            fx::burst(cx.host, cx.level, particles.reverse_portal, at, [0.8; 3], 0.05, 30);
-        }
+                4.0 * k,
+                0.9 * k,
+                18,
+                30,
+                Look::of(Pt::Witch).spread(0.2, 0.4, 0.2),
+            ),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Shockwave::new(at, 6.5 * k, 20, Look::dust(VIOLET, 1.8))
+                .trail(Look::of(Pt::Splash)),
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::LargeSmoke).spread(1.0 * k, 0.5, 1.0 * k).count(30),
+            shape::up(feet, 0.7),
+            FxTier::Show,
+        );
     }
 
-    fn clean(&mut self, host: &mut dyn ServerHost) {
-        moves::discard(host, &mut self.adds);
-    }
+    fn clean(&mut self, _host: &mut dyn ServerHost) {}
 }

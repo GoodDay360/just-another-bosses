@@ -1,15 +1,33 @@
-//! Ancient Guardian: the Elder Guardian's boss version, a two-phase major boss found in
-//! Ocean Monuments. No rite calls it.
+//! Ancient Guardian: the Elder Guardian's boss version, a two-phase major boss found in Ocean
+//! Monuments. No rite calls it.
 //!
-//! Phase 1 keeps its ancient watch: tide, lance and its vanilla beam. At 25% the shell cracks;
-//! the icon pieces pull together and the Tyrant rises with the whirlpool, its guardian call, a
-//! sweeping lance and the abyssal wave.
+//! Its kit (`kit`) is all its own: **Hall Curse** (the signature: prismarine curse pylons) plants
+//! strikeable pylons in a ring and channels the curse (Darkness and Mining Fatigue while any
+//! pylon stands); break them all and the curse lifts and the Elder reels dazed. Around it:
+//! **Beam Cross** (two crossing soul beams), **Tide Push** (a charged outward shove), **Phantom
+//! Charge** (a half-spectral rush down a lane), **Whirlpool** (a placed pull-and-pulse) and
+//! **Sweeping Beam** (a ray sweeping a wide sector). Phase 1 (25%) only teases Hall Curse and
+//! Beam Cross; at 25% the first body falls, the Rising Tide prelude gathers in the silence, and
+//! the full kit rises: above half Hall Curse, Beam Cross and Tide Push; below half all six.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::mob::profile::*;
+
+mod beam_cross;
+mod charge;
+mod curse;
+mod kit;
+mod push;
+mod pylons;
+mod sweep;
+mod whirl;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    apply_effect, danger, ground_at, hit_disc, landing, mark_points, score, warn_sound, ABYSS,
+    CURSE, DEEP_BLAST, GLINT, LOCK,
+};
 
 pub const KIND: &str = "minecraft:elder_guardian";
 pub const NAME: &str = "elder_guardian";
@@ -25,7 +43,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Lingering("It keeps watch in an Ocean Monument"),
 };
 
-const PHASES: [PhaseSpec; 2] = [
+pub const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
         name: TITLE,
@@ -37,7 +55,8 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "",
         rise_line: "I have guarded these drowned halls since long before you came.",
         text_color: "dark_aqua",
-        size: 2.2,
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 5.6,
     },
     PhaseSpec {
         key: "phase_2",
@@ -50,149 +69,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "The ancient guardian returns",
         rise_line: "I took the Rift's power to keep this watch, and I will keep it.",
         text_color: "dark_blue",
-        size: 2.4,
-    },
-];
-
-const CUE_SWEEP: Cue = &[
-    cue::layer(0, "entity.elder_guardian.ambient", 0.5, 3.0),
-    cue::layer(4, "block.conduit.activate", 0.6, 2.0),
-    cue::layer(16, "entity.guardian.attack", 0.7, 1.5),
-];
-const CUE_CAGE: Cue = &[
-    cue::layer(0, "block.bubble_column.upwards_inside", 0.5, 3.0),
-    cue::layer(4, "entity.elder_guardian.curse", 0.6, 2.0),
-    cue::layer(14, "entity.elder_guardian.ambient_land", 0.7, 1.5),
-];
-const CUE_PILLARS: Cue = &[
-    cue::layer(0, "block.conduit.ambient", 0.5, 2.5),
-    cue::layer(4, "entity.guardian.ambient", 0.6, 2.0),
-    cue::layer(14, "entity.guardian.death", 0.7, 1.5),
-];
-const CUE_CALL: Cue = &[
-    cue::layer(0, "entity.elder_guardian.curse", 0.5, 2.5),
-    cue::layer(4, "entity.guardian.ambient", 0.6, 2.0),
-    cue::layer(14, "block.conduit.ambient", 0.7, 1.6),
-];
-const CUE_ORBIT: Cue = &[
-    cue::layer(0, "entity.guardian.attack", 0.6, 4.0),
-    cue::layer(6, "block.conduit.attack.target", 0.7, 2.0),
-    cue::layer(18, "entity.guardian.death", 0.8, 1.4),
-];
-const CUE_WALL: Cue = &[
-    cue::layer(0, "entity.elder_guardian.ambient_land", 0.5, 4.0),
-    cue::layer(4, "entity.elder_guardian.curse", 0.6, 2.5),
-    cue::layer(22, "entity.warden.sonic_boom", 0.8, 1.5),
-];
-
-const ABILITIES: [Ability; 6] = [
-    Ability {
-        name: "prismarine_sweep",
-        cue: CUE_SWEEP,
-        pattern: Pattern::Sweep(crate::common::mob::profile::SweepSpec {
-            damage: 8.0,
-            length: 16.0,
-            width: 1.6,
-            arc_degrees: 140.0,
-            height: 2.5,
-            windup: 28,
-            lock: 10,
-            sweep_ticks: 32,
-            kind: Kind::Soul,
-            particle: P::Electric,
-            display: Some("minecraft:prismarine_shard"),
-            display_scale: 2.2,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "tide_cage",
-        cue: CUE_CAGE,
-        pattern: Pattern::Cage(crate::common::mob::profile::CageSpec {
-            damage: 5.0,
-            radius: 8.0,
-            inner: 2.5,
-            width: 0.9,
-            height: 3.0,
-            pillars: 8,
-            windup: 30,
-            lock: 10,
-            shrink_ticks: 34,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:prismarine"),
-            display_scale: 0.55,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "abyssal_pillars",
-        cue: CUE_PILLARS,
-        pattern: Pattern::Pillar(crate::common::mob::profile::PillarSpec {
-            damage: 10.0,
-            radius: 3.0,
-            rise: 3.5,
-            height: 4.0,
-            count: 3,
-            aim: 28,
-            lock: 10,
-            rise_ticks: 18,
-            spacing: 16,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:prismarine_bricks"),
-            display_scale: 0.55,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "guardian_call",
-        cue: CUE_CALL,
-        pattern: Pattern::Summon(crate::common::mob::profile::SummonSpec {
-            kind: "minecraft:guardian",
-            count: 2,
-            lifetime: 240,
-            ring: 3.0,
-        }),
-    },
-    Ability {
-        name: "rift_orbit",
-        cue: CUE_ORBIT,
-        pattern: Pattern::Orbit(crate::common::mob::profile::OrbitSpec {
-            damage: 9.0,
-            radius: 6.0,
-            width: 1.2,
-            height: 1.8,
-            orbit_y: 1.6,
-            blades: 3,
-            windup: 28,
-            lock: 10,
-            spin_ticks: 36,
-            kind: Kind::Soul,
-            particle: P::Electric,
-            display: Some("minecraft:prismarine_crystals"),
-            display_scale: 1.5,
-            glow: 0x33ffff,
-        }),
-    },
-    Ability {
-        name: "tidal_wall",
-        cue: CUE_WALL,
-        pattern: Pattern::Wall(crate::common::mob::profile::WallSpec {
-            damage: 9.0,
-            width: 3.0,
-            length: 16.0,
-            height: 3.0,
-            columns: 6,
-            windup: 30,
-            lock: 10,
-            travel_ticks: 28,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:prismarine_bricks"),
-            display_scale: 0.5,
-            glow: 0x33ffff,
-        }),
+        size: 5.6,
     },
 ];
 
@@ -219,8 +96,9 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 8.0,
     effects: &["minecraft:water_breathing"],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[0, 4],
+    abilities: &[],
+    // Phase 2 above half health: Hall Curse, Beam Cross and Tide Push. Below half: all six.
+    half_pool: &[0, 1, 2],
     phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
@@ -243,7 +121,6 @@ pub static PROFILE: Profile = Profile {
         glow: 0x33ffff,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "minecraft:heart_of_the_sea",
         count: 1,
         radius: 2.4,
@@ -253,5 +130,5 @@ pub static PROFILE: Profile = Profile {
         enrage_glow: 0xaa55ff,
         spin: 0.12,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

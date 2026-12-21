@@ -1,22 +1,39 @@
 //! The Unbidden Vex: a vex that was called once and never sent back. One phase.
-//! Its blades circle it before diving, it flickers in to slash, screams, and brings the rest of
-//! the summons with it.
+//!
+//! Its fight is a rhythm puzzle: **Untouchable**. Between its moves the Vex is a ghost — hits
+//! pass straight through it. It only turns solid in short **swing windows** (a golden glint rings
+//! its feet) just before its cut lands; that is the only time it can be hurt. Its five moves each
+//! open such windows: **Phase Slash** (it phases in beside you and cuts in a small circle),
+//! **Cross Step** (it blinks to the end of a marked arm and dashes across the cross through you),
+//! **Latched Grudge** (a grudge clings to its prey and pulses until you hit the Vex during one of
+//! its wrenches), **Wail** (three widening rings of soul-scream; hit it in the wind-up to break
+//! the scream) and **Grudge Blades** (spectral swords thrown at marked rings).
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+
 use crate::common::altar::{Altar, Trigger};
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::boss::{Attack, Boss, Ctx, Progress, block, guarding_against};
+use crate::common::boss::{Attack, Boss, Ctx};
+use crate::common::cine::budget::Tier as FxTier;
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::shape::{self, P};
+use crate::common::cine::sound::{Playing, Score, hit, roll};
+use crate::common::cine::stage::{self, Column, Shockwave};
 use crate::common::config;
-use crate::common::cue::{self, Cue, Playing};
-use crate::common::damage::Kind;
-use crate::common::fx;
+use crate::common::health;
 use crate::common::phases::PhaseSpec;
 use crate::common::rng::Rng;
+use crate::common::sizes;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
-use crate::common::summoned::moves::{self, Burst, BurstDefaults, Ring, RingDefaults, Style};
-use crate::common::summoned::specials::{self, Orbit, OrbitDefaults};
+mod blades;
+mod cross;
+mod grudge;
+mod slash;
+mod wail;
 
 pub const KIND: &str = "minecraft:vex";
 pub const NAME: &str = "vex";
@@ -47,7 +64,8 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "An evoker summoned me and never dismissed me. I will not be sent back now.",
     text_color: "gray",
-    size: 2.0,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 3.0,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
@@ -70,63 +88,35 @@ pub const RITE: RiteSpec = RiteSpec {
     sound: "minecraft:entity.vex.ambient",
 };
 
-const BLADES: OrbitDefaults = OrbitDefaults {
-    shots: 4.0,
-    wind_up: 0.5,
-    interval: 0.45,
-    fall: 0.55,
-    warn: 0.3,
-    radius: 2.0,
-    damage: 6.0,
-    scale: 1.2,
-    range: 34.0,
-    blocks: true,
-};
+// --- The palette: spectral blue while a danger is choosing, sold amber once it is locked ------
 
-const IRE: RingDefaults = RingDefaults {
-    wind_up: 1.0,
-    jitter: 0.4,
-    warn: 0.5,
-    radius: 3.5,
-    damage: 7.0,
-    ground: 1.2,
-    height: 1.0,
-    scale: 1.0,
-};
+/// A danger still being aimed.
+pub const BLUE: u32 = 0x8FB4FF;
+/// A danger locked in: sold amber.
+pub const AMBER: u32 = 0xFFE27A;
+/// A "this is where it appears" hint.
+pub const GHOST: u32 = 0x4C6BAA;
+/// The golden glint of a swing window: the Vex is solid.
+pub const SOLID: u32 = 0xFFD75A;
+/// Ticks a danger stays amber before it lands.
+pub const LOCK: i32 = 9;
 
-const WAIL: BurstDefaults = BurstDefaults {
-    charge: 0.9,
-    radius: 7.0,
-    speed: 0.8,
-    band: 0.8,
-    height: 1.4,
-    damage: 7.0,
-};
+pub const AIM: Look = Look::dust(BLUE, 1.5);
+pub const LOCKED: Look = Look::dust(AMBER, 1.8);
+pub const PALETTE: crate::common::cine::tell::Palette =
+    crate::common::cine::tell::Palette::new(AIM, LOCKED, LOCK);
 
-const BLADES_CUE: Cue = &[
-    cue::layer(0, "entity.vex.charge", 0.9, 1.7),
-    cue::layer(0, "item.trident.throw", 0.7, 2.0),
-    cue::layer(4, "entity.player.attack.sweep", 0.6, 1.8),
+const ARRIVAL: Score = &[
+    hit(0, "entity.vex.ambient", 0.65, 4.0),
+    hit(0, "entity.vex.charge", 0.7, 3.0),
+    roll(5, "entity.vex.ambient", 0.85, 2.5, 3, 5, 0.07),
+    hit(24, "entity.vex.attack", 0.8, 3.5),
 ];
-const FLICKER_CUE: Cue = &[
-    cue::layer(0, "entity.vex.ambient", 0.9, 1.8),
-    cue::layer(0, "entity.enderman.teleport", 0.7, 1.5),
-    cue::layer(4, "entity.vex.charge", 0.6, 1.5),
-];
-const IRE_CUE: Cue = &[
-    cue::layer(0, "entity.vex.ambient", 1.0, 2.0),
-    cue::layer(0, "block.soul_sand.break", 0.7, 1.8),
-    cue::layer(4, "entity.vex.charge", 0.7, 1.5),
-];
-const WAIL_CUE: Cue = &[
-    cue::layer(0, "entity.vex.ambient", 1.2, 2.0),
-    cue::layer(0, "entity.vex.charge", 0.9, 1.8),
-    cue::layer(5, "entity.generic.explode", 0.5, 1.5),
-];
-const BROOD_CUE: Cue = &[
-    cue::layer(0, "entity.vex.ambient", 1.1, 2.0),
-    cue::layer(0, "entity.vex.charge", 0.8, 1.8),
-    cue::layer(3, "entity.evoker.cast_spell", 0.6, 1.5),
+const DEATH: Score = &[
+    hit(0, "entity.vex.death", 0.6, 4.5),
+    hit(0, "entity.vex.hurt", 0.7, 4.0),
+    roll(4, "entity.vex.ambient", 0.9, 2.5, 3, 5, -0.08),
+    hit(22, "block.glass.break", 0.75, 3.0),
 ];
 
 static SPEC: VariantSpec = VariantSpec {
@@ -141,8 +131,8 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
-    recovery_seconds: 1.2,
+    first_cooldown: 36,
+    recovery_seconds: 1.3,
     base_armor: 4.0,
     base_toughness: 1.0,
     melee_damage: 10.0,
@@ -161,7 +151,7 @@ pub fn is_marked(host: &dyn Host, id: u32) -> bool {
 }
 
 pub fn new(id: u32) -> Box<dyn Boss> {
-    Box::new(Variant::new(id, &SPEC, Summons::new()))
+    Box::new(Variant::new(id, &SPEC, Hex::new()))
 }
 
 pub fn config_text() -> String {
@@ -174,24 +164,11 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&specials::orbit_config("blades", &BLADES));
-    text.push_str(
-        "\n[flicker]\n\
-         # Seconds it hangs in the air before the blink, and how far from its mark it appears.\n\
-         seconds = 0.5\n\
-         distance = 2.5\n\
-         # The slash when it arrives: exactly its zone, and its damage.\n\
-         radius = 2.5\n\
-         damage = 6\n\
-         ground_height = 1.2\n",
-    );
-    text.push_str(&moves::ring_config("ire", &IRE));
-    text.push_str(&moves::burst_config("wail", &WAIL));
-    text.push_str(
-        "\n[brood]\n\
-         # How many of the summons answer it.\n\
-         count = 3\n",
-    );
+    text.push_str(slash::CONFIG);
+    text.push_str(cross::CONFIG);
+    text.push_str(grudge::CONFIG);
+    text.push_str(wail::CONFIG);
+    text.push_str(blades::CONFIG);
     text.push_str(
         "\n[rite]\n\
          # How many iron swords the altar's offering needs.\n\
@@ -200,371 +177,334 @@ pub fn config_text() -> String {
     text
 }
 
-struct Settings {
-    brood: usize,
+// --- Shared helpers -------------------------------------------------------------------------
+
+/// The boss's scale relative to this folder's tuned constants (1.0 at the shared table's scale).
+pub fn scaled(base: f64) -> f64 {
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
-impl Settings {
-    fn load() -> Self {
-        let values = config::current(NAME);
-        Self {
-            brood: values.count("brood.count", 3, 0, 8),
-        }
-    }
+/// Draws a danger: blue while it can still move, amber once locked.
+pub fn danger(cx: &mut Ctx<'_>, points: &[P], left: i32) {
+    PALETTE.draw(cx, points, left);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Flicker: a ring marks where it will appear, then it is there, sword first.
+/// A marked circle: the outer ring is the true hitbox and the inner ring grows to meet it as
+/// `left` runs out (the last `LOCK` ticks in the locked look).
+pub fn mark_points(at: P, radius: f64, left: i32, total: i32) -> Vec<P> {
+    let ground = shape::up(at, 0.12);
+    let n = ((radius * 8.0) as usize).clamp(12, 52);
+    let mut points = shape::ring(ground, radius, n, 0.0);
+    let grow = 1.0 - (left - 1).max(0) as f64 / total.max(1) as f64;
+    let inner = (radius * grow).max(0.22);
+    points.extend(shape::ring(
+        ground,
+        inner,
+        ((n as f64) * grow) as usize + 4,
+        left as f64 * 0.15,
+    ));
+    points
+}
 
-struct FlickerSettings {
-    left: i32,
-    distance: f64,
+/// The ground under a spot.
+pub fn ground_at(cx: &Ctx<'_>, spot: P) -> P {
+    cx.ground_below(shape::up(spot, 0.5), 2.0, 8.0)
+        .unwrap_or([spot[0], spot[1], spot[2]])
+}
+
+/// The ground under a spot where a strike will land.
+pub fn landing(cx: &Ctx<'_>, target: P) -> P {
+    cx.ground_below(shape::up(target, 0.5), 2.0, 6.0).unwrap_or(target)
+}
+
+/// Hits everyone inside `radius` of `center` (flat, within `height`), falloff from full at the
+/// centre to `edge` at the rim. The blow arrives from `from`.
+pub fn hit_disc(
+    cx: &mut Ctx<'_>,
+    center: P,
     radius: f64,
-    damage: f32,
-    ground: f64,
+    height: f64,
+    from: P,
+    blow: crate::common::strike::Blow,
+    edge: f32,
+) -> Vec<mod_api::EntityRef> {
+    use crate::common::strike;
+    let mut struck = Vec::new();
+    for (entity, at) in strike::within(cx, center, radius, height) {
+        let d = shape::flat_distance(at, center);
+        let k = 1.0 - (1.0 - edge) * (d / radius.max(0.01)) as f32;
+        let b = crate::common::strike::Blow {
+            damage: blow.damage * k,
+            ..blow
+        };
+        if strike::land(cx, entity, from, b, None) {
+            struck.push(entity);
+        }
+    }
+    struck
 }
 
-impl FlickerSettings {
-    fn load() -> Self {
-        let values = config::current(NAME);
-        Self {
-            left: ((values.ranged("flicker.seconds", 0.5, 0.05, 5.0) * 20.0).round() as i32).max(1),
-            distance: values.ranged("flicker.distance", 2.5, 1.0, 12.0),
-            radius: values.ranged("flicker.radius", 2.5, 0.5, 10.0),
-            damage: values.ranged("flicker.damage", 6.0, 0.0, 100.0) as f32,
-            ground: values.ranged("flicker.ground_height", 1.2, 0.0, 10.0),
+/// Puts Slowness on `victims` for `ticks`. Milk clears it.
+pub fn apply_slow(cx: &mut Ctx<'_>, victims: &[mod_api::EntityRef], ticks: i32) {
+    let Some(key) = cx.host.effect_key("minecraft:slowness") else {
+        return;
+    };
+    let active = mod_api::ActiveEffect::new(key, ticks.max(1), 0, false, true, true);
+    for &entity in victims {
+        if let Some(living) = cx.host.living(entity) {
+            living.add_effect(cx.host, &active);
         }
     }
 }
 
-struct Flicker {
-    to: [f64; 3],
-    left: i32,
-    total: i32,
-    tick: i32,
-    settings: FlickerSettings,
-    cue: Playing,
+/// Queue a score at a spot for an attack to tick.
+pub fn score(sound: &mut Vec<(P, Playing)>, at: P, s: Score) {
+    sound.push((at, Playing::new(s)));
 }
 
-impl Flicker {
-    fn start(cx: &mut Ctx<'_>, _rng: &mut Rng, target: u32) -> Option<Self> {
-        let settings = FlickerSettings::load();
-        let from = cx.position()?;
-        let aim = cx.aim_at(Some(target), 40.0)?;
-        let dx = aim[0] - from[0];
-        let dz = aim[2] - from[2];
-        let len = (dx * dx + dz * dz).sqrt();
-        if len < 0.5 {
-            return None;
-        }
-        let spot = [
-            aim[0] + dx / len * settings.distance,
-            aim[1],
-            aim[2] + dz / len * settings.distance,
-        ];
-        let to = cx.ground_below(spot, 4.0, 14.0).unwrap_or(spot);
-        if let Some(eyes) = cx.eyes() {
-            fx::sound(
-                cx.host,
-                cx.level,
-                "minecraft:entity.vex.ambient",
-                eyes,
-                2.5,
-                0.7,
-            );
-        }
-        let total = settings.left;
-        Some(Self {
-            to,
-            left: total,
-            total: total.max(1),
-            tick: 0,
-            settings,
-            cue: Playing::new(FLICKER_CUE),
-        })
-    }
-
-    fn blow(&self, cx: &mut Ctx<'_>, at: [f64; 3]) {
-        for entity in cx.victims(self.settings.radius + 2.0) {
-            let Some(pos) = entity.position(&*cx.host) else {
-                continue;
-            };
-            let horizontal = ((pos[0] - at[0]).powi(2) + (pos[2] - at[2]).powi(2)).sqrt();
-            if horizontal > self.settings.radius
-                || pos[1] > at[1] + self.settings.ground
-                || pos[1] < at[1] - 1.5
-            {
-                continue;
-            }
-            if let Some(slot) = guarding_against(&*cx.host, entity, at, Kind::Physical) {
-                block(cx.host, cx.level, entity, slot, self.settings.damage);
-                continue;
-            }
-            Kind::Physical.hurt(
-                cx.host,
-                entity,
-                self.settings.damage,
-                Some(cx.entity),
-                Some(cx.entity),
-            );
-        }
-        fx::sound(
-            cx.host,
-            cx.level,
-            "minecraft:entity.vex.attack",
-            at,
-            3.0,
-            0.8,
-        );
-        if let Some(particles) = fx::particles() {
-            let ring = fx::ring([at[0], at[1] + 0.4, at[2]], self.settings.radius, 20, 0.0);
-            fx::points(cx.host, cx.level, particles.large_smoke, &ring);
-            fx::burst(cx.host, cx.level, particles.smoke, at, [0.8; 3], 0.05, 25);
-        }
-    }
+/// A single sound now, paid from the danger pool.
+pub fn warn_sound(cx: &mut Ctx<'_>, sound_id: &str, at: P, volume: f32, pitch: f32) {
+    crate::common::cine::sound::play(cx.host, cx.level, sound_id, at, volume, pitch, FxTier::Danger);
 }
 
-impl Attack for Flicker {
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
-        if let Some(eyes) = cx.eyes() {
-            self.cue.tick(cx.host, cx.level, eyes);
-        }
-        if self.left <= 0 {
-            return Progress::Done;
-        }
-        // The destination ring tightens as the blink nears.
-        if let Some(particles) = fx::particles() {
-            let left = (self.left as f64 / self.total as f64).max(0.0);
-            let ring = fx::ring(
-                [self.to[0], self.to[1] + 0.05, self.to[2]],
-                self.settings.radius * (0.35 + left * 0.65),
-                ((self.settings.radius * 4.0) as usize).clamp(10, 14),
-                self.tick as f64 * 0.08,
-            );
-            moves::paint(
-                cx.host,
-                cx.level,
-                if self.left <= 5 {
-                    particles.flame
-                } else {
-                    particles.large_smoke
-                },
-                &ring,
-                12,
-                self.tick,
-            );
-        }
-        self.tick += 1;
-        self.left -= 1;
-        if self.left <= 0 {
-            if let (Some(from), Some(particles)) = (cx.position(), fx::particles()) {
-                fx::burst(cx.host, cx.level, particles.large_smoke, from, [0.8; 3], 0.1, 30);
-            }
-            cx.entity.teleport_to(cx.host, self.to, None);
-            if let Some(at) = cx.position() {
-                self.blow(cx, at);
-            }
-            return Progress::Done;
-        }
-        Progress::Running
-    }
-
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
+/// Whether the Vex took damage since `start_health`.
+pub fn struck(cx: &Ctx<'_>, start_health: f32) -> bool {
+    cx.living
+        .health(&*cx.host)
+        .is_some_and(|health| health < start_health - 0.001)
 }
 
-pub struct Summons {
+/// The swing-window glint: a golden ring and sparks at its feet. Drawn every tick it is solid.
+pub fn solid(cx: &mut Ctx<'_>, k: f64, tick: i32) {
+    let Some(feet) = cx.position() else { return };
+    let ring = shape::ring(shape::up(feet, 0.15), 1.15 * k, 14, tick as f64 * 0.2);
+    look::draw(cx.host, cx.level, &Look::dust(SOLID, 1.7), &ring, FxTier::Danger);
+    look::puff(
+        cx.host,
+        cx.level,
+        &Look::tinted(Pt::EnchantedHit, SOLID)
+            .spread(0.5 * k, 0.7 * k, 0.5 * k)
+            .count(2),
+        shape::up(feet, 1.2 * k),
+        FxTier::Danger,
+    );
+}
+
+/// Switches the Vex's tangibility (and its hitbox of visibility in the hit hooks).
+pub fn set_solid(flag: &AtomicBool, on: bool) {
+    flag.store(on, Ordering::Relaxed);
+}
+
+/// Writes the Vex's real health scale back, for a tick it is solid (undoing `set_invulnerable`).
+fn refresh_scale(cx: &Ctx<'_>) {
+    let v = config::current(NAME);
+    let health_scale = v.ranged("boss.health_scale", FIGHT_SCALE, 0.01, 1000.0);
+    let extra = v.ranged(
+        "boss.extra_player_health_scale",
+        health::EXTRA_PLAYER_HEALTH_SCALE,
+        0.0,
+        100.0,
+    );
+    let max_players = v.count("boss.max_scaled_players", health::MAX_SCALED_PLAYERS, 0, 1000);
+    let players = cx.fighters(REACH).len();
+    let fight = health::scale_for(health_scale, extra, players, max_players);
+    health::update(cx.entity.id(), fight);
+}
+
+// --- The brain ------------------------------------------------------------------------------
+
+struct Hex {
     last: Option<u32>,
-    adds: Vec<u32>,
-    summon_in: i32,
+    last_move: Option<u8>,
+    tangible: Arc<AtomicBool>,
     aura_in: i32,
 }
 
-impl Summons {
+impl Hex {
     fn new() -> Self {
         Self {
             last: None,
-            adds: Vec::new(),
-            summon_in: 0,
+            last_move: None,
+            tangible: Arc::new(AtomicBool::new(false)),
             aura_in: 0,
         }
     }
 
-    fn alive(cx: &Ctx<'_>, id: u32) -> bool {
-        cx.host
-            .entity(id)
-            .and_then(|entity| cx.host.living(entity))
-            .and_then(|living| living.health(&*cx.host))
-            .is_some_and(|health| health > 0.0)
-    }
-
-    fn call(&mut self, cx: &mut Ctx<'_>, style: Style) -> Option<Box<dyn Attack>> {
-        let settings = Settings::load();
-        if settings.brood == 0 || self.summon_in > 0 || !self.adds.is_empty() {
-            return None;
-        }
-        self.adds = moves::summon_adds(cx, KIND, settings.brood, 3.0);
-        self.summon_in = 300;
-        if let Some(eyes) = cx.eyes() {
-            let mut cue = cue::Playing::new(style.cue);
-            while cue.tick(cx.host, cx.level, eyes) {}
-            fx::sound(cx.host, cx.level, style.impact_sound, eyes, 3.0, 0.7);
-            if let Some(particles) = fx::particles() {
-                fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.0; 3], 0.05, 30);
+    fn choose(&self, rng: &mut Rng, low: bool) -> u8 {
+        let mut options: Vec<(u8, f64)> = vec![
+            (0, 1.2),                            // Phase Slash
+            (1, 1.0),                            // Cross Step
+            (2, 0.9),                            // Latched Grudge
+            (3, if low { 1.15 } else { 0.7 }),   // Wail
+            (4, 1.0),                            // Grudge Blades
+        ];
+        if let Some(last) = self.last_move {
+            for (move_, weight) in options.iter_mut() {
+                if *move_ == last {
+                    *weight *= 0.25;
+                }
             }
         }
-        None
+        let total: f64 = options.iter().map(|(_, w)| w).sum();
+        let mut roll = rng.unit() * total;
+        for (move_, weight) in &options {
+            roll -= weight;
+            if roll < 0.0 {
+                return *move_;
+            }
+        }
+        options.last().map_or(0, |(m, _)| *m)
     }
 }
 
-impl Brain for Summons {
+impl Brain for Hex {
     fn dress(&mut self, cx: &mut Ctx<'_>) {
-        let gear = [(SWORD, EquipmentSlot::MainHand, "The Grudge")];
-        for (id, slot, name) in gear {
-            if let Some(item) = variant::gear(cx.host, id, name, true) {
-                let _ = cx.living.set_equipment(cx.host, slot, Some(item));
-            }
+        if let Some(item) = variant::gear(cx.host, SWORD, "The Grudge", true) {
+            let _ = cx.living.set_equipment(cx.host, EquipmentSlot::MainHand, Some(item));
         }
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
-        let Some(particles) = fx::particles() else {
-            return None;
-        };
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let kind = Kind::Physical;
-
-        let blades = Style {
-            cue: BLADES_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.vex.attack",
-            kind,
-            icon: SWORD,
-            glow: 0x8FA8D8,
-        };
-        let ire = Style {
-            cue: IRE_CUE,
-            ground: particles.soul,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:block.soul_sand.break",
-            kind: Kind::Soul,
-            icon: "minecraft:soul_lantern",
-            glow: 0x8FA8D8,
-        };
-        let wail = Style {
-            cue: WAIL_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.vex.ambient",
-            kind: Kind::Soul,
-            icon: "minecraft:ghast_tear",
-            glow: 0x8FA8D8,
-        };
-        let brood = Style {
-            cue: BROOD_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.vex.ambient",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-
+        self.tangible.store(false, Ordering::Relaxed);
         let low = cx.health_fraction() <= 0.5;
-        let roll = rng.unit();
-        if !low {
-            if roll < 0.45 {
-                Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.8 {
-                Flicker::start(cx, rng, target.id())
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else {
-                self.adds.retain(|id| Self::alive(cx, *id));
-                if self.adds.is_empty() {
-                    self.call(cx, brood)
-                } else {
-                    Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
-                        .map(|move_| Box::new(move_) as Box<dyn Attack>)
-                }
-            }
-        } else if roll < 0.24 {
-            Orbit::start(cx, rng, target.id(), NAME, "blades", &BLADES, blades)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.46 {
-            Flicker::start(cx, rng, target.id())
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.66 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Ring::start(cx, rng, aim, NAME, "ire", &IRE, ire)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.84 {
-            Burst::start(cx, NAME, "wail", &WAIL, wail)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else {
-            self.adds.retain(|id| Self::alive(cx, *id));
-            if self.adds.is_empty() {
-                self.call(cx, brood)
-            } else {
-                Flicker::start(cx, rng, target.id())
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            }
+        let move_ = self.choose(rng, low);
+        let k = scaled(1.0);
+        let flag = &self.tangible;
+        let attack: Option<Box<dyn Attack>> = match move_ {
+            0 => slash::PhaseSlash::start(cx, rng, target.id(), low, k, flag)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            1 => cross::CrossStep::start(cx, rng, target.id(), low, k, flag)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            2 => grudge::LatchedGrudge::start(cx, rng, target.id(), low, k, flag)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            3 => wail::Wail::start(cx, rng, target.id(), low, k, flag)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            _ => blades::GrudgeBlades::start(cx, rng, target.id(), low, k, flag)
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+        };
+        if attack.is_some() {
+            self.last_move = Some(move_);
         }
+        attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
-        if self.summon_in > 0 {
-            self.summon_in -= 1;
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) {
+        // Untouchable: only solid during a swing window an attack opened.
+        if self.tangible.load(Ordering::Relaxed) {
+            refresh_scale(cx);
+        } else {
+            health::set_invulnerable(cx.entity.id());
         }
         self.aura_in -= 1;
         if self.aura_in <= 0 {
             self.aura_in = 5;
-            if let (Some(particles), Some(at)) = (fx::particles(), cx.position()) {
-                let ring = fx::ring([at[0], at[1] + 0.1, at[2]], 1.0, 8, 0.0);
-                fx::points(cx.host, cx.level, particles.smoke, &ring);
+            if let Some(feet) = cx.position() {
+                let k = scaled(1.0);
+                // Spectral wisps trail off it while it is a ghost.
+                let ghost = !self.tangible.load(Ordering::Relaxed);
+                let look = if ghost {
+                    Look::dust(BLUE, 1.1)
+                } else {
+                    Look::dust(SOLID, 1.2)
+                };
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &look.spread(0.4 * k, 0.5 * k, 0.4 * k).speed(0.02).count(1),
+                    shape::up(feet, 1.1 * k),
+                    FxTier::Ambient,
+                );
+                if ghost && rng.unit() < 0.4 {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::of(Pt::LargeSmoke).spread(0.25 * k, 0.3 * k, 0.25 * k).count(1),
+                        shape::up(feet, 0.8 * k),
+                        FxTier::Ambient,
+                    );
+                }
             }
         }
     }
 
     fn enter(&mut self, cx: &mut Ctx<'_>, _phase: usize) {
-        if let (Some(eyes), Some(particles)) = (cx.eyes(), fx::particles()) {
-            fx::sound(
-                cx.host,
-                cx.level,
-                "minecraft:entity.vex.ambient",
-                eyes,
-                3.0,
-                0.7,
-            );
-            fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [0.9; 3], 0.05, 30);
-        }
+        let Some(feet) = cx.position() else { return };
+        let k = scaled(1.0);
+        let at = shape::up(feet, 0.1);
+        stage::play(
+            cx.host,
+            cx.dimension,
+            stage::Sound::new(shape::up(feet, 1.2 * k), ARRIVAL),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Shockwave::new(at, 4.6 * k, 14, Look::dust(BLUE, 1.7)).trail(Look::of(Pt::LargeSmoke)),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Column::new(
+                at,
+                3.2 * k,
+                0.5 * k,
+                12,
+                18,
+                Look::of(Pt::EnchantedHit).spread(0.15, 0.35, 0.15),
+            ),
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::LargeSmoke).spread(0.6 * k, 0.5 * k, 0.6 * k).count(20),
+            shape::up(feet, 0.8 * k),
+            FxTier::Show,
+        );
     }
 
     fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.5 }
+        if health > 0.5 { 1.0 } else { 1.45 }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {
-        if let (Some(at), Some(particles)) = (cx.position(), fx::particles()) {
-            fx::burst(
-                cx.host,
-                cx.level,
-                particles.large_smoke,
+        self.tangible.store(false, Ordering::Relaxed);
+        let Some(feet) = cx.position() else { return };
+        let k = scaled(1.0);
+        let at = shape::up(feet, 0.1);
+        stage::play(
+            cx.host,
+            cx.dimension,
+            stage::Sound::new(shape::up(feet, 1.0 * k), DEATH),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Column::new(
                 at,
-                [0.8; 3],
-                0.1,
-                40,
-            );
-            fx::burst(cx.host, cx.level, particles.explosion, at, [0.6; 3], 0.0, 2);
-        }
+                4.0 * k,
+                0.6 * k,
+                16,
+                28,
+                Look::of(Pt::LargeSmoke).spread(0.2, 0.4, 0.2),
+            ),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Shockwave::new(at, 5.5 * k, 18, Look::dust(BLUE, 1.8)).trail(Look::of(Pt::EnchantedHit)),
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::EnchantedHit).spread(0.7 * k, 0.7 * k, 0.7 * k).count(24),
+            shape::up(feet, 1.0 * k),
+            FxTier::Show,
+        );
     }
 
-    fn clean(&mut self, host: &mut dyn ServerHost) {
-        moves::discard(host, &mut self.adds);
+    fn clean(&mut self, _host: &mut dyn ServerHost) {
+        self.tangible.store(false, Ordering::Relaxed);
     }
 }
