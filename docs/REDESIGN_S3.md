@@ -352,3 +352,106 @@ old `[burrow]`/`[crawl]`/`[stonefall]` config sections are replaced by `[stone_h
   length, and that players can actually strike the invisible body when swinging at the
   block; all sizes in shared `sizes.toml` (spider 3.44, cave_spider 4.5, wolf 3.06,
   silverfish 5.0) against hitboxes and reach.
+
+---
+
+# S3 tranche 3
+
+## Slime — The Devouring Slime (variant brain, commit `9e692d5`)
+
+**Devour** (`devour.rs`): its attacks pop slime-ball **morsels** (real helper `item` entities,
+`PickupDelay 0`, tracked with a spoil timer). A player who walks over one picks it up — denied.
+Any morsel the Slime comes within `devour.eat_radius` (1.8) of is eaten: +1 stack (max 5),
+with a gulp effect. Each stack adds a temporary `minecraft:scale` modifier
+(`just_another_bosses:slime_growth`, +7 % a stack, additive with the phase size, removed in
+`clean`) and `devour.damage_per_stack` (+6 %) to its blows; `widen()` adds 0.3 blocks of
+radius a stack.
+- **Body Slam** (`[body_slam]`, Physical, blockable): locked-circle leap and slam (14); pops
+  morsels around the crater (1, +1 below half, +1 at 3+ stacks).
+- **Absorb Pull** (`[absorb_pull]`, no damage): a marked ring; for 0.7 s pulls players and
+  morsels in it toward the Slime (those eaten feed Devour).
+- **Mire** (`[mire]`, Soul burst 5): lingering 5 s slow field (Slowness II, no damage) with a
+  morsel hidden in it; two patches below half.
+- **Slime Wave** (`[slime_wave]`, Physical, blockable): ring burst around the Slime.
+- **Split** (below half, `[split]`): calls 3 size-1 helper slimes into a shared add list
+  (15 s cooldown, only when none alive).
+Presence: slime drips, growth ring, intro, one-shot 50 % second wind, death; cleans adds,
+morsels, growth modifier and resets max health.
+
+## Magma Cube — The Molten Cube (mob brain, commit `f8fdbf1`)
+
+**Crust & Core** (`state.rs` + `presence.rs`): while **hot**, Resistance V (amp 4, 100 %
+reduction) is kept on it; hits do nothing. A **Bounce** landing or standing in water (water
+bucket quench, steam puff) calls `cool`: the shell is **crusted** for `crust.crust_seconds`
+(2.8 s), its Resistance removed (fully vulnerable), shown grey with basalt/ash crumbs and a
+closing ring; when the ring closes it re-heats with a flare and Resistance returns.
+- **Bounce** (`[bounce]`, Physical, blockable): locked-circle jump and slam (12); landing is
+  what cools the shell.
+- **Molten Core** (`[molten_core]`, Soul): annulus around its body (inner 2.3, outer 6.5)
+  bursts; inside the inner ring and outside the outer ring are safe.
+- **Eruption** (`[eruption]`, Soul): 4 staggered geysers in a line from the Cube toward the
+  mark (5 below half), each with spikes and a flame column.
+- **Lava Pool** (`[lava_pool]`, Soul): burst 5, then 4.5 s molten pool pulsing 3 Soul every
+  0.8 s to those inside.
+- **Split** (`[split]`, below half): small magma cubes (Size 1 helpers via the state list,
+  12 s lifetime, 15 s cooldown).
+Profile: kit Some(&KIT), `abilities: &[]`, `half_pool: &[0, 1, 2, 3]` (Split only below half),
+size fallback 3.0.
+
+## Creeper — The Fuse Creeper (mob brain, commit `0b3f1c3`)
+
+**The Fuse** (`fuse.rs` + `kit.rs`): a fuse runs all fight; drawn as a closing ring and a
+creeper hiss that speeds and rises as it burns down. **Knockback resets it**: horizontal
+velocity above `fuse.knockback_speed` (0.32) snaps it back to full with a puff and quench
+sound. **Blasts charge it**: its own explosions take `fuse.charge_seconds` (1.5 s) off the
+countdown (with a 0.5 s floor so the last moment still shows). When it runs out it detonates
+once: Physical 12 in radius 8, blockable facing the Creeper, with full blast show, then
+re-lights. Per-owner state removed in clean-up.
+- **Fuse** (index 0, `[fuse]`, replaces Minefield): quick self-detonation around its body
+  (ring 6.0, Physical 13), its blast also charges the fuse.
+- **Chain Blast** (index 1, `[chain_blast]`, was Fuse Line / `[fuse_line]`): spark down a
+  zigzag of powder, stretches exploding in turn; each charges the fuse.
+- **Shrapnel Bloom** (index 2, kept): wedge blasts; charges the fuse.
+- **The Last Fuse** (index 3, kept, second wind only): lightning rings + crater drop; charges
+  the fuse.
+Profile `defuse: true` kept (vanilla fuse never lights); size fallback 3.0.
+
+## Snow Golem — The Snow Guardian (passive brain, commit `2015bea`)
+
+**Whiteout** (`whiteout.rs`): windup ring; then a blizzard for 6 s: Blindness applied and
+refreshed to everyone within `blind_radius` (20), snow drifting over the arena, the Guardian
+teleports to a new open spot in the white and leaves two snowman decoys (snow block + carved
+pumpkin props) throwing phantom snowballs (decoy sounds from random decoy spots); its own
+volleys (2, 3 below half) are announced by its throw cue from its real position and drop
+snowballs on 3 marks around the target (Physical 5, overhead shield blocks). At the end the
+decoys crumble.
+- **Snowball Volley** (index 1, `[snowball_volley]`, Physical 4): 6 (9 below half) marks
+  scattered around the target, snowballs from above.
+- **Ice Lance** (index 2, `[ice_lance]`, Physical 8): cover-limited lane of ice spikes; two
+  parallel lanes below half health.
+- **Powder Roll** (index 3, `[powder_roll]`, Physical 8 + crash 8): cover-limited lane it
+  rolls down, then a burst at the far end.
+- **Snowbound Sentinels** (index 4, `[snowbound_sentinels]`, Physical 5): 3 (4 below half)
+  snow-and-pumpkin sentinel props swell on marked circles around the target and burst.
+Profile: kit Some(&KIT), `abilities` metadata kept (5 entries, pool `half_pool: &[0,1,2]`),
+size fallback 1.58, `effects: &[]` (no fire resistance — fire is the weakness), `aura: None`.
+
+## Tranche 3 assumptions / notes / playtesting
+
+- Slime morsels are vanilla dropped `minecraft:item` entities (slime balls), so players pick
+  them up with normal item pickup; helper items are tagged `FX_TAG` and swept/cleaned with the
+  fight. Devour max stacks / growth / damage / radius are all in `[devour]`.
+- Magma cube immunity relies on vanilla Resistance V (amp 4) = 100 % reduction; confirm on
+  the pinned game build that amp 4 nulls player hits (tests can't run the game). Crust time is
+  short (2.8 s) and only its own slams/water open it; watch whether Bounce cadence gives
+  enough windows in the enraged phase.
+- Creeper knockback reset uses horizontal `EntityRef::velocity` > 0.32; check against sword
+  hits, arrows (Punch), shield knockback and that walking/idle hops don't falsely reset it.
+  Fuse detonation radius 8/12 damage may need tuning against the 7 s timer; own blasts can
+  chain-trigger detonation quickly — intended, watch the floor grace.
+- Snow golem: Blindness is strong vision denial (not Darkness) — verify readability of marks
+  and the decoy/real cues with Blindness active; the `effects: &[]` change makes fire aspect
+  and fire/lava hurt it (vanilla melting in hot biomes/rain still applies); confirm this
+  matches the intended weakness and does not kill it passively in rain too fast.
+- Shared dead-code warnings remain in `common/summoned/moves.rs` (Rain*) and
+  `common/neutral/profile.rs` (`Shape::Collapse`) from the neutral/first-tranche redesigns.
