@@ -4,6 +4,45 @@ Design notes for the Manager to merge into `docs/BOSSES.md` / `docs/REDESIGN.md`
 boss: fantasy, fight identity, signature mechanic, attacks (kind, numbers, tell, counter), weakness
 and preparation, assumptions, and what still needs in-game playtesting.
 
+## Resume state (S1)
+
+Branch `redesign/s1` in `D:\Code\jab-s1`, merged with main @0fc0697 (neutral/passive `kit` hooks).
+All notes below are committed. **Tranche 3 is finished; tranche 4 (blaze, bogged, breeze, parched)
+is next.**
+
+Done, one commit each (all `cargo horizon-mod check` clean + `cargo test --lib` 78 passing):
+- Witch — 3d21abf (files: `src/bosses/witch/{mod,brew,toss,circle,vanish}.rs`)
+- Evoker — 845fbbe (`src/bosses/evoker/{mod,kit,runes,chase,leap,wololo,ring,spiral}.rs`)
+- Ghast — 1d20652 (`src/bosses/ghast/{mod,kit,echo,rain,pull,wail,bloom}.rs`)
+- Enderman — 6f26fa0 (`src/bosses/enderman/{mod,kit,pillars,tether,blink,take,step,bloom}.rs`)
+- Phantom — 1c9750e (`src/bosses/phantom/{mod,kit,dive,pass,echo,perch,gale}.rs`)
+- Endermite — 3e4e723 (`src/bosses/endermite/{mod,kit,pearls,rush,bite,debt,spin,burrow}.rs`)
+- Vex — 4fa83d0 (`src/bosses/vex/{mod,slash,cross,grudge,wail,blades}.rs`)
+- Guardian — 85bd8d7 (`src/bosses/guardian/{mod,kit,gate,beam,flash,tail,ring,retreat}.rs`)
+- Elder Guardian — d76ce6f (`src/bosses/elder_guardian/{mod,kit,pylons,curse,beam_cross,push,charge,whirl,sweep}.rs`)
+- Drowned — c390975 (`src/bosses/drowned/{mod,kit,anchor,undertow,trident,bilge,mines}.rs`)
+
+No WIP boss: Drowned is finished and committed (tranche 3 accepted-in-waiting). Shared-code notes
+for the Manager: (a) neutral `Profile.abilities` metadata kept on Enderman and Drowned because
+`src/bosses/neutrals.rs` tests read it; (b) Drowned's redesign leaves shared
+`common::neutral::profile::Shape::{Wave,Geysers,Whirlpool}` unconstructed (one dead-code warning
+in shared code); (c) `graphify-out/` refresh is committed separately alongside this note.
+
+Remaining S1 bosses, in order (all from the S1 list in `docs/REDESIGN.md`):
+1. Blaze — variant/mob brain (`src/bosses/blaze/` already on a kit; Cinder Lattice: plantable rods
+   form fire lanes, smash a rod for a gap) — RE-READ its folder before touching it: it is the
+   reference kit and already bespoke; check what needs changing to match the new bar.
+2. Bogged — mob brain (`src/bosses/bogged/`): **Rootsnare** — roots coil only while you stand
+   still (Root Arrows, Spore Bloom, Fen Rain, Drowning Shot); weakness: move to snap roots.
+3. Breeze — mob brain (`src/bosses/breeze/`): **Wind Currents** — gusts launch you; where you land
+   is marked (Updraft, Gale Push, Wind Wall, Downburst).
+4. Parched — mob brain (`src/bosses/parched/`): **The Debt** — damage you deal is repaid as homing
+   arrows (Debt Mark, Sun Sweep, Bone Shards, Mirage); weakness: stop hitting during Debt; shield
+   reflects arrows.
+Tranche 4 rules unchanged: one commit per boss, attribution `Co-Authored-By: Claude Opus 5
+<noreply@anthropic.com>`, only `src/bosses/<boss>/` + this doc, keep phase/ability counts, rites,
+advancement, config names, sizes from `common::sizes`, `check` + `test --lib` before moving on.
+
 ## Witch — The Coven Matriarch (1 phase, size 1.54 → 3.0 blocks)
 
 - **Fantasy:** a Rift brewer bound to her cauldron and to the coven that still answers her call;
