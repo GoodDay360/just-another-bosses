@@ -1,13 +1,32 @@
-//! Desert Parched: the Parched's boss version. A gilded archer the desert would not finish:
-//! weakness volleys, a sand shroud, bone shards, a heat-haze strike, a dry rain and desiccation.
+//! Desert Parched: the Parched's boss version. A gilded archer the desert would not finish.
+//!
+//! Its kit (`kit`) is all its own, built around **The Debt**: it marks its prey with a Debt; every
+//! bit of damage it takes meanwhile is repaid as homing arrows when the debt falls due — unless
+//! the prey deals nothing, or turns the arrows back with a raised shield. Around it: **Bone
+//! Shards** (a fanned fan of lanes), **Withering Volley** (arcing blighting arrows), **Sun Sweep**
+//! (a curved row of solar bursts), **Mirage** (a vanishing sun-flash trick) and **Arrow Hail** (a
+//! cluster of arrows falling together). Above half health it uses Debt Mark, Bone Shards and
+//! Withering Volley; below half Sun Sweep, Mirage and Arrow Hail join in and every move turns up.
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::mob::profile::*;
+
+mod debt;
+mod hail;
+mod kit;
+mod mirage;
+mod shards;
+mod sunsweep;
+mod volley;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    apply_effect, arrow, danger, ground_at, hit_disc, landing, mark_points, score, warn_sound,
+    CRIMSON, DUE, GOLD, LOCK, SUN_BLAST,
+};
 
 pub const KIND: &str = "minecraft:parched";
 pub const NAME: &str = "parched";
@@ -30,7 +49,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
+pub const PHASE: PhaseSpec = PhaseSpec {
     key: "phase_1",
     name: TITLE,
     bar_color: "yellow",
@@ -41,155 +60,9 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "The desert took my life, and I am here to collect its debt.",
     text_color: "gold",
-    size: 2.0,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 1.51,
 };
-
-const CUE_VOLLEY: Cue = &[
-    cue::layer(0, "entity.skeleton.shoot", 0.5, 3.0),
-    cue::layer(0, "entity.parched.ambient", 0.6, 2.0),
-    cue::layer(8, "entity.arrow.hit_player", 0.7, 1.5),
-];
-const CUE_RAIN: Cue = &[
-    cue::layer(0, "entity.skeleton.shoot", 0.5, 4.0),
-    cue::layer(4, "entity.arrow.shoot", 0.6, 2.5),
-    cue::layer(12, "entity.arrow.hit_player", 0.7, 1.5),
-];
-const CUE_SHARDS: Cue = &[
-    cue::layer(0, "entity.skeleton.shoot", 0.6, 2.5),
-    cue::layer(4, "entity.arrow.shoot", 0.5, 2.0),
-    cue::layer(12, "entity.skeleton.hurt", 0.7, 1.5),
-];
-const CUE_SWEEP: Cue = &[
-    cue::layer(0, "entity.parched.ambient", 0.4, 3.0),
-    cue::layer(4, "block.fire.ambient", 0.5, 2.0),
-    cue::layer(14, "entity.blaze.shoot", 0.7, 1.5),
-];
-const CUE_PILLARS: Cue = &[
-    cue::layer(0, "block.sand.break", 0.5, 3.0),
-    cue::layer(4, "entity.parched.ambient", 0.6, 2.0),
-    cue::layer(12, "block.sand.break", 0.8, 1.5),
-];
-const CUE_CAGE: Cue = &[
-    cue::layer(0, "entity.parched.hurt", 0.4, 3.0),
-    cue::layer(0, "block.sand.break", 0.5, 2.0),
-    cue::layer(16, "entity.parched.death", 0.7, 1.5),
-];
-
-const ABILITIES: [Ability; 6] = [
-    Ability {
-        name: "withering_volley",
-        cue: CUE_VOLLEY,
-        pattern: Pattern::Volley(crate::common::mob::profile::VolleySpec {
-            damage: 6.0,
-            radius: 2.2,
-            count: 3,
-            interval: 8,
-            speed: 1.2,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:arrow"),
-            display_scale: 1.2,
-            glow: 0xffdd88,
-            blockable: true,
-        }),
-    },
-    Ability {
-        name: "dune_chain",
-        cue: CUE_RAIN,
-        pattern: Pattern::Chain(crate::common::mob::profile::ChainSpec {
-            damage: 5.0,
-            radius: 1.9,
-            count: 4,
-            step_ticks: 6,
-            warn: 4,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:arrow"),
-            display_scale: 1.2,
-            glow: 0xffdd88,
-        }),
-    },
-    Ability {
-        name: "bone_shards",
-        cue: CUE_SHARDS,
-        pattern: Pattern::Line(crate::common::mob::profile::LineSpec {
-            damage: 8.0,
-            length: 14.0,
-            width: 1.2,
-            windup: 22,
-            lock: 8,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:bone"),
-            display_scale: 1.8,
-            glow: 0xffdd88,
-            dash: false,
-            dash_speed: 1.0,
-            crash_damage: 0.0,
-            crash_radius: 1.5,
-            blockable: true,
-        }),
-    },
-    Ability {
-        name: "sun_sweep",
-        cue: CUE_SWEEP,
-        pattern: Pattern::Sweep(crate::common::mob::profile::SweepSpec {
-            damage: 5.0,
-            length: 12.0,
-            width: 1.4,
-            arc_degrees: 160.0,
-            height: 2.0,
-            windup: 26,
-            lock: 8,
-            sweep_ticks: 30,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("minecraft:glowstone_dust"),
-            display_scale: 1.4,
-            glow: 0xffdd88,
-        }),
-    },
-    Ability {
-        name: "sandstone_pillars",
-        cue: CUE_PILLARS,
-        pattern: Pattern::Pillar(crate::common::mob::profile::PillarSpec {
-            damage: 9.0,
-            radius: 2.6,
-            rise: 3.0,
-            height: 3.5,
-            count: 3,
-            aim: 22,
-            lock: 8,
-            rise_ticks: 16,
-            spacing: 12,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-            display: Some("block:minecraft:smooth_sandstone"),
-            display_scale: 0.55,
-            glow: 0xffdd88,
-        }),
-    },
-    Ability {
-        name: "mirage_cage",
-        cue: CUE_CAGE,
-        pattern: Pattern::Cage(crate::common::mob::profile::CageSpec {
-            damage: 6.0,
-            radius: 6.0,
-            inner: 2.0,
-            width: 0.9,
-            height: 3.0,
-            pillars: 8,
-            windup: 24,
-            lock: 8,
-            shrink_ticks: 28,
-            kind: Kind::Physical,
-            particle: P::Smoke,
-            display: Some("block:minecraft:cut_sandstone"),
-            display_scale: 0.5,
-            glow: 0xffdd88,
-        }),
-    },
-];
 
 const GEAR: [GearPiece; 2] = [
     GearPiece {
@@ -237,8 +110,10 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 2.0,
     effects: &["minecraft:fire_resistance"],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[0, 4],
+    abilities: &[],
+    // Above half health: Debt Mark, Bone Shards, Withering Volley. Sun Sweep, Mirage and Arrow
+    // Hail join in below half.
+    half_pool: &[0, 2, 4],
     phase1_pool: &[],
     gear: &GEAR,
     offhand: None,
@@ -261,7 +136,6 @@ pub static PROFILE: Profile = Profile {
         glow: 0xffdd88,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "minecraft:bone",
         count: 3,
         radius: 1.8,
@@ -271,5 +145,5 @@ pub static PROFILE: Profile = Profile {
         enrage_glow: 0xff6600,
         spin: 0.10,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

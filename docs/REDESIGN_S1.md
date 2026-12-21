@@ -768,3 +768,72 @@ advancement, config names, sizes from `common::sizes`, `check` + `test --lib` be
   arm time and the long held attack (~6.5 s) on neutral cadence; chain/trident/mine prop cleanup
   on death, quit and server stop (no dangling `strikes` watches); neutral registry test passing
   with the new metadata.
+
+## Parched — Desert Parched (1 phase, size 1.51 → 3.0 blocks; mob brain with `kit`)
+
+- **Fantasy:** left in the dunes until the sun took everything except the debt it was owed; it draws
+  a bow of dry bone and collects.
+- **Fight identity:** punishes greedy damage around the signature **The Debt**. Old generic six
+  patterns replaced with six bespoke attacks + Presence + RiteShow; kept ALTAR, ADVANCEMENT, config
+  name, gear (Crown of Dust, The Dry Answer), vanilla armor 2. Above half: Debt Mark, Bone Shards,
+  Withering Volley (`half_pool` [0,2,4]); below half Sun Sweep, Mirage and Arrow Hail join in and
+  every move turns up.
+- **Signature — Debt Mark (Physical arrows, shield reflects):** looses a sigil onto a tracked
+  2.4-block circle (~0.9 s, locks crimson); whoever is inside it when it lands is **in debt** for
+  4 s — a 1.8-block gold ring circles them and an inner crimson ring grows as the debt piles up.
+  Every bit of damage the Parched takes during the Debt is tallied (health lost); when the debt
+  falls due the tally is **repaid**: one homing arrow per 0.25 of its health lost, capped at 6
+  (8 below half), each arcing after the debtor for 3 physical. A raised shield facing the Parched
+  **reflects** an arrow back into it for 3 damage (shield block + spark); otherwise it lands.
+  Arrows expire after 55 ticks. Deal no damage during the Debt and nothing is owed (a puff, no
+  arrows). If the debtor dies/leaves the debt lapses.
+- **Bone Shards (Physical, shield facing the Parched blocks):** three 0.7-half-width lanes fanned
+  14° apart from the Parched toward its prey (bearing tracks until locked, 14 long); loosed at
+  once: 8 physical to anyone on a lane (each target once, exact `strike::lane` strips drawn).
+- **Withering Volley (Physical, shield facing the Parched blocks):** 3 arrows (4 below half) in a
+  quick string, each arcing to a 2.2-block mark that tracks the prey until locked: 6 physical
+  (50% rim) and **Wither 3 s** (milk lifts it). Marks overlap flights.
+- **Sun Sweep (Soul, unblockable):** a curved row of 5 (6 below half) 2.2-block solar bursts
+  laid on a 110° arc 8.5 blocks out in front of the Parched; they light one after another 6 ticks
+  apart (each gold → crimson): 6 soul (70% rim) per burst. Read the arc, step behind it.
+- **Mirage (Soul, unblockable):** vanishes in heat-haze leaving a 3.5-block sun-flash where it
+  stood (~1 s, gold → crimson): 5 soul (50% rim) + **Blindness 2.5 s** (milk lifts it), while the
+  real Parched reappears 7 blocks to one side as the flash goes off. Step out of the circle.
+- **Arrow Hail (Physical; a blocking shield held up turns a falling arrow):** 6 (8 below half)
+  small 1.7-block circles clustered within 5.5 blocks of its prey (one under the prey, the rest
+  scattered ≥1.9 apart), all locking together (~1.4 s) and bursting in the same breath: arrows
+  fall from the sky into each: 6 physical (60% rim).
+- **Tells / palette:** sun-gold dust (`0xFFCC33`) while aiming, burnt crimson (`0xE0452B`) once
+  locked (last 9 ticks), pale due-gold (`0xFFE27A`) for the Debt light; flame, smoke, white ash,
+  sand block bits, crit sparks, arrow displays. Each move has its own layered score (parched
+  ambient/hurt/death, skeleton shoot/death, arrow shoot/hit_player, blaze shoot, sand/fire break,
+  glass, explosion). Presence (`Glare`): three orbiting `bone` props (orange when enraged),
+  gold dust/smoke; arrival: parched call + skeleton shot + sand roll + dust shockwave/column;
+  48-tick enrage turn with smoke vortex, bones flying wide, three orange echoes, flash + emitter
+  blast + shockwave + ash column; defeat: death score, ash column, shockwave, flame blast,
+  smooth-sandstone debris. Rite show `SunsDue` (110 ticks): a bone rises among four circling gold
+  nuggets in a gold vortex over a sand column, then bursts. All props removed in `clean_up`;
+  Mirage restores invisibility in `clean_up`.
+- **Weakness / prep:** **stop hitting during The Debt** (no damage = no arrows) or **shield the
+  return** (a raised shield facing the Parched reflects each homing arrow back into it); a shield
+  also stops Bone Shards and Withering Volley (face the Parched) and turns falling Arrow Hail
+  arrows; sidestep the drawn lanes, arcs, flashes and clusters; **milk** lifts Wither and
+  Blindness. Prep: shield, milk, mobility, burst windows.
+- **Config:** `[debt_mark]`, `[bone_shards]`, `[withering_volley]`, `[sun_sweep]`, `[mirage]`,
+  `[arrow_hail]` appended to `parched.toml`; numbers scale from the shared size row (`parched`).
+- **Assumptions:** health lost during the Debt is raw boss health (`cx.living.health` deltas =
+  scaled damage / health_scale), so `arrow_cost` 0.25 raw means roughly one arrow per 6-7 effective
+  damage; reflected arrows deal `reflect_damage` 3 as a physical hit on the boss (scaled like any
+  hit) credited to itself; homing arrows chase the marked entity they were loosed at (fixed in
+  `Phase::Collect`), checking `guarding_against(..., origin = Parched position)` on contact;
+  Withering Volley arrow marks use the same track-until-lock rule; Mirage's hidden spot is a
+  ground-snapped flank 7 blocks away and the boss is invisible until the flash fires (clean_up
+  restores it); Arrow Hail's hit uses `from` 10 blocks above each mark so any blocking shield
+  turns it.
+- **Needs playtesting:** The Debt feel (4 s window, debt-to-arrow rate, cap 6/8, arrow speed 0.35
+  and 3 damage, reflection policy — holding a shield facing the Parched returns every arrow);
+  whether the growing inner ring reads as "you are feeding the debt"; Bone Shards fan overlap near
+  the boss; Withering Volley track/lock and Wither value; Sun Sweep arc readability; Mirage
+  invisibility/hit interactions and its reveal; Arrow Hail clustering near walls/corners and the
+  "blocking turns a falling arrow" rule; cleanup of arrow props on quit mid-Collect; invisibility
+  restored if interrupted mid-Mirage.
