@@ -16,6 +16,7 @@ use crate::common::cadence::{self, Cadence};
 use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
+use crate::common::kit::{Mood, Presence};
 use crate::common::phases::{self, Bar, Phase, Prelude};
 use crate::common::rng::Rng;
 use crate::common::souls;
@@ -51,6 +52,9 @@ pub struct MobBoss {
     refresh_in: i32,
     /// A Magma Cube's vanilla size, put back in `clean_up`.
     original_size: Option<i32>,
+    /// Its own look, turn and death, when its profile has a kit (`common::kit`).
+    presence: Option<Box<dyn Presence>>,
+    enrage_total: i32,
 }
 
 enum State {
@@ -132,6 +136,8 @@ impl MobBoss {
             fraction: 1.0,
             refresh_in: 0,
             original_size: None,
+            presence: None,
+            enrage_total: 30,
         }
     }
 
@@ -197,6 +203,9 @@ impl MobBoss {
             };
             cx.entity.merge_nbt(cx.host, nbt);
         }
+        if let Some(kit) = self.profile.kit {
+            self.presence = Some(kit.presence());
+        }
         let phase = self.phase();
         if saved.is_none() {
             speech::say(
@@ -208,7 +217,11 @@ impl MobBoss {
                 &phase.text_color,
             );
         }
-        if let Some(at) = cx.eyes() {
+        if (saved.is_none() || rising) && self.presence.is_some() {
+            if let Some(presence) = &mut self.presence {
+                presence.arrive(cx, &mut self.rng);
+            }
+        } else if let Some(at) = cx.eyes() {
             fx::sound(
                 cx.host,
                 cx.level,
@@ -331,6 +344,13 @@ impl MobBoss {
         self.cadence.next(&mut self.rng, &self.settings.cadence, rate)
     }
 
+    /// How many abilities it has: its kit's, or its shared patterns'.
+    fn ability_count(&self) -> usize {
+        self.profile
+            .kit
+            .map_or(self.profile.abilities.len(), |kit| kit.count())
+    }
+
     /// The abilities it may use now: the first phase's few, the above-half subset, or all.
     fn pool(&self) -> Vec<usize> {
         if self.is_mini()
@@ -343,7 +363,7 @@ impl MobBoss {
         if fraction > 0.5 && !self.profile.half_pool.is_empty() {
             return self.profile.half_pool.to_vec();
         }
-        (0..self.profile.abilities.len()).collect()
+        (0..self.ability_count()).collect()
     }
 
     fn choose(&mut self) -> Option<usize> {
@@ -374,9 +394,14 @@ impl MobBoss {
 
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
         let index = self.choose()?;
-        let ability = &self.profile.abilities[index];
-        let values = config::current(self.profile.name);
-        let attack = attacks::start_with(ability, cx, &mut self.rng, &values, self.last_target);
+        let attack = match self.profile.kit {
+            Some(kit) => kit.start(index, cx, &mut self.rng, self.last_target, self.enraged),
+            None => {
+                let ability = &self.profile.abilities[index];
+                let values = config::current(self.profile.name);
+                attacks::start_with(ability, cx, &mut self.rng, &values, self.last_target)
+            }
+        };
         if let Some(target) = cx.target() {
             self.last_target = Some(target.entity().id());
         }
@@ -399,7 +424,12 @@ impl MobBoss {
                 0.55,
             );
         }
-        self.state = State::Enrage { left: 30 };
+        let total = self
+            .presence
+            .as_ref()
+            .map_or(30, |presence| presence.enrage_ticks().max(1));
+        self.enrage_total = total;
+        self.state = State::Enrage { left: total };
     }
 
     fn aura(&mut self, cx: &mut Ctx<'_>) {
@@ -429,6 +459,11 @@ impl MobBoss {
         health::clear(self.id);
         self.armor.clear(cx.host, self.id);
         effects::start_death(cx, self.profile);
+        let ends = !(rises && !self.last_phase());
+        if let Some(mut presence) = self.presence.take() {
+            presence.death(cx, ends, &mut self.rng);
+            presence.clean_up(cx.host);
+        }
         let phase = self.phase();
         speech::say(
             cx.host,
@@ -493,7 +528,10 @@ impl MobBoss {
             speaker,
             line: phase.rise_line,
             spoke: false,
-            prelude: Some(Box::new(MiniRise::new(self.profile))),
+            prelude: Some(match self.profile.kit.and_then(|kit| kit.prelude()) {
+                Some(prelude) => prelude,
+                None => Box::new(MiniRise::new(self.profile)),
+            }),
         });
     }
 }
@@ -535,6 +573,19 @@ impl Boss for MobBoss {
         }
         self.armor.tick(cx, &self.settings.armor);
         self.aura(cx);
+        if self.presence.is_some() {
+            let mood = Mood {
+                enraged: self.enraged,
+                attacking: matches!(self.state, State::Attacking(_)),
+                health: cx.health_fraction(),
+                size: phase.size,
+                phase: self.phase,
+            };
+            if let Some(mut presence) = self.presence.take() {
+                presence.tick(cx, mood, &mut self.rng);
+                self.presence = Some(presence);
+            }
+        }
 
         // Below half of the last phase: the full kit and a short roar.
         let half = 0.5;
@@ -581,6 +632,13 @@ impl Boss for MobBoss {
             }
             State::Enrage { left } => {
                 self.set_paused(cx.host, true);
+                if self.presence.is_some() {
+                    let t = self.enrage_total - left;
+                    if let Some(mut presence) = self.presence.take() {
+                        presence.enrage(cx, t, &mut self.rng);
+                        self.presence = Some(presence);
+                    }
+                }
                 if left <= 1 {
                     self.set_paused(cx.host, false);
                     State::Recovering { left: self.settings.recovery }
@@ -623,6 +681,9 @@ impl Boss for MobBoss {
     fn clean_up(&mut self, host: &mut dyn ServerHost) {
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(host);
+        }
+        if let Some(mut presence) = self.presence.take() {
+            presence.clean_up(host);
         }
         self.set_paused(host, false);
         self.bar.remove(host);

@@ -121,6 +121,11 @@ pub fn config_text(profile: &Profile) -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
+    if let Some(kit) = profile.kit {
+        text.push('\n');
+        text.push_str(&kit.config());
+        return text;
+    }
     for ability in profile.abilities {
         text.push('\n');
         text.push_str(&ability.pattern.config(ability.name));
