@@ -1,61 +1,26 @@
 # S2 boss redesign — resume state
 
-> **Resume state (updated 2026-12-21, final tranche in progress).**
+> **Resume state (updated 2026-12-21, final tranche, LAST boss in progress).**
 > Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
 > **Done + committed:** Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`;
 > Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin
 > `dece47c`; Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`,
-> zoglin `0fcde0b`; docs+graph `265609f`; **final tranche: ravager** (this commit).
-> **Remaining (in order):**
-> 1. **iron_golem** — neutral brain + `kit: Some(&KIT)`; "Ironhide" (plates fall at health gates
->    & change moves; Plate Break, Fist Slam, Shield Wall with flank weakness, Vine Grasp). Keep
->    its legacy metadata `ABILITIES` (trim to 4, unique shapes/cues; neutrals.rs tests check
->    shapes/cues/weights + `tease`/`early` flags gate the pool). Plan: Presence owns plate props
->    + transient armor modifier (clean_up removes), shield state via static keyed by boss id
->    (facing check in Presence on health drop: front hits refunded, back hits stand), gates at
->    phase health 75/50/25%. Keep phase names == advancement title. Neutral boss does NOT call
->    `presence.enrage` (implement as no-op); `kit.prelude()` is used; `apply_looks` rewrites base
->    armor but not modifiers.
-> 2. **creaking** — mob brain (already `kit: Some(&KIT)` via `bosses/mobs.rs`, PROFILE in
->    `creaking/mod.rs`); redesign existing kit (`kit.rs`, `moves.rs`) into "The Watcher": only
->    moves when not looked at (player view/line-of-sight based), root snare, trunk slam, Pale
->    Grove, heart weak point; keep heart-binding display, `Knot` prelude, `EyesInThePale` rite,
->    advancement/phases (sizes via table 2.59). Existing moves: Stillbreak, Rootsquares,
->    Heartbeat, PaleGrove.
-> After each boss: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
-> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only `src/bosses/<boss>/` and this
-> doc (+ graphify-out refresh); don't push.
-
-# S2 boss redesign — resume state
-
-> **Resume state (updated 2026-12-21, final tranche in progress).**
-> Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
-> **Done + committed:**
-> - Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`
-> - Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin `dece47c`
-> - Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`, zoglin `0fcde0b`
-> - Docs + graph refresh: this commit (graphify-out refreshed via `graphify update .`)
-> **WIP (uncommitted): ravager** — `src/bosses/ravager/hit.rs`, `brain.rs`, `stomp.rs` written
-> (Shatterfloor pits in brain; Rampage Stomp done). Still to write: `gore.rs`, `roar.rs`,
-> `leap.rs`, and rewrite `mod.rs` (currently still the old Variant spec/abilities; needs new
-> SPEC config_text with brain/stomp/gore/roar/leap CONFIGs, PHASES sizes 2.18, `new()` ->
-> `brain::Unyoked::new()`, size 2.18/2.18).
-> **Remaining after ravager (in order):**
-> 1. **iron_golem** — neutral brain + `kit: Some(&KIT)`; "Ironhide" (plates fall at health gates
->    & change moves; Plate Break, Fist Slam, Shield Wall with flank weakness, Vine Grasp). Keep
->    its legacy metadata `ABILITIES` (trim to 4, unique shapes/cues; neutrals.rs tests check
->    shapes/cues/weights + `tease`/`early` flags gate the pool). Plan: Presence owns plate props
->    + transient armor modifier (clean_up removes), shield state via static keyed by boss id
->    (facing check in Presence on health drop: front hits refunded, back hits stand), gates at
->    phase health 75/50/25%. Keep phase names == advancement title.
-> 2. **creaking** — mob brain (already `kit: Some(&KIT)` via `bosses/mobs.rs`, PROFILE in
->    `creaking/mod.rs`); redesign existing kit (`kit.rs`, `moves.rs`) into "The Watcher": only
->    moves when not looked at (`level.line_of_sight`/view direction from players), root snare,
->    trunk slam, Pale Grove, heart weak point; keep heart-binding display, `Knot` prelude,
->    `EyesInThePale` rite, advancement/phases (sizes via table 2.59).
-> After each boss: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
-> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only `src/bosses/<boss>/` and this
-> doc (+ graphify-out refresh per Manager); don't push.
+> zoglin `0fcde0b`; docs+graph `265609f`; final tranche: ravager `bb6e650`, iron_golem `476b9fd`.
+> **Remaining: creaking only** — mob brain (`MobBoss` via `bosses/mobs.rs`), PROFILE in
+> `src/bosses/creaking/mod.rs` (`kit: Some(&kit::KIT)` already set; `abilities: &[]`,
+> `half_pool: [0,1,2]`, `phase1_pool: [0,1]`; kit count 4; mobs.rs test requires kit count
+> 4..=6 for kit profiles). Existing files: `kit.rs` (Heartwood presence with heart prop / pale
+> moss, Knot prelude, EyesInThePale rite, Eyes stage effect, palette BARK/HEART/PALETTE,
+> SPLINTER blast) and `moves.rs` (Stillbreak, Rootsquares, Heartbeat, PaleGrove, CONFIG). Task:
+> redesign into **"The Watcher"** — *only moves when not looked at* (check players' look /
+> line of sight toward it in the presence and/or move ticks), new moves: **Root Snare**,
+> **Trunk Slam**, **Pale Grove**, **heart weak point** (heart display in phase 1: the heart is
+> the weak point — e.g. damage taken while the heart is exposed / break the heart to open the
+> phase; keep the heart-binding display); keep `Knot` prelude, `EyesInThePale` rite,
+> advancement/ADVANCEMENT, phase specs (sizes via shared table 2.59; update fallbacks to 2.59).
+> After creaking: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
+> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; refresh `graphify update .` and commit
+> `graphify-out/` with it; don't push; report per boss.
 
 # Boss redesign — S2 (melee / brute / undead)
 
@@ -910,4 +875,76 @@ their hazard is soul-type and pulses from age `pulse_ticks` (not on the creation
 spacing 4.4 (do tiles look like a broken floor?); pit lifetime 10 s and 3 soul/10 ticks; stomp
 kneel 16 + 1.8 s; leap height 3.5×2.18 ≈ 7.6 blocks; Roar's ring timing; phase 1 pacing; the
 Pit cap under long fights (pits auto-expire).
+
+---
+
+## Iron Golem — The Iron Warden (done) — final tranche
+
+**Identity.** The village guardian that took Rift power without knowing what it was: mini-boss,
+two phases kept (25% / 75%, 4 s silence, neutral brain's phase transition + default prelude
+kept), 7.5 blocks tall (shared scale 2.78). An armor-stage tank with a flank weakness: iron
+plates ride on its body and fall off at health gates, and its Shield Wall swallows frontal hits
+until you get behind it. Palette: cold iron grey (`#8E99A6`) aiming, pale steel (`#EEF2F7`)
+locked, iron-block plates (`#BFD0E0`). Audio: `entity.iron_golem.attack/step/damage/death`,
+`block.anvil.*`, `block.metal.place`, `block.iron_trapdoor.close`, `block.chain.place`,
+`block.beacon.*`, `item.shield.block`, `block.roots.*`, `block.moss.place`, `block.bell.resonate`,
+`item.goat_horn.sound.1`.
+
+**Signature — Ironhide** (`ironhide.rs`, `kit.rs` `Warden` presence):
+- `plates = 4` iron-block props on its front, back and both shoulders (followed each 2 ticks,
+  re-posed when it turns), each worth `armor_per_plate = 3.0` as a transient `minecraft:armor`
+  modifier (+12 at full over the profile's 14 base).
+- At **75%, 50%, 25%** of the current phase's health one plate flies off (debris, crits, smoke,
+  anvil/metal clangs) and the modifier drops. A fresh phase entity brings a fresh set of plates.
+  At the last plate: a bell toll and smoke burst — **exposed**.
+- **Exposed** (`ironhide::exposed`, read by `Kit::start`): Plate Break and Fist Slam wind up 25%
+  faster, Fist Slam always doubles, Shield Wall holds 20% shorter.
+- **Shield Wall flank weakness** (`shield_wall.rs` + presence): while the wall holds (the
+  neutral brain pauses the golem during attacks so it cannot turn), the presence reads its
+  facing yaw and, on any health drop, examines players within 4×bulk: if at least one is in
+  front and **none is behind**, the hit is refunded whole (shield clang + sparks); if any player
+  stands behind it the hit stands. Solo: circle behind; co-op: one holds the front, one flanks.
+- Modifier, statics and plate props removed in `clean_up`/death.
+
+**Moves / config** (`config/just_another_bosses/iron_golem.toml`, neutral brain + `kit`; legacy
+`ABILITIES` metadata kept (now 4: fist_slam/sweep, plate_break/verdict, shield_wall/cage,
+vine_grasp/charge; `magnetic_nova` removed) for the neutral pool `tease`/`early` flags and the
+neutrals.rs shape/cue tests):
+- `[fist_slam]` index 0 (`Cleave`, tease+early): `damage = 13` physical blockable, `push = 0.8`,
+  `lift = 0.3`, `length = 2.0`×bulk, `half_width = 1.1`×bulk, `wind_up_ticks = 14` (+ jitter 4,
+  20% hold): front slam; 60% second slam (100%/faster exposed); 8-tick leave.
+- `[plate_break]` index 1 (`Verdict`, Soul, tease+early): `damage = 18` **soul** unblockable,
+  `push = 1.0`, `lift = 0.5`, `radius = 2.0`×bulk, `wind_up_ticks = 30` (+ jitter 8, 20% hold;
+  25% faster exposed), `settle_ticks = 16`: an iron-block slab hangs over a tracked→locked
+  circle at the target and crashes down.
+- `[shield_wall]` index 2 (`Cage`, early): ring band burst `damage = 8` physical blockable,
+  `push = 1.6`, `lift = 0.3`, `radius = 2.2`×bulk, `band = 0.6`×bulk, `wind_up_ticks = 18`
+  (+ jitter 4, 20% hold), `guard_ticks = 50` (20% shorter exposed): the arms slam a ring band
+  out, then the wall holds with the front arc drawn; flank rule above; 10-tick leave.
+- `[vine_grasp]` index 3 (`Dash`, **below half only**): `damage = 10` physical blockable,
+  `pull = 1.2`, `slowness_seconds = 3`, `length = 4.5`×bulk, `half_width = 0.6`×bulk,
+  `wind_up_ticks = 20` (+ jitter 6, 20% hold): a vine lane that catches, yanks toward him and
+  slows (spores, roots/moss).
+- Pools: phase 0 → Fist Slam + Plate Break; phase 2 above half → + Shield Wall; below half →
+  all four. Neutral cadence unchanged (0.85 / 1.2); presence plays a below-half swell (neutral
+  brain doesn't call `Presence::enrage`; it is a no-op, the swell runs in `tick`).
+
+**Weakness / counterplay.** Strip the plates (gates cut +3 armor each; all gone → exposed and
+his moves speed up) or burst the gates. **Flank Shield Wall** — stand behind it, or one in
+front and one behind in co-op. Plate Break is soul (leave the circle); Fist Slam, Shield Wall's
+burst and Vine Grasp are physical and blockable; Vine Grasp roots you for his fists.
+
+**Preparation.** Mobility (flank, leave Plate Break's circle, dodge Vine Grasp's lane),
+poison/strong hits or a heavy weapon to strip the plates, shield for the physical moves.
+
+**Assumptions.** Kept neutral brain, both phases (names = title "The Iron Warden"), rite
+(`Trigger::Keystone(carved_pumpkin)`), advancement, `worn_below_half` armor, default phase
+prelude. Legacy `ABILITIES` trimmed 5 → 4 and relabelled; neutral `config_text` writes
+`kit.config()` only. Shield-front test is a position test over nearby players, not a hit
+direction: with a flanker present any hit counts as flanked (intended for co-op).
+
+**Needs in-game playtesting.** Plate +3 armor each (+12 at full, ×8 scale); gate pacing at
+75/50/25% per phase; flank half-plane test reach 4×bulk ≈ 11 blocks solo vs co-op; Shield Wall
+50 ticks; Plate Break 18 soul / 30-tick wind; Fist Slam shove; Vine Grasp pull/slow; plate prop
+alignment on the 2.78× body; `apply_looks` every second keeps base armor while modifier holds.
 
