@@ -152,6 +152,78 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Hoglin — The Crimson Hoglin (done) — tranche 2
+
+**Identity.** The herd leader that led its herd through a crack in the Rift and came back still
+leading, 4.2 blocks tall (shared scale 3.0), a four-ton body of momentum and shove. A
+shove-and-momentum brute: it knocks you around, turns poorly, and punishes walls with its own
+skull. Palette: blood rose (`#A61E4D`) aiming, pale rose-white (`#FFE0E8`) locked, burning
+orange (`#FF5A00`) in the second wind; smoke and dust. Audio: `entity.hoglin.*`,
+`entity.ravager.attack/roar/death`, `item.goat_horn.sound.5`, `entity.player.attack.sweep/knockback`,
+`block.crimson_stem.break`.
+
+**Signature — Herd Momentum** (`stampede.rs`; literal in the loop):
+- Stampede Run wind-up (26–34 ticks): each tick the lane's direction turns toward the target
+  by at most `turn_degrees_per_tick = 3.5°` — it **cannot turn tightly**; keep circling and the
+  lane lags behind you, stop and it centres. The lane stops at the first solid block in its
+  path (`hit::trace_len`), and all of it is drawn (blood rose → pale rose-white, plus chevron
+  marks) before the run.
+- The run covers the whole lane from where it stood, **building speed** (`speed_start = 0.55`
+  to `speed_end = 1.15` ×bulk blocks/tick; note the boss is paused during the attack and
+  teleports along the lane, `break_path` is NOT used — walls are not broken). Incremental hits
+  along the travelled part (physical 12, push 1.2, lift 0.4, blockable, once per victim).
+- **Wall daze**: if the lane was cut short by a wall, reaching its end throws the Hoglin into a
+  wall impact and `daze_ticks = 55` of reeling (plus the MobBoss recovery): the opening.
+  A run that reaches its free far end skids for only 10 ticks. Bait the slow turn into walls,
+  pillars and trees.
+- Second wind (≤50%): the run is 12% faster (plus faster cadence).
+
+**Attacks / config** (`config/just_another_bosses/hoglin.toml`, `MobBoss` + `kit: Some(&KIT)`,
+`half_pool = [0, 1, 2]`, 4 abilities; the old shared line/orbit/cage/wall/summon patterns
+removed):
+- `[tusks_shove]` `damage = 6`, `push = 2.2`, `lift = 0.4`, `radius = 1.9`×bulk, `wind_up_ticks = 12`
+  (+ jitter 6, 20% hold) (index 0): wide tusk arc (114°); shoves far for little damage; 30%
+  (40% enraged) quick back-swing. Physical, blockable.
+- `[stampede_run]` above, `damage = 12`, `push = 1.2`, `lift = 0.4`, `length = 7.0`×bulk
+  (≈15 blocks), `half_width = 1.1`×bulk (≈2.4 blocks) (index 1).
+- `[gore]` `damage = 14`, `push = 1.0`, `lift = 0.35`, `wind_up_ticks = 16` (+ jitter 6, 25%
+  hold), `length = 2.4`×bulk (≈5.2), `half_width = 0.85`×bulk, stops at cover (index 2): it
+  steps into the lane and drives its tusks down it; 12-tick settle. Physical, blockable.
+- `[toss]` `damage = 8`, `push = 0.8`, `lift = 1.05`, `wind_up_ticks = 22` (+ jitter 6, 25%
+  hold), `length = 2.0`×bulk, `half_width = 0.9`×bulk (index 3, **second wind only**): a tusk
+  hook that flings victims high into the air (setup for Gore/Stampede). Physical, blockable.
+- Presence (`Herd`): four orbiting crimson fungi (shroomlights and hot glow in the second wind),
+  arrival, second-wind swell (56 ticks) and death cinematics; fire resistance kept from
+  `PROFILE.effects`.
+
+**Weakness / counterplay.** Circle during the Stampede wind-up to make it miss, then stand
+near a wall so the run ends against it (dazed, fully open for ~2.75 s + recovery). Shove/knock
+it with a shield? (shields block the blows and cut the shove). Everything it does is physical:
+shields turn Tusks Shove, Gore, Toss and the Stampede; armor helps.
+In the second wind, Toss lifts you — don't stand in its lane when you can't dodge the follow-up.
+
+**Preparation.** Shield (blocks everything it does), walls/trees and pillars to bait the daze,
+knockback to reposition it, blocks to break line of sight? (no — it's melee only).
+
+**Clean-up.** Only Presence props (`Herd`), removed on death and `Presence::clean_up`; all
+moves are particle/teleport only (no helpers). Fire resistance and attribute mods are handled by
+`MobBoss::clean_up`.
+
+**Assumptions.** 4 abilities (the old shared patterns removed; old `half_pool` [0,3] replaced by
+[0,1,2] so Toss is the second-wind unlock). Stampede Run opens the run without breaking blocks
+(the wall is the counter, so `break_path` would defeat it); the boss is paused (MobBoss) during
+the run and teleported along the lane. Turn rate is per tick against the aim position's
+direction. Toss's "launch" uses `Blow.lift = 1.05` via `EntityRef::push`.
+
+**Needs in-game playtesting.** Stampede turn rate (3.5°/tick) vs. strafing players; run speed
+ramp and hit coverage at ~4.2-block body; wall-daze 55 ticks + 1.5 s recovery; `trace_len` with
+half 2.4 blocks in cluttered crimson forests (does it stop too early?); Tusks push 2.2 on
+players in armor; Toss lift 1.05 (fall damage? — vanilla fall damage is not fun if unavoidable;
+check whether the launch causes lethal fall damage and consider a fall reset if so); Presence
+piece size vs. the 3× scale body.
+
+---
+
 ## Wither Skeleton — The Cinder Knight (done) — tranche 2
 
 **Identity.** The knight that swore to hold a fortress gate long after the fire took it, 4.2
