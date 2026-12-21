@@ -196,3 +196,81 @@ and preparation, assumptions, and what still needs in-game playtesting.
   shot vs. a few seconds of melee), whether the 7-block-wide crash landing finds a clear spot in
   cramped Nether rooms, Sorrow Bloom petal-gap geometry, frame cost of prop-heavy attacks, and
   clean-up of every prop (tears, echoes, prelude/rite props) when the fight is interrupted.
+
+## Enderman — The Rift Seer (1 phase, size 1.21 → 3.5 blocks; neutral brain with `kit: Some(&KIT)`)
+
+- **Fantasy:** an enderman that slipped through a gap in the Dragon's seal and saw what is held
+  back there; part of that sight stuck in its eyes, and it cannot look away.
+- **Fight identity:** gaze duel with teleports and terrain theft. It plays the neutral brain
+  (`common::neutral::boss::MobBoss`) with bespoke moves, presence and helpers in its folder.
+  Above half health (not enraged) it uses Staring Tether, Blink Strike and Pillar Take; below
+  half, Rift Step and Rift Bloom join in and every move turns up. The neutral `Profile` keeps five
+  `Ability` entries as metadata for the brain's pool/weights (`early` marks the above-half set)
+  and for the shared registry tests; the moves themselves are the kit's, with their own sound
+  scores (the `Ability.cue`s are metadata only, distinct from every other neutral boss's).
+- **Signature — The Gaze (Staring Tether):** the Seer locks a tether of rift light from its eyes
+  to its prey (drawn every tick as a fading violet-to-pink line) and marks the ground under them
+  (3.0-block circle, violet → pale flare-pink for the last 9 ticks; it follows the prey, so you
+  cannot simply outrun it). If it holds to the end (~2.4 s, ~1.9 s below half, jittered and
+  sometimes held): 10 soul at the centre down to 40% at the rim in the circle, plus **Blindness**
+  for 5 s (milk lifts). **Break the stare** by breaking line of sight (a wall, a corner, **or a
+  standing Pillar Take pillar**) or by standing in **water** (block state at feet/body/head
+  contains `water`): the tether snaps, the mark vanishes, and the Seer reels dazed for 18 ticks —
+  the opening.
+- **Blink Strike (Physical, shield blocks facing the landing circle):** marks a 2.2-block circle
+  2.2 blocks beyond the prey as seen from the Seer, following them until it locks; two crossing
+  strips (arms 4.6 blocks each side from the landing point, half-width 0.9, at ±45° through it)
+  are the exact hitbox. At the end the Seer blinks to the circle and cuts the cross: 11 physical
+  (60% falloff in the circle, edge value on the strips). 16-tick settle after. Below half it
+  strikes twice (the second after a 10-tick beat).
+- **Pillar Take (Physical, shield blocks facing a footprint; the arena move):** marks 3 footprints
+  (4 below half; quicker fuse below half): one under the prey that follows them until locked, plus
+  two flanking at 3.6 blocks (the fourth 3.6 blocks behind them). Each 1.9-block footprint is the
+  hitbox; when the fuse ends the pillars erupt together: 10 physical (70% at the rim), a 0.55
+  launch, obsidian spikes (`stage::Spikes` + a small dust ring), and a tall **obsidian column**
+  (`block_display`, 1.5 wide × 4.5 tall, violet glow) left standing for 4 s, then it sinks. The
+  columns are **terrain for The Gaze**: `gaze_clear` tests the gaze line against every standing
+  column, so hiding behind one breaks Staring Tether. Pillars are owned by the Presence's
+  registry (`pillars.rs`) and expire, sink, or are removed at once when the Seer dies, leaves or
+  the server stops.
+- **Rift Step (Soul):** marks a 2.4-block rift circle where the prey stands (fixed; violet →
+  pale, jittered 1.3 s fuse). Halfway through the fuse the Seer steps through and teleports onto
+  the marked spot; when the fuse ends the rift bursts for 8 soul (50% at the rim). Step off the
+  mark. Below half it opens a second rift at the prey's spot a 10-tick beat later (20-tick fuse).
+- **Rift Bloom (Soul):** petals open on a ring of 4.2 blocks around the Seer (6 petals; 8 below
+  half, which closes the gaps). Each petal is a 1.6-block circle (exact hitbox) marked for ~1.6 s
+  (jittered; ~1.3 s below half); the centre (the Seer) and outside the ring are safe. All petals
+  burst together for 9 soul (60% at the rim), then a 14-tick settle.
+- **Tells / palette:** violet dust (`0x9D4DFF`) while aiming, pale flare-pink (`0xFFE6FF`) once
+  locked (last 9 ticks); `reverse_portal`, `portal`, `large_smoke`, `soul`, crit sparks for cuts.
+  Defense of each move: a settle/break/stagger tail holds the Seer still before the cadence gap.
+  Presence: two floating `ender_eye` props ring its head (violet glow, turning hot pink and
+  faster below half), violet dust + portal motes; arrival: scream/teleport score, violet
+  shockwave + reverse-portal column + smoke; defeat: death score, reverse-portal column, violet
+  shockwave, emitter-style portal blast, obsidian debris (its pillars fall with it). All props
+  removed in `clean_up`; pillars also cleared there and in `death`.
+- **Weakness / prep:** **break the stare** with cover, a Pillar Take pillar, or water (bucket);
+  use **a shield** facing the landing spot to stop Blink Strikes and facing a footprint to stop
+  a pillar's hit; step out of marked circles (Blink, Rift Step, Pillar footprints); stand close to
+  the Seer or far outside the petals for Rift Bloom; **milk** clears blindness. Armor helps with
+  the physical teleports and pillars; cover is the real defense.
+- **Config:** `[staring_tether]`, `[blink_strike]`, `[pillar_take]`, `[rift_step]`, `[rift_bloom]`
+  appended to `enderman.toml` via the kit; values scale from the shared size row (`enderman`).
+- **Assumptions:** water = any block at feet/body/head whose block-state name contains `water`;
+  the gaze's torso is 1.6 blocks above the prey's ground; the gaze's line test is a sampled AABB
+  ray (0.6-block steps) plus a segment/cylinder test against standing pillars; pillars are visual
+  displays (no world edits) that block only the gaze's line of sight (not movement) — hiding
+  behind one works against the gaze, the Seer does not path around it; neutral brain has no
+  `presence.enrage` call, so the below-half look change is driven from `Mood.enraged` in
+  `tick`; neutral has no `kit.rite` hook yet, so the arrival cinematic is `Presence::arrive`
+  (the altar rite itself is unchanged); pools: above half the first three abilities, below half
+  all five; each attack carries its own settle/stagger tail because the neutral brain has no
+  recovery state.
+- **Needs playtesting:** Gaze break feel (LOS sampling vs. real cover corners, pillar cover
+  radius 1.2 vs. visual 1.5/2, water check), whether the tether's 2.4 s/chase is fair and the
+  18-tick daze reward is enough; Blink Strike cross readability and landing behind ledges;
+  Pillar Take footprints on slopes/roofs and whether 4.5-block pillars look right at the shared
+  size; Rift Step teleport landing on the prey's spot (collision with the player); Rift Bloom
+  safe gaps at 6 vs. 8 petals; pillar persistence/cleanup (quit mid-pillar, `/kill @e[tag=just_another_bosses.fx]`),
+  and whether the neutral brain's test that reads `profile.abilities` should be updated by the
+  Manager to skip kit profiles.
