@@ -106,11 +106,16 @@ files in the worktree); **todo** = not started.
 | polar_bear | **wip** | S1 in progress (mini, passive kit — The Long Winter); S3's prior version is on local backup branch `backup/s3-polar-bear` `1110a03` — do NOT merge unless needed |
 | ender_dragon | done | `e2f0083` — The Vigil: crystal-linked guard, crystal guard, trimmed pool, 3 phases/finale kept |
 
-## Remaining work
+## Current state (all 42 bosses complete and merged)
 
-- S1 (`jab-s1`): polar_bear only (tranche 3+assist otherwise done); discard/ignore any uncommitted non-polar_bear leftovers.
-- S2 (`jab-s2`): blaze, bogged, breeze done; parched told to skip/discard; final report pending.
-- S3 (`jab-s3`): DONE (all 14 S3 bosses incl. Ender Dragon; Stray/Pillager + 12).
+- `redesign/s1`, `redesign/s2`, `redesign/s3` are ALL merged into `main`:
+  merges `ff09399` (S3), `b57ceff` (S2), `3d8a776` (S1).
+- Controlled merges: S2 versions of blaze/bogged/breeze kept; S1 versions of parched/polar_bear kept.
+- `712f84b`: cleaned dead-code warnings; fixed the all-kit mob shield test (76 tests pass).
+- Version bumped to 0.3.0 in `Cargo.toml`, `horizon-mod.toml`, `Cargo.lock` (uncommitted until release commit).
+- `graphify update .` regenerated `graphify-out/`; local `cargo horizon-mod build --wasm` succeeded (hmod built, also updated `[wasm]` in horizon-mod.toml).
+- Wither and Warden verified untouched (`git diff 462c690..HEAD -- src/bosses/wither src/bosses/warden` empty).
+- Pending: S3 updating `docs/BOSSES.md` in `jab-s3` (commit on `redesign/s3`); then merge it, commit release, push main + build.
 
 ### Merge note (duplicate work)
 S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, resolve:
