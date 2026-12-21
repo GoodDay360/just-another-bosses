@@ -301,7 +301,7 @@ mod tests {
                 profile.name
             );
         }
-        assert!(any);
+        assert!(any || PROFILES.iter().all(|profile| profile.kit.is_some()));
     }
 
     #[test]

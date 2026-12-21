@@ -104,6 +104,7 @@ pub struct Ability {
 }
 
 /// What an attack does, as one of the shared, parameterised shapes.
+#[allow(dead_code)]
 pub enum Pattern {
     /// A ring of ruin around the boss, once or in pulses.
     Nova(NovaSpec),

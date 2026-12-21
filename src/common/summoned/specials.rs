@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 //! the common::summoned brain's bespoke move shapes: a telegraphed lane shot, a sequence of falling marks, a
 //! lingering zone, and orbiting props that fire one by one. Each takes its look (prop display,
 //! particles, glow, cue, impact sound) from the boss's [`Style`], so every boss's version reads

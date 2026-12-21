@@ -22,6 +22,7 @@ use crate::common::phases::PhaseSpec;
 /// [`super::shows`] holds the boss-specific showpieces (constructs, tethers, arena effects).
 /// Every boss's kit uses a different shape per ability, so no two of its moves look alike.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[allow(dead_code)]
 pub enum Shape {
     /// A wide blow (or a short combo) in front of the boss.
     Cleave,

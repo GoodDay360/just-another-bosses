@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 //! The the `common::summoned` brain move kit: six telegraphed, configurable attacks that the hostile-mob bosses
 //! compose into their own kits. Every move declares its damage kind, marks exactly the zone it
 //! hurts, and plays a [`Style`] (its own cue, particles and impact sound), so two bosses using
