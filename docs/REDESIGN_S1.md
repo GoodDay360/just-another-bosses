@@ -645,3 +645,87 @@ and preparation, assumptions, and what still needs in-game playtesting.
   Phantom Charge lane length/dash through water; Whirlpool pull vs. swim speed; Sweeping Beam
   sweep speed and once-per-sweep hit tracking; RisingTide prelude look and cleanup; pylon props
   and the heart/crystal Presence at the shared 4.8-block size.
+
+## Drowned — The Drowned Captain (1 phase, size 1.54 → 3.0 blocks; neutral brain with `kit: Some(&KIT)`)
+
+- **Fantasy:** a captain who went down with his ship after the Rift was sealed; the sea would not
+  drown him and he could not leave the wreck, so he still keeps his post and gives orders to
+  anyone who comes near.
+- **Fight identity:** grapple and return-shot duel around the signature **Anchor Chain**. Neutral
+  brain (`common::neutral::boss::MobBoss`) with bespoke moves and presence in its folder. The
+  neutral `Profile` keeps five `Ability` entries as metadata for the brain's pool/weights (`early`
+  marks the above-half set: Anchor Toss, Undertow Pull, Trident Return; Bilge Burst and Barnacle
+  Mines join below half) and for the registry tests; cues there are metadata only, the moves carry
+  their own cine scores. Blockable metadata only on the two direct throws (Anchor Toss, Trident
+  Return — both Physical); Undertow Pull, Bilge Burst and Barnacle Mines are Soul.
+- **Signature — Anchor Chain (Anchor Toss, Physical, shield facing the Captain blocks impact and
+  slam):** he hurls a lodestone anchor in an arc onto a 2.4-block circle where his prey stands
+  (tracked until it locks brass, 10-tick flight). Impact: 6 physical; if the prey (or anyone) was
+  in the circle the anchor **bites**: it stays on the ground with a strikeable `interaction`
+  hitbox (1.1×1.1, `FX_TAG`, `strikes::watch`) and a brass chain line joins it to the Captain.
+  **Haul** (3.2 s, faster/harder below half): every tick the hooked player is pushed toward the
+  Captain (0.26/tick; stops inside 1.9 blocks), the chain drawn taut, the hooked player marked by
+  bubbles; the last 18 ticks draw a 2.8-block slam circle round the Captain (locking the last 9):
+  on the reel-in the circle slams for 11 physical (50% rim) + shove, clearing the chain. **Sever
+  the chain**: strike the anchor's hitbox any time during the haul — the chain snaps (puff, brass
+  dust, chain-break/glass sound), the haul and slam end at once and the **Captain stumbles dazed
+  for 1.6 s** (the opening). If the anchor misses its circle there is no chain (8-tick settle).
+  Hooked player dying/leaving drops the chain; hitbox removed in `clean_up`.
+- **Undertow Pull (Soul, unblockable):** drives his trident in and a wide undercurrent cone
+  (9 blocks, 100°, bearing tracking the prey until locked) surges back toward him: 6 soul (70% at
+  the far arc) and a strong drag toward the Captain (1.1 + lift 0.25) — sets up his anchor and
+  trident. Step out of the cone's angle.
+- **Trident Return (Physical; shield facing the Captain blocks the outbound throw, shield facing
+  the far end blocks the return):** throws a glowing trident down a 16-block, 1.3-wide lane
+  (tracked until locked, 8-tick flight out): 7 physical on the strip (exact `strike::lane`). The
+  trident hovers at the far end while the return lane back along the strip is drawn and locked
+  (0.8 s): 11 physical on the strip (from the far end) and the trident flies home. Below half
+  health he throws twice (second throw after the trident returns, shorter wind-up).
+- **Bilge Burst (Soul, unblockable):** a 4.5-block circle around the Captain fills (sea-blue →
+  brass, ~1 s, faster below half) and bursts in brine: 8 soul (50% at the rim) + outward shove
+  (0.8) and lift (0.3). No safe centre — step out of the circle.
+- **Barnacle Mines (Soul, unblockable):** scatters 3 (4 below half) spiked sea mines (glowing
+  sea-lantern block displays) one every 0.3 s around the prey: each arms over 1.0 s (inner ring
+  fills and locks brass, outer dim ring shows the blast reach), then sits **armed** for 4 s (brass
+  blast-radius ring locked + brass trigger ring). A player stepping inside the 1.5-block trigger
+  ring detonates it: 9 soul (50% rim) + shove (0.6) and lift (0.4) inside the 2.3-block blast
+  circle; if never tripped it fizzles harmlessly. The drawn blast circle is exactly what hurts.
+- **Tells / palette:** brine green (`0x4FC27A`) while aiming, brass gold (`0xFFC24A`) once locked
+  (last 9 ticks), depth teal (`0x2A6E64`) for quiet hints; splash, bubble, reverse portal, smoke.
+  Each move has its own layered score (drowned ambient/ambient_water/shoot/hurt/death, trident
+  throw/riptide/hit_ground, chain break/place, splash, bubble column, glass, explosion). Presence
+  (`Wake`): two orbiting `nautilus_shell` props (brass when enraged), bubble/dust motes; arrival:
+  drowned call + trident shot + bubble rise + riptide, splash shockwave and bubble column; below
+  half turn (44 ticks): brine vortex, shells fly wide, two brass echoes join, flash + emitter
+  blast + shockwave + bubble column; defeat: death score, bubble column, splash shockwave, blast,
+  prismarine-brick debris. The trident weapon (kept) renders in its hand. All props (anchor,
+  chain hitbox, trident, mines) removed in `clean_up`.
+- **Weakness / prep:** **sever the anchor chain** (strike its hitbox) to end the haul and stumble
+  the Captain; **shield the return** — a shield facing the Captain blocks Anchor Toss and the
+  outbound trident, a shield facing the far end blocks the returning trident; step out of the
+  Undertow cone, Bilge circle, trident lanes and mine blast rings; never step inside a mine's
+  brass trigger ring (shoot/fight around them, or bait someone else's...). Soul moves (Undertow,
+  Bilge, mines) ignore armor and shields — dodge them. Mobility and a shield are the prep.
+- **Config:** `[anchor_toss]`, `[undertow_pull]`, `[trident_return]`, `[bilge_burst]`,
+  `[barnacle_mines]` appended to `drowned.toml` via the kit; numbers scale from the shared size
+  row (`drowned`, 1.54). Neutral `Profile` metadata updated to the same five (shapes Anchor, Pull,
+  Volley, Nova, Hex).
+- **Assumptions:** the anchor's strikeable hitbox is an `interaction` (width/height 1.1 at 0.55
+  above the anchor spot) created in the attack and watched by `strikes::watch`; `strikes::take`
+  and `strikes::forget` + `fx::discard_helper` in the haul/`clean_up` (no global registry needed —
+  only one chain lives at a time inside Anchor Toss); the anchor's impact/slam use `from = Captain
+  position / Captain ground` so a shield facing the Captain blocks; Trident Return hits are applied
+  at the start of each flight (the drawn strip is the hitbox; flight is the visual); mines live
+  inside the attack (armed 4 s) so the attack holds the Captain for ~6.5 s — tune `armed_seconds`
+  if that feels long; neutral brain has no `kit.rite`, arrival show is `Presence::arrive` (the
+  altar rite is unchanged). Note: the neutral `Shape` variants `Wave`, `Geysers` and `Whirlpool`
+  are no longer referenced by any profile (old Drowned was their last user), so the shared
+  `src/common/neutral/profile.rs` emits a dead-code warning; I left shared code alone — trim or
+  `#[allow(dead_code)]` it if you want a zero-warning build.
+- **Needs playtesting:** Anchor Toss hook/sever feel (hitbox size/height, haul pull 0.26/tick vs.
+  sprinting, 3.2 s haul, 1.6 s stumble reward, hook only on the marked 2.4 circle); Undertow cone
+  angle/pull strength; Trident Return lane geometry, both wind-ups and the two shield-facing
+  checks; Bilge Burst radius/timing; Barnacle Mines placement, 1.5 trigger vs 2.3 blast rings,
+  arm time and the long held attack (~6.5 s) on neutral cadence; chain/trident/mine prop cleanup
+  on death, quit and server stop (no dangling `strikes` watches); neutral registry test passing
+  with the new metadata.
