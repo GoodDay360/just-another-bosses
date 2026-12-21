@@ -193,4 +193,5 @@ pub static PROFILE: Profile = Profile {
     voice: "minecraft:entity.spider.ambient",
     cadence_rate_above: 0.9,
     cadence_rate_below: 1.25,
+    kit: None,
 };

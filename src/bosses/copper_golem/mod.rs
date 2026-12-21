@@ -215,4 +215,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:block.copper_bulb.break",
         glow: 0xffaa55,
     },
+    kit: None,
 };

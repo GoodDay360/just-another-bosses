@@ -161,6 +161,9 @@ pub struct Profile {
     /// Default cadence speed above and below half health (the config can change them).
     pub cadence_rate_above: f64,
     pub cadence_rate_below: f64,
+    /// Its kit (`common::kit`): its own moves, look, turn and death. None uses the shared
+    /// shapes above.
+    pub kit: Option<&'static dyn crate::common::kit::Kit>,
 }
 
 impl Profile {
@@ -246,6 +249,11 @@ impl Profile {
         for phase in self.phases {
             text.push('\n');
             text.push_str(&phase.config());
+        }
+        if let Some(kit) = self.kit {
+            text.push('\n');
+            text.push_str(&kit.config());
+            return text;
         }
         for ability in self.abilities {
             text.push('\n');

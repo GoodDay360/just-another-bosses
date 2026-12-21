@@ -197,4 +197,5 @@ pub static PROFILE: Profile = Profile {
     voice: "minecraft:entity.drowned.ambient",
     cadence_rate_above: 0.9,
     cadence_rate_below: 1.2,
+    kit: None,
 };

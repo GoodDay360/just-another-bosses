@@ -228,4 +228,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.polar_bear.death",
         glow: 0xaaddff,
     },
+    kit: None,
 };

@@ -238,4 +238,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.zombified_piglin.death",
         glow: 0x7a3355,
     },
+    kit: None,
 };

@@ -223,4 +223,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.snow_golem.death",
         glow: 0xddeeff,
     },
+    kit: None,
 };
