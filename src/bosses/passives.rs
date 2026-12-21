@@ -149,11 +149,14 @@ mod tests {
             kinds.push(profile.kind);
             names.push(profile.name);
             keys.push(profile.advancement.key);
+            let count = profile
+                .kit
+                .map_or(profile.abilities.len(), |kit| kit.count());
             assert!(
-                (4..=6).contains(&profile.abilities.len()),
+                (4..=6).contains(&count),
                 "{} has {} abilities",
                 profile.name,
-                profile.abilities.len()
+                count
             );
             assert_eq!(
                 profile.advancement.encounter,
@@ -163,7 +166,7 @@ mod tests {
             );
             assert!(profile.health_scale > 0.0);
             for index in profile.half_pool.iter().chain(profile.phase1_pool) {
-                assert!(*index < profile.abilities.len(), "{} pool", profile.name);
+                assert!(*index < count, "{} pool", profile.name);
             }
             let shares: f64 = profile
                 .phases

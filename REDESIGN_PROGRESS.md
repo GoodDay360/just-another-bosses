@@ -79,13 +79,13 @@ files in the worktree); **todo** = not started.
 | skeleton (Bonewright) | done | `6fe58e6` — Endless Quiver stuck arrows, volley, bone shot, knockback shot, wheel |
 | wither_skeleton | done | `39a98db` — Gate Oath blighted line, Cinder Wave, Black Flame, Gate Slam |
 | hoglin | done | `dece47c` — Herd Momentum stampede, tusks shove, gore, toss (mob kit) |
-| piglin | **wip** | tranche 3 (passive kit — The Toll) |
-| piglin_brute | **wip** | tranche 3 (mini, variant — Gilded Crown) |
-| zombified_piglin | **wip** | tranche 3 (passive kit — Wrath Meter) |
-| zoglin | **wip** | tranche 3 (mini, variant — Wall Runner) |
-| ravager | todo | mini |
-| iron_golem | todo | mini, neutral brain — use new kit hook |
-| creaking | todo | mini |
+| piglin | done | `b8c3ed8` — The Toll gold economy, Coin Toll, Golden Lanes, Gilded Cage, Debt Chain |
+| piglin_brute | done | `1575ef9` — Gilded Crown soak blocks, Reforge, Axe Cyclone, Golden Rush, Crown Guard |
+| zombified_piglin | done | `b97f293` — Wrath Meter eruption, Reaping Arc, Frenzy Leap, Grave Miasma |
+| zoglin | done | `0fcde0b` — Wall Runner charge + wall daze, Wall Bounce, Tusks, Trample |
+| ravager | **wip** | tranche 4 (mini, variant — Shatterfloor) |
+| iron_golem | **wip** | tranche 4 (mini, neutral kit — Ironhide) |
+| creaking | **wip** | tranche 4 (mini — The Watcher) |
 
 ### S3 — `D:\Code\jab-s3`, branch `redesign/s3` (notes: `docs/REDESIGN_S3.md`)
 
