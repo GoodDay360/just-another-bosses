@@ -1026,3 +1026,31 @@ Needs playtesting: rod hitbox 1.1×1.9 at 1.67 scale, rod position mid-lane (rea
 crossing the lane before lock?), whether smashing rods trivialises the lattice, rod visibility
 against flames.
 
+
+## Bogged — Bogged Archer (assist, done)
+
+Existing kit kept (Fen Rain, Rootsnare, Spore Bloom, Drowning Shot, rite, advancement, one phase,
+kit count 4, `half_pool [0,1,2]`, shared size 1.51). **Rootsnare** upgraded to the table's
+signature — *roots coil only while you stand still*: every tick of the move tracks each fighter's
+position; standing still (< 0.035 blocks/tick) grows a visible ring of spore/root coils at their
+feet (filling over `coil_ticks = 18`), moving resets it with a root-snap puff; at full coil the
+roots **seize**: `snare_damage = 6` physical + Slowness III for `snare_seconds = 2.0`, with
+mangrove-root spikes and a crack sound. Existing lane wave (fanned lanes, 3 enraged) and the
+rest of the kit unchanged; new `[rootsnare]` keys `coil_ticks`, `snare_damage`, `snare_seconds`.
+Needs playtesting: stand-still threshold 0.035/tick vs sneaking, coil 18 ticks, Slowness III 2 s,
+coil ring clarity, and coil + lane wave together.
+
+## Breeze — Gale Breeze (assist, done)
+
+Existing kit kept (Cyclone Lanes, Downburst, Gale Crescents, Eye of the Storm, gyroscope
+presence, rite, advancement, phase, kit count 4). **Cyclone Lanes** upgraded to the table's
+signature — **Wind Currents**: a tornado's hit now **launches** the victim upward (`updraft =
+1.3`) and **marks where they will land**: a ring appears at their ground position for
+`land_wait_ticks = 20` (pale sky/storm palette, inner swirl) and then bursts for `land_damage = 7`
+physical inside `land_radius = 1.8` (blockable, half at the rim), with wind blast and a gust
+sound — steer off the mark in the air or shield the burst. Landing marks are cleared with the
+move; attack ends only when cyclones and marks are done. New `[cyclone_lanes]` keys `updraft`,
+`land_radius`, `land_damage`, `land_wait_ticks`.
+Needs playtesting: lift 1.3 air-time vs mark wait 20 ticks (does it land on the mark?), land
+radius/damage, blockable rim, steering in air; overlap with 2–3 tornadoes.
+
