@@ -152,6 +152,78 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Wither Skeleton — The Cinder Knight (done) — tranche 2
+
+**Identity.** The knight that swore to hold a fortress gate long after the fire took it, 4.2
+blocks tall (shared scale 1.75), in blighted chainmail with a stone sword. A zone-denial
+swordsman: he plants a line of blight across the ground in front of him and fights from behind
+it; players burn if they cross, but so does he if he steps over his own oath. Palette: blight
+green (`#8FBF4A`) aiming, pale blight-white (`#F4FFD9`) locked, older dark blight (`#6FAE3F`) for
+the standing line, with blue soul flame (`soul_fire_flame`) and black smoke. Audio:
+`entity.wither_skeleton.ambient/hurt/death/attack/step`, `block.soul_sand.break/place`,
+`block.fire.ambient/extinguish`, `block.bell.resonate`, `item.goat_horn.sound.1/7`,
+`item.mace.smash_ground*`, `entity.wither.shoot`, `entity.blaze.shoot`.
+
+**Signature — Gate Oath** (`oath.rs`, brain-owned, ticked every tick):
+- `Oath Line` (index 0, only when no line stands): 22–30 tick wind-up (20% held) draws the line
+  it is about to plant — a `length = 7.0`×bulk (≈12 blocks) segment perpendicular to the target
+  direction, `distance = 1.4`×bulk (≈2.5 blocks) in front of the Knight, `half_width = 0.55`×bulk
+  — sliding with the target until locked. On the slam it hands the line to the brain; a
+  phantom stone blade prop marks the spot.
+- The line stands `seconds = 12`, drawn in dark blight with soul flames licking along it. Every
+  `pulse_ticks = 12` it deals `pulse_damage = 4` **soul** damage (unblockable) to anyone standing
+  on it (`hit::lane_hit`).
+- **Stepping over his own oath burns him**: if the Knight's feet are on the line at a pulse
+  (lured across it, or knocked over it), he takes `self_burn_damage = 150` raw soul damage (÷25
+  scale = 6 effective HP), the line collapses with a soul-flame burst and a bell toll, and he is
+  left reeling for `stagger_ticks = 40` — the brain turns that into a `Stagger` move (he stands
+  still, AI paused, fully open for 2 s plus the normal 1.5 s recovery).
+- The line gutters out at its end with a last puff; it vanishes on death and in `clean`.
+- (No props live on the line itself; only `OathLine`'s blade prop and the brain's particles.)
+
+**Attacks / config** (`config/just_another_bosses/wither_skeleton.toml`, Variant brain, 4 moves
++ the line; old sweep/line/ring/burst/guard patterns removed):
+- `[cinder_wave]` `damage = 10` (soul), `wind_up_ticks = 22` (+ jitter 8, 25% hold),
+  `length = 6.0`×bulk, `half_width = 0.9`×bulk, `travel_ticks = 16` (20% faster in second wind):
+  the lane is drawn, then a front of soul fire rolls its full length; whoever the front passes
+  inside the lane takes the blow once. Step off the lane.
+- `[black_flame]` `damage = 9` (soul), `marks = 3` (4 in second wind), `radius = 1.7`×bulk,
+  `spread = 2.0`×bulk, `wind_up_ticks = 24` (+ jitter 8, 20% hold), `stagger_ticks = 6`: a cluster
+  of marked circles around the target tracks until locked and erupts one after another (dark
+  blast, soul-flame column).
+- `[gate_slam]` `damage = 15` (physical, blockable), `edge_share = 0.5`, `radius = 2.5`×bulk
+  (≈4.4 blocks), `wind_up_ticks = 24` (+ jitter 8, 20% hold): a slam on the disc around him,
+  full at the centre, throwing victims back (push 1.2, lift 0.5) — across a blight line if you
+  let it — then 16 ticks leaning on the planted blade.
+- Second wind (≤50%): cadence ×1.35, a soul-flame swell, Cinder Wave faster, Black Flame one
+  more mark, a weight nudge toward Black Flame.
+- Variant recovery 1.5 s after each move on top of move-specific settles (16-tick Gate Slam
+  settle, 12-tick stagger, etc.).
+
+**Weakness / counterplay.** Stand beyond the line: the Knight's vanilla chase walks him across
+his own oath — the next pulse burns him, breaks the line and leaves him staggered and open.
+Knockback shoves work too. While the line stands, do not stand on the blight (soul pulses);
+soul moves (Cinder Wave, Black Flame) ignore armor and shields — dodge by leaving the drawn
+lanes and circles. Gate Slam is physical: shield or roll out of the disc.
+
+**Preparation.** Fire resistance (soul/flame damage), shield (Gate Slam), knockback weapon or
+lure tactics to push him over the line, range (the old weakness: fight him across the line).
+
+**Clean-up.** All props are `Prop`s removed in `clean_up`; the line is in-memory on the brain
+and cleared in `Brain::clean` and on death.
+
+**Assumptions.** 4 abilities kept (old sweep/burst/ring are folded into Gate Slam, Black Flame
+and Cinder Wave; the old guard adds removed per duplicate audit). The line is planted
+perpendicular in front of him (a "gate"), not along the aim line; the brain ends any standing
+line on death. Self-burn damage is a raw number scaled by `health_scale` (documented in config).
+
+**Needs in-game playtesting.** Line length/width/distance at scale 1.75 and whether the AI
+predictably crosses it when baited; self-burn 150 raw (6 eff HP) + 40-tick stagger; pulse 4 soul
+every 12 ticks vs armor-less players; Cinder Wave speed/front band; Black Flame stagger read;
+Gate Slam radius/push; whether the line + slam combo is readable in melee.
+
+---
+
 ## Skeleton — The Bonewright (done) — tranche 2
 
 **Identity.** The hunter who never put the bow down, 4.2 blocks tall (shared scale 2.11), in old
