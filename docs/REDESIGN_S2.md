@@ -152,6 +152,99 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
-## Zombie — The Hollow Lord (in progress)
+## Zombie — The Hollow Lord (done)
 
-_(filled in when built)_
+**Identity.** The first lord who took from the Rift: 4.5 blocks tall (shared size scale 2.31) in
+old, nearly-broken diamond armor (Protection V, Unbreaking I, 5–15% durability per piece), a
+diamond sword at 20%, and a full court that still answers him. A large-knight duel of courtly
+echoes: every blow you read is also read by his spectral courtiers a beat later, and the fight
+starts with him calling them. Palette: grave violet (`#6E3FB5`) while a danger follows, pale
+soul-white (`#D8F6FF`) locked; the court's echoes are pale teal (`#3FD6C8` → `#C8FFF6`).
+Audio: `entity.zombie.*` pitched low, `item.goat_horn.sound.0/1/2/7`, `block.anvil.*`,
+`block.bell.resonate`, `item.trident.riptide_*`, `entity.vex.*` and `block.amethyst_block.chime`
+for the court's teal echoes, `item.mace.smash_ground*` for the scepter and the Fall.
+
+**Court of Echoes (signature).** Implemented in `zombie/court.rs` (static map keyed by the
+lord's entity id, always taken out of the lock around host calls).
+- `Audience` (index 3) channels 46 (+0–8) ticks: two pale-teal marks open at his flanks while a
+  soul ring turns around him. **If he takes damage during the channel the audience shatters**
+  (`taken_hit` flag set by the Zombie tick on any health drop; the attack aborts, no courtiers,
+  a shattered-chime cue and teal burst). If it completes, `court::call` raises 2 spectral
+  courtiers (3 display props each: diamond helmet, chestplate and sword in glowing teal) at his
+  flanks and grants 3 mimics.
+- For the next 3 of his **Court Charge** and **Hollow Scepter** blows, `court::mimic` queues one
+  echo per courtier 12 ticks later: each echo draws its own pale-teal danger (its own wind-up,
+  14 ticks, locking for the last 8), then lands for `echo_charge_damage` / `echo_scepter_damage`
+  (8 each, physical, blockable) on its own real hitbox. The Lord's tell is violet/soul-white;
+  the echoes' are teal — read which is his and which is the mimic's. When mimics run out and the
+  last echo lands, the courtiers bow out (teal poof + chime).
+- Weakness/prep: strike him while he calls them (interrupt Audience; it costs him the ability
+  and the court), and punish after the mimics commit — the echoes happen after his blow, so
+  holding your dodge through the teal beat is the skill. In multiplayer someone else is free to
+  hit him during the echo wind-up.
+
+**Attacks and config** (`config/just_another_bosses/zombie.toml`):
+- `[court_charge]` `damage = 17`, `crash_damage = 15`, `crash_edge_share = 0.5`,
+  `wind_up_ticks = 24` (+ jitter 10, 25% held), `lunge_speed = 1.3` (×bulk ≈ 3 blocks/tick),
+  `path_half_width = 1.0`, `crash_radius = 1.6`, `overshoot = 1.5` (index 0, all fight). Rears
+  back and up while the lane and far-end crash ring are drawn; tears along breaking breakable
+  blocks (`break_path`), cutting everyone on the lane once (physical, blockable), then a disc
+  crash with centre falloff; 14-tick dust settle. Uses terrain (breaks through walls).
+- `[hollow_scepter]` `damage = 15`, `second_damage = 12`, `ring_start = 0.5`,
+  `ring_end = 2.6`, `ring_band = 0.4`, `ring_ticks = 18`, `second_start = 1.3`,
+  `second_end = 3.1` (index 1, all fight; all ×bulk). Phantom mace raised overhead; the slam
+  rolls an expanding ring band (only the moving band hurts: hug him inside the inner edge or
+  stand past the outer edge). Second wind adds a held 12-tick beat and a wider second ring.
+  18-tick settle with the mace planted. Physical, blockable. Echoed by the court.
+- `[soul_pull]` `burst_damage = 11`, `pull_radius = 4.2`, `burst_radius = 2.0`, `yank = 1.6`,
+  `burst_wind_ticks = 12` (index 2, all fight). Wide disc locks (violet → soul-white); everyone
+  inside **with line of sight** to him is yanked toward him (`push`); **cover blocks the pull**
+  (`level.line_of_sight`; arena piece). 12 ticks later a smaller disc at his feet locks and
+  bursts for **soul** damage (armor/shield don't help): run clear after the yank, or stand behind
+  cover / outside range.
+- `[audience]` `channel_ticks = 46`, `courtiers = 2`, `mimics = 3`, `echo_delay_ticks = 12`,
+  `echo_wind_ticks = 14`, `echo_charge_damage = 8`, `echo_scepter_damage = 8`,
+  `echo_charge_length = 3.2`, `echo_scepter_radius = 2.0` (index 3, only when no court is up).
+  No damage.
+- `[sovereign_fall]` `damage = 20`, `edge_share = 0.4`, `radius = 3.2`, `rise_ticks = 26`,
+  `fall_ticks = 46` — the one-time half-health transition (replaces the old meteor): a dark sun
+  of crying obsidian gathers over a marked ring and falls; **soul** damage, full at centre,
+  `edge_share` at rim; 22-tick settle. His armor hides +12 armor/+6 toughness at ≤50% (`armor`
+  module) and arrows/throwables are turned aside (existing `arrow_immune`, unchanged).
+- Unified opening: after any move he enters `Recovering` for `boss.recovery_seconds` (1.4 s)
+  with AI paused, then Idle for the cadence gap (faster ×1.25 below half health). Stuck/chase
+  detection forces a Court Charge as before.
+- Rite kept as-is (soul sand + gold 3×3 altar, 64 rotten flesh, flesh-reconstruction arrival,
+  flesh-burst death); its `BODY` reconstruction points, death burst radii and sun shield were
+  rescaled to the new 4.5-block body (shared sizes table scale 2.31, from 6.0).
+
+**Weakness / counterplay.** Strike him during Audience to shatter it. Read violet (his) vs teal
+(echoes); dodge the Lord's blow, then be ready for the teal echo a beat later, and punish after
+the mimics commit. Break line of sight for Soul Pull (pillars/walls; the burst is soul — no
+shield help). For Hollow Scepter, hug the Lord or step beyond the ring's outer edge — never
+stand mid-distance. For Court Charge, step off the drawn lane and away from the crash ring.
+The sword and armor also wear down as the fight goes on (existing mechanic): the longer you
+drag the fight the softer his gear gets, but the harder his cadence.
+
+**Preparation.** AoE (punishes clumped echoes / the court), shield (blocks Court Charge,
+Hollow Scepter and the teal echoes; useless against Soul Pull's burst), cover (Soul Pull),
+mobility (rings and lanes).
+
+**Clean-up.** Courtier props and their statics are removed in `court::clear` called from
+`Zombie::die` and `Zombie::clean_up`; attack props (phantom mace, crying-obsidian sun) are `Prop`s
+removed in each attack's `clean_up`. The rite's helpers are unchanged (`forget_rites`).
+
+**Assumptions.** Ability count: 5 (Court Charge, Hollow Scepter, Soul Pull, Audience, plus the
+half-health Sovereign's Fall that replaces the old meteor transition). Removed the old generic
+dash/sword-throw/stomp/meteor shapes. `taken_hit` is the Zombie tick's health-drop flag; the
+Field is not persisted across a reload (so a reload after the Fall could replay it, as the old
+meteor could). Echoes only mimic Charge and Scepter (his "blows"); Soul Pull and Fall are not
+echoed.
+
+**Needs in-game playtesting.** Echo readability at the new 4.5-block size and whether 2
+courtiers × 3 mimics × 8 damage is the right pressure in multiplayer; Audience channel 46+8
+ticks vs. player interrupt; Hollow Scepter ring speed/band (18 ticks, 0.4×bulk half-band) and
+whether the "hug or stand far" read works; Soul Pull yank strength and line-of-sight edge cases
+(transparent blocks, half-blocks); Court Charge lunge at 3 blocks/tick and crash radius;
+Sovereign's Fall radius (7.4 blocks) and soul damage 20; the new 4.5-block body in the 3×3
+altar (spawn space, suffocation); audio layering between the Lord's and the echoes' cues.

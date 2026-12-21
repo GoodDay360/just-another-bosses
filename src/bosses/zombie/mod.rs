@@ -1,4 +1,5 @@
-//! The Hollow: an undead lord the size of a giant, in old diamond armor.
+//! The Hollow Lord: an undead lord in old diamond armor (4.5 blocks tall at the shared size
+//! table's 2.31 scale), the first lord to take from the Rift.
 //!
 //! It has no rite of the Wither's kind. Build a 3x3 altar flat on the ground: soul sand at the
 //! four corners, gold blocks between them, and drop 64 rotten flesh in the middle (one full
@@ -9,6 +10,12 @@
 //! durability — random per piece, as if he died in it — and a diamond sword at 20%. Each piece
 //! that breaks says a line in chat. When the helmet breaks, the zombie head beneath it keeps the
 //! sun off; the fire ward keeps fire and lava from hurting it.
+//!
+//! Its fight is a court duel (`court`): **Court of Echoes** — his spectral courtiers mimic his
+//! next blows a beat later — told through `Court Charge` (`charge`), `Hollow Scepter`
+//! (`scepter`), `Soul Pull` (`pull`), `Audience` (`audience`) and, at half health,
+//! `Sovereign's Fall` (`fall`). Its moves, shapes and palette are its own (`hit`).
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use mod_api::{
@@ -28,10 +35,13 @@ use crate::common::rng::Rng;
 use crate::common::souls;
 use crate::common::speech;
 
-mod dash;
-mod meteor;
-mod stomp;
-mod sword_throw;
+mod audience;
+mod charge;
+mod court;
+mod fall;
+mod hit;
+mod pull;
+mod scepter;
 
 pub const KIND: &str = "minecraft:zombie";
 /// Its config file's name: `config/just_another_bosses/zombie.toml`.
@@ -52,9 +62,10 @@ const VANILLA_KNOCKBACK: f64 = 0.0;
 /// The tag the rite puts on the summoned zombie: only these are the boss, never a natural
 /// zombie.
 pub const MARKER_TAG: &str = "just_another_bosses.hollow_king";
-/// The sun shield: a slowly swirling ring of dark smoke above its head.
-const SHIELD_Y: f64 = 12.5;
-const SHIELD_RADIUS: f64 = 2.0;
+/// The sun shield: a slowly swirling ring of dark smoke above its head (the lord is 4.5 blocks
+/// tall at the shared size table's 2.31 scale).
+const SHIELD_Y: f64 = 4.9;
+const SHIELD_RADIUS: f64 = 1.1;
 const SHIELD_EVERY: i32 = 3;
 /// The diamond set it wears, with Protection V and Unbreaking I on every piece.
 const ARMOR: [(&str, EquipmentSlot); 4] = [
@@ -99,7 +110,7 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "",
     text_color: "dark_red",
-    size: 6.0,
+    size: 2.31,
 }];
 
 /// The altar, top-down (north first): soul sand at the corners, gold between, and the full
@@ -143,7 +154,16 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(Tuning::ATTACK_TEXT);
+    for section in [
+        charge::CONFIG,
+        scepter::CONFIG,
+        pull::CONFIG,
+        audience::CONFIG,
+        fall::CONFIG,
+    ] {
+        text.push('\n');
+        text.push_str(section);
+    }
     text
 }
 
@@ -162,12 +182,12 @@ const SPAWN_TICKS: i32 = 100;
 const SPAWN_FLESH: usize = 18;
 /// The body points the flesh pieces pull into, relative to the altar's middle.
 const BODY: [[f64; 3]; 6] = [
-    [0.0, 10.8, 0.0], // head
-    [0.0, 6.8, 0.0],  // chest
-    [-2.2, 6.6, 0.0], // left arm
-    [2.2, 6.6, 0.0],  // right arm
-    [-0.8, 2.6, 0.0], // left leg
-    [0.8, 2.6, 0.0],  // right leg
+    [0.0, 4.0, 0.0],  // head
+    [0.0, 2.6, 0.0],  // chest
+    [-0.9, 2.5, 0.0], // left arm
+    [0.9, 2.5, 0.0],  // right arm
+    [-0.35, 1.0, 0.0], // left leg
+    [0.35, 1.0, 0.0],  // right leg
 ];
 
 /// An arrival playing: the flesh pulling the body together, then the lord.
@@ -414,10 +434,10 @@ fn start_spawning(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3]) {
 /// Where a flesh piece first tears out of the ground.
 fn flesh_start(center: [f64; 3], index: usize) -> [f64; 3] {
     let angle = index as f64 / SPAWN_FLESH as f64 * std::f64::consts::TAU + 0.7;
-    let radius = 2.6 + (index % 4) as f64 * 0.5;
+    let radius = 1.3 + (index % 4) as f64 * 0.28;
     [
         center[0] + angle.cos() * radius,
-        center[1] - 2.0 + (index % 5) as f64 * 0.4,
+        center[1] - 1.3 + (index % 5) as f64 * 0.22,
         center[2] + angle.sin() * radius,
     ]
 }
@@ -428,9 +448,9 @@ fn flesh_target(center: [f64; 3], index: usize) -> [f64; 3] {
     let jitter =
         |salt: usize, modulus: usize| ((index * salt) % modulus) as f64 / modulus as f64 - 0.5;
     [
-        center[0] + body[0] + jitter(37, 7) * 0.8,
-        center[1] + body[1] + jitter(53, 5) * 0.8,
-        center[2] + body[2] + jitter(71, 7) * 0.8,
+        center[0] + body[0] + jitter(37, 7) * 0.4,
+        center[1] + body[1] + jitter(53, 5) * 0.4,
+        center[2] + body[2] + jitter(71, 7) * 0.4,
     ]
 }
 
@@ -605,14 +625,14 @@ fn start_death(cx: &mut Ctx<'_>) {
     let Some(at) = cx.position() else {
         return;
     };
-    let center = [at[0], at[1] + 5.5, at[2]];
+    let center = [at[0], at[1] + 2.0, at[2]];
     let mut pieces = Vec::new();
     for index in 0..DEATH_FLESH {
         let angle = index as f64 / DEATH_FLESH as f64 * std::f64::consts::TAU;
         let here = [
-            center[0] + angle.cos() * 3.5,
-            center[1] + (index % 5) as f64,
-            center[2] + angle.sin() * 3.5,
+            center[0] + angle.cos() * 1.7,
+            center[1] + (index % 5) as f64 * 0.42,
+            center[2] + angle.sin() * 1.7,
         ];
         let mut nbt = fx::item_display("minecraft:rotten_flesh", 0.9, 0, 0);
         nbt.insert("Glowing".into(), Tag::Byte(0));
@@ -623,7 +643,7 @@ fn start_death(cx: &mut Ctx<'_>) {
         }
     }
     if let Some(particles) = fx::particles() {
-        fx::burst(cx.host, cx.level, particles.soul, center, [2.0; 3], 0.1, 50);
+        fx::burst(cx.host, cx.level, particles.soul, center, [1.4; 3], 0.1, 50);
     }
     fx::sound(
         cx.host,
@@ -661,9 +681,9 @@ pub fn tick_deaths(host: &mut dyn ServerHost) {
             let at = if t <= DEATH_IMPLODE {
                 let p = t as f64 / DEATH_IMPLODE as f64;
                 [
-                    death.center[0] + angle.cos() * 3.5 * (1.0 - p),
-                    death.center[1] + (index % 5) as f64 * (1.0 - p),
-                    death.center[2] + angle.sin() * 3.5 * (1.0 - p),
+                    death.center[0] + angle.cos() * 1.7 * (1.0 - p),
+                    death.center[1] + (index % 5) as f64 * 0.42 * (1.0 - p),
+                    death.center[2] + angle.sin() * 1.7 * (1.0 - p),
                 ]
             } else {
                 let e = (t - DEATH_IMPLODE) as f64;
@@ -692,7 +712,7 @@ pub fn tick_deaths(host: &mut dyn ServerHost) {
                     level,
                     particles.large_smoke,
                     death.center,
-                    [2.5; 3],
+                    [1.5; 3],
                     0.05,
                     40,
                 );
@@ -707,7 +727,7 @@ pub fn tick_deaths(host: &mut dyn ServerHost) {
                         level,
                         particles.large_smoke,
                         death.center,
-                        [2.0; 3],
+                        [1.3; 3],
                         0.1,
                         60,
                     );
@@ -851,6 +871,7 @@ fn worn_down(host: &mut dyn ServerHost, stack: &mut ItemStack, remaining: f64) {
     stack.set_damage(damage.min(max - 1));
 }
 
+
 /// The `[boss]` values its rhythm needs.
 struct Settings {
     cadence: cadence::Settings,
@@ -869,8 +890,8 @@ impl Settings {
     }
 }
 
-/// Every number that shapes the fight, loaded from the boss file so it can be retuned without
-/// a rebuild. Particle counts and colours stay in code: they are the look, not the fight.
+/// Every number that shapes the fight, loaded from the boss file so it can be retuned without a
+/// rebuild. Particle counts and colours stay in code: they are the look, not the fight.
 #[derive(Clone)]
 pub struct Tuning {
     pub melee_damage: f64,
@@ -882,48 +903,7 @@ pub struct Tuning {
     pub chase_gap: f64,
     pub chase_ticks: i32,
     pub enrage_below: f32,
-    pub throw_damage: f32,
-    pub throw_radius: f64,
-    pub throw_aim: i32,
-    pub throw_lock: i32,
-    pub throw_fall: i32,
-    pub throw_height: f64,
-    pub throw_return: i32,
-    pub throw_drops_min: i32,
-    pub throw_drops_max: i32,
-    pub throw_range: f64,
-    pub dash_damage: f32,
-    pub dash_crash: f32,
-    pub dash_edge: f32,
-    pub dash_wind_up: i32,
-    pub dash_wind_up_jitter: i32,
-    pub dash_lock: i32,
-    pub dash_ticks: i32,
-    pub dash_max_ticks: i32,
-    pub dash_speed: f64,
-    pub dash_overshoot: f64,
-    pub dash_max_lunge: f64,
-    pub dash_path: f64,
-    pub dash_crash_radius: f64,
-    pub dash_range: f64,
-    pub stomp_damage: f32,
-    pub stomp_radius: f64,
-    pub stomp_crouch: i32,
-    pub stomp_crouch_jitter: i32,
-    pub stomp_jump: i32,
-    pub stomp_fall: i32,
-    pub stomp_height: f64,
-    pub stomp_ground: f64,
-    pub stomp_warn: i32,
-    pub meteor_damage: f32,
-    pub meteor_radius: f64,
-    pub meteor_range: f64,
-    pub meteor_height: f64,
-    pub meteor_hover: i32,
-    pub meteor_fall: i32,
-    pub meteor_warn: i32,
-    pub meteor_crater: i32,
-    pub meteor_scale: f32,
+    pub recovery_seconds: f64,
 }
 
 impl Tuning {
@@ -937,58 +917,8 @@ stuck_ticks = 60
 chase_gap = 6
 chase_ticks = 80
 enrage_below_health = 0.5
-";
-
-    const ATTACK_TEXT: &str = "
-[sword_throw]
-damage = 18
-radius = 6
-aim_ticks = 20
-lock_ticks = 8
-fall_ticks = 30
-drop_height = 24
-return_ticks = 20
-drops_min = 2
-drops_max = 3
-range = 40
-
-[dash]
-damage = 18
-crash_damage = 18
-crash_edge_damage = 9
-wind_up_ticks = 24
-wind_up_jitter = 12
-lock_ticks = 8
-lunge_ticks = 7
-lunge_max_ticks = 12
-speed = 3.0
-overshoot = 3.0
-max_lunge = 20
-path_half_width = 1.6
-crash_radius = 3.5
-range = 40
-
-[stomp]
-damage = 18
-radius = 10
-crouch_ticks = 40
-crouch_jitter = 10
-jump_ticks = 12
-fall_ticks = 10
-jump_height = 6
-ground_height = 0.9
-warn_ticks = 12
-
-[meteor]
-damage = 40
-radius = 8
-range = 40
-height = 120
-hover_ticks = 20
-fall_ticks = 120
-warn_ticks = 12
-crater = 6
-scale = 8
+# Seconds he stands open after a move: the window to punish him.
+recovery_seconds = 1.4
 ";
 
     fn load(values: &config::Values) -> Self {
@@ -1002,59 +932,22 @@ scale = 8
             chase_gap: values.ranged("boss.chase_gap", 6.0, 1.0, 40.0),
             chase_ticks: values.ranged("boss.chase_ticks", 80.0, 1.0, 600.0) as i32,
             enrage_below: values.ranged("boss.enrage_below_health", 0.5, 0.1, 1.0) as f32,
-            throw_damage: values.ranged("sword_throw.damage", 18.0, 0.0, 200.0) as f32,
-            throw_radius: values.ranged("sword_throw.radius", 6.0, 0.5, 30.0),
-            throw_aim: values.ranged("sword_throw.aim_ticks", 20.0, 1.0, 200.0) as i32,
-            throw_lock: values.ranged("sword_throw.lock_ticks", 8.0, 0.0, 100.0) as i32,
-            throw_fall: values.ranged("sword_throw.fall_ticks", 30.0, 1.0, 200.0) as i32,
-            throw_height: values.ranged("sword_throw.drop_height", 24.0, 1.0, 100.0),
-            throw_return: values.ranged("sword_throw.return_ticks", 20.0, 1.0, 200.0) as i32,
-            throw_drops_min: values.ranged("sword_throw.drops_min", 2.0, 1.0, 10.0) as i32,
-            throw_drops_max: values.ranged("sword_throw.drops_max", 3.0, 1.0, 10.0) as i32,
-            throw_range: values.ranged("sword_throw.range", 40.0, 1.0, 100.0),
-            dash_damage: values.ranged("dash.damage", 18.0, 0.0, 200.0) as f32,
-            dash_crash: values.ranged("dash.crash_damage", 18.0, 0.0, 200.0) as f32,
-            dash_edge: values.ranged("dash.crash_edge_damage", 9.0, 0.0, 200.0) as f32,
-            dash_wind_up: values.ranged("dash.wind_up_ticks", 24.0, 1.0, 200.0) as i32,
-            dash_wind_up_jitter: values.ranged("dash.wind_up_jitter", 12.0, 0.0, 100.0) as i32,
-            dash_lock: values.ranged("dash.lock_ticks", 8.0, 0.0, 100.0) as i32,
-            dash_ticks: values.ranged("dash.lunge_ticks", 7.0, 1.0, 60.0) as i32,
-            dash_max_ticks: values.ranged("dash.lunge_max_ticks", 12.0, 1.0, 60.0) as i32,
-            dash_speed: values.ranged("dash.speed", 3.0, 0.1, 20.0),
-            dash_overshoot: values.ranged("dash.overshoot", 3.0, 0.0, 20.0),
-            dash_max_lunge: values.ranged("dash.max_lunge", 20.0, 1.0, 60.0),
-            dash_path: values.ranged("dash.path_half_width", 1.6, 0.1, 10.0),
-            dash_crash_radius: values.ranged("dash.crash_radius", 3.5, 0.5, 20.0),
-            dash_range: values.ranged("dash.range", 40.0, 1.0, 100.0),
-            stomp_damage: values.ranged("stomp.damage", 18.0, 0.0, 200.0) as f32,
-            stomp_radius: values.ranged("stomp.radius", 10.0, 0.5, 40.0),
-            stomp_crouch: values.ranged("stomp.crouch_ticks", 40.0, 1.0, 400.0) as i32,
-            stomp_crouch_jitter: values.ranged("stomp.crouch_jitter", 10.0, 0.0, 100.0) as i32,
-            stomp_jump: values.ranged("stomp.jump_ticks", 12.0, 1.0, 100.0) as i32,
-            stomp_fall: values.ranged("stomp.fall_ticks", 10.0, 1.0, 100.0) as i32,
-            stomp_height: values.ranged("stomp.jump_height", 6.0, 0.1, 30.0),
-            stomp_ground: values.ranged("stomp.ground_height", 0.9, 0.0, 10.0),
-            stomp_warn: values.ranged("stomp.warn_ticks", 12.0, 0.0, 200.0) as i32,
-            meteor_damage: values.ranged("meteor.damage", 40.0, 0.0, 500.0) as f32,
-            meteor_radius: values.ranged("meteor.radius", 8.0, 0.5, 40.0),
-            meteor_range: values.ranged("meteor.range", 40.0, 1.0, 100.0),
-            meteor_height: values.ranged("meteor.height", 120.0, 1.0, 500.0),
-            meteor_hover: values.ranged("meteor.hover_ticks", 20.0, 0.0, 400.0) as i32,
-            meteor_fall: values.ranged("meteor.fall_ticks", 120.0, 1.0, 600.0) as i32,
-            meteor_warn: values.ranged("meteor.warn_ticks", 12.0, 0.0, 200.0) as i32,
-            meteor_crater: values.ranged("meteor.crater", 6.0, 0.0, 20.0) as i32,
-            meteor_scale: values.ranged("meteor.scale", 8.0, 1.0, 30.0) as f32,
+            recovery_seconds: values.ranged("boss.recovery_seconds", 1.4, 0.0, 30.0),
         }
+    }
+
+    fn recovery_ticks(&self) -> i32 {
+        (self.recovery_seconds * 20.0).round().max(1.0) as i32
     }
 }
 
 enum State {
-    /// Vanilla zombie AI, waiting to hurl the sword.
-    Idle {
-        cooldown: i32,
-    },
-    /// The blade is out; the lord stands still.
+    /// Vanilla zombie AI, waiting to act.
+    Idle { cooldown: i32 },
+    /// A signature move is running; he stands still and commands it.
     Attacking(Box<dyn Attack>),
+    /// The opening after a move: he stands open.
+    Recovering { left: i32 },
     Dead,
 }
 
@@ -1086,22 +979,26 @@ pub struct Zombie {
     state: State,
     settings: Settings,
     cadence: Cadence,
-    /// Whether we paused its AI (the sword throw).
+    /// Whether we paused its AI (the signature moves).
     paused: bool,
-    /// The last player the throw went for, less likely next time.
+    /// The last player it went for, less likely next time.
     last_target: Option<u32>,
+    /// The last signature move's index, less likely to repeat.
+    last_ability: Option<usize>,
     /// Where it last stood and for how many ticks, to notice being stuck.
     anchor: Option<[f64; 3]>,
     still: i32,
     /// How long its target has stayed out of reach while it tried to close.
     chase: i32,
-    /// The meteor transformation at half health has happened.
-    transformed: bool,
-    /// The half-health hide: extra armor, an aura, and no projectiles.
+    /// Sovereign's Fall (the half-health transition) has happened.
+    fallen: bool,
+    /// Below half health: extra armor, an aura, and no projectiles.
     armor: Armor,
     immune: bool,
     aura_in: i32,
     aura_phase: f64,
+    /// Set the tick he loses health, read by Audience (an interrupt) and others.
+    taken_hit: Arc<AtomicBool>,
 }
 
 impl Zombie {
@@ -1128,14 +1025,16 @@ impl Zombie {
             cadence: Cadence::default(),
             paused: false,
             last_target: None,
+            last_ability: None,
             anchor: None,
             still: 0,
             chase: 0,
-            transformed: false,
+            fallen: false,
             armor: Armor::default(),
             immune: false,
             aura_in: 0,
             aura_phase: 0.0,
+            taken_hit: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -1296,7 +1195,7 @@ impl Zombie {
 
     /// The sword wears as he fights; at 0 it shatters.
     fn wear_sword(&mut self, cx: &mut Ctx<'_>) {
-        if cx.target_position(4.5).is_none() {
+        if cx.target_position(5.5).is_none() {
             return;
         }
         let Some(mut sword) = cx.living.equipment(&*cx.host, EquipmentSlot::MainHand) else {
@@ -1345,11 +1244,11 @@ impl Zombie {
                 cx.level,
                 particles.large_smoke,
                 at,
-                [2.0; 3],
+                [1.6; 3],
                 0.1,
-                60,
+                50,
             );
-            fx::burst(cx.host, cx.level, particles.soul, at, [1.5; 3], 0.1, 40);
+            fx::burst(cx.host, cx.level, particles.soul, at, [1.2; 3], 0.1, 34);
         }
     }
 
@@ -1389,14 +1288,14 @@ impl Zombie {
         let Some(feet) = cx.position() else {
             return;
         };
-        let chest = lift(feet, 5.0);
-        let low = fx::ring(lift(chest, -2.5), 3.2, 32, self.aura_phase);
+        let chest = lift(feet, 2.2);
+        let low = fx::ring(lift(chest, -1.2), 1.6, 24, self.aura_phase);
         fx::points(cx.host, cx.level, particles.soul_fire_flame, &low);
-        let high = fx::ring(lift(chest, 1.5), 2.2, 24, -self.aura_phase);
+        let high = fx::ring(lift(chest, 0.8), 1.1, 16, -self.aura_phase);
         fx::points(cx.host, cx.level, particles.sculk_soul, &high);
     }
 
-    /// Pauses or resumes its vanilla AI (the sword throw).
+    /// Pauses or resumes its vanilla AI (the signature moves).
     fn set_paused(&mut self, host: &mut dyn ServerHost, paused: bool) {
         if self.paused == paused {
             return;
@@ -1407,58 +1306,70 @@ impl Zombie {
         self.paused = paused;
     }
 
-    /// Stuck (a hole, a wall the vanilla AI won't leave): force the dash to tear itself free.
-    fn start_dash(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
-        let dash = dash::Dash::start(cx, &mut self.rng, None, self.settings.tuning.clone())?;
-        Some(Box::new(dash) as Box<dyn Attack>)
-    }
-
-    fn next_cooldown(&mut self) -> i32 {
+    fn next_cooldown(&mut self, fraction: f32) -> i32 {
+        let rate = if fraction <= self.settings.tuning.enrage_below {
+            1.25
+        } else {
+            1.0
+        };
         self.cadence
-            .next(&mut self.rng, &self.settings.cadence, 1.0)
+            .next(&mut self.rng, &self.settings.cadence, rate)
     }
 
-    /// Hurls the sword at a player: the real blade leaves its hand for the flight, and the mark
-    /// is where the target is standing.
+    /// Picks the next signature move: Court Charge, Hollow Scepter, Soul Pull, and Audience
+    /// when no court is up (weighted, never the same move twice in a row if it can help it).
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(&mut self.rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
-        let tuning = self.settings.tuning.clone();
-        let sword = cx
-            .living
-            .equipment(&*cx.host, EquipmentSlot::MainHand)
-            .filter(|item| item.item().id(&*cx.host) == "minecraft:diamond_sword");
-        let roll = self.rng.unit();
-        if sword.is_some() && roll < 0.34 {
-            let at = target.position(&*cx.host)?;
-            let spot = cx.ground_below(at, 3.0, 10.0).unwrap_or(at);
-            if let Some(sword) = sword {
-                let _ = cx
-                    .living
-                    .set_equipment(cx.host, EquipmentSlot::MainHand, None);
-                let min = tuning.throw_drops_min;
-                let max = tuning.throw_drops_max.max(min);
-                let drops = min + (self.rng.unit() * (max - min + 1) as f64) as i32;
-                return Some(Box::new(sword_throw::SwordThrow::new(
-                    cx.entity.id(),
-                    sword,
-                    spot,
-                    Some(target.id()),
-                    drops,
-                    tuning,
-                )));
+        let low = cx.health_fraction() <= self.settings.tuning.enrage_below;
+        let court_live = court::active(cx);
+        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0), (2, 0.85)];
+        if !court_live {
+            options.push((3, 1.0));
+        }
+        if low {
+            for (index, weight) in options.iter_mut() {
+                if *index == 0 || *index == 1 {
+                    *weight *= 1.15;
+                }
             }
         }
-        if roll < 0.67
-            && let Some(dash) =
-                dash::Dash::start(cx, &mut self.rng, Some(target.id()), tuning.clone())
-        {
-            return Some(Box::new(dash));
+        if let Some(last) = self.last_ability {
+            for (index, weight) in options.iter_mut() {
+                if *index == last {
+                    *weight *= 0.35;
+                }
+            }
         }
-        Some(Box::new(stomp::Stomp::start(cx, &mut self.rng, tuning)?))
+        let total: f64 = options.iter().map(|(_, w)| *w).sum();
+        let mut roll = self.rng.unit() * total;
+        let mut pick = options.last().map(|(index, _)| *index).unwrap_or(0);
+        for (index, weight) in &options {
+            roll -= *weight;
+            if roll < 0.0 {
+                pick = *index;
+                break;
+            }
+        }
+        let attack: Option<Box<dyn Attack>> = match pick {
+            0 => charge::CourtCharge::start(cx, &mut self.rng, Some(target.id()))
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            1 => scepter::HollowScepter::start(cx, &mut self.rng, Some(target.id()), low)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            2 => pull::SoulPull::start(cx, &mut self.rng, Some(target.id()))
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            3 => audience::Audience::start(cx, &mut self.rng, self.taken_hit.clone())
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            _ => None,
+        };
+        if attack.is_some() {
+            self.last_ability = Some(pick);
+        }
+        attack
     }
 
-    /// It died: its last words, its bar and armor, and its advancement when the kill was fair.
+    /// It died: its last words, its bar and armor, its court, and its advancement when the kill
+    /// was fair.
     fn die(&mut self, cx: &mut Ctx<'_>) {
         self.dead = true;
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
@@ -1469,6 +1380,8 @@ impl Zombie {
         health::clear(self.id);
         self.armor.clear(cx.host, self.id);
         set_immune(self.id, false);
+        court::clear(cx.host, self.id);
+        self.taken_hit.store(false, Ordering::Relaxed);
         start_death(cx);
         let phase = self.current_phase();
         speech::say(
@@ -1504,15 +1417,18 @@ impl Boss for Zombie {
         if self.dead {
             return;
         }
-        // A hit landed: the old armor takes its share of the wear.
+        // A hit landed: the old armor takes its share of the wear, and the Audience hears it.
         let health = cx.living.health(&*cx.host).unwrap_or(0.0);
         if health < self.last_health - 1e-4 {
             self.wear_armor(cx);
+            self.taken_hit.store(true, Ordering::Relaxed);
         }
         self.last_health = health;
         let phase = self.current_phase();
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
+        // The court's echoes and courtiers.
+        court::tick(cx, &mut self.rng);
         // Its size and name are transient/derived: set them again every second.
         self.size_in -= 1;
         if self.size_in <= 0 {
@@ -1544,7 +1460,7 @@ impl Boss for Zombie {
         if worn {
             self.aura(cx);
         }
-        // Notice being stuck: idle in one spot for too long (a hole, a wall) means a dash.
+        // Notice being stuck: idle in one spot for too long (a hole, a wall) means a charge.
         if matches!(self.state, State::Idle { .. }) {
             if let Some(at) = cx.position() {
                 match self.anchor {
@@ -1561,7 +1477,7 @@ impl Boss for Zombie {
             self.anchor = None;
             self.still = 0;
         }
-        // A target that keeps running out of reach: after a while, a dash closes the gap.
+        // A target that keeps running out of reach: after a while, a charge closes the gap.
         if matches!(self.state, State::Idle { .. }) {
             let far = cx
                 .target()
@@ -1576,28 +1492,40 @@ impl Boss for Zombie {
         } else {
             self.chase = 0;
         }
-        // The sword throw: mostly idle on its vanilla AI, then still while the blade is out.
         let state = std::mem::replace(&mut self.state, State::Dead);
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
                 if attack.tick(cx, &mut self.rng) == Progress::Done {
+                    attack.clean_up(cx.host);
                     self.set_paused(cx.host, false);
-                    State::Idle {
-                        cooldown: self.next_cooldown(),
+                    State::Recovering {
+                        left: self.settings.tuning.recovery_ticks(),
                     }
                 } else {
                     State::Attacking(attack)
                 }
             }
+            State::Recovering { left } => {
+                self.set_paused(cx.host, true);
+                if left <= 1 {
+                    self.set_paused(cx.host, false);
+                    let fraction = cx.health_fraction();
+                    State::Idle {
+                        cooldown: self.next_cooldown(fraction),
+                    }
+                } else {
+                    State::Recovering { left: left - 1 }
+                }
+            }
             State::Idle { cooldown } => {
-                if !self.transformed
+                self.set_paused(cx.host, false);
+                if !self.fallen
                     && cx.health_fraction() <= self.settings.tuning.enrage_below
-                    && let Some(attack) =
-                        meteor::Meteor::start(cx, &mut self.rng, self.settings.tuning.clone())
-                            .map(|meteor| Box::new(meteor) as Box<dyn Attack>)
+                    && let Some(attack) = fall::SovereignsFall::start(cx, &mut self.rng)
+                        .map(|m| Box::new(m) as Box<dyn Attack>)
                 {
-                    self.transformed = true;
+                    self.fallen = true;
                     self.set_paused(cx.host, true);
                     self.still = 0;
                     self.chase = 0;
@@ -1605,23 +1533,23 @@ impl Boss for Zombie {
                     State::Attacking(attack)
                 } else if (self.still >= self.settings.tuning.stuck_ticks
                     || self.chase >= self.settings.tuning.chase_ticks)
-                    && let Some(attack) = self.start_dash(cx)
+                    && let Some(attack) = charge::CourtCharge::start(cx, &mut self.rng, None)
+                        .map(|m| Box::new(m) as Box<dyn Attack>)
                 {
                     self.set_paused(cx.host, true);
                     self.still = 0;
                     self.chase = 0;
                     self.anchor = None;
                     State::Attacking(attack)
-                } else {
-                    let cooldown = cooldown - 1;
-                    if cooldown > 0 {
-                        State::Idle { cooldown }
-                    } else if let Some(attack) = self.start_attack(cx) {
-                        self.set_paused(cx.host, true);
-                        State::Attacking(attack)
-                    } else {
-                        State::Idle { cooldown: 20 }
+                } else if cooldown > 1 {
+                    State::Idle {
+                        cooldown: cooldown - 1,
                     }
+                } else if let Some(attack) = self.start_attack(cx) {
+                    self.set_paused(cx.host, true);
+                    State::Attacking(attack)
+                } else {
+                    State::Idle { cooldown: 20 }
                 }
             }
             State::Dead => State::Dead,
@@ -1637,6 +1565,8 @@ impl Boss for Zombie {
         health::clear(self.id);
         self.armor.clear(host, self.id);
         set_immune(self.id, false);
+        court::clear(host, self.id);
+        self.taken_hit.store(false, Ordering::Relaxed);
         phases::forget(self.id);
         phases::clear_size(host, self.id);
         souls::forget(self.id);
