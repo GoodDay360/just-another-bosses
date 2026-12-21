@@ -16,6 +16,7 @@ use crate::common::cadence::{self, Cadence};
 use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
+use crate::common::kit::{Mood, Presence};
 use crate::common::phases::{self, Bar, Phase, Prelude};
 use crate::common::rng::Rng;
 use crate::common::souls_power;
@@ -87,6 +88,8 @@ pub struct MobBoss {
     ticks: i32,
     refresh_in: i32,
     settings: Settings,
+    /// Its own look, turn and death, when its profile has a kit (`common::kit`).
+    presence: Option<Box<dyn Presence>>,
 }
 
 impl MobBoss {
@@ -112,6 +115,7 @@ impl MobBoss {
             ticks: id as i32,
             refresh_in: 0,
             settings: Settings::load(profile),
+            presence: None,
         }
     }
 
@@ -180,6 +184,14 @@ impl MobBoss {
             phases::guard(self.id, true);
         }
         self.apply_looks(cx);
+        if let Some(kit) = self.profile.kit {
+            self.presence = Some(kit.presence());
+            if fresh {
+                if let Some(presence) = &mut self.presence {
+                    presence.arrive(cx, &mut self.rng);
+                }
+            }
+        }
         if fresh {
             self.greet(cx);
         }
@@ -328,14 +340,21 @@ impl MobBoss {
         let enraged = self.enraged(cx);
         let mini = self.mini();
         let phase = self.phase;
-        let mut pool: Vec<(&'static super::profile::Ability, f64)> = Vec::new();
-        for (index, ability) in self.profile.abilities.iter().enumerate() {
-            if !self.profile.picks(index, phase, enraged, mini) {
-                continue;
-            }
-            let weight = self.profile.tuning(ability).weight;
-            if weight > 0.0 {
-                pool.push((ability, weight));
+        let count = self
+            .profile
+            .kit
+            .map_or(self.profile.abilities.len(), |kit| kit.count());
+        let mut pool: Vec<(usize, f64)> = Vec::new();
+        for index in 0..count {
+            let (allowed, weight) = match self.profile.abilities.get(index) {
+                Some(ability) => (
+                    self.profile.picks(index, phase, enraged, mini),
+                    self.profile.tuning(ability).weight,
+                ),
+                None => (true, 1.0),
+            };
+            if allowed && weight > 0.0 {
+                pool.push((index, weight));
             }
         }
         let total: f64 = pool.iter().map(|(_, weight)| weight).sum();
@@ -350,11 +369,20 @@ impl MobBoss {
                 pick < 0.0
             })
             .unwrap_or(pool.len() - 1);
-        let ability = pool[index].0;
+        let index = pool[index].0;
+        let focus = self.last_target;
+        let started = match self.profile.kit {
+            Some(kit) => kit.start(index, cx, &mut self.rng, focus, enraged),
+            None => self
+                .profile
+                .abilities
+                .get(index)
+                .and_then(|ability| attacks::start(self.profile, ability, cx, &mut self.rng, focus)),
+        };
         if let Some(target) = cx.pick_target(&mut self.rng, self.profile.reach, self.last_target) {
             self.last_target = Some(target.id());
         }
-        attacks::start(self.profile, ability, cx, &mut self.rng, self.last_target)
+        started
     }
 
     /// Its death. A mini-boss's first phase schedules the next one; the last one ends the fight.
@@ -378,6 +406,10 @@ impl MobBoss {
         let next = self.mini()
             && self.phase + 1 < self.profile.phase_count()
             && phases::take_died(self.id);
+        if let Some(mut presence) = self.presence.take() {
+            presence.death(cx, !next, &mut self.rng);
+            presence.clean_up(cx.host);
+        }
         if next {
             // The false end: a short aftermath, then a silence the player cannot time. Its
             // fair death is spent here; only the last body may grant the advancement.
@@ -435,7 +467,10 @@ impl MobBoss {
             speaker: next.speaker(self.profile.own_name).to_owned(),
             line: next.rise_line.clone(),
             spoke: false,
-            prelude: Some(Box::new(Transition::new(self.profile))),
+            prelude: Some(match self.profile.kit.and_then(|kit| kit.prelude()) {
+                Some(prelude) => prelude,
+                None => Box::new(Transition::new(self.profile)),
+            }),
         };
         phases::schedule(rise);
     }
@@ -465,6 +500,19 @@ impl Boss for MobBoss {
         }
         let phase = self.current_phase();
         let enraged = self.enraged(cx);
+        if self.presence.is_some() {
+            let mood = Mood {
+                enraged,
+                attacking: matches!(self.state, State::Attacking(_)),
+                health: cx.health_fraction(),
+                size: phase.size,
+                phase: self.phase,
+            };
+            if let Some(mut presence) = self.presence.take() {
+                presence.tick(cx, mood, &mut self.rng);
+                self.presence = Some(presence);
+            }
+        }
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
         if self.profile.worn_below_half {
@@ -507,6 +555,9 @@ impl Boss for MobBoss {
     fn clean_up(&mut self, host: &mut dyn ServerHost) {
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(host);
+        }
+        if let Some(mut presence) = self.presence.take() {
+            presence.clean_up(host);
         }
         self.set_paused(host, false);
         self.bar.remove(host);

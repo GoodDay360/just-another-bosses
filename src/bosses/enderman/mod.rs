@@ -194,4 +194,5 @@ pub static PROFILE: Profile = Profile {
     voice: "minecraft:entity.enderman.scream",
     cadence_rate_above: 0.85,
     cadence_rate_below: 1.25,
+    kit: None,
 };

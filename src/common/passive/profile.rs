@@ -89,6 +89,9 @@ pub struct Profile {
     pub enrage_particle: P,
     /// What its final death looks and sounds like.
     pub death: DeathFx,
+    /// Its kit (`common::kit`): its own moves, look, turn and death. None uses the shared
+    /// shapes above.
+    pub kit: Option<&'static dyn crate::common::kit::Kit>,
 }
 
 /// One signature attack: its config-driven pattern and its own sound cue.

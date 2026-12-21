@@ -222,4 +222,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.sniffer.death",
         glow: 0x88aa55,
     },
+    kit: None,
 };

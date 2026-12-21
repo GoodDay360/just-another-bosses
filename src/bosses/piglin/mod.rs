@@ -254,4 +254,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.piglin.death",
         glow: 0xffcc33,
     },
+    kit: None,
 };
