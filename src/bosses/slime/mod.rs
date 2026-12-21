@@ -1,22 +1,43 @@
 //! The Devouring Slime: a slime that has eaten too much and kept all of it. One phase.
-//! It leaps, splits off brood, looses globs that circle before they drop, and leaves the ground
-//! soft and burning wherever it pools.
-use crate::common::altar::{Altar, Trigger};
-use mod_api::{Compound, Host, ServerHost, Tag};
+//!
+//! Its fight is growth management. **Devour**: its attacks pop slime morsels onto the arena
+//! (real dropped slime balls that players can grab to deny it); every morsel the Slime eats is
+//! a stack — it grows bigger and its blows hit harder, up to five. Absorb Pull drags players
+//! and morsels toward its mouth, Body Slam leaps onto a marked circle and scatters more
+//! morsels, Mire splashes a slowing patch and hides one, Slime Wave bursts all around it, and
+//! below half health Split pinches off little slimes (clear them before it splits again).
+use mod_api::{
+    AttributeModifier, AttributeOperation, Compound, Host, Identifier, ModifierLifetime, ServerHost,
+    Tag,
+};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
+use crate::common::altar::{Altar, Trigger};
 use crate::common::boss::{Attack, Boss, Ctx};
+use crate::common::cine::budget::Tier as ShowTier;
+use crate::common::cine::impact::{self, Blast};
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::shape;
+use crate::common::cine::sound::{self, Score, hit, roll};
+use crate::common::cine::stage::{self, Column, Debris, Rain, Shockwave};
 use crate::common::config;
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::fx;
 use crate::common::phases::PhaseSpec;
+use crate::common::rite::RiteSpec;
 use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain, Variant, VariantSpec};
-use crate::common::rite::RiteSpec;
 
-use crate::common::summoned::moves::{self, Burst, BurstDefaults, Leap, LeapDefaults, Style};
-use crate::common::summoned::specials::{self, Orbit, OrbitDefaults, Zone, ZoneDefaults};
+mod absorb_pull;
+mod aim;
+mod body_slam;
+mod devour;
+mod mire;
+mod second_wind;
+mod slime_wave;
+mod split;
+
+use aim::AddList;
+use devour::Devour;
 
 pub const KIND: &str = "minecraft:slime";
 pub const NAME: &str = "slime";
@@ -30,6 +51,8 @@ const MAX_HEALTH: f64 = 20.0;
 
 const SLIME_BLOCK: &str = "minecraft:slime_block";
 const SLIME_BALL: &str = "minecraft:slime_ball";
+/// The growth scale modifier's id (`[namespace:]path`), kept apart from the phase's size.
+const GROWTH_ID: &str = "just_another_bosses:slime_growth";
 
 /// Its rite (`common::altar`).
 pub const ALTAR: Altar = Altar {
@@ -49,7 +72,7 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "Everything that touches the ground is mine to keep.",
     text_color: "green",
-    size: 3.4,
+    size: 2.8,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
@@ -71,76 +94,6 @@ pub const RITE: RiteSpec = RiteSpec {
     glow: 0x6FA85F,
     sound: "minecraft:entity.slime.squish",
 };
-
-const QUAKE: LeapDefaults = LeapDefaults {
-    wind_up: 0.9,
-    jitter: 0.4,
-    jump: 0.6,
-    height: 6.0,
-    radius: 5.0,
-    damage: 14.0,
-    ground: 1.5,
-    range: 26.0,
-};
-
-const NOVA: BurstDefaults = BurstDefaults {
-    charge: 1.0,
-    radius: 8.0,
-    speed: 0.8,
-    band: 0.8,
-    height: 1.4,
-    damage: 9.0,
-};
-
-const GLOBS: OrbitDefaults = OrbitDefaults {
-    shots: 4.0,
-    wind_up: 0.5,
-    interval: 0.5,
-    fall: 0.65,
-    warn: 0.35,
-    radius: 2.4,
-    damage: 6.0,
-    scale: 1.6,
-    range: 30.0,
-    blocks: false,
-};
-
-const MIRE: ZoneDefaults = ZoneDefaults {
-    wind_up: 1.0,
-    jitter: 0.4,
-    warn: 0.5,
-    radius: 4.5,
-    duration: 4.5,
-    pulse: 0.9,
-    damage: 4.0,
-    scale: 1.0,
-};
-
-const QUAKE_CUE: Cue = &[
-    cue::layer(0, "entity.slime.jump", 1.0, 1.8),
-    cue::layer(0, "block.slime_block.break", 0.9, 1.5),
-    cue::layer(3, "entity.slime.squish", 0.7, 1.5),
-];
-const NOVA_CUE: Cue = &[
-    cue::layer(0, "entity.slime.squish", 1.2, 2.0),
-    cue::layer(0, "block.slime_block.break", 0.8, 1.8),
-    cue::layer(5, "entity.generic.explode", 0.7, 1.5),
-];
-const GLOBS_CUE: Cue = &[
-    cue::layer(0, "entity.slime.attack", 0.9, 1.9),
-    cue::layer(0, "block.slime_block.fall", 0.8, 1.4),
-    cue::layer(4, "entity.slime.squish", 0.8, 1.5),
-];
-const MIRE_CUE: Cue = &[
-    cue::layer(0, "entity.slime.squish", 0.9, 2.0),
-    cue::layer(0, "block.slime_block.step", 0.7, 1.8),
-    cue::layer(4, "entity.generic.splash", 0.7, 1.5),
-];
-const BROOD_CUE: Cue = &[
-    cue::layer(0, "entity.slime.squish", 1.1, 2.0),
-    cue::layer(0, "entity.slime.jump", 0.7, 1.5),
-    cue::layer(3, "block.slime_block.break", 0.5, 1.5),
-];
 
 static SPEC: VariantSpec = VariantSpec {
     name: NAME,
@@ -174,7 +127,7 @@ pub fn is_marked(host: &dyn Host, id: u32) -> bool {
 }
 
 pub fn new(id: u32) -> Box<dyn Boss> {
-    Box::new(Variant::new(id, &SPEC, Mire::new(id)))
+    Box::new(Variant::new(id, &SPEC, Sludge::new(id)))
 }
 
 pub fn config_text() -> String {
@@ -192,29 +145,38 @@ pub fn config_text() -> String {
          # Its real max health, kept low enough that a slime's death cannot split it.\n\
          max_health = 20.0\n",
     );
-    text.push_str(&moves::leap_config("quake", &QUAKE));
-    text.push_str(&moves::burst_config("nova", &NOVA));
-    text.push_str(&specials::orbit_config("globs", &GLOBS));
-    text.push_str(&specials::zone_config("mire", &MIRE));
     text.push_str(
-        "\n[brood]\n\
-         # How many small slimes it splits off at once.\n\
-         count = 3\n",
+        "\n[devour]\n\
+         # Devour: slime morsels it eats are stacks; it grows and hits harder with each.\n\
+         max_stacks = 5\n\
+         # Scale added per stack, and damage multiplier added per stack (0.06 = +6% a stack).\n\
+         growth_per_stack = 0.07\n\
+         damage_per_stack = 0.06\n\
+         # Seconds a morsel lasts before spoiling, and how close it must be to eat one.\n\
+         morsel_seconds = 12.0\n\
+         eat_radius = 1.8\n",
     );
+    text.push_str(body_slam::CONFIG);
+    text.push_str(absorb_pull::CONFIG);
+    text.push_str(mire::CONFIG);
+    text.push_str(slime_wave::CONFIG);
+    text.push_str(split::CONFIG);
     text
 }
 
 struct Settings {
     brood: usize,
     max_health: f64,
+    split_cooldown: i32,
 }
 
 impl Settings {
     fn load() -> Self {
         let values = config::current(NAME);
         Self {
-            brood: values.count("brood.count", 3, 0, 8),
+            brood: values.count("split.count", 3, 0, 8),
             max_health: values.ranged("slime.max_health", MAX_HEALTH, 1.0, 1024.0),
+            split_cooldown: (values.ranged("split.cooldown_seconds", 15.0, 3.0, 120.0) * 20.0).round() as i32,
         }
     }
 }
@@ -227,24 +189,56 @@ fn size_one() -> Compound {
     nbt
 }
 
-pub struct Mire {
+const ARRIVE: Score = &[
+    hit(0, "entity.slime.squish", 0.5, 4.5),
+    hit(0, "block.slime_block.place", 0.55, 3.5),
+    roll(4, "entity.slime.squish", 0.6, 3.0, 5, 3, 0.07),
+    hit(14, "item.goat_horn.sound.1", 0.55, 4.0),
+];
+const DEATH: Score = &[
+    hit(0, "entity.slime.death", 0.5, 5.0),
+    hit(0, "block.slime_block.break", 0.55, 4.5),
+    roll(2, "entity.slime.squish", 0.55, 3.5, 5, 3, -0.03),
+    hit(18, "item.goat_horn.sound.3", 0.6, 4.0),
+];
+
+const DEATH_BLAST: Blast = Blast {
+    radius: 3.2,
+    centre: "minecraft:explosion",
+    scatter: &[("minecraft:item_slime", 5), ("minecraft:poof", 2)],
+    sound: "minecraft:block.slime_block.break",
+};
+
+pub struct Sludge {
     id: u32,
     last: Option<u32>,
-    adds: Vec<u32>,
+    adds: AddList,
+    devour: Devour,
+    applied_stacks: u8,
+    growth_id: Option<Identifier>,
     summon_in: i32,
     reset_in: i32,
-    aura_in: i32,
+    tick: i32,
+    enraged: bool,
+    second_wind: bool,
+    intro_sound: Option<sound::Playing>,
 }
 
-impl Mire {
+impl Sludge {
     fn new(id: u32) -> Self {
         Self {
             id,
             last: None,
-            adds: Vec::new(),
+            adds: AddList::default(),
+            devour: Devour::default(),
+            applied_stacks: 0,
+            growth_id: Identifier::parse(GROWTH_ID).ok(),
             summon_in: 0,
             reset_in: 0,
-            aura_in: 0,
+            tick: 0,
+            enraged: false,
+            second_wind: false,
+            intro_sound: None,
         }
     }
 
@@ -256,6 +250,25 @@ impl Mire {
             .is_some_and(|health| health > 0.0)
     }
 
+    fn prune_adds(&mut self, cx: &Ctx<'_>) {
+        let ids: Vec<u32> = match self.adds.lock() {
+            Ok(list) => list.clone(),
+            Err(_) => return,
+        };
+        let keep: Vec<u32> = ids.into_iter().filter(|id| Self::alive(cx, *id)).collect();
+        if let Ok(mut list) = self.adds.lock() {
+            *list = keep;
+        }
+    }
+
+    fn has_adds(&self, cx: &Ctx<'_>) -> bool {
+        let ids: Vec<u32> = match self.adds.lock() {
+            Ok(list) => list.clone(),
+            Err(_) => return false,
+        };
+        ids.iter().any(|id| Self::alive(cx, *id))
+    }
+
     fn fix_size(cx: &mut Ctx<'_>) {
         cx.entity.merge_nbt(cx.host, size_one());
         let settings = Settings::load();
@@ -263,145 +276,147 @@ impl Mire {
             .set_attribute_base(cx.host, "minecraft:max_health", settings.max_health);
     }
 
-    fn call(&mut self, cx: &mut Ctx<'_>, style: Style) -> Option<Box<dyn Attack>> {
-        let settings = Settings::load();
-        if settings.brood == 0 || self.summon_in > 0 || !self.adds.is_empty() {
-            return None;
+    /// Applies the Devour growth: a small, permanent-while-fighting scale boost per stack.
+    fn apply_growth(&mut self, cx: &mut Ctx<'_>) {
+        let stacks = self.devour.stacks();
+        if stacks == self.applied_stacks {
+            return;
         }
-        self.adds = moves::summon_adds(cx, KIND, settings.brood, 3.0);
-        for id in &self.adds {
-            if let Some(entity) = cx.host.entity(*id) {
-                entity.merge_nbt(cx.host, size_one());
+        self.applied_stacks = stacks;
+        let Some(id) = self.growth_id.clone() else { return };
+        if stacks == 0 {
+            cx.living.remove_attribute_modifier(cx.host, "minecraft:scale", &id);
+            return;
+        }
+        let per = config::current(NAME).ranged("devour.growth_per_stack", 0.07, 0.0, 0.5);
+        let modifier = AttributeModifier::new(id, per * stacks as f64, AttributeOperation::AddMultipliedBase);
+        cx.living
+            .replace_attribute_modifier(cx.host, "minecraft:scale", modifier, ModifierLifetime::Transient);
+    }
+
+    fn start_move(&self, choice: u8, cx: &mut Ctx<'_>, rng: &mut Rng, target: u32, low: bool) -> Option<Box<dyn Attack>> {
+        match choice {
+            0 => body_slam::BodySlam::start(cx, rng, Some(target), low, self.devour.clone())
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            1 => absorb_pull::AbsorbPull::start(cx, rng, Some(target), self.devour.clone())
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            2 => mire::Mire::start(cx, rng, Some(target), low, self.devour.clone())
+                .map(|a| Box::new(a) as Box<dyn Attack>),
+            3 => slime_wave::SlimeWave::start(cx, rng, self.devour.clone()).map(|a| Box::new(a) as Box<dyn Attack>),
+            4 => {
+                let settings = Settings::load();
+                if settings.brood == 0 {
+                    return None;
+                }
+                split::Split::start(cx, rng, settings.brood, self.adds.clone()).map(|a| Box::new(a) as Box<dyn Attack>)
             }
+            _ => None,
         }
-        self.summon_in = 300;
-        if let Some(eyes) = cx.eyes() {
-            let mut cue = cue::Playing::new(style.cue);
-            while cue.tick(cx.host, cx.level, eyes) {}
-            fx::sound(cx.host, cx.level, style.impact_sound, eyes, 3.0, 0.6);
-            if let Some(particles) = fx::particles() {
-                fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.2; 3], 0.05, 30);
+    }
+}
+
+impl Brain for Sludge {
+    fn dress(&mut self, _cx: &mut Ctx<'_>) {}
+
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+        if self.second_wind
+            && let Some(attack) = second_wind::SecondWind::start(cx, rng)
+        {
+            self.second_wind = false;
+            return Some(Box::new(attack));
+        }
+        let target = cx.pick_target(rng, REACH, self.last)?;
+        let target_id = target.id();
+        self.last = Some(target_id);
+        let low = cx.health_fraction() <= 0.5;
+        let roll = rng.unit();
+        let mut choice: u8 = if !low {
+            if roll < 0.34 {
+                0
+            } else if roll < 0.58 {
+                1
+            } else if roll < 0.80 {
+                2
+            } else {
+                3
+            }
+        } else if roll < 0.24 {
+            0
+        } else if roll < 0.40 {
+            1
+        } else if roll < 0.58 {
+            2
+        } else if roll < 0.74 {
+            3
+        } else {
+            4
+        };
+        let settings = Settings::load();
+        let split_ready = settings.brood > 0 && self.summon_in <= 0 && !self.has_adds(cx);
+        if choice == 4 && (!low || !split_ready) {
+            choice = if low && !split_ready { 0 } else { 3 };
+        }
+        if choice == 4 {
+            self.summon_in = settings.split_cooldown;
+        }
+        if let Some(attack) = self.start_move(choice, cx, rng, target_id, low) {
+            return Some(attack);
+        }
+        for fallback in [0u8, 3, 2, 1] {
+            if fallback == choice {
+                continue;
+            }
+            if let Some(attack) = self.start_move(fallback, cx, rng, target_id, low) {
+                return Some(attack);
             }
         }
         None
     }
-}
-
-impl Brain for Mire {
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
-        let Some(particles) = fx::particles() else {
-            return None;
-        };
-        let target = cx.pick_target(rng, REACH, self.last)?;
-        self.last = Some(target.id());
-        let kind = Kind::Physical;
-
-        let quake = Style {
-            cue: QUAKE_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.smoke,
-            impact_sound: "minecraft:block.slime_block.break",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-        let nova = Style {
-            cue: NOVA_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.slime.squish",
-            kind,
-            icon: SLIME_BLOCK,
-            glow: 0x6FA85F,
-        };
-        let globs = Style {
-            cue: GLOBS_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.slime.attack",
-            kind,
-            icon: SLIME_BALL,
-            glow: 0x6FA85F,
-        };
-        let mire = Style {
-            cue: MIRE_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.smoke,
-            impact_sound: "minecraft:block.slime_block.step",
-            kind: Kind::Soul,
-            icon: SLIME_BLOCK,
-            glow: 0x6FA85F,
-        };
-        let brood = Style {
-            cue: BROOD_CUE,
-            ground: particles.large_smoke,
-            warn: particles.flame,
-            air: particles.smoke,
-            impact_sound: "minecraft:entity.slime.squish",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-
-        let low = cx.health_fraction() <= 0.5;
-        let roll = rng.unit();
-        if !low {
-            if roll < 0.6 {
-                Leap::start(cx, rng, target.id(), NAME, "quake", &QUAKE, quake)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else {
-                self.adds.retain(|id| Self::alive(cx, *id));
-                if self.adds.is_empty() {
-                    self.call(cx, brood)
-                } else {
-                    Leap::start(cx, rng, target.id(), NAME, "quake", &QUAKE, quake)
-                        .map(|move_| Box::new(move_) as Box<dyn Attack>)
-                }
-            }
-        } else if roll < 0.22 {
-            Leap::start(cx, rng, target.id(), NAME, "quake", &QUAKE, quake)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.38 {
-            Burst::start(cx, NAME, "nova", &NOVA, nova)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.56 {
-            Orbit::start(cx, rng, target.id(), NAME, "globs", &GLOBS, globs)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.74 {
-            let aim = cx.aim_at(Some(target.id()), REACH)?;
-            Zone::start(cx, rng, aim, NAME, "mire", &MIRE, mire)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else {
-            self.adds.retain(|id| Self::alive(cx, *id));
-            if self.adds.is_empty() {
-                self.call(cx, brood)
-            } else {
-                Burst::start(cx, NAME, "nova", &NOVA, nova)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            }
-        }
-    }
 
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+        self.tick += 1;
         if self.summon_in > 0 {
             self.summon_in -= 1;
         }
+        self.prune_adds(cx);
         self.reset_in -= 1;
         if self.reset_in <= 0 {
             self.reset_in = 20;
             Self::fix_size(cx);
         }
-        self.aura_in -= 1;
-        if self.aura_in <= 0 {
-            self.aura_in = 4;
-            if let (Some(particles), Some(at)) = (fx::particles(), cx.position()) {
-                let ring = fx::ring([at[0], at[1] + 0.1, at[2]], 1.6, 10, 0.0);
-                fx::points(cx.host, cx.level, particles.large_smoke, &ring);
+        // Devour: eat any morsel that has come within reach.
+        if let Some(me) = cx.position() {
+            let radius = config::current(NAME).ranged("devour.eat_radius", 1.8, 0.6, 5.0);
+            let eaten = devour::tick_morsels(cx, &self.devour, me, radius);
+            if eaten > 0 {
+                self.devour.add_stacks(eaten);
             }
+            self.apply_growth(cx);
+            // A ring on the ground shows how big it has grown.
+            if self.tick % 4 == 0 {
+                let stacks = self.devour.stacks();
+                if stacks > 0 {
+                    let pts = shape::ring(shape::up(me, 0.12), 1.1 + 0.22 * stacks as f64, 16, self.tick as f64 * 0.08);
+                    look::draw(cx.host, cx.level, &Look::dust(aim::LOCKED, 1.2), &pts, ShowTier::Ambient);
+                }
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::of(Pt::ItemSlime).spread(0.7, 0.1, 0.7).count(2),
+                    shape::up(me, 0.15),
+                    ShowTier::Ambient,
+                );
+            }
+        }
+        if !self.enraged && cx.health_fraction() <= 0.5 {
+            self.enraged = true;
+            self.second_wind = true;
+        }
+        if let Some(playing) = &mut self.intro_sound
+            && let Some(eyes) = cx.eyes()
+            && !playing.tick(cx.host, cx.level, eyes)
+        {
+            self.intro_sound = None;
         }
     }
 
@@ -409,43 +424,53 @@ impl Brain for Mire {
         Self::fix_size(cx);
         let settings = Settings::load();
         cx.living.set_health(cx.host, settings.max_health as f32);
-        if let (Some(eyes), Some(particles)) = (cx.eyes(), fx::particles()) {
-            fx::sound(
-                cx.host,
-                cx.level,
-                "minecraft:entity.slime.squish",
-                eyes,
-                3.0,
-                0.6,
-            );
-            fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.4; 3], 0.05, 40);
+        self.intro_sound = Some(sound::Playing::new(ARRIVE));
+        if let Some(at) = cx.position() {
+            let ground = aim::ground(cx, at);
+            stage::play(cx.host, cx.dimension, Shockwave::new(ground, 6.0, 12, Look::of(Pt::ItemSlime).count(2)).trail(Look::dust(aim::AIM, 1.2)));
+            stage::play(cx.host, cx.dimension, Column::new(ground, 7.0, 0.8, 8, 10, Look::of(Pt::ItemSlime).spread(0.25, 0.4, 0.25).count(3)));
+            stage::play(cx.host, cx.dimension, Rain { center: shape::up(ground, 0.0), radius: 5.0, height: 5.0, rate: 4, ticks: 40, look: Look::of(Pt::ItemSlime).count(2), t: 0 });
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(ground, 0.5), &DEATH_BLAST, ShowTier::Show);
         }
     }
 
     fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.1 } else { 1.6 }
+        if health > 0.5 { 1.05 } else { 1.5 }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {
-        if let (Some(at), Some(particles)) = (cx.position(), fx::particles()) {
-            fx::burst(
-                cx.host,
-                cx.level,
-                particles.large_smoke,
-                [at[0], at[1] + 0.6, at[2]],
-                [1.2; 3],
-                0.1,
-                40,
-            );
-            fx::burst(cx.host, cx.level, particles.explosion, at, [0.8; 3], 0.0, 2);
-        }
+        let Some(at) = cx.position() else { return };
+        let ground = aim::ground(cx, at);
+        let mut rng = Rng::new(self.tick as u64 + 17);
+        Debris::burst(cx.host, cx.dimension, SLIME_BLOCK, shape::up(ground, 0.6), 8, 0.6, 0.3, &mut rng);
+        stage::play(cx.host, cx.dimension, stage::Sound::new(shape::up(ground, 0.6), DEATH));
+        stage::play(cx.host, cx.dimension, Shockwave::new(ground, 7.0, 12, Look::of(Pt::ItemSlime).count(2)).trail(Look::dust(aim::AIM, 1.2)));
+        stage::play(cx.host, cx.dimension, Column::new(ground, 10.0, 0.8, 10, 12, Look::of(Pt::ItemSlime).spread(0.25, 0.4, 0.25).count(3)));
+        stage::play(cx.host, cx.dimension, Rain { center: shape::up(ground, 0.0), radius: 6.0, height: 6.0, rate: 5, ticks: 60, look: Look::of(Pt::ItemSlime).count(2), t: 0 });
+        impact::blast(cx.host, cx.level, None, shape::up(ground, 0.5), &DEATH_BLAST, ShowTier::Show);
     }
 
     fn clean(&mut self, host: &mut dyn ServerHost) {
-        moves::discard(host, &mut self.adds);
-        // A size-1 slime's vanilla max health, so nothing outlives the fight.
+        moves_discard(host, &mut self.adds);
+        for id in self.devour.take_morsels() {
+            crate::common::fx::discard_helper(host, id);
+        }
         if let Some(living) = host.entity(self.id).and_then(|entity| host.living(entity)) {
+            if let Some(id) = &self.growth_id {
+                living.remove_attribute_modifier(host, "minecraft:scale", id);
+            }
+            // A size-1 slime's vanilla max health, so nothing outlives the fight.
             living.set_attribute_base(host, "minecraft:max_health", 1.0);
         }
+        self.applied_stacks = 0;
     }
+}
+
+/// Removes the split's small slimes.
+fn moves_discard(host: &mut dyn ServerHost, adds: &mut AddList) {
+    let mut ids: Vec<u32> = match adds.lock() {
+        Ok(mut list) => std::mem::take(&mut *list),
+        Err(_) => Vec::new(),
+    };
+    crate::common::summoned::moves::discard(host, &mut ids);
 }
