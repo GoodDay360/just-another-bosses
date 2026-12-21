@@ -77,9 +77,78 @@ corners; whether the mark → execution gap (1.6 s recovery) feels fair; audio m
 
 ---
 
-## Husk — Dune Husk (in progress)
+## Husk — Dune Husk (done)
 
-_(filled in when built)_
+**Identity.** A sand-worn soldier in sun-bleached leather, 3.1 blocks tall, carrying a sword he
+never dropped. Attrition under a thirst clock: every hit he lands dries you out, and the open
+sky does the rest; you cannot trade blows forever — you have to break off into water or shade,
+which costs tempo and gives him the arena. His palette is sun-baked ochre (`#C98A2B`) while a
+danger follows, bleached white-sand (`#FFF3C4`) once locked, and sand particles for everything
+he throws. His audio signature is dry and dusty: `entity.husk.*` pitched low, sand breaking
+(`block.sand.break`), the breeze's inhale (a hand of dry air), and the low earthy
+`item.goat_horn.sound.3/4/5/6` for arrivals and turns.
+
+**Drought (signature).** Implemented in `husk/thirst.rs` (static map keyed by boss entity, in
+memory only).
+- Every player in the fight (`drought.reach`, default 30) has a moisture clock, `max = 100`.
+- Open air under open sky evaporates `1.6`/s; each hit drains a configured amount (Dry Cleave
+  22, overhead 16, Withering Grip 30, follow-up 22, Dune Walk 18, Sand Tomb 15 on eruption +
+  10/s in quicksand).
+- At zero: **parched** — Slowness II (`zero_slowness_amplifier = 1`) refreshed every 10 ticks;
+  the action bar shows `Parched [----------]`; sand dust constantly wicks off the player.
+- **Water or shade** (standing in water, or the sky cannot see the head — roof, cave, canopy)
+  refills at `12`/s. That is the discoverable counter and the arena piece.
+- Every player in the fight sees a live action bar meter (`Moisture [#######---]`, gold → yellow
+  → red → parched). Milk clears the slow (not the clock): prep.
+
+**Attacks and config** (`config/just_another_bosses/husk.toml`, kit sections plus `[drought]`):
+- `[dry_cleave]` `damage = 10`, `overhead_damage = 12`, `drain = 22`, `overhead_drain = 16`
+  (index 0, all fight). Tracking arc (120°, reach 2.4×bulk ≈ 3.8 blocks); second arc quick or
+  held (30%); optional overhead lane (28%, 40% in second wind). Physical, blockable.
+- `[withering_grip]` `damage = 8`, `drain = 30`, `follow_damage = 11`, `follow_drain = 22`,
+  `drag = 1.2` (index 1, all fight). A lane hand (3.8×bulk long) that drains and drags whoever it
+  catches toward him; **if it catches anyone** he follows at once with a quick arc on the grabbed
+  victim. Miss the grip and the attack simply ends. Three sand-block "fingers" reach along the
+  lane as the visual tell.
+- `[dune_walk]` `damage = 10`, `drain = 18`, `tiles = 6`, `spread_ticks = 3`, `length = 4.6`,
+  `tile_radius = 1.15` (index 2, all fight; +1 tile in second wind). Lays 6 tile circles along
+  the ground from him past the target (following terrain height via `ground_below`), then rides
+  the crest along them (teleporting tile to tile) while each tile erupts in turn: disc cut,
+  sand spikes, column. Physical, blockable. Uses terrain/height.
+- `[sand_tomb]` `damage = 9`, `erupt_drain = 15`, `drain_per_second = 10`, `pits = 3`,
+  `radius = 1.35`, `quicksand_ticks = 50` (index 3, **second wind only**, below 50%). Three pit
+  circles fanned around the target; they erupt staggered by 4 ticks (physical disc + sand spikes),
+  then stay as quicksand for 2.5 s: no damage, but Slowness II and moisture drain while standing
+  in a pit. Physical on eruption.
+- Second wind (≤50%): Presence screams and bursts inward sand (60 ticks), the sandstone shards
+  turn red sandstone, Sand Tomb unlocks, cadence ×1.25.
+
+**Weakness / counterplay.** Don't trade: every trade costs moisture, and zero moisture is
+Slowness II right when you need to dodge. Hydrate in water or shade; pre-place water with a
+bucket. Stay off the Dune Walk lane tiles; dodge the Grip's lane (if it lands, shield the
+follow-up cleave). In Sand Tomb, step out of the pits before they erupt and stay out while they
+swirl.
+
+**Preparation.** Water bucket (makes your own shade/water anywhere), milk (clears the zero-slow
+so you can reach water), a shield (blocks all three physical hits), shade/roofs in the arena.
+
+**Clean-up.** Sand-block props (`WitheringGrip` fingers, `Shroud` sandstone shards) are
+`Prop`s through `fx::summon_helper`, removed on attack end / `clean_up` / `Presence::clean_up`.
+The Drought map is in-memory only; `Presence::clean_up` drops the boss's entry and removes the
+Slowness it applied from every player that still carries its exact amplifier. Stage effects
+(spikes, columns, debris) are the shared capped stage; they clean themselves.
+
+**Assumptions.** Kept the 4 table attacks (old shared patterns — dash line, cage, pool, pillars,
+orbit — replaced); the second wind unlocks Sand Tomb (like Blaze's Sunfall) and the Presence
+turn cinematic. "Shade" = `level.can_see_sky` false at head height, so caves and the Nether
+refill moisture and an open-sky arena is the hardest version of the fight. Moisture values in
+config; action bar text is ASCII only for a vanilla client font.
+
+**Needs in-game playtesting.** Evaporation (`1.6`/s → ~62 s in full sun), recover (`12`/s) and
+drain numbers as a whole vs. common armor and party size; whether the parched slow (II) is too
+harsh/sticky; `is_in_water` vs. standing on a shoreline; Dune Walk teleport smoothness & tile
+reach at scale 1.59; whether the Grip's drag feels fair (push strength 1.2 + lift 0.22); stage
+particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
