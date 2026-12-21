@@ -62,11 +62,11 @@ files in the worktree); **todo** = not started.
 | vex | done | `4fa83d0` — Untouchable swing windows, phase slash, cross step, latched grudge, wail |
 | guardian | done | `85bd8d7` — Watchful Eye shell gate, beam, blinding flash, tail sweep, spike ring, retreat |
 | elder_guardian | done | `d76ce6f` — Curse pylons, beam cross, tide push, phantom charge, whirlpool, sweep |
-| drowned | **wip** | S1 in progress (neutral kit — Anchor Chain) |
-| blaze | **wip** | reassigned to S2 assist (tranche 5, mob kit — Cinder Lattice) |
-| bogged | **wip** | reassigned to S2 assist (tranche 5, mob kit — Rootsnare) |
-| breeze | **wip** | reassigned to S2 assist (tranche 5, mob kit — Wind Currents) |
-| parched | **wip** | reassigned to S2 assist (tranche 5, mob kit — The Debt) |
+| drowned | done | `c390975` — anchor chain grapple, undertow pull, trident return, bilge burst, barnacle mines (neutral kit) |
+| blaze | done (pick S2) | S1 `087c689` and S2 `7d4d320` both did it — prefer S2 `7d4d320` (Cinder Lattice) at merge |
+| bogged | done (pick S2) | S1 `2dba58b` and S2 `093a710` both did it — prefer S2 `093a710` at merge |
+| breeze | done | S2 `093a710` — Wind Currents launch + landing marks (shared commit with bogged) |
+| parched | done (use S1) | S1 `e673fbc` — The Debt homing arrows, bone shards, volley, sun sweep, mirage, arrow hail; S2 was told to discard its parched WIP |
 
 ### S2 — `D:\Code\jab-s2`, branch `redesign/s2` (notes: `docs/REDESIGN_S2.md`)
 
@@ -101,16 +101,21 @@ files in the worktree); **todo** = not started.
 | magma_cube | done | `f8fdbf1` — Crust & Core hot/crust window, bounce, molten core, eruption, lava pool |
 | creeper | done | `0b3f1c3` — The Fuse knockback reset + blast charging, chain blast, shrapnel, last fuse |
 | snow_golem | done | `2015bea` — Whiteout blizzard + decoys, volley, ice lance, powder roll, sentinels |
-| copper_golem | **wip** | tranche 4 (passive kit — Clockwork Storm) |
-| sniffer | **wip** | tranche 4 (passive kit — Buried Things) |
-| polar_bear | **wip** | reassigned to S1 assist (mini, passive kit — The Long Winter) |
-| ender_dragon | **wip** | tranche 4 (final boss — The Vigil) |
+| copper_golem | done | `b6726dd` — Clockwork Storm bell beat, rod grid, arc discharge, magnet pull, hour hand (passive kit) |
+| sniffer | done | `29472c2` — Buried Things relic/pod dig, root eruption, ancient stomp, seed pods, primordial wave (passive kit) |
+| polar_bear | **wip** | S1 in progress (mini, passive kit — The Long Winter); S3's prior version is on local backup branch `backup/s3-polar-bear` `1110a03` — do NOT merge unless needed |
+| ender_dragon | done | `e2f0083` — The Vigil: crystal-linked guard, crystal guard, trimmed pool, 3 phases/finale kept |
 
-## Remaining work (all in flight)
+## Remaining work
 
-- S1 (`jab-s1`): finish drowned, then polar_bear (assist), then final report.
-- S2 (`jab-s2`): full batch done; assist tranche 5 — blaze, bogged, breeze, parched (in `jab-s2`, commit per boss).
-- S3 (`jab-s3`): copper_golem, sniffer, ender_dragon (polar_bear reassigned to S1).
+- S1 (`jab-s1`): polar_bear only (tranche 3+assist otherwise done); discard/ignore any uncommitted non-polar_bear leftovers.
+- S2 (`jab-s2`): blaze, bogged, breeze done; parched told to skip/discard; final report pending.
+- S3 (`jab-s3`): DONE (all 14 S3 bosses incl. Ender Dragon; Stray/Pillager + 12).
+
+### Merge note (duplicate work)
+S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, resolve:
+- blaze: keep S2 `7d4d320`; bogged: keep S2 `093a710`; breeze: S2 `093a710`; parched: keep S1 `e673fbc`.
+- polar_bear: S1 only (S2 did not touch it); S3's backup `backup/s3-polar-bear` (`1110a03`) is not to be merged.
 
 ## Known notes carried forward
 
