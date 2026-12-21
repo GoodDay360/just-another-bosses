@@ -1,5 +1,15 @@
 # S3 redesign notes — first tranche (stray, spider, pillager)
 
+## Resume state (for after context compaction)
+- **Done, committed on `redesign/s3`** (branch merged main through `7d97906`, includes shared neutral/passive kit hook `0fc0697` and passive enrage fix `ec901dd`):
+  - Tranche 1: stray `3bf93bf`, pillager `535b32b`, spider partial `8b9bebd`, docs `c6c2325`.
+  - Tranche 2: spider full kit `becbf3c`, cave_spider `ce88f30`, wolf `0d5ab09`, silverfish `c8581ef`, docs `c0e4cfa`.
+  - Tranche 3: slime `9e692d5`, magma_cube `f8fdbf1`, creeper `0b3f1c3`, snow_golem `2015bea`, docs `482dd44`.
+- **In progress: copper_golem (final tranche #1, passive brain kit).** Files written so far under `src/bosses/copper_golem/`: `aim.rs` (palette copper→gold, helpers) and `storm.rs` (Clockwork Storm state: per-owner StormState with bell beat timer, half-beat marks on fighters + standing rods, toll = Soul strike + visual lightning, rod props + interaction hitboxes watched via `strikes`, `hasten`, `plant_rod`, `remove`). Still to write: `presence.rs` (orbiting copper-bulb props, intro, 50 % storm turn, death; calls `storm::ensure`/`storm::tick`/`storm::remove`), moves `bell_toll.rs` (3 expanding rings + `storm::hasten`), `rod_grid.rs` (plants 4 rods), `arc_discharge.rs` (2 Soul pulses around self), `magnet_pull.rs` (pull ring, no damage), `hour_hand.rs` (sweeping 180° clock-hand sector, below half), and rewrite `mod.rs` (Profile kit: Some(&KIT), metadata abilities 5, half_pool &[0,1,2,3], size fallback 2.6, keep `no_weathering: true`, altar/advancement/name/marker). Then check + tests + commit.
+- **Remaining after copper_golem, in order:** sniffer (passive kit, Buried Things), polar_bear (mini-boss, 2 phases, passive kit, Long Winter + Prelude), ender_dragon (custom brain in `src/bosses/ender_dragon/`, 3 phases, keep crystal/phase/finale mechanics, advancement, config name — the big one). Then report.
+- Remember: attribution line `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only edit `src/bosses/<boss>/` and `docs/REDESIGN_S3.md`; no push; run `cargo horizon-mod check` + `cargo test --lib` before each commit; `graphify update .` after code changes and commit `graphify-out/`.
+
+
 Branch `redesign/s3` (worktree `D:\Code\jab-s3`), one commit per boss. Only
 `src/bosses/stray/**`, `src/bosses/spider/**`, `src/bosses/pillager/**` and this file were
 touched. No shared file, `sizes.rs`/`sizes.toml`, Wither or Warden code was modified.
