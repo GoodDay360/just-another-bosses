@@ -1,10 +1,26 @@
 //! Molten Cube: the Magma Cube's boss version. It is kept small so it never splits into
-//! ordinary cubes; the phase size gives it the body. Lava leaps, a split that calls smaller
-//! cubes, a molten wave, eruptions and a meltdown of shots.
+//! ordinary cubes; the phase size gives it the body.
+//!
+//! Its fight is **Crust & Core**: while its shell is hot (Resistance V) blows glance off it.
+//! A Bounce landing cools the shell for a few seconds — crusted, grey and crumbling, and wide
+//! open to hits — and pouring water on it quenches it at once. Around that: Bounce (leap and
+//! slam onto a marked circle), Molten Core (an annulus of heat around its body), Eruption (a
+//! staggered line of geysers), Lava Pool (a molten patch that pulses) and, below half health,
+//! Split (small magma cubes pinched off its shell).
+mod aim;
+mod bounce;
+mod eruption;
+mod lava_pool;
+mod molten_core;
+mod presence;
+mod split;
+mod state;
+
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
+use crate::common::boss::{Attack, Ctx};
+use crate::common::kit::{Kit, Presence};
 use crate::common::phases::PhaseSpec;
+use crate::common::rng::Rng;
 
 use crate::common::mob::profile::*;
 
@@ -40,126 +56,47 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I found a soul in the fire, and I kept it for myself.",
     text_color: "gold",
-    size: 2.5,
+    size: 3.0,
 };
 
-const CUE_POOL: Cue = &[
-    cue::layer(0, "block.lava.ambient", 0.5, 3.0),
-    cue::layer(4, "entity.magma_cube.squish", 0.6, 2.0),
-    cue::layer(12, "entity.blaze.burn", 0.7, 1.5),
-];
-const CUE_PILLARS: Cue = &[
-    cue::layer(0, "entity.magma_cube.squish", 0.6, 3.0),
-    cue::layer(4, "block.lava.pop", 0.5, 2.0),
-    cue::layer(12, "entity.generic.explode", 0.8, 1.5),
-];
-const CUE_ORBIT: Cue = &[
-    cue::layer(0, "block.lava.ambient", 0.4, 4.0),
-    cue::layer(4, "entity.magma_cube.hurt", 0.5, 2.0),
-    cue::layer(12, "entity.blaze.shoot", 0.7, 1.5),
-];
-const CUE_SPLIT: Cue = &[
-    cue::layer(0, "entity.magma_cube.death_small", 0.5, 2.5),
-    cue::layer(4, "entity.magma_cube.squish", 0.6, 2.0),
-    cue::layer(14, "block.lava.pop", 0.7, 1.5),
-];
-const CUE_WALL: Cue = &[
-    cue::layer(0, "entity.magma_cube.squish", 0.6, 3.5),
-    cue::layer(4, "block.lava.pop", 0.5, 2.2),
-    cue::layer(16, "entity.blaze.burn", 0.8, 1.5),
-];
+pub struct MagmaKit;
+static KIT: MagmaKit = MagmaKit;
 
-const ABILITIES: [Ability; 5] = [
-    Ability {
-        name: "lava_pool",
-        cue: CUE_POOL,
-        pattern: Pattern::Pool(crate::common::mob::profile::PoolSpec {
-            damage: 4.0,
-            radius: 4.5,
-            at_target: false,
-            windup: 26,
-            duration: 100,
-            interval: 20,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            effect: "",
-            effect_duration: 0,
-            effect_amplifier: 0,
-            display: Some("block:minecraft:magma_block"),
-            display_scale: 0.5,
-            glow: 0xff6600,
-        }),
-    },
-    Ability {
-        name: "eruption_pillars",
-        cue: CUE_PILLARS,
-        pattern: Pattern::Pillar(crate::common::mob::profile::PillarSpec {
-            damage: 10.0,
-            radius: 3.0,
-            rise: 3.0,
-            height: 3.5,
-            count: 4,
-            aim: 24,
-            lock: 8,
-            rise_ticks: 16,
-            spacing: 10,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("block:minecraft:magma_block"),
-            display_scale: 0.6,
-            glow: 0xff6600,
-        }),
-    },
-    Ability {
-        name: "molten_orbit",
-        cue: CUE_ORBIT,
-        pattern: Pattern::Orbit(crate::common::mob::profile::OrbitSpec {
-            damage: 8.0,
-            radius: 4.5,
-            width: 1.1,
-            height: 1.7,
-            orbit_y: 1.4,
-            blades: 5,
-            windup: 26,
-            lock: 8,
-            spin_ticks: 34,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("block:minecraft:magma_block"),
-            display_scale: 0.4,
-            glow: 0xff6600,
-        }),
-    },
-    Ability {
-        name: "split",
-        cue: CUE_SPLIT,
-        pattern: Pattern::Summon(crate::common::mob::profile::SummonSpec {
-            kind: "minecraft:magma_cube",
-            count: 2,
-            lifetime: 200,
-            ring: 2.0,
-        }),
-    },
-    Ability {
-        name: "lava_wall",
-        cue: CUE_WALL,
-        pattern: Pattern::Wall(crate::common::mob::profile::WallSpec {
-            damage: 8.0,
-            width: 3.0,
-            length: 12.0,
-            height: 2.6,
-            columns: 5,
-            windup: 24,
-            lock: 8,
-            travel_ticks: 24,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("block:minecraft:magma_block"),
-            display_scale: 0.5,
-            glow: 0xff6600,
-        }),
-    },
-];
+impl Kit for MagmaKit {
+    fn count(&self) -> usize {
+        5
+    }
+
+    fn config(&self) -> String {
+        let mut text = String::from(
+            "\n[crust]\n\
+             # Crust & Core: after a Bounce landing (or a splash of water) the shell cools and is\n\
+             # vulnerable for this many seconds before it heats white again.\n\
+             crust_seconds = 2.8\n",
+        );
+        text.push_str(bounce::CONFIG);
+        text.push_str(molten_core::CONFIG);
+        text.push_str(eruption::CONFIG);
+        text.push_str(lava_pool::CONFIG);
+        text.push_str(split::CONFIG);
+        text
+    }
+
+    fn start(&self, index: usize, cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Box<dyn Attack>> {
+        match index {
+            0 => Some(Box::new(bounce::Bounce::start(cx, rng, focus, enraged)?)),
+            1 => Some(Box::new(molten_core::MoltenCore::start(cx, rng, enraged)?)),
+            2 => Some(Box::new(eruption::Eruption::start(cx, rng, focus, enraged)?)),
+            3 => Some(Box::new(lava_pool::LavaPool::start(cx, rng, focus, enraged)?)),
+            4 => Some(Box::new(split::Split::start(cx, rng, enraged)?)),
+            _ => None,
+        }
+    }
+
+    fn presence(&self) -> Box<dyn Presence> {
+        Box::new(presence::Magma::default())
+    }
+}
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
@@ -184,8 +121,8 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 6.0,
     effects: &["minecraft:fire_resistance"],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[0, 2],
+    abilities: &[],
+    half_pool: &[0, 1, 2, 3],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -208,7 +145,6 @@ pub static PROFILE: Profile = Profile {
         glow: 0xff6600,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "block:minecraft:magma_block",
         count: 2,
         radius: 2.2,
@@ -218,5 +154,5 @@ pub static PROFILE: Profile = Profile {
         enrage_glow: 0xffaa00,
         spin: 0.12,
     },
-    kit: None,
+    kit: Some(&KIT),
 };
