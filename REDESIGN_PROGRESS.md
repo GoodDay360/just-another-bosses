@@ -56,13 +56,13 @@ files in the worktree); **todo** = not started.
 | witch | done | `3d21abf` — The Brew interrupt, totems? see REDESIGN_S1.md |
 | evoker | done | `845fbbe` — Rune Denial, Fang Chase, Totem Leap, Wololo, Fang Ring, Rite Unbound; mob-brain kit + Presence + Prelude + RiteShow |
 | ghast | done | `1d20652` — Grief Echo, cover rain, Mourning Pull, Grounded Wail, Sorrow Bloom; mob-brain kit |
-| enderman | **wip** | tranche 2 — neutral brain, `kit: Some(&KIT)` (new files in worktree) |
-| phantom | **wip** | tranche 2 (queued after enderman) |
-| endermite | **wip** | tranche 2 (queued after phantom) |
-| vex | todo | |
-| guardian | todo | |
-| elder_guardian | todo | |
-| drowned | todo | neutral brain — use new kit hook |
+| enderman | done | `6f26fa0` — gaze tether, blink strike, pillar cover, rift step, rift bloom (neutral kit) |
+| phantom | done | `1c9750e` — sky ambush shadow dive, swoop pass, night echo, perch, wing gale (mob kit) |
+| endermite | done | `3e4e723` — pearl gates, blink bite, debt mark, orbit spin, burrow bite (mob kit) |
+| vex | **wip** | tranche 3 (variant brain) |
+| guardian | **wip** | tranche 3 (mob kit) |
+| elder_guardian | **wip** | tranche 3 (mini, mob kit) |
+| drowned | **wip** | tranche 3 (neutral kit) |
 | blaze | todo | |
 | bogged | todo | |
 | breeze | todo | |
