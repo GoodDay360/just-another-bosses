@@ -152,6 +152,73 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Zoglin — The Fearless Zoglin (done) — tranche 3
+
+**Identity.** The thing that never stops: mini-boss with both phases kept (25% / 75%, 2 s
+silence, generic Variant `Prelude` transition), 4.5 blocks tall (shared scale 3.21), fire
+resistant. A bait-into-walls fight: its charges do not stop for people, only walls stop them and
+a wall stops it dazed. Palette: burnt orange (`#C2410C`) aiming, pale ember (`#FFE2C4`) locked;
+smoke, crits, small flames. Audio: `entity.zoglin.ambient/angry/hurt/attack/step/death`,
+`entity.hoglin.*`, `item.goat_horn.sound.6`, `item.mace.smash_ground*`,
+`block.netherrack.break`, `block.stone.break`, `item.trident.riptide_3`.
+
+**Signature — Wall Runner** (`charge.rs`, `bounce.rs`, `brain.rs`):
+- **Fearless Charge**: the lane is drawn from it toward the target and **ends at the first solid
+  wall** (`hit::trace_len` with its body half-width 1.1×bulk and full body height), tracking
+  until locked. It then runs the **whole** lane, speeding up slightly, **does not stop for
+  players in it** (each is run down once: 13 physical, push 1.2, lift 0.4, blockable) and keeps
+  going. If the lane ended at a wall the impact stops it and it is **dazed** for `daze_ticks =
+  60` (smoke/stars, fully open — the weakness); a lane that reaches its full `length` with no
+  wall just skids 12 ticks.
+- **Wall Bounce** (second wind only): the bent path is traced up front — leg 1 from it toward
+  the target ending at the first solid wall, the wall face detected per axis, the direction
+  reflected, leg 2 traced out from the bounce point. The whole path (both lanes + the carom
+  ring) is drawn before it moves; it runs both legs (12 physical, push 1.0, once per victim),
+  caroms with an impact burst, and ends stumbling for `stumble_ticks = 26` (the opening).
+- In phase 1 it is still the beast (55% vanilla teeth, otherwise Fearless Charge).
+
+**Moves / config** (`config/just_another_bosses/zoglin.toml`, Variant brain, 4 moves; old
+charge/leap/stampede/frenzy/bellow shared patterns removed):
+- `[fearless_charge]` `damage = 13`, `push = 1.2`, `lift = 0.4`, `wind_up_ticks = 20` (+ jitter 6,
+  20% hold), `speed = 1.5`×bulk (12% faster enraged), `length = 7.0`×bulk, `half_width = 1.1`×bulk,
+  `daze_ticks = 60` (index 0).
+- `[wall_bounce]` `damage = 12`, `push = 1.0`, `lift = 0.35`, `wind_up_ticks = 22` (+ jitter 6,
+  20% hold), `speed = 1.4`×bulk, `length = 6.0`×bulk (per leg), `half_width = 1.0`×bulk,
+  `stumble_ticks = 26` (index 1, phase 2 second wind only).
+- `[tusks]` `damage = 10`, `push = 0.8`, `lift = 0.3`, `radius = 1.6`×bulk, `wind_up_ticks = 10`
+  (+ jitter 4, 20% hold) (index 2): fast close gore arc (114°), 30% (45% enraged) second swipe,
+  6-tick leave. Physical, blockable.
+- `[trample]` `damage = 10`, `edge_share = 0.5`, `push = 0.8`, `lift = 0.3`, `radius = 1.7`×bulk,
+  `pulses = 3` (+1 enraged), `wind_up_ticks = 14` (+ jitter 4, 20% hold), `gap_ticks = 9` (+0–2),
+  `step = 1.2`×bulk (index 3): each slam its own locked disc (physical, full centre → edge share
+  at rim); between slams it steps toward the target (terrain-height aware). 12-tick settle.
+- Second wind (≤50% in phase 2): cadence ×1.6 (rate 1.1 → 1.6 at half health), Wall Bounce
+  unlocks, Trample +1 pulse, Fearless Charge 12% faster, with the brain's own ember swell at
+  the threshold.
+
+**Weakness / counterplay.** Bait the charge into a wall (stand with a wall behind you, sidestep
+at the last moment): the wall dazes it for 3 s plus the 1.4 s recovery — the opening. Wall
+Bounce shows the whole bent path before it runs: step off both legs. Tusks and Trample are
+physical: shields hold them; roll out of Trample's discs or circle between slams so it cannot
+walk you down in a straight line.
+
+**Preparation.** Blocks/walls (bait the daze), shields (block every move), mobility to sidestep
+at the last moment.
+
+**Assumptions.** Kept the Variant mini-boss brain, two phases, rite/advancement and the generic
+`Prelude` (sizes 3.21 both via the shared size fallback). Fearless Charge does not break blocks
+(the wall is its counter; `hit::trace_len` treats any collision box as a wall). Phase 1 pacing
+kept similar to the old zoglin (mostly vanilla teeth, one charge); phase 2 rate curve kept from
+the old `Frenzied` (1.1 above half, 1.6 below).
+
+**Needs in-game playtesting.** Charge speed 1.5×3.21 ≈ 4.8 blocks/tick — is that too fast to
+sidestep at 20–26 tick wind-up (consider lowering `speed`); wall daze 60 ticks + recovery; lane
+trace with half-width 3.5 blocks in cluttered terrain; Wall Bounce reflection detection at
+corners/partial walls and its 26-tick stumble; Trample stepping 1.2×3.21 ≈ 3.9 blocks per pulse
+and 3 (+1) discs; Tusks radius 5.1 blocks; phase 1 pacing.
+
+---
+
 ## Zombified Piglin — The Wrathful Dead (done) — tranche 3
 
 **Identity.** Rage that stayed after the man: killed here long ago, kept walking by the Rift,
