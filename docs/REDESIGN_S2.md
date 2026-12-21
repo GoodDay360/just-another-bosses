@@ -1,14 +1,20 @@
 # S2 boss redesign — resume state
 
-> **Resume state (updated 2026-12-21): S2 batch COMPLETE.** Branch `redesign/s2` in
-> `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
-> **Done + committed:** Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`;
-> Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin
-> `dece47c`; Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`,
-> zoglin `0fcde0b`; docs+graph `265609f`; final tranche: ravager `bb6e650`, iron_golem `476b9fd`,
-> iron_golem docs `7d9fc75`-era commit, creaking (this commit). `graphify-out/` refreshed after
-> the final boss. All 13 S2 bosses are redesigned; see each section below for attacks,
-> assumptions and playtest notes. Nothing pushed.
+> **Resume state (updated 2026-12-21): ALL S2 WORK COMPLETE (nothing pending).** Branch
+> `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
+> **Done + committed:**
+> - Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`
+> - Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin `dece47c`
+> - Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`, zoglin `0fcde0b`
+> - Final tranche: ravager `bb6e650`, iron_golem `476b9fd` (+ docs `b4c79bb`), creaking `8c82aa9`
+>   (+ graph `265609f`, `25103a0`)
+> - Tranche 5 assist (S1's caster/ranged bosses): blaze Cinder Lattice destructible rods
+>   `7d4d320`; bogged Rootsnare stand-still coils + breeze Wind Currents launch/landing marks
+>   `093a710`. **Parched NOT touched** (S1's own redesign is committed; uncommitted S2 files
+>   discarded per Manager).
+> - This docs + graphify refresh commit.
+> Nothing left to build on S2's side; see the per-boss sections below for attacks, assumptions
+> and playtest notes. Not pushed.
 
 # Boss redesign — S2 (melee / brute / undead)
 
