@@ -12,6 +12,19 @@ use crate::common::passive::profile::{
     WaveSpec,
 };
 
+mod charge;
+mod cold;
+mod frost;
+mod hibernate;
+mod kit;
+mod quake;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    danger, ground_at, hit_disc, landing, mark_points, score, warn_sound, FREEZE, FROST, GLINT,
+    LOCK, SNOW_BLAST,
+};
+
 pub const KIND: &str = "minecraft:polar_bear";
 pub const NAME: &str = "polar_bear";
 const TITLE: &str = "The Glacier Bear";
@@ -47,7 +60,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "",
         rise_line: "I wintered in this pass once. The Rift made the winter stay.",
         text_color: "aqua",
-        size: 1.8,
+        size: 3.21,
     },
     PhaseSpec {
         key: "phase_2",
@@ -60,7 +73,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "",
         rise_line: "The Winter Returns|The cold kept me alive. It will not let me fall.",
         text_color: "aqua",
-        size: 2.1,
+        size: 3.21,
     },
 ];
 
@@ -93,7 +106,7 @@ const CUE_BREATH: Cue = &[
 
 const ABILITIES: [Ability; 5] = [
     Ability {
-        name: "maul",
+        name: "snow_quake",
         cue: CUE_MAUL,
         pattern: Pattern::Cone(ConeSpec {
             damage: 10.0,
@@ -128,7 +141,7 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "glacial_roar",
+        name: "blizzard_aura",
         cue: CUE_ROAR,
         pattern: Pattern::Wave(WaveSpec {
             damage: 6.0,
@@ -144,7 +157,7 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "avalanche",
+        name: "ice_armor",
         cue: CUE_AVALANCHE,
         pattern: Pattern::Wall(WallSpec {
             damage: 11.0,
@@ -160,7 +173,7 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "glacial_breath",
+        name: "hibernate",
         cue: CUE_BREATH,
         pattern: Pattern::Cone(ConeSpec {
             damage: 6.0,
@@ -228,5 +241,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.polar_bear.death",
         glow: 0xaaddff,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

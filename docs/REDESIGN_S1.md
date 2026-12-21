@@ -7,41 +7,26 @@ and preparation, assumptions, and what still needs in-game playtesting.
 ## Resume state (S1)
 
 Branch `redesign/s1` in `D:\Code\jab-s1`, merged with main @0fc0697 (neutral/passive `kit` hooks).
-All notes below are committed. **Tranche 3 is finished; tranche 4 (blaze, bogged, breeze, parched)
-is next.**
+**All S1 work is finished and committed. Final deliverable below.**
 
-Done, one commit each (all `cargo horizon-mod check` clean + `cargo test --lib` 78 passing):
-- Witch — 3d21abf (files: `src/bosses/witch/{mod,brew,toss,circle,vanish}.rs`)
-- Evoker — 845fbbe (`src/bosses/evoker/{mod,kit,runes,chase,leap,wololo,ring,spiral}.rs`)
-- Ghast — 1d20652 (`src/bosses/ghast/{mod,kit,echo,rain,pull,wail,bloom}.rs`)
-- Enderman — 6f26fa0 (`src/bosses/enderman/{mod,kit,pillars,tether,blink,take,step,bloom}.rs`)
-- Phantom — 1c9750e (`src/bosses/phantom/{mod,kit,dive,pass,echo,perch,gale}.rs`)
-- Endermite — 3e4e723 (`src/bosses/endermite/{mod,kit,pearls,rush,bite,debt,spin,burrow}.rs`)
-- Vex — 4fa83d0 (`src/bosses/vex/{mod,slash,cross,grudge,wail,blades}.rs`)
-- Guardian — 85bd8d7 (`src/bosses/guardian/{mod,kit,gate,beam,flash,tail,ring,retreat}.rs`)
-- Elder Guardian — d76ce6f (`src/bosses/elder_guardian/{mod,kit,pylons,curse,beam_cross,push,charge,whirl,sweep}.rs`)
-- Drowned — c390975 (`src/bosses/drowned/{mod,kit,anchor,undertow,trident,bilge,mines}.rs`)
+Done, one commit each (each `cargo horizon-mod check` clean + `cargo test --lib` 78 passing):
+- Witch — 3d21abf · Evoker — 845fbbe · Ghast — 1d20652 · Enderman — 6f26fa0 · Phantom — 1c9750e
+- Endermite — 3e4e723 · Vex — 4fa83d0 · Guardian — 85bd8d7 · Elder Guardian — d76ce6f
+- Drowned — c390975
+- Blaze — 087c689 · Bogged — 2dba58b · Parched — e673fbc (also redesigned on this branch;
+  S2 was independently assigned blaze/bogged/breeze/parched as an assist — **duplicate work to
+  resolve at merge**. Breeze's redesign was left uncommitted/unfinished and its folder reverted to
+  main; S2 owns it.)
+- Polar Bear — final assist commit (this note's commit; passive brain `kit: Some(&KIT)`, The Long
+  Winter).
 
-No WIP boss: Drowned is finished and committed (tranche 3 accepted-in-waiting). Shared-code notes
-for the Manager: (a) neutral `Profile.abilities` metadata kept on Enderman and Drowned because
-`src/bosses/neutrals.rs` tests read it; (b) Drowned's redesign leaves shared
-`common::neutral::profile::Shape::{Wave,Geysers,Whirlpool}` unconstructed (one dead-code warning
-in shared code); (c) `graphify-out/` refresh is committed separately alongside this note.
+Shared-code notes for the Manager: (a) neutral `Profile.abilities` metadata kept on Enderman and
+Drowned because `src/bosses/neutrals.rs` tests read it, and on Polar Bear because
+`src/bosses/passives.rs` tests require 4..=6 `abilities` entries; (b) shared
+`common::neutral::profile::Shape::{Wave,Geysers,Whirlpool}` emit one dead-code warning after the
+Drowned redesign (shared code untouched); (c) `graphify-out/` refreshed by `graphify update .`.
 
-Remaining S1 bosses, in order (all from the S1 list in `docs/REDESIGN.md`):
-1. Blaze — variant/mob brain (`src/bosses/blaze/` already on a kit; Cinder Lattice: plantable rods
-   form fire lanes, smash a rod for a gap) — RE-READ its folder before touching it: it is the
-   reference kit and already bespoke; check what needs changing to match the new bar.
-2. Bogged — mob brain (`src/bosses/bogged/`): **Rootsnare** — roots coil only while you stand
-   still (Root Arrows, Spore Bloom, Fen Rain, Drowning Shot); weakness: move to snap roots.
-3. Breeze — mob brain (`src/bosses/breeze/`): **Wind Currents** — gusts launch you; where you land
-   is marked (Updraft, Gale Push, Wind Wall, Downburst).
-4. Parched — mob brain (`src/bosses/parched/`): **The Debt** — damage you deal is repaid as homing
-   arrows (Debt Mark, Sun Sweep, Bone Shards, Mirage); weakness: stop hitting during Debt; shield
-   reflects arrows.
-Tranche 4 rules unchanged: one commit per boss, attribution `Co-Authored-By: Claude Opus 5
-<noreply@anthropic.com>`, only `src/bosses/<boss>/` + this doc, keep phase/ability counts, rites,
-advancement, config names, sizes from `common::sizes`, `check` + `test --lib` before moving on.
+No pending work on this branch unless the Manager asks for fixes after merge.
 
 ## Witch — The Coven Matriarch (1 phase, size 1.54 → 3.0 blocks)
 
@@ -933,3 +918,86 @@ advancement, config names, sizes from `common::sizes`, `check` + `test --lib` be
   right feel or should sneak count as still?); coil 0.9 s / bind 1.8 s Slowness III; patch layout
   around the prey and 2.5 radius; whether 4 s of active patches feels long on the cadence; root
   spike/ring visuals clarity; marks in cramped terrain (2.5-block patches snapping to ground).
+
+## Polar Bear — The Glacier Bear (mini-boss, 2 phases 25/75 kept, assist; passive brain with `kit: Some(&KIT)`)
+
+- **Assist note:** requested late as a one-off assist for S2's roster (not on S1's original list);
+  committed separately at the end of `redesign/s1`. Same rules: only `src/bosses/polar_bear/` +
+  this doc.
+- **Fantasy:** a polar bear that wintered in a pass the Corrupted emptied; Rift-power leaked into
+  the ice and the winter never left. Brought down, the cold gathers over it and raises it larger
+  than before — the winter does not end with the bear.
+- **Fight identity:** freeze-clock ramp fight around the signature **The Long Winter**. Passive
+  brain (`common::passive::boss::MobBoss`) with bespoke moves, presence and Prelude in its folder;
+  kept ALTAR (packed-ice/snow-block star, 8 salmon offering), ADVANCEMENT, PHASES (25% / 75%,
+  phase 2 delay 9 s, rise title/line), marker, `RiteDef`, `health_scale` 30, base armor 4 /
+  toughness 3, melee 8, knockback 0.7, `armor_below` 0.5 +8/+4 (passive brain keeps applying it),
+  and 5 metadata `Ability` entries (required by `passives.rs` tests) with pools `phase1_pool`
+  [0,1], `half_pool` [0,1,2] (below half all five and the passive brain's enrage turn runs).
+  Phase fallback `size` fields updated 1.8/2.1 → 3.21 to match the shared size row (the table
+  already applied 3.21).
+- **Signature — The Long Winter (`cold.rs`):** a folder-local Cold meter (0–100) per player,
+  ticked from the Presence every tick. Near the bear (8-block aura, ×1.25 in phase 2, ×1.15
+  while Ice Armor is up) or inside a blizzard field (×3), Cold builds at 0.5/tick (×1.5 in phase
+  2, ×1.5 with Ice Armor); away it fades at 0.25/tick. **Milk clears it**: Cold is shown as
+  vanilla Slowness (I at 15, II at 40, III at 65, IV at 90) refreshed each tick; drinking milk
+  strips that Slowness and the meter notices and resets to zero. **Fire warms**: a burning player
+  gains no Cold and loses it 4× faster. At 100 Cold the player is **frozen**: Slowness IV plus 1
+  point of vanilla freeze damage every second. Frost rings creep around chilled players (bigger
+  with Cold) with snowflake motes. The table is cleared on fight end/death (Slowness removed from
+  tracked players); it is never saved.
+- **Snow Quake (Physical, shield facing the bear blocks):** rears and slams: a 7-block circle
+  around the bear fills (pale → deep blue, ~1.2 s, faster below half): 10 physical (40% rim), a
+  0.7 launch, and **Cold +25** to everyone inside.
+- **Ice Charge (Physical, shield facing the lane's start blocks):** marks a lane from the bear
+  through its prey (15 long, 2.6 wide; bearing tracks until locked, ~1.2 s), charges down it in a
+  snow-plough rush (~0.5 s): 12 physical + 0.9 shove + **Cold +25** on the strip; at the far end
+  it slews to a halt with a 3.4-block crash burst: 8 physical (40% rim) + **Cold +15**.
+- **Blizzard Aura (Soul, unblockable):** winds up a 9-block blizzard field around the bear (ring
+  drawn, locking deep blue, ~1 s); the locked ring stands ~6 s: inside it Cold builds 3× faster
+  and it pulses every second: 2.5 soul (80% rim) + **Cold +12**. Leave the ring.
+- **Ice Armor (self-buff + aura tightening):** coats itself in blue ice (~0.5 s, faster below
+  half): for ~6 s gains **+8 armor and +4 toughness** via Transient vanilla attribute modifiers
+  (`just_another_bosses:ice_armor`, `...:ice_armor_toughness`, AddValue), frost-blue shell plates
+  appear around it (Presence), Cold builds ×1.5 and the aura widens ×1.15. **Fire melts it**:
+  while the bear is burning its timer runs down twice as fast with steam puffs. Modifiers are
+  removed at the end and in `clean_up`.
+- **Hibernate (the opening):** curls up and sleeps for ~4.5 s (a little shorter below half),
+  healing 1.5 of its health per second (in 10-tick steps, raw health via `living.heal`). **Any
+  damage interrupts it at once**: healing stops and it wakes dazed 1.5 s (snow motes circling).
+  Left uninterrupted it wakes settled after a short settle. A huge punish window when interrupted.
+- **Tells / palette:** pale frost dust (`0xBFE8FF`) while aiming, deep freeze blue (`0x4D9BFF`)
+  once locked (last 9 ticks), ice-white glint (`0xEAF6FF`); snowflakes, white ash, cloud, snow
+  block bits, powder-snow and glass sounds. Presence (`Winter`): three orbiting `packed_ice`
+  shards (brighter below half) plus three `blue_ice` shell plates while Ice Armor is up;
+  arrival: polar bear warning + powder snow + snow column + burst; 50-tick enrage turn (below half
+  of phase 2): warning/growl roll + snow vortex, shards fly wide, three blue-ice echoes join,
+  flash + emitter blast + frost shockwave + ash column; defeat: polar bear death + glass break +
+  snow roll, snow column, shockwave, burst, packed-ice debris; `cold::forget` clears every
+  player's Slowness. Phase transition Prelude `RisingWinter` (80 ticks during the 9 s silence): a
+  packed-ice core rises inside five blue-ice shards spiralling through an inward frost vortex
+  over contracting frost rings, flashing as the bear rises larger; props removed on rise.
+- **Weakness / prep:** **interrupt Hibernate** (any hit stops the heal and leaves it dazed), keep
+  moving in and out of the cold aura so Cold never reaches freezing, leave Blizzard Aura's ring,
+  step off Snow Quake's circle and Ice Charge's lane (shields face the bear), **milk** clears Cold
+  instantly, **fire** (fire aspect/flame bows, lava) keeps the bear burning to melt Ice Armor and
+  stop Cold building, and **wool/leather** is no mechanic here — the sheet says wool as cold
+  prep; our Cold is the Slowness meter, so warm gear is flavour only.
+- **Config:** `[cold]`, `[snow_quake]`, `[ice_charge]`, `[blizzard_aura]`, `[ice_armor]`,
+  `[hibernate]` appended via the kit; numbers tuned to the shared size row (`polar_bear`, 3.21).
+- **Assumptions:** Cold lives in a folder-local table (not saved with the world) and is shown via
+  Slowness; milk detection = our Slowness effect missing while tracked; fire = `fire_ticks > 0`;
+  freezing = `entity.hurt(..., "minecraft:freeze", ...)`; Ice Armor uses Transient attribute
+  modifiers on `minecraft:armor`/`armor_toughness` (the passive brain's attribute refresh every
+  20 ticks sets base values and leaves modifiers intact, so the bonus holds); Hibernate heals raw
+  health through `living.heal` and is interrupted by any health drop; the five `Ability` metadata
+  entries keep their old shared-pattern shapes because `passives.rs` only needs the count/pools
+  and the kit ignores them; kit `prelude()` replaces the passive brain's default phase rise.
+- **Needs playtesting:** Cold build/decay speeds (0.5/tick aura, ×1.5 phase 2, ×1.5 armor, ×3
+  field) and tier thresholds (15/40/65/90) — does freezing happen in a normal fight or never?;
+  milk/effect detection reliability (Slowness hidden? potion icon clipping), fire warming check;
+  whether `minecraft:freeze` damage applies as expected to players; Ice Armor modifiers appearing
+  and being removed cleanly (including on death/quit mid-armor, and not clashing with the passive
+  brain's `armor_below`); Hibernate heal amount and interruption detection (healing must not
+  count as damage); Snow Quake/Ice Charge/Blizzard numbers; RisingWinter prelude look and prop
+  cleanup; `cold::forget` removing Slowness from all tracked players on death/stop.
