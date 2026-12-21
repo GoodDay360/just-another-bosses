@@ -1,15 +1,42 @@
 //! The Deep Stalker, a cave spider of an old mineshaft grown strong on the Rift's leak.
 //!
-//! A normal boss, and deliberately smaller than the Silk Widow: it stays near vanilla size and fights
-//! from above and with venom. Its kit is a cone of venom, the ceiling drop, spore eruptions,
-//! a collapsing ring (the outer ring first, then the safe core) and falling stalactites.
-use crate::common::altar::{Altar, Trigger};
+//! Its fight is venom: **Venom Brood**. Venom Bite (a quick fang arc), Venom Spray (a cone of
+//! venom) and Ceiling Drop (a drop from a silk thread overhead) all bite venom into the player.
+//! Venom charges show as a green halo and Weakness icon; at full charge they burst for a small
+//! Soul hit. Milk clears venom, and the charges fade with time. Below half health it hangs
+//! **Egg Sacs** overhead on threads — break them before they hatch, or their venom falls on the
+//! circle below and cave spiderlings crawl out — and lays a **Toxic Veil**, a lingering mist
+//! that keeps biting whoever stands in it.
+//!
+//! Runs on the shared `common::neutral` brain (`Profile` + its own `common::kit::Kit`).
+use mod_api::ServerHost;
+
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
+use crate::common::altar::{Altar, Trigger};
+use crate::common::boss::{Attack, Ctx};
+use crate::common::cine::budget::Tier as ShowTier;
+use crate::common::cine::impact::{self, Blast};
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::prop::{Body, Pose, Prop, Style};
+use crate::common::cine::shape;
+use crate::common::cine::sound::{self, Score, hit, roll};
+use crate::common::cine::stage::{self, Column, Debris, Rain, Shockwave, Vortex};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
-use crate::common::phases::PhaseSpec;
-
+use crate::common::kit::{Kit, Mood, Presence};
 use crate::common::neutral::profile::{Ability, Profile, Shape};
+use crate::common::phases::PhaseSpec;
+use crate::common::rng::Rng;
+
+mod aim;
+mod ceiling_drop;
+mod egg_sacs;
+mod toxic_veil;
+mod venom;
+mod venom_bite;
+mod venom_spray;
+
+use aim::{AIM, LOCKED};
 
 pub const KIND: &str = "minecraft:cave_spider";
 pub const NAME: &str = "cave_spider";
@@ -43,46 +70,73 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "The miners died down here, and my venom carries what they left behind.",
     text_color: "dark_green",
-    size: 1.15,
+    size: 2.25,
 }];
 
+// The Stalker's own voice: chitin on stone, the hiss under it, the wet click of fangs.
+const BITE_CUE: Cue = &[
+    cue::layer(0, "entity.cave_spider.ambient", 0.65, 2.4),
+    cue::layer(0, "entity.spider.hiss", 1.0, 2.2),
+    cue::layer(3, "entity.spider.step", 0.55, 2.0),
+    cue::layer(8, "entity.player.attack.strong", 1.3, 1.8),
+];
 const SPRAY_CUE: Cue = &[
-    cue::layer(0, "entity.spider.hiss", 1.1, 2.4),
-    cue::layer(4, "block.cobweb.break", 0.9, 1.8),
-    cue::layer(9, "entity.cave_spider.ambient", 0.8, 1.8),
+    cue::layer(0, "entity.cave_spider.ambient", 0.55, 2.6),
+    cue::layer(0, "entity.spider.hiss", 0.9, 2.4),
+    cue::layer(3, "block.cobweb.place", 0.8, 2.0),
+    cue::layer(12, "item.goat_horn.sound.3", 0.55, 2.4),
 ];
 const DROP_CUE: Cue = &[
-    cue::layer(0, "entity.cave_spider.ambient", 1.2, 2.4),
-    cue::layer(4, "entity.spider.step", 0.6, 1.8),
-    cue::layer(10, "block.cobweb.place", 1.3, 1.6),
+    cue::layer(0, "entity.cave_spider.ambient", 0.55, 2.6),
+    cue::layer(0, "entity.spider.step", 0.55, 2.2),
+    cue::layer(2, "block.cobweb.place", 0.8, 2.0),
+    cue::layer(10, "entity.spider.hiss", 0.85, 2.2),
+];
+const SACS_CUE: Cue = &[
+    cue::layer(0, "entity.cave_spider.ambient", 0.6, 2.6),
+    cue::layer(0, "block.cobweb.place", 0.6, 2.2),
+    cue::layer(4, "block.tripwire.attach", 0.7, 2.0),
+    cue::layer(16, "item.goat_horn.sound.6", 0.55, 2.4),
 ];
 const VEIL_CUE: Cue = &[
-    cue::layer(0, "entity.spider.hiss", 0.8, 2.0),
-    cue::layer(6, "block.cobweb.break", 1.1, 1.7),
-    cue::layer(12, "entity.spider.ambient", 0.5, 2.0),
-];
-const COLLAPSE_CUE: Cue = &[
-    cue::layer(0, "block.pointed_dripstone.land", 0.7, 2.4),
-    cue::layer(4, "block.dripstone_block.step", 0.5, 2.0),
-    cue::layer(9, "entity.cave_spider.ambient", 1.0, 2.0),
-];
-const STALACTITE_CUE: Cue = &[
-    cue::layer(0, "block.pointed_dripstone.fall", 1.0, 2.2),
-    cue::layer(6, "block.dripstone_block.place", 0.6, 1.8),
-    cue::layer(12, "entity.cave_spider.ambient", 0.7, 1.9),
+    cue::layer(0, "entity.cave_spider.ambient", 0.55, 2.6),
+    cue::layer(0, "entity.spider.hiss", 0.75, 2.4),
+    cue::layer(4, "block.cobweb.place", 0.75, 2.0),
+    cue::layer(14, "item.goat_horn.sound.5", 0.55, 2.4),
 ];
 
+/// The brain's picker reads each move's weight and whether it is in the opening pool from
+/// these entries; the moves themselves live in the kit below.
 const ABILITIES: [Ability; 5] = [
+    Ability {
+        section: "venom_bite",
+        shape: Shape::Cleave,
+        cue: BITE_CUE,
+        item: "minecraft:spider_eye",
+        color: [0.25, 0.65, 0.63],
+        damage: 11.0,
+        kind: Kind::Physical,
+        blockable: true,
+        radius: 4.6,
+        count: 1,
+        windup: 20,
+        weight: 1.0,
+        tease: false,
+        early: true,
+        sound: "minecraft:entity.cave_spider.ambient",
+        summon: None,
+        effect: Some("minecraft:poison"),
+    },
     Ability {
         section: "venom_spray",
         shape: Shape::Cone,
         cue: SPRAY_CUE,
         item: "minecraft:spider_eye",
-        color: [0.42, 0.82, 0.30],
+        color: [0.25, 0.65, 0.63],
         damage: 7.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 5.0,
+        radius: 8.0,
         count: 1,
         windup: 28,
         weight: 1.1,
@@ -97,11 +151,11 @@ const ABILITIES: [Ability; 5] = [
         shape: Shape::Ambush,
         cue: DROP_CUE,
         item: "minecraft:cobweb",
-        color: [0.42, 0.82, 0.30],
+        color: [0.25, 0.65, 0.63],
         damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 3.2,
+        radius: 3.4,
         count: 1,
         windup: 30,
         weight: 1.0,
@@ -112,63 +166,86 @@ const ABILITIES: [Ability; 5] = [
         effect: None,
     },
     Ability {
+        section: "egg_sacs",
+        shape: Shape::Drop,
+        cue: SACS_CUE,
+        item: "minecraft:spider_eye",
+        color: [0.78, 0.95, 0.35],
+        damage: 5.0,
+        kind: Kind::Soul,
+        blockable: false,
+        radius: 3.0,
+        count: 3,
+        windup: 52,
+        weight: 1.1,
+        tease: false,
+        early: false,
+        sound: "minecraft:entity.spider.death",
+        summon: Some("minecraft:cave_spider"),
+        effect: None,
+    },
+    Ability {
         section: "toxic_veil",
         shape: Shape::Hex,
         cue: VEIL_CUE,
         item: "minecraft:fermented_spider_eye",
-        color: [0.42, 0.82, 0.30],
-        damage: 7.0,
+        color: [0.25, 0.65, 0.63],
+        damage: 6.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 3.2,
-        count: 3,
+        radius: 4.2,
+        count: 1,
         windup: 32,
         weight: 1.0,
         tease: false,
-        early: true,
-        sound: "minecraft:block.cobweb.break",
+        early: false,
+        sound: "minecraft:entity.spider.death",
         summon: None,
         effect: Some("minecraft:poison"),
     },
-    Ability {
-        section: "tunnel_collapse",
-        shape: Shape::Collapse,
-        cue: COLLAPSE_CUE,
-        item: "minecraft:pointed_dripstone",
-        color: [0.50, 0.70, 0.45],
-        damage: 9.0,
-        kind: Kind::Physical,
-        blockable: false,
-        radius: 4.8,
-        count: 1,
-        windup: 26,
-        weight: 1.1,
-        tease: false,
-        early: false,
-        sound: "minecraft:block.pointed_dripstone.land",
-        summon: None,
-        effect: None,
-    },
-    Ability {
-        section: "stalactites",
-        shape: Shape::Drop,
-        cue: STALACTITE_CUE,
-        item: "minecraft:pointed_dripstone",
-        color: [0.42, 0.82, 0.30],
-        damage: 8.0,
-        kind: Kind::Physical,
-        blockable: false,
-        radius: 2.4,
-        count: 3,
-        windup: 30,
-        weight: 0.9,
-        tease: false,
-        early: false,
-        sound: "minecraft:block.pointed_dripstone.land",
-        summon: None,
-        effect: None,
-    },
 ];
+
+pub struct StalkerKit;
+pub static KIT: StalkerKit = StalkerKit;
+
+impl Kit for StalkerKit {
+    fn count(&self) -> usize {
+        5
+    }
+
+    fn config(&self) -> String {
+        [
+            venom_bite::CONFIG,
+            venom_spray::CONFIG,
+            ceiling_drop::CONFIG,
+            egg_sacs::CONFIG,
+            toxic_veil::CONFIG,
+        ]
+        .join("\n")
+    }
+
+    fn start(
+        &self,
+        index: usize,
+        cx: &mut Ctx<'_>,
+        rng: &mut Rng,
+        focus: Option<u32>,
+        enraged: bool,
+    ) -> Option<Box<dyn Attack>> {
+        match index {
+            0 => Some(Box::new(venom_bite::VenomBite::start(cx, rng, focus, enraged)?)),
+            1 => Some(Box::new(venom_spray::VenomSpray::start(cx, rng, focus, enraged)?)),
+            2 => Some(Box::new(ceiling_drop::CeilingDrop::start(cx, rng, focus, enraged)?)),
+            3 => Some(Box::new(egg_sacs::EggSacs::start(cx, rng, focus, enraged)?)),
+            4 => Some(Box::new(toxic_veil::ToxicVeil::start(cx, rng, focus, enraged)?)),
+            _ => None,
+        }
+    }
+
+    fn presence(&self) -> Box<dyn Presence> {
+        Box::new(Stalker::default())
+    }
+}
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
@@ -187,10 +264,213 @@ pub static PROFILE: Profile = Profile {
     advancement: &ADVANCEMENT,
     weapon: None,
     weapon_enchantments: &[],
-    death_color: [0.42, 0.82, 0.3],
+    death_color: [0.25, 0.65, 0.63],
     death_item: "minecraft:spider_eye",
     voice: "minecraft:entity.cave_spider.ambient",
     cadence_rate_above: 0.95,
     cadence_rate_below: 1.35,
-    kit: None,
+    kit: Some(&KIT),
 };
+
+// --- Presence: the Stalker's venom glow, its turn, its death --------------------------------
+
+const ARRIVE: Score = &[
+    hit(0, "entity.cave_spider.ambient", 0.5, 4.5),
+    hit(0, "block.cobweb.place", 0.6, 3.5),
+    roll(4, "entity.spider.step", 0.55, 3.0, 5, 3, 0.08),
+    hit(14, "item.goat_horn.sound.1", 0.55, 4.0),
+];
+const TURN: Score = &[
+    hit(0, "entity.cave_spider.hurt", 0.5, 5.0),
+    hit(0, "entity.spider.hiss", 0.6, 4.5),
+    roll(0, "block.cobweb.place", 0.6, 3.5, 5, 3, 0.08),
+    hit(18, "item.goat_horn.sound.7", 0.5, 5.0),
+    hit(22, "entity.generic.explode", 0.65, 4.0),
+];
+const DEATH: Score = &[
+    hit(0, "entity.cave_spider.death", 0.55, 5.0),
+    hit(0, "entity.spider.death", 0.6, 4.5),
+    roll(2, "entity.spider.step", 0.55, 3.5, 4, 3, -0.03),
+    hit(18, "item.goat_horn.sound.3", 0.6, 4.0),
+];
+
+const TURN_BLAST: Blast = Blast {
+    radius: 4.0,
+    centre: "minecraft:explosion_emitter",
+    scatter: &[("minecraft:poof", 4), ("minecraft:spore_blossom_air", 3)],
+    sound: "minecraft:entity.spider.hiss",
+};
+const DEATH_BLAST: Blast = Blast {
+    radius: 3.0,
+    centre: "minecraft:explosion",
+    scatter: &[("minecraft:poof", 4), ("minecraft:large_smoke", 2)],
+    sound: "minecraft:block.cobweb.break",
+};
+
+pub struct Stalker {
+    owner: Option<u32>,
+    pieces: Vec<Prop>,
+    spin: f64,
+    tick: i32,
+    enraged: bool,
+    turn_t: i32,
+    turn_sound: Option<sound::Playing>,
+    intro_sound: Option<sound::Playing>,
+}
+
+impl Default for Stalker {
+    fn default() -> Self {
+        Self {
+            owner: None,
+            pieces: Vec::new(),
+            spin: 0.0,
+            tick: 0,
+            enraged: false,
+            turn_t: 0,
+            turn_sound: None,
+            intro_sound: None,
+        }
+    }
+}
+
+impl Stalker {
+    fn ensure_pieces(&mut self, cx: &mut Ctx<'_>) {
+        if !self.pieces.is_empty() || self.tick % 20 != 0 {
+            return;
+        }
+        let Some(eyes) = cx.eyes() else { return };
+        let [width, height] = cx.entity.dimensions(&*cx.host).unwrap_or([0.7, 0.5]);
+        for i in 0..2 {
+            let a = i as f64 * std::f64::consts::PI;
+            let at = [eyes[0] + width * 0.5 * a.cos(), eyes[1] + height * 0.4, eyes[2] + width * 0.5 * a.sin()];
+            if let Some(prop) = Prop::spawn(
+                cx.host,
+                cx.dimension,
+                Body::Item("minecraft:spider_eye"),
+                at,
+                [0.0, 0.0],
+                Pose::sized(1.1),
+                Style::glowing(if self.enraged { LOCKED as i32 } else { AIM as i32 }).glide(3),
+            ) {
+                self.pieces.push(prop);
+            }
+        }
+    }
+
+    fn place_pieces(&mut self, cx: &mut Ctx<'_>) {
+        let Some(eyes) = cx.eyes() else { return };
+        let [width, height] = cx.entity.dimensions(&*cx.host).unwrap_or([0.7, 0.5]);
+        let radius = width * 0.62;
+        let lift = height * 0.55;
+        let n = self.pieces.len().max(1);
+        for (i, prop) in self.pieces.iter().enumerate() {
+            let a = self.spin + i as f64 / n as f64 * std::f64::consts::TAU;
+            let bob = ((self.tick as f64 * 0.13) + i as f64 * 1.6).sin() * 0.08;
+            prop.glide(cx.host, [eyes[0] + radius * a.cos(), eyes[1] + lift + bob, eyes[2] + radius * a.sin()], None);
+        }
+    }
+}
+
+impl Presence for Stalker {
+    fn arrive(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) {
+        self.owner = Some(cx.entity.id());
+        self.intro_sound = Some(sound::Playing::new(ARRIVE));
+        self.ensure_pieces(cx);
+        if let Some(at) = cx.position() {
+            let ground = aim::ground(cx, at);
+            stage::play(cx.host, cx.dimension, Shockwave::new(ground, 6.0, 12, Look::dust(AIM, 1.4)).trail(Look::of(Pt::Poof)));
+            stage::play(cx.host, cx.dimension, Column::new(ground, 8.0, 0.7, 8, 12, Look::of(Pt::SporeAir).spread(0.25, 0.4, 0.25).count(3)));
+            stage::play(cx.host, cx.dimension, Rain { center: shape::up(ground, 0.0), radius: 6.0, height: 6.0, rate: 4, ticks: 46, look: Look::of(Pt::SporeAir).count(2), t: 0 });
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(ground, 0.6), &DEATH_BLAST, ShowTier::Show);
+        }
+    }
+
+    fn tick(&mut self, cx: &mut Ctx<'_>, mood: Mood, _rng: &mut Rng) {
+        let owner = cx.entity.id();
+        self.owner = Some(owner);
+        self.tick += 1;
+        // Venom Brood: the meters on the players this Stalker has bitten.
+        venom::tick(cx, owner);
+        self.ensure_pieces(cx);
+        self.spin += if self.enraged { 0.22 } else { 0.11 };
+        if self.tick % 2 == 0 {
+            self.place_pieces(cx);
+        }
+        if let Some(playing) = &mut self.intro_sound
+            && let Some(eyes) = cx.eyes()
+            && !playing.tick(cx.host, cx.level, eyes)
+        {
+            self.intro_sound = None;
+        }
+        if self.tick % 3 == 0
+            && let (Some(at), Some(eyes)) = (cx.position(), cx.eyes())
+        {
+            look::puff(cx.host, cx.level, &Look::dust(AIM, 1.1).spread(0.7, 0.1, 0.7).count(3), shape::up(at, 0.15), ShowTier::Ambient);
+            look::puff(cx.host, cx.level, &Look::of(Pt::SporeAir).spread(0.4, 0.5, 0.4).count(2), eyes, ShowTier::Ambient);
+            if self.enraged {
+                look::puff(cx.host, cx.level, &Look::dust(LOCKED, 1.3).spread(0.5, 0.7, 0.5).count(3), eyes, ShowTier::Ambient);
+            }
+        }
+        if !self.enraged && mood.enraged {
+            self.enraged = true;
+            self.turn_t = 28;
+            self.turn_sound = Some(sound::Playing::new(TURN));
+            if let Some(at) = cx.position() {
+                let ground = aim::ground(cx, at);
+                stage::play(cx.host, cx.dimension, Vortex { center: shape::up(ground, 0.2), radius: 7.0, height: 4.0, ticks: 24, arms: 6, inward: true, look: Look::of(Pt::SporeAir).count(2), t: 0 });
+            }
+        }
+        if let Some(playing) = &mut self.turn_sound
+            && let Some(eyes) = cx.eyes()
+            && !playing.tick(cx.host, cx.level, eyes)
+        {
+            self.turn_sound = None;
+        }
+        if self.turn_t > 0 {
+            self.turn_t -= 1;
+            if let Some(at) = cx.position() {
+                let ground = aim::ground(cx, at);
+                if self.turn_t % 3 == 0 {
+                    let k = self.turn_t as f64 / 28.0;
+                    let pts = shape::ring(shape::up(ground, 0.2), 6.0 * k + 0.6, 22, self.turn_t as f64 * 0.2);
+                    look::draw(cx.host, cx.level, &Look::dust(LOCKED, 1.5), &pts, ShowTier::Danger);
+                }
+                if self.turn_t == 14 {
+                    stage::play(cx.host, cx.dimension, Shockwave::new(ground, 7.0, 10, Look::dust(LOCKED, 1.5)).trail(Look::of(Pt::SporeAir)));
+                    impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(ground, 0.6), &TURN_BLAST, ShowTier::Show);
+                }
+            }
+        }
+    }
+
+    fn enrage(&mut self, _cx: &mut Ctx<'_>, _t: i32, _rng: &mut Rng) {}
+
+    fn death(&mut self, cx: &mut Ctx<'_>, _last: bool, rng: &mut Rng) {
+        let Some(at) = cx.position() else { return };
+        let ground = aim::ground(cx, at);
+        let n = self.pieces.len().max(1) as f64;
+        for (i, prop) in self.pieces.drain(..).enumerate() {
+            if let Some(from) = prop.position(&*cx.host) {
+                let a = i as f64 / n * std::f64::consts::TAU;
+                Debris::fling(cx.host, cx.dimension, "minecraft:cobweb", from, [a.cos() * 0.1, 0.24, a.sin() * 0.1], ground[1], 0.26, rng);
+            }
+            prop.remove(cx.host);
+        }
+        stage::play(cx.host, cx.dimension, stage::Sound::new(shape::up(ground, 0.8), DEATH));
+        stage::play(cx.host, cx.dimension, Shockwave::new(ground, 6.5, 12, Look::dust(AIM, 1.4)).trail(Look::of(Pt::Poof)));
+        stage::play(cx.host, cx.dimension, Column::new(ground, 10.0, 0.7, 10, 12, Look::of(Pt::SporeAir).spread(0.25, 0.4, 0.25).count(3)));
+        stage::play(cx.host, cx.dimension, Rain { center: shape::up(ground, 0.0), radius: 7.0, height: 7.0, rate: 5, ticks: 60, look: Look::of(Pt::SporeAir).count(2), t: 0 });
+        impact::blast(cx.host, cx.level, None, shape::up(ground, 0.6), &DEATH_BLAST, ShowTier::Show);
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        for prop in self.pieces.drain(..) {
+            prop.remove(host);
+        }
+        if let Some(owner) = self.owner.take() {
+            venom::clean(owner, host);
+        }
+        self.turn_sound = None;
+        self.intro_sound = None;
+    }
+}
