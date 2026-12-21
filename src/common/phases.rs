@@ -110,9 +110,7 @@ impl PhaseSpec {
              death_line = \"{}\"\n\
              # The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...\n\
              # (any chat colour) or \"#RRGGBB\".\n\
-             text_color = \"{}\"\n\
-             # How big it is, in times vanilla (its hitbox too).\n\
-             size = {:.2}\n",
+             text_color = \"{}\"\n",
             self.key,
             TEXT_REVISION,
             self.name,
@@ -120,8 +118,7 @@ impl PhaseSpec {
             self.health_percent,
             self.rise_line,
             self.death_line,
-            self.text_color,
-            self.size
+            self.text_color
         );
         if let Some(delay) = self.delay_seconds {
             text.push_str(&format!(
@@ -174,7 +171,11 @@ impl PhaseSpec {
             rise_subtitle: words("rise_subtitle", self.rise_subtitle),
             rise_line: words("rise_line", self.rise_line),
             text_color: values.text(&key("text_color"), self.text_color),
-            size: values.ranged(&key("size"), self.size, 0.1, 10.0),
+            size: crate::common::sizes::scale_for(
+                boss,
+                self.key,
+                values.ranged(&key("size"), self.size, 0.1, 10.0),
+            ),
         }
     }
 }

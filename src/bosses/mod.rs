@@ -177,6 +177,7 @@ pub fn configs() -> Vec<(&'static str, String)> {
     configs.extend(variants::configs());
     configs.extend(neutrals::configs());
     configs.extend(passives::configs());
+    configs.push((crate::common::sizes::NAME, crate::common::sizes::config_text()));
     configs
 }
 
@@ -189,6 +190,9 @@ mod tests {
         for (name, text) in super::configs() {
             let (values, warnings) = config::parse(&text);
             assert!(warnings.is_empty(), "{name}: {warnings:?}");
+            if name == crate::common::sizes::NAME {
+                continue;
+            }
             let scale = values.number("boss.extra_player_health_scale", -1.0);
             assert_eq!(
                 scale,

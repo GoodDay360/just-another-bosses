@@ -25,6 +25,7 @@ pub mod summoned;
 pub mod phases;
 pub mod rite;
 pub mod rng;
+pub mod sizes;
 pub mod souls;
 pub mod souls_power;
 pub mod strike;
