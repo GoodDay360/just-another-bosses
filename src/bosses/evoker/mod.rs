@@ -1,13 +1,29 @@
-//! Rift Evoker: the Evoker's boss version, a two-phase mini-boss.
+//! Rift Evoker: the Evoker's boss version, a two-phase mini-boss whose word outlived him.
 //!
-//! Phase 1 is the voice of the rite, with fangs and its vanilla casting. At 25% the totem in its
-//! offhand burns out; the icon pieces pull together and the full rite rises: fang lines, a fang
-//! cage, vexes, rift bolts, a wololo pulse and a storm of fangs.
+//! Phase 1 is the voice of the rite testing you with **Spoken Runes** (the signature: hold a lit
+//! rune to silence it, or it erupts). At 25% the totem in its offhand takes the blow; the rite
+//! carries on, and the full kit rises: runes, **Fang Chase** (a curving fang trail that turns
+//! too slowly to follow a strafing target), **Totem Leap** (blink-slam onto a marked circle),
+//! **Wololo** (a cover-clipped wedge of spoken power), **Fang Ring** (the classic fang circle,
+//! answering twice below half health) and, below half health, **Rite Unbound** (a double spiral
+//! of fangs unwinding from its feet). Its moves, look, phase prelude, death and rite are its own.
+mod chase;
+mod kit;
+mod leap;
+mod ring;
+mod runes;
+mod spiral;
+mod wololo;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    clear_line, danger, hex, hit_disc, landing, mark_points, rune_points, score, totem_prop,
+    windup, ASH, FANG_BLAST, JADE, LOCK,
+};
+
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::mob::profile::*;
@@ -33,7 +49,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASES: [PhaseSpec; 2] = [
+pub const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
         name: TITLE,
@@ -45,7 +61,8 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "",
         rise_line: "I spoke a word the Rift answered, and I have not stopped.",
         text_color: "dark_purple",
-        size: 1.9,
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 1.74,
     },
     PhaseSpec {
         key: "phase_2",
@@ -58,143 +75,7 @@ const PHASES: [PhaseSpec; 2] = [
         rise_subtitle: "The totem holds the word",
         rise_line: "The Rift is still listening, and I will finish what I began.",
         text_color: "dark_red",
-        size: 2.0,
-    },
-];
-
-const CUE_CHAIN: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_attack", 0.5, 3.0),
-    cue::layer(0, "entity.evoker.cast_spell", 0.6, 2.0),
-    cue::layer(10, "entity.evoker_fangs.attack", 0.7, 1.5),
-];
-const CUE_PILLARS: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_summon", 0.5, 2.5),
-    cue::layer(4, "entity.evoker.cast_spell", 0.6, 2.0),
-    cue::layer(14, "entity.evoker_fangs.attack", 0.8, 1.5),
-];
-const CUE_ORBIT: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_wololo", 0.5, 3.5),
-    cue::layer(4, "entity.vex.ambient", 0.5, 2.0),
-    cue::layer(12, "entity.evoker_fangs.attack", 0.6, 1.5),
-];
-const CUE_VEXES: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_summon", 0.6, 3.0),
-    cue::layer(4, "entity.vex.ambient", 0.5, 2.0),
-    cue::layer(14, "entity.vex.charge", 0.7, 1.5),
-];
-const CUE_BOLT: Cue = &[
-    cue::layer(0, "entity.evoker.cast_spell", 0.5, 3.0),
-    cue::layer(2, "entity.illusioner.cast_spell", 0.6, 2.0),
-    cue::layer(10, "entity.ender_eye.launch", 0.7, 1.5),
-];
-const CUE_SWEEP: Cue = &[
-    cue::layer(0, "entity.evoker.prepare_wololo", 0.5, 4.0),
-    cue::layer(4, "entity.evoker.cast_spell", 0.6, 2.5),
-    cue::layer(18, "entity.warden.sonic_boom", 0.8, 1.5),
-];
-
-const ABILITIES: [Ability; 6] = [
-    Ability {
-        name: "fang_cascade",
-        cue: CUE_CHAIN,
-        pattern: Pattern::Chain(crate::common::mob::profile::ChainSpec {
-            damage: 9.0,
-            radius: 2.0,
-            count: 4,
-            step_ticks: 6,
-            warn: 4,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:bone"),
-            display_scale: 1.6,
-            glow: 0xdddddd,
-        }),
-    },
-    Ability {
-        name: "fang_pillars",
-        cue: CUE_PILLARS,
-        pattern: Pattern::Pillar(crate::common::mob::profile::PillarSpec {
-            damage: 10.0,
-            radius: 2.6,
-            rise: 2.5,
-            height: 3.0,
-            count: 3,
-            aim: 22,
-            lock: 8,
-            rise_ticks: 14,
-            spacing: 12,
-            kind: Kind::Physical,
-            particle: P::Soul,
-            display: Some("minecraft:bone"),
-            display_scale: 1.8,
-            glow: 0xdddddd,
-        }),
-    },
-    Ability {
-        name: "totem_orbit",
-        cue: CUE_ORBIT,
-        pattern: Pattern::Orbit(crate::common::mob::profile::OrbitSpec {
-            damage: 8.0,
-            radius: 4.5,
-            width: 1.0,
-            height: 1.6,
-            orbit_y: 1.6,
-            blades: 1,
-            windup: 26,
-            lock: 8,
-            spin_ticks: 34,
-            kind: Kind::Soul,
-            particle: P::SoulFire,
-            display: Some("minecraft:totem_of_undying"),
-            display_scale: 1.5,
-            glow: 0x55ff88,
-        }),
-    },
-    Ability {
-        name: "vex_swarm",
-        cue: CUE_VEXES,
-        pattern: Pattern::Summon(crate::common::mob::profile::SummonSpec {
-            kind: "minecraft:vex",
-            count: 3,
-            lifetime: 240,
-            ring: 2.5,
-        }),
-    },
-    Ability {
-        name: "rift_bolt",
-        cue: CUE_BOLT,
-        pattern: Pattern::Volley(crate::common::mob::profile::VolleySpec {
-            damage: 9.0,
-            radius: 2.5,
-            count: 3,
-            interval: 8,
-            speed: 1.2,
-            kind: Kind::Soul,
-            particle: P::SoulFire,
-            display: Some("minecraft:ender_eye"),
-            display_scale: 1.2,
-            glow: 0xaa55ff,
-            blockable: false,
-        }),
-    },
-    Ability {
-        name: "wololo_sweep",
-        cue: CUE_SWEEP,
-        pattern: Pattern::Sweep(crate::common::mob::profile::SweepSpec {
-            damage: 8.0,
-            length: 10.0,
-            width: 1.5,
-            arc_degrees: 180.0,
-            height: 2.0,
-            windup: 26,
-            lock: 8,
-            sweep_ticks: 32,
-            kind: Kind::Soul,
-            particle: P::SoulFire,
-            display: Some("minecraft:emerald"),
-            display_scale: 1.4,
-            glow: 0x55ff88,
-        }),
+        size: 1.74,
     },
 ];
 
@@ -240,8 +121,10 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 3.0,
     effects: &[],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[0, 2],
+    abilities: &[],
+    // Phase 2 opens with runes, the chase, the leap, the word and the ring; Rite Unbound joins
+    // in its second wind (below half health).
+    half_pool: &[0, 1, 2, 3, 4],
     phase1_pool: &[0],
     gear: &GEAR,
     offhand: None,
@@ -264,7 +147,6 @@ pub static PROFILE: Profile = Profile {
         glow: 0x55ff88,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "minecraft:totem_of_undying",
         count: 1,
         radius: 1.6,
@@ -274,5 +156,5 @@ pub static PROFILE: Profile = Profile {
         enrage_glow: 0xffaa00,
         spin: 0.10,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };
