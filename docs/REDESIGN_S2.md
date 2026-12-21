@@ -152,6 +152,65 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Zombie Villager — The Rotting Villager (done) — tranche 2
+
+**Identity.** The merchant who never closed his stall, 2.8 blocks tall (shared scale 1.44),
+emerald talisman still in his offhand. A risk–reward pickup fight: his emeralds lie open on the
+ground for a few seconds and you have to decide — fast — which ones to step on. Palette: rot
+green (`#4E9A3D`) aiming, pale sick-white (`#E6FFD0`) locked; a good trade glows living green
+(`#35E06A`) with totem sparks, a bad one rotting moss-green (`#3A5F1F`) with witch smoke. Audio:
+`entity.zombie_villager.*`, `entity.zombie.*`, `block.gravel.break`, `block.dirt.break`,
+`entity.witch.throw`, `block.brewing_stand.brew`, the trade sounds `entity.villager.trade` /
+`entity.villager.celebrate` and `block.amethyst_block.chime`.
+
+**Signature — The Bad Trade** (`trade.rs`, `brain.rs`, `toss.rs`; board is in-memory on the
+brain, props via `Prop::spawn` removed on buy/expire/`clean_up`):
+- `Emerald Toss` throws `emeralds` (3; 4 in the second wind) at marked spots around the target;
+  the landing spots are ringed before they land in the emerald's own colour (good share 0.5,
+  0.35 in the second wind, at least one of each when there are two or more). Each trade lies
+  open `trade_seconds = 4.5`, its ring shrinking as its time runs out.
+- Step onto one (flat 1.15 blocks): **good** → instant health + Regeneration
+  (`good_regen_seconds = 3`) and cures Poison, Wither, Slowness and Hunger, chime + cheer;
+  **bad** → Poison + Slowness (`bad_hex_seconds = 5`), the rot feeds him (`bad_heal = 0.5`
+  vanilla HP), low villager grunt. Stepping onto neither lets it puff out.
+- Read the colour and the smoke (and the sound when it lands); refuse the bad ones.
+
+**Attacks / config** (`config/just_another_bosses/zombie_villager.toml`, Variant brain, 4
+abilities, replaced the old zone/ring/charge/steps/adds patterns):
+- `[emerald_toss]` `emeralds = 3`, `emeralds_enraged = 4`, `good_share = 0.5`,
+  `good_share_enraged = 0.35`, `trade_seconds = 4.5`, `spread = 1.6` (×bulk).
+- `[rot_bargain]` `damage = 7` (soul, unblockable), `radius = 2.0` (×bulk ≈ 2.9 blocks),
+  `hex_seconds = 4`: a tracked-then-locked disc at the target with a rotten emerald hovering
+  over it; those inside at close take soul damage and Poison + Slowness. Dodge out.
+- `[lurch]` `damage = 10`, `crash_damage = 9`, `crash_edge_share = 0.5`,
+  `wind_up_ticks = 14` (+ jitter 8, 25% hold), `lunge_speed = 1.6` (×bulk), `path_half_width = 0.6`,
+  `crash_radius = 1.3`, `overshoot = 1.0`: a short staggered dash down a lane with a crash ring,
+  then a 10-tick sway settle. Physical, blockable.
+- `[plague_cloud]` `damage = 4` (soul), `radius = 2.2` (×bulk), `cloud_seconds = 2.6`,
+  `pulse_ticks = 15`: a locked disc that blooms into a lingering cloud, pulsing soul damage to
+  whoever stands inside; it is drawn the whole time (leave it).
+- Second wind (≤50%): cadence ×1.4, a turn swell with witch smoke and a villager grunt, Toss
+  throws one more emerald with fewer good ones.
+
+**Weakness / counterplay.** Take good emeralds (heal + cure his hexes) the moment they land,
+never step on the dull moss-green ones (the "refuse bad trades" read); keep distance so his
+Bargain disc and Lurch lane miss you; leave the plague cloud. A good emerald is a cure for the
+Bargain's hex and the bad-trade hex.
+
+**Preparation.** Milk (clears the hexes without gambling), distance/range, a shield for Lurch
+(soul moves ignore it).
+
+**Assumptions.** Trades are display emeralds picked up by proximity (no real item entities; no
+leftover saved items, full cleanup). Emerald Toss has no damage of its own. The old guard adds
+and grave-dirt steps were removed (duplicate audit: no generic adds). Kept Variant brain and its
+rite/altar/advancement/config name; 4 abilities (the table's set).
+
+**Needs in-game playtesting.** Good/bad share and trade lifetime feel; bad-trade heal 0.5 HP
+(vs 22× scale); whether emerald colours read at night/in the Nether; Bargain damage/hex
+duration; Lurch speed at 1.44 scale; cloud pulse cadence.
+
+---
+
 ## Zombie — The Hollow Lord (done)
 
 **Identity.** The first lord who took from the Rift: 4.5 blocks tall (shared size scale 2.31) in
