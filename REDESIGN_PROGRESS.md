@@ -75,14 +75,14 @@ files in the worktree); **todo** = not started.
 | vindicator | done | `5a19628` — The List execution, wall-ricochet axe, Executioner's Stance (variant brain) |
 | husk | done | `5af30a0` — Drought moisture clock, grip drag, dune walk, sand tomb; mob-brain kit |
 | zombie (Hollow Lord) | done | `03ebe9f` — Court of Echoes, charge, scepter ring, soul pull, sovereign's fall |
-| zombie_villager | **wip** | tranche 2 (variant brain) |
-| skeleton (Bonewright) | **wip** | tranche 2 (major custom brain, Endless Quiver) |
-| wither_skeleton | **wip** | tranche 2 (variant brain, Gate Oath) |
-| hoglin | **wip** | tranche 2 (mob-brain kit, Herd Momentum) |
-| piglin | todo | |
-| piglin_brute | todo | mini |
-| zombified_piglin | todo | |
-| zoglin | todo | mini |
+| zombie_villager | done | `2b6d0d4` — The Bad Trade emerald gamble, Rot Bargain, Lurch, Plague Cloud |
+| skeleton (Bonewright) | done | `6fe58e6` — Endless Quiver stuck arrows, volley, bone shot, knockback shot, wheel |
+| wither_skeleton | done | `39a98db` — Gate Oath blighted line, Cinder Wave, Black Flame, Gate Slam |
+| hoglin | done | `dece47c` — Herd Momentum stampede, tusks shove, gore, toss (mob kit) |
+| piglin | **wip** | tranche 3 (passive kit — The Toll) |
+| piglin_brute | **wip** | tranche 3 (mini, variant — Gilded Crown) |
+| zombified_piglin | **wip** | tranche 3 (passive kit — Wrath Meter) |
+| zoglin | **wip** | tranche 3 (mini, variant — Wall Runner) |
 | ravager | todo | mini |
 | iron_golem | todo | mini, neutral brain — use new kit hook |
 | creaking | todo | mini |
