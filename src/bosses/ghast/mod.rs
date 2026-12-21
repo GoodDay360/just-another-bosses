@@ -1,11 +1,28 @@
-//! Wailing Ghast: the Ghast's boss version. It never stops crying: fire, tears, a scream that
-//! rolls over the ground, and a grasp that lifts the fight into its reach.
+//! Wailing Ghast: the Ghast's boss version, a single-phase giant that never stops mourning.
+//!
+//! Its kit (`kit`) is all its own: **Wail Echo** (the signature — every tear repeats where its
+//! prey stood a second earlier), **Sorrow Rain** (tears that overhead cover catches), **Mourning
+//! Pull** (a cover-blocked inhale that drags you into a marked burst), **Grounded Wail** (a big
+//! channel you break by wounding it, crashing it to the ground for a long opening) and **Sorrow
+//! Bloom** (tears that open into rings of petal bursts). Above half health it uses Wail Echo,
+//! Sorrow Rain and Sorrow Bloom; below half health the two big grief moves join in.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
 use crate::common::phases::PhaseSpec;
 
 use crate::common::mob::profile::*;
+
+mod bloom;
+mod echo;
+mod kit;
+mod pull;
+mod rain;
+mod wail;
+
+// The moves reach the kit's shared palette and helpers through the boss module.
+pub use kit::{
+    clear_line, cover_above, danger, echo_points, ghost_draw, grounding_spot, hit_disc, landing,
+    mark_points, score, tear_prop, warn_sound, GHOST, LOCK, TEAR, TEAR_BLAST,
+};
 
 pub const KIND: &str = "minecraft:ghast";
 pub const NAME: &str = "ghast";
@@ -28,7 +45,7 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
+pub const PHASE: PhaseSpec = PhaseSpec {
     key: "phase_1",
     name: TITLE,
     bar_color: "white",
@@ -39,132 +56,9 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I have mourned the same loss since before the Rift was sealed.",
     text_color: "gray",
-    size: 1.4,
+    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+    size: 1.75,
 };
-
-const CUE_ORBIT: Cue = &[
-    cue::layer(0, "entity.ghast.ambient", 0.5, 3.0),
-    cue::layer(4, "entity.ghast.shoot", 0.6, 2.0),
-    cue::layer(12, "entity.ghast.scream", 0.7, 1.5),
-];
-const CUE_TEARS: Cue = &[
-    cue::layer(0, "entity.ghast.ambient", 0.5, 3.0),
-    cue::layer(6, "entity.ghast.shoot", 0.6, 2.0),
-    cue::layer(18, "block.glass.break", 0.7, 1.5),
-];
-const CUE_CAGE: Cue = &[
-    cue::layer(0, "entity.ghast.scream", 0.5, 3.5),
-    cue::layer(4, "block.soul_sand.break", 0.6, 2.0),
-    cue::layer(14, "entity.ghast.hurt", 0.7, 1.5),
-];
-const CUE_WALL: Cue = &[
-    cue::layer(0, "entity.ghast.scream", 0.6, 4.0),
-    cue::layer(4, "entity.ghast.shoot", 0.7, 2.5),
-    cue::layer(20, "entity.generic.explode", 0.8, 1.5),
-];
-const CUE_BARRAGE: Cue = &[
-    cue::layer(0, "entity.ghast.shoot", 0.5, 3.0),
-    cue::layer(0, "entity.ghast.ambient", 0.6, 2.0),
-    cue::layer(8, "entity.ghast.shoot", 0.7, 1.5),
-];
-
-const ABILITIES: [Ability; 5] = [
-    Ability {
-        name: "tear_orbit",
-        cue: CUE_ORBIT,
-        pattern: Pattern::Orbit(crate::common::mob::profile::OrbitSpec {
-            damage: 8.0,
-            radius: 5.0,
-            width: 1.1,
-            height: 1.8,
-            orbit_y: 2.0,
-            blades: 4,
-            windup: 30,
-            lock: 10,
-            spin_ticks: 40,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("minecraft:ghast_tear"),
-            display_scale: 1.5,
-            glow: 0xffffff,
-        }),
-    },
-    Ability {
-        name: "tear_rain",
-        cue: CUE_TEARS,
-        pattern: Pattern::Mark(crate::common::mob::profile::MarkSpec {
-            damage: 8.0,
-            radius: 3.0,
-            count: 4,
-            aim: 26,
-            lock: 8,
-            fall: 26,
-            height: 40.0,
-            spacing: 12,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("minecraft:ghast_tear"),
-            display_scale: 1.6,
-            glow: 0xffffff,
-        }),
-    },
-    Ability {
-        name: "soul_cage",
-        cue: CUE_CAGE,
-        pattern: Pattern::Cage(crate::common::mob::profile::CageSpec {
-            damage: 7.0,
-            radius: 8.0,
-            inner: 3.0,
-            width: 0.9,
-            height: 3.5,
-            pillars: 8,
-            windup: 32,
-            lock: 10,
-            shrink_ticks: 36,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("block:minecraft:nether_bricks"),
-            display_scale: 0.5,
-            glow: 0xaa55ff,
-        }),
-    },
-    Ability {
-        name: "soul_wall",
-        cue: CUE_WALL,
-        pattern: Pattern::Wall(crate::common::mob::profile::WallSpec {
-            damage: 9.0,
-            width: 3.0,
-            length: 14.0,
-            height: 3.5,
-            columns: 6,
-            windup: 30,
-            lock: 10,
-            travel_ticks: 26,
-            kind: Kind::Soul,
-            particle: P::Soul,
-            display: Some("minecraft:fire_charge"),
-            display_scale: 1.8,
-            glow: 0xaa55ff,
-        }),
-    },
-    Ability {
-        name: "fireball_barrage",
-        cue: CUE_BARRAGE,
-        pattern: Pattern::Volley(crate::common::mob::profile::VolleySpec {
-            damage: 9.0,
-            radius: 3.5,
-            count: 4,
-            interval: 10,
-            speed: 0.8,
-            kind: Kind::Soul,
-            particle: P::Flame,
-            display: Some("minecraft:fire_charge"),
-            display_scale: 2.0,
-            glow: 0xff8800,
-            blockable: false,
-        }),
-    },
-];
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
@@ -189,8 +83,10 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 0.0,
     effects: &["minecraft:fire_resistance"],
     defuse: false,
-    abilities: &ABILITIES,
-    half_pool: &[4, 1],
+    abilities: &[],
+    // Above half health: Wail Echo, Sorrow Rain and Sorrow Bloom. Below half: all five, with
+    // Mourning Pull and Grounded Wail joining in.
+    half_pool: &[0, 1, 4],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
@@ -213,7 +109,6 @@ pub static PROFILE: Profile = Profile {
         glow: 0xffffff,
     },
     showpiece: crate::common::mob::profile::Showpiece {
-
         display: "minecraft:ghast_tear",
         count: 3,
         radius: 2.8,
@@ -223,5 +118,5 @@ pub static PROFILE: Profile = Profile {
         enrage_glow: 0xaa55ff,
         spin: 0.08,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

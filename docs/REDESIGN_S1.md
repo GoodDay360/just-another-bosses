@@ -121,3 +121,78 @@ and preparation, assumptions, and what still needs in-game playtesting.
   Wololo wedge clipping readability and whether the 1.0-block sampled ray matches block faces at
   grazing angles, shield-facing checks for fangs from `cx.position()`, the spiral's density and
   frame cost, and that no totem/rune prop or prelude/rite helper survives an interrupted fight.
+
+## Ghast — Wailing Ghast (1 phase, size 1.75 → 7.0 blocks)
+
+- **Fantasy:** grief that never ended — it lost something before the Rift was sealed and the Rift
+  gave its mourning a place to live. The fire it throws is that grief finding somewhere to go.
+- **Fight identity:** moving target in a vertical arena. It hangs high and wide (7 blocks across),
+  rains tears, drags you upward into its reach — and can be **grounded** if you hurt it while it
+  wails.
+- **Signature — Grief Echo (Wail Echo):** it wails and spits 3 tears (4 below half health) one
+  after another. Each tear's mark (3.2-block circle) tracks its prey while tear-blue and locks
+  white 9 ticks before impact; it lands for 8 soul (50% at the rim). **The moment each tear is
+  loosed, a ghost mark blooms where the prey stood 1 s earlier** (a dimmer blue ring with a cross
+  inside, white when locked, 2.5-block circle): a beat after the tear lands (0.5 s), the echo
+  bursts there for 6 soul. Stand still and both find you; keep moving and both fall behind.
+- **Sorrow Rain (Soul; cover blanks it):** tears fall from 24 blocks up onto marked 2.6-block
+  circles around its prey — 5 tears (6 below half health), one every 0.5 s, each landing after
+  ~1.3 s for 7 soul. **Overhead cover catches them:** if there is solid cover above the mark
+  (checked up to 24 blocks), no ground ring is drawn, nothing is struck there, and the tear merely
+  splashes on the roof above.
+- **Mourning Pull (Soul; cover and sprinting counter it):** the Ghast inhales for ~1.5 s: a
+  vortex draws in, the reach (14 blocks) is drawn as a soft ghost ring, and the circle under the
+  Ghast (5.5 blocks, marked and locking white) is the burst. Everyone inside the reach with a
+  **clear line** to it is dragged toward it and lifted slightly each pulse (cover blocks the pull
+  entirely). When the inhale ends the circle bursts: 10 soul at the centre down to 40% at the rim
+  (caught height 9 blocks above the ground, so the lifted are hit too). Sprint out of the circle
+  or break line of sight.
+- **Grounded Wail (Soul; the weakness — interrupt it):** the Ghast stops and wails for ~2.5 s
+  (~2.0 s below half health), marking a huge 10-block circle under it; when the wail ends the
+  circle bursts for 12 soul at the centre (40% at the rim) with a pillar and ring shockwave.
+  **Interrupt:** deal 8% of its health while it wails and the wail breaks — no blast at all, and
+  the Ghast crashes to the ground (on the nearest clear 7-block-wide spot) and lies dazed for
+  2.5 s (plus the normal 1.5 s recovery): the fight's longest opening. A small harmless dust
+  shockwave and a few crying-obsidian shards mark the crash; circling motes mark the daze.
+- **Sorrow Bloom (Soul):** tears drop in sequence around its prey (3; 4 below half health, the
+  later ones scattered 2.4-4.2 blocks around it). Each lands in a 1.8-block marked circle for 6
+  soul, then a ghost "bud" ring appears and half a second later **eight petal circles** (radius
+  1.05, on a ring of 3.4 blocks around the landing spot) appear for 0.7 s and all erupt at once
+  for 6 soul each. The centre of the bloom and the ground outside the ring are safe; the gaps
+  between petals are narrow.
+- **Tells / palette:** tear-blue dust while aiming (`0x9AD8FF`), stark white once locked
+  (`0xFFFFFF`), dim ghost blue (`0x5C8FB8`) for the echo marks and pull reach; palettes use
+  `soul`, `soul_fire_flame`, `cloud`, `large_smoke`, `white_ash`-free cold tones. Audio: each move
+  has its own score (ghast scream/warn/ambient/shoot, glass breaks, mace smash, thunder, horns,
+  respawn-anchor charge, crying-obsidian/glass shards). Intro: ghast call + anchor charge roll +
+  goat horn with a tear-blue shockwave, soul column and cloud burst. Below half (the turn, 60
+  ticks): scream, charge roll, inward vortex; its three orbiting tears fly wide and three violet
+  echoes join them, then a white flash, emitter blast, large shockwave and soul column. Defeat:
+  ghast death + glass break + sink of tears, a 90-tick rain of soul motes, column, shockwave,
+  emitter blast and crying-obsidian debris. Rite show: the Well of Tears (120 ticks) — a tear
+  rises from the altar with six crying-obsidian shards spiralling in, an inward vortex and soul
+  rain, then a burst.
+- **Weakness / prep:** **keep moving** (Wail Echo leaves ghosts one second behind; the rain and
+  bloom cover where you stand); **shoot it while it wails** to ground it (bow or ranged, the
+  intended counter); **fight under cover or behind a wall** to blank Sorrow Rain and block
+  Mourning Pull; sprint out of the marked circles for Grounded Wail and Mourning Pull. Bring a
+  bow, blocks or an overhang, and remember its own fire is fire-resistant.
+- **Config:** `[wail_echo]`, `[sorrow_rain]`, `[mourning_pull]`, `[grounded_wail]`,
+  `[sorrow_bloom]` appended to `ghast.toml`; numbers scale from the shared size row (`ghast`;
+  sizes in this folder's constants are multiplied by the table scale relative to 1.75).
+- **Assumptions:** the Ghast keeps vanilla hovering (MobBoss pauses its AI during attacks;
+  Grounded Wail teleports it to a clear ground spot and holds it there for the daze); "grounded"
+  is implemented as the crash + dazed window + cancelled blast (no extra mob effect); echo marks
+  use the focus target's recorded positions for the last 1 s (prefilled with the cast spot so the
+  first echo is "where you stood at cast"); cover/LOS tests are sampled AABB ray checks
+  (`has_collisions`, 1.0-block steps); Grounded Wail's interrupt threshold is 8% of its phase
+  health; half_pool keeps Wail Echo, Sorrow Rain and Sorrow Bloom above half, with Mourning Pull
+  and Grounded Wail joining below half; the vanilla Ghast's own fireball AI is unchanged between
+  attacks.
+- **Needs playtesting:** Echo readability (dim blue ghost ring with cross vs. live marks; is the
+  1 s lag + 0.5 s echo delay fair), Sorrow Rain cover detection in natural Nether terrain (a low
+  ceiling counts as cover), Mourning Pull strength/lift and whether the 5.5-block burst is
+  escapable from the map edge/ceiling, Grounded Wail interrupt threshold (8% — one power bow
+  shot vs. a few seconds of melee), whether the 7-block-wide crash landing finds a clear spot in
+  cramped Nether rooms, Sorrow Bloom petal-gap geometry, frame cost of prop-heavy attacks, and
+  clean-up of every prop (tears, echoes, prelude/rite props) when the fight is interrupted.
