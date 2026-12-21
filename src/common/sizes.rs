@@ -4,7 +4,8 @@
 //! blocks: `scale = target_height / vanilla_base_height`. Flat or wide mobs (spiders, slimes,
 //! phantoms, the dragon) are sized by visual bulk instead, noted in the comments.
 //!
-//! Every boss is in here; edit one file to retune any boss's size. A phase can override its
+//! Every redesigned boss is in here; edit one file to retune any boss's size. The Wither and
+//! the Warden are left out on purpose (their original sizes are kept). A phase can override its
 //! boss's value with `[sizes.<boss>] phase_2 = <scale>`.
 use crate::common::config;
 
@@ -60,7 +61,6 @@ pub const ROWS: &[Row] = &[
     row("ravager", "large brute", 4.8, 2.2, 2.18),
     row("iron_golem", "giant", 7.5, 2.7, 2.78),
     row("creaking", "giant", 7.0, 2.7, 2.59),
-    row("warden", "giant", 7.5, 2.9, 2.59),
     // S3 — swift / beasts / major bosses
     row("spider", "large beast (wide)", 3.1, 0.9, 3.44),
     row("cave_spider", "humanoid duelist (wide)", 2.25, 0.5, 4.5),
@@ -74,7 +74,6 @@ pub const ROWS: &[Row] = &[
     row("sniffer", "giant beast", 6.5, 1.75, 3.71),
     row("polar_bear", "large beast", 4.5, 1.4, 3.21),
     row("pillager", "humanoid duelist", 3.2, 1.95, 1.64),
-    row("wither", "colossal", 10.0, 3.5, 2.86),
     row("ender_dragon", "colossal", 12.0, 8.0, 1.5),
 ];
 
