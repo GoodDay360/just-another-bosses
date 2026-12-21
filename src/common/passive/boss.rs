@@ -593,7 +593,7 @@ impl Boss for MobBoss {
             && self.last_phase()
             && cx.health_fraction() <= half
             && (!self.profile.half_pool.is_empty()
-                && self.profile.half_pool.len() < self.profile.abilities.len())
+                && self.profile.half_pool.len() < self.ability_count())
             && !matches!(self.state, State::Enrage { .. })
         {
             self.enrage(cx);
