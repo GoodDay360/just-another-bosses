@@ -93,14 +93,14 @@ files in the worktree); **todo** = not started.
 | --- | --- | --- |
 | stray | done | `3bf93bf` — Rime & Freeze, frost shot/ice lance/rime field/snap/watch |
 | pillager | done | `535b32b` — The Horn with killable bearers, mark, volley, barrage, powder keg, smoke step |
-| spider | **wip** | partial profile commit `8b9bebd` (old neutral profile); tranche 2 rebuilds full Web Bridges fight with neutral kit hook |
-| cave_spider | **wip** | tranche 2 (neutral kit, Venom Brood) |
-| wolf | **wip** | tranche 2 (neutral kit, Pack Circle) |
-| silverfish | **wip** | tranche 2 (variant Brain, Stone Hide) |
-| slime | todo | |
-| magma_cube | todo | |
-| creeper | todo | |
-| snow_golem | todo | passive brain — use new kit hook |
+| spider | done | `becbf3c` — full Web Bridges kit (cuttable anchors, web line drop/stun, snare, pounce, brood sac, web burst) |
+| cave_spider | done | `ce88f30` — Venom Brood (venom charges, milk cleanse, egg sacs, ceiling drop, spray) |
+| wolf | done | `0d5ab09` — Pack Circle (gaze/wall-backed wolf shadows, howl, pounce, frenzy) |
+| silverfish | done | `c8581ef` — Stone Hide (block disguise, strike/flush stagger, dash, crumble, gnaw) |
+| slime | **wip** | tranche 3 (variant brain) |
+| magma_cube | **wip** | tranche 3 (mob kit) |
+| creeper | **wip** | tranche 3 (mob kit) |
+| snow_golem | **wip** | tranche 3 (passive kit) |
 | copper_golem | todo | passive brain — use new kit hook |
 | sniffer | todo | passive brain — use new kit hook |
 | polar_bear | todo | mini, passive brain — use new kit hook |
