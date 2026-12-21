@@ -837,3 +837,51 @@ advancement, config names, sizes from `common::sizes`, `check` + `test --lib` be
   invisibility/hit interactions and its reveal; Arrow Hail clustering near walls/corners and the
   "blocking turns a falling arrow" rule; cleanup of arrow props on quit mid-Collect; invisibility
   restored if interrupted mid-Mirage.
+
+## Blaze — Cinder Blaze (1 phase, size 1.67 → 3.0 blocks; mob brain, already on a bespoke `kit`)
+
+- **Fantasy:** the first blaze to keep the Rift's fire; it made the others follow it and keeps a
+  ring of embers that never cools around the spark it refuses to give back.
+- **Fight identity:** lattice puzzle under fire around the signature **Cinder Lattice** (Rod
+  Lattice). The Blaze was already the reference kit (bespoke Presence `Crown`, `WellOfCinders`
+  rite, `Cinder Rods`, `Ember Lattice`, `Flare Step`, `Sunfall`, 4 abilities, all read from
+  config). The redesign kept Cinder Rods, Flare Step and Sunfall and **rewrote the lattice** so it
+  matches the Cinder Lattice row: plantable rods that can be smashed for a gap.
+- **Rod Lattice (signature; Soul — armour and shields do not help):** drives a row of smoking
+  `blaze_rod` stakes into the ground across its prey (3 rods, 4 below half; spacing 4.2, 3.5
+  below half; the row is laid perpendicular to a random axis and snapping to the floor under each
+  stake). Each planted stake sustains a **fire lane** along the shared axis (22 blocks long, 0.9
+  each side, one lane running through the prey). Every lane is drawn as an ember strip while it
+  charges (~1.3 s + jitter) and turns white-hot for the last 9 ticks with a shrinking core line.
+  **Smash a rod** (each rod has a 1.0×1.1 `interaction` hitbox, `FX_TAG`, `strikes::watch`; one
+  blow breaks it with a glass/fire-hiss puff) and its lane is snuffed at once — never lights.
+  At the lock the standing lanes erupt as walls of fire: 8 soul on each lane. A second wall
+  charges over the rods **still standing** a beat later (16 ticks, lanes white-hot again): 8 soul.
+  Then the remaining stakes burn down. Breaking every rod before the first wall ends the move
+  cleanly; breaking the last ones between walls leaves the second wall nothing to burn. Rods,
+  their hitboxes and props are removed on break, on the final burn-down and in `clean_up` (no
+  registry needed; the strike is polled from the attack's own tick).
+- **Kept unchanged:** Cinder Rods (thrown rods that stick and burst in crosses: physical impact,
+  soul cross), Flare Step (vanish + mark + nova, twice below half), Sunfall (second wind only);
+  Presence, enrage turn, death, `WellOfCinders` rite; `half_pool` [0,1,2] (Sunfall joins below
+  half); config name, ALTAR (magma-block ring, 4 fire charges), ADVANCEMENT, marker. Phase
+  fallback `size` updated 2.0 → 1.67 to match the shared size row (the shared table already
+  applied 1.67).
+- **Tells / palette:** existing ember orange → white-hot; rod hitbox floats at 0.75; a blaze-rod
+  display sits in each stake.
+- **Weakness / prep:** **break the rods** — smash a rod to open its lane (stand on the dark lane);
+  the other moves keep their weaknesses (shield the rod impact, step off the drawn rings/strips,
+  fire resistance for the soul fire). Bring a fast weapon (rods break in one hit) and fire
+  resistance.
+- **Config:** `[ember_lattice]` rewritten (`rods`, `rods_enraged`, `spacing`, `spacing_enraged`,
+  `lane_length`, `lane_half`, `damage`, `fuse_seconds`, `second_after`, `range`); `[cinder_rods]`,
+  `[flare_step]`, `[sunfall]` unchanged.
+- **Assumptions:** lanes are parallel strips through each rod along one shared axis (random per
+  cast), not the old two perpendicular grids; the second wall only lights lanes whose rod still
+  stands at its lock; the strikeable `interaction` is per-cast inside the attack (no Presence
+  registry); `kit::danger` takes the locked bool directly.
+- **Needs playtesting:** rod hitbox reach/visibility at the shared 1.67 scale (rod display at
+  0.6, hitbox 0.75..1.85, width 1.0) and whether smashing a rod mid-fuse feels responsive;
+  lane length 22 through the row's centre vs. arena size; two-wall timing (16 ticks) and damage
+  (8 soul twice); spacing narrow enough to leave a safe square after breaking a neighbour; prop
+  and `strikes` cleanup on quit/death between walls.

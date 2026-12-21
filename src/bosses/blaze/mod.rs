@@ -1,6 +1,7 @@
 //! Cinder Blaze: the Blaze's boss version. Fire given a crown. Its moves, look, turn, death
-//! and rite are its own (`kit`): thrown cinder rods that burst in crosses, a lattice of fire
-//! lanes, a step through the flame, and in its second wind the Sunfall.
+//! and rite are its own (`kit`): thrown cinder rods that burst in crosses, the Rod Lattice (a row
+//! of planted blaze-rod stakes, each sustaining a fire lane you can snuff by smashing the rod), a
+//! step through the flame, and in its second wind the Sunfall.
 mod kit;
 mod lattice;
 mod rods;
@@ -44,7 +45,7 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I took the Rift's fire, and I have kept it.",
     text_color: "gold",
-    size: 2.0,
+    size: 1.67,
 };
 
 pub static PROFILE: Profile = Profile {

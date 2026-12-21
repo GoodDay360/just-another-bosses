@@ -1,43 +1,51 @@
-//! Ember Lattice: the Blaze burns a grid into the ground around its target. First one set of
-//! parallel lanes is drawn (one through the target), and erupts in walls of flame; then a
-//! second set across the first. The safe ground is the squares between: read the lanes, step
-//! into a gap, then into a gap of the second set. In its second wind the lanes come closer and
-//! the second set turns on a slant.
+//! Rod Lattice: the Blaze drives a row of smouldering `blaze_rod` stakes into the ground across its
+//! target, each **planted rod** sustaining a lane of fire along the same axis (the lanes run
+//! parallel through the row, one of them through the target). Every lane is drawn as a strip of
+//! ember while it charges and turns white-hot for the last ticks; then the standing lanes erupt
+//! in walls of flame (soul fire: armor and shields don't help), and a second wall follows a beat
+//! later for every rod still standing.
 //!
-//! Soul fire: armor and shields don't help; stand off the drawn strips.
-use mod_api::{LevelRef, ServerHost};
+//! **Smash a rod for a gap:** each rod has a strikeable hitbox (an `interaction` watched by
+//! `common::strikes`). Break a rod before the first wall and its lane never lights; break the
+//! rest between the walls and the second wall leaves your square safe. Below half health the row
+//! is wider and the walls come closer together.
+use mod_api::{ServerHost, Tag};
 
 use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::cine::budget::Tier;
 use crate::common::cine::impact;
 use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::prop::{Body, Pose, Prop, Style};
 use crate::common::cine::shape::{self, P};
-use crate::common::cine::sound::{self, Playing, Score, hit, roll};
-use crate::common::cine::stage::{self, Effect};
+use crate::common::cine::sound::{Playing, Score, hit, roll};
+use crate::common::cine::stage::{self, Shockwave};
 use crate::common::config;
 use crate::common::damage::Kind;
+use crate::common::fx;
 use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
+use crate::common::strikes;
+use crate::FX_TAG;
 
-use super::kit::{self, FIRE_BLAST, LOCK};
+use super::kit::{self, FIRE_BLAST, LOCK, WHITE_HOT};
 
 pub const CONFIG: &str = "\
 [ember_lattice]
-# Two sets of burning lanes around the target, one after the other: stand in the gaps.
-range = 28.0
+# A row of planted blaze-rod stakes across the target, each sustaining a fire lane along the
+# shared axis: the drawn strips are the hitboxes. Smash a rod (strike its hitbox) to snuff its
+# lane. Two walls, a beat apart, for every rod still standing. Below half health more rods and
+# tighter spacing.
+range = 30.0
+rods = 3
+rods_enraged = 4
+spacing = 4.2
+spacing_enraged = 3.5
+lane_length = 22.0
+lane_half = 0.9
 damage = 8.0
-lanes = 3
-lanes_enraged = 4
+fuse_seconds = 1.3
+second_after = 16
 ";
-
-const LENGTH: f64 = 20.0;
-const HALF: f64 = 0.9;
-const SPACING: f64 = 4.2;
-const SPACING_ENRAGED: f64 = 3.7;
-/// Ticks from the first set's eruption to the second's.
-const SECOND_AFTER: i32 = 22;
-/// How long a wall of flame burns (cosmetic; it hurts once, as it rises).
-const WALL_TICKS: i32 = 10;
 
 const CALL: Score = &[
     hit(0, "entity.blaze.burn", 0.5, 4.0),
@@ -50,160 +58,389 @@ const ERUPT: Score = &[
     roll(2, "block.fire.ambient", 0.5, 3.0, 4, 2, 0.1),
     hit(3, "entity.generic.explode", 0.6, 2.0),
 ];
+const SMASH: Score = &[
+    hit(0, "block.glass.break", 0.8, 2.5),
+    hit(0, "entity.blaze.burn", 0.8, 2.5),
+    hit(2, "block.fire.extinguish", 0.8, 2.5),
+];
 
-struct Set {
-    /// Each lane's start (one end) and the shared direction.
-    starts: Vec<P>,
-    dir: [f64; 2],
-    /// Ticks to its eruption.
-    left: i32,
-    /// It is drawn from this many ticks before its eruption.
-    shown: i32,
-    erupted: bool,
+#[derive(Clone, Copy)]
+struct Settings {
+    range: f64,
+    rods: usize,
+    spacing: f64,
+    length: f64,
+    half: f64,
+    damage: f32,
+    fuse: i32,
+    second_after: i32,
+}
+
+impl Settings {
+    fn load(enraged: bool) -> Self {
+        let v = config::current(super::NAME);
+        let key = if enraged { "ember_lattice.rods_enraged" } else { "ember_lattice.rods" };
+        let spacing_key = if enraged { "ember_lattice.spacing_enraged" } else { "ember_lattice.spacing" };
+        let fuse = (v.ranged("ember_lattice.fuse_seconds", 1.3, 0.2, 10.0) * 20.0).round() as i32;
+        Self {
+            range: v.ranged("ember_lattice.range", 30.0, 4.0, 64.0),
+            rods: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as usize,
+            spacing: v.ranged(spacing_key, if enraged { 3.5 } else { 4.2 }, 1.5, 8.0),
+            length: v.ranged("ember_lattice.lane_length", 22.0, 6.0, 48.0),
+            half: v.ranged("ember_lattice.lane_half", 0.9, 0.3, 3.0),
+            damage: v.ranged("ember_lattice.damage", 8.0, 0.0, 1000.0) as f32,
+            fuse: fuse.max(LOCK + 4),
+            second_after: v.ranged("ember_lattice.second_after", 16.0, 4.0, 60.0) as i32,
+        }
+    }
+}
+
+struct Rod {
+    at: P,
+    prop: Option<Prop>,
+    hit: Option<u32>,
+}
+
+enum Phase {
+    /// Lanes charging; rods can be smashed. `left` ticks to the first wall.
+    Charge { left: i32, total: i32, warned: bool },
+    /// Between the first and second walls (`left` ticks to the second; lanes drawn in white-hot).
+    Between { left: i32, warned: bool },
+    Settle { left: i32 },
+    Done,
 }
 
 pub struct EmberLattice {
-    sets: Vec<Set>,
-    damage: f32,
+    settings: Settings,
+    k: f64,
+    axis: [f64; 2],
+    rods: Vec<Rod>,
+    phase: Phase,
     sound: Vec<(P, Playing)>,
-    after: i32,
     tick: i32,
 }
 
 impl EmberLattice {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let v = config::current(super::NAME);
-        let range = v.ranged("ember_lattice.range", 28.0, 4.0, 64.0);
-        let lanes = if enraged {
-            v.ranged("ember_lattice.lanes_enraged", 4.0, 1.0, 9.0)
-        } else {
-            v.ranged("ember_lattice.lanes", 3.0, 1.0, 9.0)
-        } as usize;
-        let target = cx.aim_at(focus, range)?;
+        let settings = Settings::load(enraged);
+        let target = cx.aim_at(focus, settings.range)?;
         let ground = cx.ground_below(shape::up(target, 0.5), 2.0, 6.0).unwrap_or(target);
-        let spacing = if enraged { SPACING_ENRAGED } else { SPACING };
         let angle = rng.unit() * std::f64::consts::PI;
-        let first = [angle.cos(), angle.sin()];
-        let turn = if enraged { std::f64::consts::FRAC_PI_4 * 1.5 } else { std::f64::consts::FRAC_PI_2 };
-        let second = shape::turn(first, turn);
-        let wind = kit::windup(rng, 26, 10, 0.0) + LOCK;
-        // The first set has a lane through the target; the second is offset half a gap, so its
-        // gaps are never the first set's lanes.
-        let set = |dir: [f64; 2], shift: f64, left: i32, shown: i32| {
-            let across = shape::turn(dir, std::f64::consts::FRAC_PI_2);
-            let starts = (0..lanes)
-                .map(|i| {
-                    let off = (i as f64 - (lanes - 1) as f64 / 2.0) * spacing + shift;
-                    let mid = shape::ahead(ground, across, off);
-                    shape::up(shape::ahead(mid, dir, -LENGTH / 2.0), 0.1)
-                })
-                .collect();
-            Set {
-                starts,
-                dir,
-                left,
-                shown,
-                erupted: false,
-            }
-        };
-        let shift = if lanes % 2 == 0 { spacing / 2.0 } else { 0.0 };
-        let sets = vec![set(first, shift, wind, i32::MAX),
-            // The second set shows as the first locks: one thing to read at a time.
-            set(second, spacing / 2.0 + shift, wind + SECOND_AFTER, SECOND_AFTER + LOCK + 6),
-        ];
+        let axis = [angle.cos(), angle.sin()];
+        let across = shape::turn(axis, std::f64::consts::FRAC_PI_2);
+        let n = settings.rods.max(1);
+        let spacing = settings.spacing * scaled(1.0);
+        let mut rods = Vec::new();
+        for i in 0..n {
+            let off = (i as f64 - (n - 1) as f64 / 2.0) * spacing;
+            let raw = shape::ahead(ground, across, off);
+            let at = cx.ground_below(shape::up(raw, 1.5), 2.5, 7.0).unwrap_or(raw);
+            rods.push(plant(cx, at));
+        }
+        let total = kit::windup(rng, (settings.fuse - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let mut sound = Vec::new();
+        if let Some(eyes) = cx.eyes() {
+            sound.push((eyes, Playing::new(CALL)));
+        }
         Some(Self {
-            sets,
-            damage: v.ranged("ember_lattice.damage", 8.0, 0.0, 1000.0) as f32,
-            sound: vec![(cx.eyes()?, Playing::new(CALL))],
-            after: 6,
+            settings,
+            k: scaled(1.0),
+            axis,
+            rods,
+            phase: Phase::Charge {
+                left: total,
+                total,
+                warned: false,
+            },
+            sound,
             tick: 0,
         })
     }
+
+    /// The strip of a lane through `rod`, `left` ticks before it erupts.
+    fn lane_points(&self, at: P, left: i32, total: i32) -> Vec<P> {
+        let len = self.settings.length * self.k;
+        let half = self.settings.half * self.k;
+        let from = shape::ahead(at, self.axis, -len / 2.0);
+        let start = shape::up(from, 0.1);
+        let mut points = shape::strip(start, self.axis, len, half, 14, 3);
+        if left <= LOCK {
+            // The shrinking timer: a core of fire running down the lane.
+            let grow = (1.0 - (left - 1).max(0) as f64 / total.max(1) as f64).clamp(0.05, 1.0);
+            let mid = shape::ahead(at, self.axis, 0.0);
+            let half_len = len / 2.0 * grow;
+            points.extend(shape::line(
+                shape::up(shape::ahead(mid, self.axis, -half_len), 0.12),
+                shape::up(shape::ahead(mid, self.axis, half_len), 0.12),
+                7,
+            ));
+        }
+        points
+    }
+
+    /// The standing lanes erupt: each lane is struck, its fire a wall of flame.
+    fn wall(&self, cx: &mut Ctx<'_>, rng: &mut Rng) {
+        let len = self.settings.length * self.k;
+        let half = self.settings.half * self.k;
+        let blow = Blow::new(self.settings.damage, Kind::Soul).push(0.4, 0.4);
+        for rod in &self.rods {
+            let from = shape::ahead(rod.at, self.axis, -len / 2.0);
+            let _ = strike::lane(cx, from, self.axis, len, half, 3.4 * self.k, blow, None);
+            // A wall of flame flickers along the lane.
+            let look = Look::of(Pt::Flame).spread(0.2, 0.3, 0.2).count(2);
+            let middle = shape::line(shape::up(from, 0.4), shape::up(shape::ahead(rod.at, self.axis, len / 2.0), 0.4), 9);
+            for p in &middle {
+                let _ = rng;
+                look::puff(cx.host, cx.level, &look, *p, Tier::Show);
+            }
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::LargeSmoke).spread(0.3, 0.4, 0.3).count(4),
+                shape::up(rod.at, 0.8),
+                Tier::Show,
+            );
+        }
+        if let Some(first) = self.rods.first() {
+            impact::flash(cx.host, cx.level, shape::up(first.at, 0.8), WHITE_HOT, Tier::Show);
+            impact::blast(
+                cx.host,
+                cx.level,
+                Some(cx.entity),
+                shape::up(first.at, 0.5),
+                &FIRE_BLAST,
+                Tier::Show,
+            );
+            stage::play(
+                cx.host,
+                cx.dimension,
+                Shockwave::new(shape::up(first.at, 0.08), 6.0 * self.k, 9, Look::dust(kit::EMBER, 1.7))
+                    .trail(Look::of(Pt::Lava)),
+            );
+        }
+    }
+
+    /// Smash a rod that was struck: its lane goes dark.
+    fn smash_struck(&mut self, cx: &mut Ctx<'_>) {
+        let mut i = 0;
+        while i < self.rods.len() {
+            let struck = self.rods[i].hit.is_some_and(|id| strikes::take(id));
+            if struck {
+                let rod = self.rods.remove(i);
+                if let Some(id) = rod.hit {
+                    strikes::forget(id);
+                    fx::discard_helper(cx.host, id);
+                }
+                if let Some(prop) = rod.prop {
+                    prop.remove(cx.host);
+                }
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::of(Pt::LargeSmoke).spread(0.35, 0.4, 0.35).count(12),
+                    shape::up(rod.at, 0.8),
+                    Tier::Show,
+                );
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::of(Pt::Flame).spread(0.3, 0.3, 0.3).count(8),
+                    shape::up(rod.at, 0.6),
+                    Tier::Show,
+                );
+                if let Some(eyes) = cx.eyes() {
+                    self.sound.push((eyes, Playing::new(SMASH)));
+                }
+                continue;
+            }
+            i += 1;
+        }
+    }
+
+    fn clear_rods(&mut self, host: &mut dyn ServerHost) {
+        for rod in self.rods.drain(..) {
+            if let Some(id) = rod.hit {
+                strikes::forget(id);
+                fx::discard_helper(host, id);
+            }
+            if let Some(prop) = rod.prop {
+                prop.remove(host);
+            }
+        }
+    }
+}
+
+fn scaled(base: f64) -> f64 {
+    use crate::common::sizes;
+    base * sizes::scale_for(super::NAME, super::PHASE.key, super::PHASE.size) / super::PHASE.size
+}
+
+fn plant(cx: &mut Ctx<'_>, at: P) -> Rod {
+    let prop = Prop::spawn(
+        cx.host,
+        cx.dimension,
+        Body::Item("minecraft:blaze_rod"),
+        shape::up(at, 0.6),
+        [0.0, 0.0],
+        Pose::sized(1.2).turned(shape::quat([0.0, 0.0, 1.0], std::f32::consts::FRAC_PI_2)),
+        Style::glowing(kit::EMBER as i32).glide(2),
+    );
+    let hitbox = fx::compound(vec![
+        ("width", fx::float(1.0)),
+        ("height", fx::float(1.1)),
+        ("response", Tag::Byte(1)),
+        ("Tags", Tag::List(vec![fx::string(FX_TAG)])),
+    ]);
+    let hit = match hitbox {
+        Tag::Compound(nbt) => fx::summon_helper(cx.host, cx.dimension, "minecraft:interaction", shape::up(at, 0.75), nbt),
+        _ => None,
+    };
+    if let Some(id) = hit {
+        strikes::watch(id);
+    }
+    look::puff(
+        cx.host,
+        cx.level,
+        &Look::of(Pt::Flame).spread(0.25, 0.25, 0.25).count(8),
+        shape::up(at, 0.4),
+        Tier::Show,
+    );
+    Rod { at, prop, hit }
 }
 
 impl Attack for EmberLattice {
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
         self.tick += 1;
-        let mut new_sounds = Vec::new();
-        for set in &mut self.sets {
-            if set.erupted {
-                continue;
-            }
-            if set.left > set.shown {
-                set.left -= 1;
-                continue;
-            }
-            let locked = set.left <= LOCK;
-            if self.tick % 2 == 0 || locked {
-                for start in &set.starts {
-                    let lane = shape::strip(*start, set.dir, LENGTH, HALF, 18, 3);
-                    kit::danger(cx, &lane, locked);
+        self.smash_struck(cx);
+        let phase = std::mem::replace(&mut self.phase, Phase::Done);
+        self.phase = match phase {
+            Phase::Charge {
+                left,
+                total,
+                mut warned,
+            } => {
+                for rod in &self.rods {
+                    let points = self.lane_points(rod.at, left, total);
+                    kit::danger(cx, &points, left <= LOCK);
+                    // The rod glows as its lane charges.
+                    if left % 4 == 0 {
+                        look::puff(
+                            cx.host,
+                            cx.level,
+                            &Look::of(Pt::SmallFlame).spread(0.15, 0.2, 0.15).count(1),
+                            shape::up(rod.at, 0.9),
+                            Tier::Ambient,
+                        );
+                    }
+                }
+                if !warned && left <= LOCK {
+                    warned = true;
+                    if let Some(first) = self.rods.first() {
+                        crate::common::cine::sound::play(
+                            cx.host,
+                            cx.level,
+                            "block.respawn_anchor.set_spawn",
+                            shape::up(first.at, 0.8),
+                            1.7,
+                            1.0,
+                            Tier::Danger,
+                        );
+                    }
+                }
+                if left <= 1 {
+                    self.wall(cx, rng);
+                    if let Some(eyes) = cx.eyes() {
+                        self.sound.push((eyes, Playing::new(ERUPT)));
+                    }
+                    if self.rods.is_empty() {
+                        Phase::Settle { left: 6 }
+                    } else {
+                        Phase::Between {
+                            left: self.settings.second_after,
+                            warned: false,
+                        }
+                    }
+                } else {
+                    Phase::Charge {
+                        left: left - 1,
+                        total,
+                        warned,
+                    }
                 }
             }
-            if set.left == LOCK {
-                sound::play(cx.host, cx.level, "block.respawn_anchor.set_spawn", set.starts[0], 2.0, 0.6, Tier::Danger);
-            }
-            set.left -= 1;
-            if set.left <= 0 {
-                set.erupted = true;
-                let blow = Blow::new(self.damage, Kind::Soul).push(0.4, 0.7);
-                for start in &set.starts {
-                    strike::lane(cx, *start, set.dir, LENGTH, HALF, 3.5, blow, None);
-                    stage::play(cx.host, cx.dimension, FireWall { from: *start, dir: set.dir, t: 0 });
+            Phase::Between { left, warned } => {
+                // The second wall charges on whatever rods are still standing.
+                let total = self.settings.second_after.max(LOCK + 1);
+                for rod in &self.rods {
+                    let points = self.lane_points(rod.at, left, total);
+                    kit::danger(cx, &points, left <= LOCK);
                 }
-                let mid = set.starts[set.starts.len() / 2];
-                let centre = shape::ahead(mid, set.dir, LENGTH / 2.0);
-                impact::blast(cx.host, cx.level, Some(cx.entity), centre, &FIRE_BLAST, Tier::Show);
-                new_sounds.push((centre, Playing::new(ERUPT)));
+                let mut warned = warned;
+                if !warned && left <= LOCK {
+                    warned = true;
+                    if let Some(first) = self.rods.first() {
+                        crate::common::cine::sound::play(
+                            cx.host,
+                            cx.level,
+                            "block.respawn_anchor.set_spawn",
+                            shape::up(first.at, 0.8),
+                            1.7,
+                            1.1,
+                            Tier::Danger,
+                        );
+                    }
+                }
+                if left <= 1 {
+                    if !self.rods.is_empty() {
+                        self.wall(cx, rng);
+                        if let Some(eyes) = cx.eyes() {
+                            self.sound.push((eyes, Playing::new(ERUPT)));
+                        }
+                    }
+                    // The stakes burn down with the last wall.
+                    for rod in self.rods.drain(..) {
+                        if let Some(id) = rod.hit {
+                            strikes::forget(id);
+                            fx::discard_helper(cx.host, id);
+                        }
+                        if let Some(prop) = rod.prop {
+                            prop.remove(cx.host);
+                        }
+                        look::puff(
+                            cx.host,
+                            cx.level,
+                            &Look::of(Pt::LargeSmoke).spread(0.3, 0.3, 0.3).count(6),
+                            shape::up(rod.at, 0.5),
+                            Tier::Ambient,
+                        );
+                    }
+                    Phase::Settle { left: 8 }
+                } else {
+                    Phase::Between {
+                        left: left - 1,
+                        warned,
+                    }
+                }
             }
-        }
-        self.sound.extend(new_sounds);
-        self.sound.retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
-        if self.sets.iter().all(|s| s.erupted) {
-            self.after -= 1;
-            if self.after <= 0 {
-                return Progress::Done;
+            Phase::Settle { left } => {
+                if left <= 1 {
+                    Phase::Done
+                } else {
+                    Phase::Settle { left: left - 1 }
+                }
             }
+            Phase::Done => Phase::Done,
+        };
+        self.sound
+            .retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
+        if matches!(self.phase, Phase::Done) {
+            Progress::Done
+        } else {
+            Progress::Running
         }
-        Progress::Running
     }
 
-    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
-}
-
-/// A wall of flame along a lane, rising and dying (cosmetic: the lane hurt once already).
-struct FireWall {
-    from: P,
-    dir: [f64; 2],
-    t: i32,
-}
-
-impl Effect for FireWall {
-    fn tick(&mut self, host: &mut dyn ServerHost, level: LevelRef, _: &str, rng: &mut Rng) -> bool {
-        let rise = if self.t < 3 { (self.t + 1) as f64 / 3.0 } else { 1.0 - (self.t - 3) as f64 / (WALL_TICKS - 3) as f64 };
-        let height = 3.2 * rise.max(0.1);
-        let n = crate::common::cine::budget::points(Tier::Show, 26, 8);
-        let points: Vec<P> = (0..n)
-            .map(|_| {
-                let along = shape::ahead(self.from, self.dir, rng.unit() * LENGTH);
-                let side = shape::turn(self.dir, std::f64::consts::FRAC_PI_2);
-                let off = rng.range(-HALF, HALF) * 0.7;
-                [along[0] + side[0] * off, along[1] + rng.unit() * height, along[2] + side[1] * off]
-            })
-            .collect();
-        look::draw(host, level, &Look::of(Pt::Flame).speed(0.02), &points, Tier::Show);
-        if self.t == 0 {
-            let mut base = shape::line(self.from, shape::ahead(self.from, self.dir, LENGTH), 14);
-            for p in &mut base {
-                p[1] += 0.2;
-            }
-            look::draw(host, level, &Look::of(Pt::Lava), &base, Tier::Show);
-        }
-        if self.t % 3 == 1 {
-            let mid = shape::ahead(self.from, self.dir, rng.unit() * LENGTH);
-            look::puff(host, level, &Look::of(Pt::LargeSmoke).spread(0.3, 0.4, 0.3).speed(0.04).count(2), shape::up(mid, height), Tier::Ambient);
-        }
-        self.t += 1;
-        self.t < WALL_TICKS
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        self.clear_rods(host);
     }
 }
