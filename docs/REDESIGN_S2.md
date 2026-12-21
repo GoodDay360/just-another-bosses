@@ -1,3 +1,34 @@
+# S2 boss redesign — resume state
+
+> **Resume state (updated 2026-12-21, final tranche in progress).**
+> Branch `redesign/s2` in `D:\Code\jab-s2` (merged main @ `ec901dd`, merge `7909d3a`).
+> **Done + committed:**
+> - Tranche 1: vindicator `5a19628`, husk `5af30a0`, zombie `03ebe9f`
+> - Tranche 2: zombie_villager `2b6d0d4`, skeleton `6fe58e6`, wither_skeleton `39a98db`, hoglin `dece47c`
+> - Tranche 3: piglin `b8c3ed8`, piglin_brute `1575ef9`, zombified_piglin `b97f293`, zoglin `0fcde0b`
+> - Docs + graph refresh: this commit (graphify-out refreshed via `graphify update .`)
+> **WIP (uncommitted): ravager** — `src/bosses/ravager/hit.rs`, `brain.rs`, `stomp.rs` written
+> (Shatterfloor pits in brain; Rampage Stomp done). Still to write: `gore.rs`, `roar.rs`,
+> `leap.rs`, and rewrite `mod.rs` (currently still the old Variant spec/abilities; needs new
+> SPEC config_text with brain/stomp/gore/roar/leap CONFIGs, PHASES sizes 2.18, `new()` ->
+> `brain::Unyoked::new()`, size 2.18/2.18).
+> **Remaining after ravager (in order):**
+> 1. **iron_golem** — neutral brain + `kit: Some(&KIT)`; "Ironhide" (plates fall at health gates
+>    & change moves; Plate Break, Fist Slam, Shield Wall with flank weakness, Vine Grasp). Keep
+>    its legacy metadata `ABILITIES` (trim to 4, unique shapes/cues; neutrals.rs tests check
+>    shapes/cues/weights + `tease`/`early` flags gate the pool). Plan: Presence owns plate props
+>    + transient armor modifier (clean_up removes), shield state via static keyed by boss id
+>    (facing check in Presence on health drop: front hits refunded, back hits stand), gates at
+>    phase health 75/50/25%. Keep phase names == advancement title.
+> 2. **creaking** — mob brain (already `kit: Some(&KIT)` via `bosses/mobs.rs`, PROFILE in
+>    `creaking/mod.rs`); redesign existing kit (`kit.rs`, `moves.rs`) into "The Watcher": only
+>    moves when not looked at (`level.line_of_sight`/view direction from players), root snare,
+>    trunk slam, Pale Grove, heart weak point; keep heart-binding display, `Knot` prelude,
+>    `EyesInThePale` rite, advancement/phases (sizes via table 2.59).
+> After each boss: `cargo horizon-mod check` + `cargo test --lib`, one commit ending
+> `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only `src/bosses/<boss>/` and this
+> doc (+ graphify-out refresh per Manager); don't push.
+
 # Boss redesign — S2 (melee / brute / undead)
 
 Owner: S2 · worktree `D:\Code\jab-s2`, branch `redesign/s2`.
