@@ -152,6 +152,76 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Piglin Brute — The Gilded Warden (done) — tranche 3
+
+**Identity.** The crowned warden of an empty golden hall, mini-boss with its two phases kept
+(25% / 75%, 5 s silence, generic Variant `Prelude` transition and icon burst), 4.5 blocks tall
+(shared scale 2.31). An armor-break boss: a crown of gold blocks soaks his wounds until broken
+off one by one, then he reels and is open. Palette: bronze-gold (`#D9831C`) aiming, pale
+gold-white (`#FFF0C8`) locked; `Pt::Glow` / `Pt::EnchantedHit`. Audio: `entity.piglin_brute.*`,
+`entity.piglin.*`, `item.armor.equip_gold`, `item.shield.block`, `block.anvil.*`,
+`block.amethyst_block.chime`, `block.bell.resonate`, `item.goat_horn.sound.1/7`,
+`entity.hoglin.angry`, `item.trident.riptide_*`.
+
+**Signature — Gilded Crown** (`brain.rs`, config `[gilded_crown]`):
+- `crown_blocks = 5` gold-block props orbit his head at 2.35×bulk (glowing, spinning).
+- Each hit he takes while the crown is whole: the hit is **soaked** (`soak_share = 0.5` of its
+  damage healed straight back in the brain's tick) and **one block is knocked off** (flies as
+  `Debris`, clang, gold sparks). Hits during **Crown Guard** are soaked whole (100%, no block
+  lost) — clang only.
+- When the last block falls: the crown is broken, he reels for `stagger_ticks = 40` (the brain's
+  next pick is the `Reel` move: stood still, AI paused, open), and crown blocks no longer soak.
+  Broken state only ends when `Reforge` completes (`forged` flag → full crown respawns).
+- `Reforge` is only chosen while broken (weight 2.8 vs ~1.0 for the others), and Crown Guard is
+  only chosen while the crown is whole. All crown props are `Prop`s removed in `Brain::clean`.
+
+**Moves / config** (`config/just_another_bosses/piglin_brute.toml`, Variant brain, 4 moves; old
+charge/goldtooth/war-cry/tribute/reinforcements shared patterns removed):
+- `[axe_cyclone]` index 0: `damage = 9` (physical, blockable), `turns = 3` (+1 in the second
+  wind), `radius = 2.2`×bulk, `first_windup_ticks = 12` (+ jitter 4, 20% hold), `gap_ticks = 9`
+  (30% held +8–14), `settle_ticks = 14`: each turn its own telegraphed full-circle disc with a
+  gold `Slash` trail.
+- `[golden_rush]` index 1: `damage = 12`, `crash_damage = 12`, `crash_edge_share = 0.5`,
+  `wind_up_ticks = 20` (+ jitter 6, 20% hold), `lunge_speed = 1.4`×bulk (12% faster enraged),
+  `path_half_width = 1.0`×bulk, `crash_radius = 1.5`×bulk, `overshoot = 1.2`×bulk: a lane
+  charge through breakable blocks (`break_path`, stopped by unbreakable ones), lane hit once +
+  crash disc, 14-tick settle. Physical, blockable.
+- `[crown_guard]` index 2 (only while the crown is whole): `damage = 6`, `push = 1.6`,
+  `lift = 0.3`, `radius = 1.9`×bulk, `band = 0.5`×bulk, `wind_up_ticks = 14` (+ jitter 4, 20%
+  hold), `guard_ticks = 36` (25% shorter in the second wind): the ring **bursts** (band hit
+  shoves melee away), then the golden shell holds for `guard_ticks` (hits refunded whole; the
+  shell rings are drawn throughout). After the guard drops he is open.
+- `[reforge]` index 3 (only while broken): `channel_ticks = 40`: kneeling forge circle, gold
+  block growing over his head, anvil/hammer beats; **striking him does not interrupt it** — it
+  is the opening to punish him; on completion the crown is whole again.
+- Phase 1 (first 25%): still mostly vanilla brute (`Brain::rate` 0.6, 45% no signature move),
+  otherwise Golden Rush / Axe Cyclone. Phase 2: full kit, second wind (≤50%) faster cadence,
+  +1 Cyclone turn, faster Rush, shorter Guard, with the brain's own gold swell at the threshold.
+
+**Weakness / counterplay.** Break the crown: each hit knocks a block off and the last one drops
+him into a 40-tick reel — burst then (and hit him during Reforge, which does not stop for
+hits). Do not hit into Crown Guard (all soaked, no blocks broken); step out of its burst band
+and wait. Flank during Axe Cyclone or step off Golden Rush's lane and crash ring.
+
+**Preparation.** Shield (turns Axe Cyclone, Golden Rush and the Guard's burst band), heavy
+hits/fast weapons to strip the crown quickly, mobility to flank.
+
+**Assumptions.** Kept the Variant mini-boss brain, both phases (sizes 2.31 both via the shared
+size table fallback updated in `PhaseSpec`), rite/advancement and the generic phase `Prelude`
+(not overridden). "Soak" is implemented in the brain by healing back the damage (the heal runs
+through the normal `living_heal` hook); Crown Guard the same at 100%. Reforging is the only way
+to restore a broken crown; a phase transition (false end) summons a fresh entity with a fresh
+crown (full blocks again in phase 2).
+
+**Needs in-game playtesting.** Soak 0.5 × 5 blocks = the crown soaks ~2.5 hits before breaking
+(plus healed damage) — is that the right armor-break pacing at ×16 scale; whether the
+heal-back is visible enough (sound/sparks) and doesn't fight the health bar; Guard 36 ticks
+with full immunity feel; Reforge 40 ticks being uninterruptible; Cyclone full-circle disc at
+2.2×2.31 ≈ 5.1 blocks radius; Rush speed 3.2 blocks/tick and crash radius; phase 1 pacing
+(0.6 rate, 45% vanilla).
+
+---
+
 ## Piglin — The Hoardkeeper (done) — tranche 3
 
 **Identity.** The vault warden of a fallen bastion who no longer remembers who owed the gold
