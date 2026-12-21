@@ -1,13 +1,13 @@
 # S3 redesign notes — first tranche (stray, spider, pillager)
 
-## Resume state (for after context compaction)
-- **Done, committed on `redesign/s3`** (branch merged main through `7d97906`, includes shared neutral/passive kit hook `0fc0697` and passive enrage fix `ec901dd`):
+## Resume state (final — S3 work complete)
+- **Done and committed on `redesign/s3`** (merged main through `7d97906`, includes shared neutral/passive kit hook `0fc0697` and passive enrage fix `ec901dd`; graphify refreshed in `0c97de1`):
   - Tranche 1: stray `3bf93bf`, pillager `535b32b`, spider partial `8b9bebd`, docs `c6c2325`.
   - Tranche 2: spider full kit `becbf3c`, cave_spider `ce88f30`, wolf `0d5ab09`, silverfish `c8581ef`, docs `c0e4cfa`.
   - Tranche 3: slime `9e692d5`, magma_cube `f8fdbf1`, creeper `0b3f1c3`, snow_golem `2015bea`, docs `482dd44`.
-- **In progress: copper_golem (final tranche #1, passive brain kit).** Files written so far under `src/bosses/copper_golem/`: `aim.rs` (palette copper→gold, helpers) and `storm.rs` (Clockwork Storm state: per-owner StormState with bell beat timer, half-beat marks on fighters + standing rods, toll = Soul strike + visual lightning, rod props + interaction hitboxes watched via `strikes`, `hasten`, `plant_rod`, `remove`). Still to write: `presence.rs` (orbiting copper-bulb props, intro, 50 % storm turn, death; calls `storm::ensure`/`storm::tick`/`storm::remove`), moves `bell_toll.rs` (3 expanding rings + `storm::hasten`), `rod_grid.rs` (plants 4 rods), `arc_discharge.rs` (2 Soul pulses around self), `magnet_pull.rs` (pull ring, no damage), `hour_hand.rs` (sweeping 180° clock-hand sector, below half), and rewrite `mod.rs` (Profile kit: Some(&KIT), metadata abilities 5, half_pool &[0,1,2,3], size fallback 2.6, keep `no_weathering: true`, altar/advancement/name/marker). Then check + tests + commit.
-- **Remaining after copper_golem, in order:** sniffer (passive kit, Buried Things), polar_bear (mini-boss, 2 phases, passive kit, Long Winter + Prelude), ender_dragon (custom brain in `src/bosses/ender_dragon/`, 3 phases, keep crystal/phase/finale mechanics, advancement, config name — the big one). Then report.
-- Remember: attribution line `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`; only edit `src/bosses/<boss>/` and `docs/REDESIGN_S3.md`; no push; run `cargo horizon-mod check` + `cargo test --lib` before each commit; `graphify update .` after code changes and commit `graphify-out/`.
+  - Final tranche: copper_golem `b6726dd`, sniffer `29472c2`, ender_dragon `e2f0083`, docs/graph (this commit).
+  - polar_bear was built and committed briefly (`1110a03`, preserved on local branch `backup/s3-polar-bear`) then removed from `redesign/s3` when the Manager reassigned it to S1; its files are back to the pre-redesign state on this branch. Do not merge `1110a03` unless asked.
+- Nothing is in progress; no blockers; nothing pushed.
 
 
 Branch `redesign/s3` (worktree `D:\Code\jab-s3`), one commit per boss. Only
@@ -465,3 +465,91 @@ size fallback 1.58, `effects: &[]` (no fire resistance — fire is the weakness)
   matches the intended weakness and does not kill it passively in rain too fast.
 - Shared dead-code warnings remain in `common/summoned/moves.rs` (Rain*) and
   `common/neutral/profile.rs` (`Shape::Collapse`) from the neutral/first-tranche redesigns.
+
+
+---
+
+# S3 final tranche
+
+## Copper Golem — The Copper Timekeeper (passive kit, commit `b6726dd`)
+
+**Clockwork Storm** (`storm.rs` + `presence.rs`): the fight runs on a bell's beat (`[storm]`
+`beat_seconds` 2.0). Every beat the bell tolls and lightning strikes marks placed half a beat
+ahead: one closing circle on each fighter's ground and one on every standing rod (Soul 5,
+radius 2.2, plus a harmless lightning flash). The bell's `hasten` (Bell Toll, 3 beats; 50 %
+turn, 2 beats) halves the next beats' interval.
+- **Bell Toll** (`[bell_toll]`, Physical, blockable facing it): three rings roll out from the
+  body one after another (radius 6.5, 8 damage), and hasten the storm by three beats.
+- **Rod Grid** (`[rod_grid]`, Physical spark 5 on each): plants four copper rods (block
+  display + `1.1 x 1.9` interaction hitbox watched by `strikes`) in a ring around the mark;
+  each standing rod conducts its own storm mark every beat and lasts `rod_seconds` (10 s) or
+  until a player breaks it (shatter FX + sound).
+- **Arc Discharge** (`[arc_discharge]`, Soul): a ring around its body (radius 5.0, 7 damage)
+  that discharges twice, a beat apart; each pulse has its own closing ring.
+- **Magnet Pull** (`[magnet_pull]`, no damage): a marked ring (8.0) drags everything inside
+  toward its body for 0.7 s, setting up the close rings.
+- **Hour Hand** (`[hour_hand]`, Physical, blockable facing it; below half health): a half-disc
+  clock face (radius 7.0) facing the mark; the hand sweeps across over 1.3 s cutting what it
+  passes (8 damage, once each).
+Presence: orbiting copper-bulb props, electric spark drift, intro show, 50 % storm surge
+turn (hastens 2 beats, strikes lightning), death with copper debris; cleans props, rods,
+hitboxes and strike watchers. `no_weathering: true`, 1 phase, altar/advancement/name kept;
+size fallback 2.6; aura off.
+
+## Sniffer — The Rootkeeper (passive kit, commit `29472c2`)
+
+**Buried Things** (`burrow_dig.rs`): Burrow Dig plows a cover-limited lane (11 blocks, half-
+width 1.6, Physical 7, blockable facing it) across the mark; along it two **relics** pop
+free as helper `minecraft:item` torchflower seeds with a pop velocity (picked up by walking
+over them: the nearest player gets Absorption II 10 s and Speed 4 s, with a chime/XP
+pickup), and one **root pod** surfaces (a randomized dig spot) with its own closing ring
+(1.3 s) that bursts for Soul 7 in radius 2.6 with root spikes. Pods and relics are cleaned on
+burst/expiry/pick-up and in `clean_up`.
+- **Root Eruption** (`[root_eruption]`, Physical, blockable facing it): 3 (4 below half)
+  staggered root bursts around the mark (radius 2.4, 8 damage) with root spikes and debris.
+- **Ancient Stomp** (`[ancient_stomp]`, Physical, blockable facing it): ring around its body
+  (radius 5.5, +0.7 below half, 10 damage, hard shove) and an 8-tick slow turn.
+- **Seed Pods** (`[seed_pods]`, Soul): 4 (6 below half) lobbed pods burst on marks around the
+  mark (radius 2.6, 6 damage) with spores.
+- **Primordial Wave** (`[primordial_wave]`, below half, Soul): a ring of old magic rolls from
+  its feet to radius 8 over ~15 ticks (6 damage once per player); solid cover between the
+  wave and a player stops it.
+Presence: orbiting pitcher-pod relics, spore/mycelium drift, intro, 50 % root turn, death
+burst. 1 phase, rite/advancement/name kept; size fallback 6.5; aura off.
+
+## Ender Dragon — The Vigil (custom brain, commit `e2f0083`)
+
+**The Vigil**: the rekindled crystals (phases 2 and 3, counts kept in `[boss]`) now guard the
+dragon as well as heal it — each standing crystal applies 20 % damage resistance (Resistance
+I–IV, up to 80 % for four). Break them to wound it; the guard lifts with the last crystal,
+at a phase transition and in clean-up.
+- **Crystal Guard** (`[crystal_guard]`, new; Soul, unblockable): offered only while at least
+  one rekindled crystal stands. An end-crystal shard display hangs over each fighter's mark
+  (a lone player gets a second ring beside the first), then falls as a Soul disc (radius 4.5,
+  10 centre to 5 edge, push) with a light beam, lightning flash and impact FX.
+- Core pool in every phase: **Wing Gale**, **Breath**, **Turning Eye** (unchanged files);
+  **Skyfall** once below half in the last phase (unchanged); **The Yielding** once below half
+  in the last phase (unchanged, including its damage multiplier and speech).
+- Removed the five extra moves that diluted the identity (Void Cascade, Ender Storm,
+  Skyhammer, Crystal Lance, Starless Barrage) and their modules, cues and config sections
+  (old config files fall back to defaults; sections no longer written).
+- Kept unchanged: 3 phases and their PhaseSpecs/speech, transitions, finale, vanilla
+  crystals, guard hooks (`adjust_damage`/`note_damage`/`holds_death`), advancement, config
+  name, boss bar logic, registration and shared hook usage.
+
+## Final tranche assumptions / playtesting
+- Copper golem: storm marks at half beat (20 ticks) and radius 2.2; check the beat rhythm is
+  fair with movement, rod break hitbox reach (1.1 x 1.9 at ground), Rod Grid cap (8 rods), and
+  that the 50 % surge haste doesn't stack into a wall; Hour Hand's swept-angle hit test uses
+  per-tick angle slices with a small overlap.
+- Sniffer: relic pickup detection (nearest player within 4 blocks when the item entity
+  vanishes) and helper-item NBT (`Item:{id,count}`, `PickupDelay 0`); pod randomization; check
+  root pod radius and wave cover raycast don't feel unfair; Burrow Dig lane length 11 at the
+  3.71x body.
+- Ender dragon: Resistance amp caps at IV (80 % with 4 crystals) — confirm on the pinned
+  build and that it stacks correctly with the health scaling floor (KEEP_ALIVE) without
+  blocking the phase-end guard; Crystal Guard shard display height 13, mark radius 4.5, and
+  that the pool without Void Cascade/Ender Storm still gives phase 1 enough pressure
+  (Wing Gale / Breath / Turning Eye) and phase 2/3 more via crystals.
+- polar_bear: reassigned to S1; S3's brief version (commit `1110a03` on local branch
+  `backup/s3-polar-bear`) is not part of this branch.
