@@ -1,0 +1,142 @@
+# Boss redesign — live progress (resume state)
+
+> Updated 2026-12-21. If work stops (crash, reboot, new session), read this file first,
+> then `docs/REDESIGN.md` (master plan + per-boss table) and the per-engineer notes.
+
+## Where things live
+
+| Item | Location |
+| --- | --- |
+| Main repo | `D:\Code\just-another-bosses` (branch `main`) |
+| S1 worktree | `D:\Code\jab-s1` (branch `redesign/s1`) |
+| S2 worktree | `D:\Code\jab-s2` (branch `redesign/s2`) |
+| S3 worktree | `D:\Code\jab-s3` (branch `redesign/s3`) |
+| Pinned Horizon SDK | real copy in each worktree's `.horizon/sdk` (restore with `cp -r .horizon <worktree>/`) |
+| Tools | `D:\Tool` (cargo/rustup in `D:\Tool\cargo`/`rustup`, python3/graphify in `D:\Tool\venv\Scripts`, easy-horizon in `D:\Tool\bin` — all on PATH; toolchain override 1.99.1) |
+
+Each worktree has `mod.wasm` copied in so `cargo horizon-mod check` works. If a worktree is
+recreated: `git worktree add -b redesign/sN D:\Code\jab-sN main`, copy `.horizon` and
+`mod.wasm`, run `rustup override set 1.99.1` there.
+
+## Shared commits on `main` (do not redo)
+
+- `db2a437` — master plan `docs/REDESIGN.md` + shared size table `src/common/sizes.rs` wired
+  into `common::phases::load_all` (`config/just_another_bosses/sizes.toml`), 78 tests pass.
+- `441a37a` — Stray moved to S3.
+- `cc03b21` — Wither and Warden removed from scope & size table (keep them original).
+- `0fc0697` — `kit: Option<&'static dyn common::kit::Kit>` hook added to neutral and passive
+  profiles/brains; all 12 neutral/passive profiles set to `kit: None` until their rework.
+  Neutral/passive config text uses `kit.config()` when a kit is present.
+
+Hard rule: **Wither and Warden are not modified** (code, size, config). They are not in the
+42-boss redesign scope.
+
+## How the team worked
+
+Manager (main session) owns the plan, shared code (`src/common/**`, registries, `docs/BOSSES.md`,
+`README.md`), integration, merge, release. Engineers S1/S2/S3 each own their boss folders only
+in their own worktree, commit one boss per commit, run `cargo horizon-mod check` +
+`cargo test --lib` before the next boss, never push or touch `main`.
+
+If engineers are gone (new session): spawn a fresh engineer per worktree with the role brief
+(`CLAUDE.md`, `LORE.md`, `docs/REDESIGN.md`, their `docs/REDESIGN_S*.md`, full brief from
+REDESIGN.md), tell it the worktree path, and have it continue the next tranche from the
+status table below. Commits so far are safe on the branches; dirty files in a worktree mean
+that boss was mid-flight (inspect with `git -C <worktree> status`).
+
+## Progress table (42 bosses; Wither & Warden excluded)
+
+Legend: **done** = committed on its branch; **wip** = in the current tranche (maybe dirty
+files in the worktree); **todo** = not started.
+
+### S1 — `D:\Code\jab-s1`, branch `redesign/s1` (notes: `docs/REDESIGN_S1.md`)
+
+| Boss | Status | Commit / note |
+| --- | --- | --- |
+| witch | done | `3d21abf` — The Brew interrupt, totems? see REDESIGN_S1.md |
+| evoker | done | `845fbbe` — Rune Denial, Fang Chase, Totem Leap, Wololo, Fang Ring, Rite Unbound; mob-brain kit + Presence + Prelude + RiteShow |
+| ghast | done | `1d20652` — Grief Echo, cover rain, Mourning Pull, Grounded Wail, Sorrow Bloom; mob-brain kit |
+| enderman | done | `6f26fa0` — gaze tether, blink strike, pillar cover, rift step, rift bloom (neutral kit) |
+| phantom | done | `1c9750e` — sky ambush shadow dive, swoop pass, night echo, perch, wing gale (mob kit) |
+| endermite | done | `3e4e723` — pearl gates, blink bite, debt mark, orbit spin, burrow bite (mob kit) |
+| vex | done | `4fa83d0` — Untouchable swing windows, phase slash, cross step, latched grudge, wail |
+| guardian | done | `85bd8d7` — Watchful Eye shell gate, beam, blinding flash, tail sweep, spike ring, retreat |
+| elder_guardian | done | `d76ce6f` — Curse pylons, beam cross, tide push, phantom charge, whirlpool, sweep |
+| drowned | **wip** | tranche 3 (neutral kit) |
+| blaze | todo | |
+| bogged | todo | |
+| breeze | todo | |
+| parched | todo | |
+
+### S2 — `D:\Code\jab-s2`, branch `redesign/s2` (notes: `docs/REDESIGN_S2.md`)
+
+| Boss | Status | Commit / note |
+| --- | --- | --- |
+| vindicator | done | `5a19628` — The List execution, wall-ricochet axe, Executioner's Stance (variant brain) |
+| husk | done | `5af30a0` — Drought moisture clock, grip drag, dune walk, sand tomb; mob-brain kit |
+| zombie (Hollow Lord) | done | `03ebe9f` — Court of Echoes, charge, scepter ring, soul pull, sovereign's fall |
+| zombie_villager | done | `2b6d0d4` — The Bad Trade emerald gamble, Rot Bargain, Lurch, Plague Cloud |
+| skeleton (Bonewright) | done | `6fe58e6` — Endless Quiver stuck arrows, volley, bone shot, knockback shot, wheel |
+| wither_skeleton | done | `39a98db` — Gate Oath blighted line, Cinder Wave, Black Flame, Gate Slam |
+| hoglin | done | `dece47c` — Herd Momentum stampede, tusks shove, gore, toss (mob kit) |
+| piglin | done | `b8c3ed8` — The Toll gold economy, Coin Toll, Golden Lanes, Gilded Cage, Debt Chain |
+| piglin_brute | done | `1575ef9` — Gilded Crown soak blocks, Reforge, Axe Cyclone, Golden Rush, Crown Guard |
+| zombified_piglin | done | `b97f293` — Wrath Meter eruption, Reaping Arc, Frenzy Leap, Grave Miasma |
+| zoglin | done | `0fcde0b` — Wall Runner charge + wall daze, Wall Bounce, Tusks, Trample |
+| ravager | **wip** | tranche 4 (mini, variant — Shatterfloor) |
+| iron_golem | **wip** | tranche 4 (mini, neutral kit — Ironhide) |
+| creaking | **wip** | tranche 4 (mini — The Watcher) |
+
+### S3 — `D:\Code\jab-s3`, branch `redesign/s3` (notes: `docs/REDESIGN_S3.md`)
+
+| Boss | Status | Commit / note |
+| --- | --- | --- |
+| stray | done | `3bf93bf` — Rime & Freeze, frost shot/ice lance/rime field/snap/watch |
+| pillager | done | `535b32b` — The Horn with killable bearers, mark, volley, barrage, powder keg, smoke step |
+| spider | done | `becbf3c` — full Web Bridges kit (cuttable anchors, web line drop/stun, snare, pounce, brood sac, web burst) |
+| cave_spider | done | `ce88f30` — Venom Brood (venom charges, milk cleanse, egg sacs, ceiling drop, spray) |
+| wolf | done | `0d5ab09` — Pack Circle (gaze/wall-backed wolf shadows, howl, pounce, frenzy) |
+| silverfish | done | `c8581ef` — Stone Hide (block disguise, strike/flush stagger, dash, crumble, gnaw) |
+| slime | done | `9e692d5` — Devour morsel growth, body slam, absorb pull, mire, wave, split |
+| magma_cube | done | `f8fdbf1` — Crust & Core hot/crust window, bounce, molten core, eruption, lava pool |
+| creeper | done | `0b3f1c3` — The Fuse knockback reset + blast charging, chain blast, shrapnel, last fuse |
+| snow_golem | done | `2015bea` — Whiteout blizzard + decoys, volley, ice lance, powder roll, sentinels |
+| copper_golem | **wip** | tranche 4 (passive kit — Clockwork Storm) |
+| sniffer | **wip** | tranche 4 (passive kit — Buried Things) |
+| polar_bear | **wip** | tranche 4 (mini, passive kit — The Long Winter) |
+| ender_dragon | **wip** | tranche 4 (final boss — The Vigil) |
+
+## Next tranches once current WIP lands
+
+- S1: vex, guardian, elder_guardian, drowned → then blaze, bogged, breeze, parched.
+- S2: piglin, piglin_brute, zombified_piglin, zoglin → then ravager, iron_golem, creaking.
+- S3: slime, magma_cube, creeper, snow_golem → then copper_golem, sniffer, polar_bear, ender_dragon.
+
+## Known notes carried forward
+
+- `common::summoned::moves` emits dead-code warnings (`Rain*`, `Shot`, etc.) after stray/pillager
+  moved to bespoke moves — trim or allow when integrating.
+- Engineers' `docs/REDESIGN_S{1,2,3}.md` contain per-boss attack tables, config sections,
+  assumptions and playtest checklists; merge the user-facing parts into `docs/BOSSES.md` at
+  integration (respect the "keep it a mystery" rules in `CLAUDE.md`).
+- Each engineer ran `cargo horizon-mod check` + `cargo test --lib` per boss; Manager must
+  re-run after merge and run `graphify update .`.
+- `graphify-out/` is rewritten by the Manager on merge; engineers did not touch it.
+
+## After all 42 are done (release checklist)
+
+1. Merge `redesign/s1`, `redesign/s2`, `redesign/s3` into `main` in `D:\Code\just-another-bosses`
+   (resolve conflicts; shared registry changes were on main already).
+2. Re-run `cargo horizon-mod check`, `cargo test --lib`, `cargo horizon-mod build --wasm`;
+   clean new compiler warnings.
+3. Merge `docs/REDESIGN_S*.md` into `docs/BOSSES.md` (and update README/CLAUDE.md only if
+   defaults changed), run `graphify update .`.
+4. Bump version in `Cargo.toml` + `horizon-mod.toml` (planned 0.3.0) and update
+   `README.md` if it carries version text.
+5. Commit on `main`, `git push origin main`.
+6. Start the build workflow for a new draft: push the release commit to `build`
+   (`.github/workflows/build.yml` runs on push to `build`, builds/tests/checks, and creates
+   or updates the **draft** GitHub release `v<version>` with the `.hmod`, SHA-256 and graph
+   tarball). Do NOT publish the draft.
+7. Report per-boss changes, assumptions and the in-game playtesting list (all 42 bosses'
+   playtest notes live in `docs/REDESIGN_S{1,2,3}.md`).
