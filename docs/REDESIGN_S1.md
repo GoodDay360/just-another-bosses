@@ -274,3 +274,81 @@ and preparation, assumptions, and what still needs in-game playtesting.
   safe gaps at 6 vs. 8 petals; pillar persistence/cleanup (quit mid-pillar, `/kill @e[tag=just_another_bosses.fx]`),
   and whether the neutral brain's test that reads `profile.abilities` should be updated by the
   Manager to skip kit profiles.
+
+## Phantom — Night Phantom (1 phase, size 5.0 bulk → 2.5 blocks tall, ~4.5 wide; mob brain with `kit`)
+
+- **Fantasy:** it hunted the sleepless until it forgot what sleep was; the Rift gave it a sky with
+  no dawn and it has circled it ever since.
+- **Fight identity:** look-up duel from the dark sky. It stays high and untouchable between moves
+  and only comes low to the ground while a move runs — **low is where it can be hit and knocked
+  out of the air**, so every move is a risk for it. Five abilities (kept count); above half health
+  it uses Shadow Dive, Swoop Pass and Perch (`half_pool` [0,1,3]); below half Night Echo and Wing
+  Gale join in and every move turns up through the `enraged` flag.
+- **Signature — Sky Ambush (Shadow Dive, Physical, shield blocks):** it vanishes into the dark
+  sky; a **shadow** (a dark dust pool ring on the ground, radial 3.0-block danger circle) slides
+  after its prey at 5.5 blocks/s (walk away from it), then locks moon-white for the last 9 ticks.
+  At lock end it dives straight down onto the circle: 12 physical (40% at the rim), a vertical
+  moon-dust streak, flash, blast and ash shockwave. It then hovers **low** (2.4 blocks up) for
+  0.8 s. **Knockdown:** any damage while low knocks it to the ground: it crashes (mace gust,
+  dust, black wool debris), lies dazed 44 ticks (dizzy motes), then clambers back into the air —
+  this is the opening. Below half health it dives twice (the second shadow slides anew, quicker,
+  after the low hover; 28-tick fuse).
+- **Swoop Pass (Physical, shield facing the lane's start blocks it):** draws a lane from where it
+  hangs toward its prey (a 2.2-block-wide strip, tracked until locked, with a chevron at the far
+  end) and sweeps down it at low height: 10 physical to everyone on the strip. The strip is the
+  exact hitbox (`common::strike::lane`). Below half health it wheels at the far end and sweeps
+  back a second time.
+- **Night Echo (Physical, shield facing up blocks a dive):** three marked 2.4-block circles open
+  around the prey — the middle one under the real Phantom follows them, two flanking circles at
+  3.4 blocks sit under hovering membrane props (a fourth behind the prey below half health). All
+  lock together, then the Phantom and its echoes dive onto all of them at once: 8 physical each
+  (50% falloff). The Phantom then hovers low (0.7 s, knockdown applies) and the echo props burst
+  to ash.
+- **Perch (the bait; no damage itself unless ignored):** it comes down to a low hover right over
+  its prey and rests for ~2.6 s (~2.1 s below half; jittered, sometimes held). **Hit it while it
+  is low** and it is knocked down (44-tick daze, everything after cancelled). Leave it alone and
+  the last 18 ticks draw a growing 3.2-block ring under it that locks white and goes off as a
+  wing-shriek: 7 physical (from above, shield blocks) and knockback, followed immediately by a
+  quick Shadow Dive (2.8-block circle, slides at 6 blocks/s, 10 physical, then a low hover with
+  knockdown, settle, fly up).
+- **Wing Gale (Physical, shield facing the Phantom blocks it):** it drops to a low hover over its
+  prey and gathers for ~1.5 s (~1.2 s below half) — a dark vortex streams inward, an outer ring
+  (6.0 blocks) and an inner ring (2.2 blocks) are drawn, violet then moon-white. The band between
+  them is struck: 9 physical and flung outward; the centre under it and the ground outside the
+  outer ring are safe. Hitting it while it gathers knocks it down and cancels the gust. After the
+  gust it settles 14 ticks then climbs.
+- **Tells / palette:** dusk blue-violet dust (`0x6C63FF`) while aiming, pale moon-white
+  (`0xEDEFFF`) once locked; a dark shade dust (`0x2A2140`) for shadows and low-hover rings; ash,
+  large smoke and crit sparks; membranes for echoes. Each move has its own layered score (phantom
+  swoop/flap/bite/ambient/hurt/death, sweep, mace, explosion, horn for the gust). Presence
+  (`Wings`): three glowing `phantom_membrane` props wheel around it (violet glow; below half its
+  enrage turn fires a 50-tick vortex and adds three crimson-glow echoes, then flash + emitter
+  blast + shockwave + smoke column); arrival: phantom whistle/flap score + violet shockwave +
+  ash column; defeat: death score, 80-tick ash rain, smoke column, shockwave, emitter blast and
+  black wool debris. Rite show `Moonless` (110 ticks): black wool shards spiral around a rising
+  membrane in a violet vortex and ash rain, then a burst. All props removed in `clean_up`; all
+  blindness/visibility restored in every attack's `clean_up`.
+- **Weakness / prep:** **knock it from the air** — strike it during Perch, the low hover after a
+  dive, or the Wing Gale gather (sword reach reaches a 2.4-block hover; a bow works too);
+  **shields** stop Shadow Dive, Swoop Pass, Night Echo dives, the shriek and Wing Gale (all
+  physical); watch the **shadow** and keep walking away from it; stand close (inside 2.2) or far
+  (outside 6.0) for Wing Gale; **overhead cover** limits its vertical room (its climb-out is
+  clearance-checked so it never stuffs itself into a ceiling; a low roof also keeps it near
+  reach). Milk clears nothing here — its damage is all physical.
+- **Config:** `[shadow_dive]`, `[swoop_pass]`, `[night_echo]`, `[perch]`, `[wing_gale]` appended to
+  `phantom.toml`; numbers scale from the shared size row (`phantom`, bulk 5.0).
+- **Assumptions:** the Phantom is moved by teleporting the entity (MobBoss pauses its AI during
+  attacks): it is hidden with `set_invisible` while in the sky, brought to 2.4 blocks above the
+  ground for low phases and restored visible in every transition and in `clean_up`; the
+  knocked-down state (down 42-44 ticks, then it climbs back) is the opening since the mob brain
+  also adds `recovery_seconds` 1.5 after the move; dive hits arrive from 10 blocks above the mark
+  (so any blocking shield blocks them, as vanilla blocks a blow from above); `soar` picks the
+  highest clear spot among +12/+9/+6/+3 blocks so low ceilings do not suffocate it; the below-half
+  turn is the mob brain's existing enrage (half_pool 3 of 5); the signature's second dive uses a
+  28-tick shadow slide from the first landing spot.
+- **Needs playtesting:** whether a 2.4-block hover is reliably reachable by melee against a
+  4.5-wide phantom hitbox and whether the 16-tick hover window is too short (it then becomes a
+  bow-only knockdown); Shadow Dive slide speed vs. walking/sprinting; Swoop Pass lane length and
+  the pass dash height clipping terrain; Perch hover timing/telegraph; Wing Gale band geometry
+  and push strength; Night Echo flanking circle placement near walls; Phantom teleports into
+  low ceilings / water; clean-up of the membranes, rite props and invisibility after quit/death.
