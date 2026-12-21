@@ -59,9 +59,9 @@ files in the worktree); **todo** = not started.
 | enderman | done | `6f26fa0` — gaze tether, blink strike, pillar cover, rift step, rift bloom (neutral kit) |
 | phantom | done | `1c9750e` — sky ambush shadow dive, swoop pass, night echo, perch, wing gale (mob kit) |
 | endermite | done | `3e4e723` — pearl gates, blink bite, debt mark, orbit spin, burrow bite (mob kit) |
-| vex | **wip** | tranche 3 (variant brain) |
-| guardian | **wip** | tranche 3 (mob kit) |
-| elder_guardian | **wip** | tranche 3 (mini, mob kit) |
+| vex | done | `4fa83d0` — Untouchable swing windows, phase slash, cross step, latched grudge, wail |
+| guardian | done | `85bd8d7` — Watchful Eye shell gate, beam, blinding flash, tail sweep, spike ring, retreat |
+| elder_guardian | done | `d76ce6f` — Curse pylons, beam cross, tide push, phantom charge, whirlpool, sweep |
 | drowned | **wip** | tranche 3 (neutral kit) |
 | blaze | todo | |
 | bogged | todo | |
@@ -97,14 +97,14 @@ files in the worktree); **todo** = not started.
 | cave_spider | done | `ce88f30` — Venom Brood (venom charges, milk cleanse, egg sacs, ceiling drop, spray) |
 | wolf | done | `0d5ab09` — Pack Circle (gaze/wall-backed wolf shadows, howl, pounce, frenzy) |
 | silverfish | done | `c8581ef` — Stone Hide (block disguise, strike/flush stagger, dash, crumble, gnaw) |
-| slime | **wip** | tranche 3 (variant brain) |
-| magma_cube | **wip** | tranche 3 (mob kit) |
-| creeper | **wip** | tranche 3 (mob kit) |
-| snow_golem | **wip** | tranche 3 (passive kit) |
-| copper_golem | todo | passive brain — use new kit hook |
-| sniffer | todo | passive brain — use new kit hook |
-| polar_bear | todo | mini, passive brain — use new kit hook |
-| ender_dragon | todo | final boss, custom brain `src/bosses/ender_dragon/` |
+| slime | done | `9e692d5` — Devour morsel growth, body slam, absorb pull, mire, wave, split |
+| magma_cube | done | `f8fdbf1` — Crust & Core hot/crust window, bounce, molten core, eruption, lava pool |
+| creeper | done | `0b3f1c3` — The Fuse knockback reset + blast charging, chain blast, shrapnel, last fuse |
+| snow_golem | done | `2015bea` — Whiteout blizzard + decoys, volley, ice lance, powder roll, sentinels |
+| copper_golem | **wip** | tranche 4 (passive kit — Clockwork Storm) |
+| sniffer | **wip** | tranche 4 (passive kit — Buried Things) |
+| polar_bear | **wip** | tranche 4 (mini, passive kit — The Long Winter) |
+| ender_dragon | **wip** | tranche 4 (final boss — The Vigil) |
 
 ## Next tranches once current WIP lands
 
