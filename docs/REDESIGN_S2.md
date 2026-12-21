@@ -152,6 +152,69 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Zombified Piglin — The Wrathful Dead (done) — tranche 3
+
+**Identity.** Rage that stayed after the man: killed here long ago, kept walking by the Rift,
+4.0 blocks tall (shared scale 2.05). A don't-spam burst test: every blow a player lands feeds
+its anger until it erupts. Palette: wrath red (`#B71C1C`) aiming, pale wrath-white (`#FFD6C9`)
+locked; small flames, crit sparks, soul smoke. Audio: `entity.zombified_piglin.*`,
+`entity.zombie.*`, `entity.warden.heartbeat/roar`, `item.goat_horn.sound.2/0`,
+`block.bell.resonate`, `block.soul_sand.*`, `entity.generic.explode`,
+`item.mace.smash_ground*`, `entity.ravager.*`.
+
+**Signature — Wrath Meter** (`wrath.rs`, `kit.rs`; passive brain + `kit: Some(&KIT)`):
+- Every hit a player lands (health drop noticed in the presence tick) adds `rage_per_hit = 1`
+  to the meter, capped at `max_rage = 10`. Shown as a **ring of 12 ember segments around him**
+  (lit = rage; pale when full) and as an action bar meter for every player in reach:
+  `Wrath [####------]` (gold → red → dark red at full, every 10 ticks).
+- When the meter is full (or ≥ 75% in his second wind / enraged), his **next move is forced to
+  Wrath Unbound** (`Kit::start` checks before the chosen index, resets the meter to zero, and
+  starts the eruption). Between 50–99% he glows with extra embers: the tell to stop hitting.
+- Burst windows: the meter only resets on eruption — keep hitting through it and he erupts
+  sooner; let it sit a few hits short and punish after the eruption's recovery instead.
+
+**Moves / config** (`config/just_another_bosses/zombified_piglin.toml`, passive `MobBoss`,
+kit count 4, `half_pool = [0,1,2]`; old shared cone/leap/debuff/blades/pull patterns removed):
+- `[reaping_arc]` index 0: `damage = 12` (physical, blockable), `push = 0.6`, `lift = 0.25`,
+  `radius = 2.4`×bulk, `wind_up_ticks = 18` (+ jitter 6, 25% hold), 30% (45% enraged) quick
+  back-swing, 8-tick leave.
+- `[frenzy_leap]` index 1: `damage = 12` (physical, blockable), `push = 0.8`, `lift = 0.3`,
+  `radius = 1.6`×bulk, `wind_up_ticks = 16` (+ jitter 6, 25% hold), `jump_ticks = 10` (20%
+  faster enraged), `height = 3.0`×bulk: tracked→locked landing circle, parabolic leap, landing
+  disc + shockwave + debris, 12-tick settle.
+- `[grave_miasma]` index 2: `damage = 3` (**soul**), `radius = 2.2`×bulk, `cloud_seconds = 2.4`,
+  `pulse_ticks = 12`, `wither_ticks = 40`, `wind_up_ticks = 22` (+ jitter 6, 20% hold): tracked
+  disc blooms into a lingering miasma cloud (drawn throughout), pulsing soul damage + Wither to
+  whoever stands in it.
+- `[wrath_unbound]` index 3 (meter-only): `damage = 14` (**soul**, unblockable),
+  `push = 1.5`, `lift = 0.5`, `radius = 2.6`×bulk, `wind_up_ticks = 18` (+ jitter 4, 15% hold),
+  `fervor_seconds = 6` (+2 s enraged): swell wind-up with embers and a wide locked disc, then
+  the eruption (blast, shockwave, column, soul burst) and **Speed + Strength** on himself for
+  the fervor time; 12-tick leave (then the normal recovery).
+- Second wind (≤50%): passive `MobBoss` enrage turn (52-tick presence swell: ember vortex,
+  blast, shockwave) + faster cadence; meter threshold 75%; faster leap, longer fervor.
+
+**Weakness / counterplay.** Stop hitting before the meter fills (watch the ring/action bar):
+if it is full, step out of the Wrath Unbound disc before it settles — the eruption is soul
+(no shield/armor help). Burst him in the opening after the eruption (fervor is on him, not
+shielded) or between attacks. Reaping Arc and Frenzy Leap are physical: shield or roll out.
+Leave the Grave Miasma cloud (soul + Wither).
+
+**Preparation.** Shield (Reaping Arc, Frenzy Leap), patience (the don't-spam discipline),
+mobility for the leap and eruption discs.
+
+**Assumptions / shared note.** Same passive-profile constraint as the Piglin: 5 inert legacy
+`abilities` entries stay in the profile for the shared tests and the passive brain's
+`half_pool.len() < profile.abilities.len()` enrage check (kit count is 4). Meter state is
+in-memory keyed by entity id, cleared in `clean_up`; one hit = +1 regardless of damage dealt.
+
+**Needs in-game playtesting.** Rage per hit 1, max 10 and the 75% enraged threshold; whether the
+12-segment ring + action bar read clearly enough mid-fight; Wrath Unbound wind 18 ticks and
+soul 14 at radius 2.6×2.05 ≈ 5.3 blocks; fervor 6 s Speed I/Strength I; Miasma pulse 3 soul
+every 12 ticks with Wither; Leap 3-block arc and landing disc; Reaping Arc radius 4.9 blocks.
+
+---
+
 ## Piglin Brute — The Gilded Warden (done) — tranche 3
 
 **Identity.** The crowned warden of an empty golden hall, mini-boss with its two phases kept
