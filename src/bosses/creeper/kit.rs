@@ -16,8 +16,11 @@ use crate::common::cine::sound::{Playing, Score, hit, roll};
 use crate::common::cine::stage::{self, Beam, Column, Debris, Keyframed, Shockwave};
 use crate::common::cine::tell::Palette;
 use crate::common::kit::{Kit, Mood, Presence, RiteShow};
+use crate::common::damage::Kind;
 use crate::common::rng::Rng;
+use crate::common::strike::{self, Blow};
 
+use super::fuse;
 use super::moves;
 
 pub const GREEN: u32 = 0x5FCB3A;
@@ -51,8 +54,8 @@ impl Kit for CreeperKit {
 
     fn start(&self, index: usize, cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Box<dyn Attack>> {
         match index {
-            0 => Some(Box::new(moves::Minefield::start(cx, rng, focus, enraged)?)),
-            1 => Some(Box::new(moves::FuseLine::start(cx, rng, focus, enraged)?)),
+            0 => Some(Box::new(moves::FuseBlast::start(cx, rng)?)),
+            1 => Some(Box::new(moves::ChainBlast::start(cx, rng, focus, enraged)?)),
             2 => Some(Box::new(moves::ShrapnelBloom::start(cx, rng, focus, enraged)?)),
             3 => Some(Box::new(moves::LastFuse::start(cx, rng, focus)?)),
             _ => None,
@@ -95,6 +98,12 @@ struct UnlitFuse {
     tick: i32,
     charged: bool,
     sound: Option<Playing>,
+    owner: Option<u32>,
+}
+
+/// The ground under `at`.
+fn spot(cx: &Ctx<'_>, at: P) -> P {
+    cx.ground_below(shape::up(at, 1.0), 2.0, 6.0).unwrap_or(at)
 }
 
 impl UnlitFuse {
@@ -113,6 +122,9 @@ impl UnlitFuse {
 
 impl Presence for UnlitFuse {
     fn arrive(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) {
+        let owner = cx.entity.id();
+        self.owner = Some(owner);
+        fuse::ensure(owner);
         let Some(at) = cx.position() else { return };
         stage::play(cx.host, cx.dimension, stage::Sound::new(at, ARRIVE));
         impact::flash(cx.host, cx.level, shape::up(at, 1.5), FLASH, Tier::Show);
@@ -124,6 +136,43 @@ impl Presence for UnlitFuse {
     fn tick(&mut self, cx: &mut Ctx<'_>, mood: Mood, rng: &mut Rng) {
         self.ensure(cx);
         self.tick += 1;
+        let owner = cx.entity.id();
+        self.owner = Some(owner);
+        fuse::ensure(owner);
+        // The Fuse: a knockback reset, or the countdown running out.
+        match fuse::tick(cx, owner) {
+            fuse::Event::Reset => {
+                if let Some(at) = cx.position() {
+                    let ground = spot(cx, at);
+                    let snap = shape::ring(shape::up(ground, 0.12), 2.2, 24, 0.0);
+                    look::draw(cx.host, cx.level, &Look::dust(FLASH, 1.6), &snap, Tier::Show);
+                    look::puff(cx.host, cx.level, &Look::of(Pt::LargeSmoke).spread(0.5, 0.5, 0.5).count(10), shape::up(ground, 1.0), Tier::Show);
+                    crate::common::cine::sound::play(cx.host, cx.level, "block.fire.extinguish", shape::up(ground, 1.0), 2.6, 0.8, Tier::Danger);
+                }
+            }
+            fuse::Event::Detonated => self.detonate(cx, rng),
+            fuse::Event::None => {}
+        }
+        let left = fuse::remaining(owner);
+        let total = fuse::total_ticks().max(1);
+        if let Some(at) = cx.position() {
+            let ground = spot(cx, at);
+            let grow: f64 = 1.0 - (left - 1).max(0) as f64 / total as f64;
+            let mut pts = shape::ring(shape::up(ground, 0.12), 2.2, 26, 0.0);
+            pts.extend(shape::ring(shape::up(ground, 0.12), (2.2 * grow).max(0.2), 16, left as f64 * 0.1));
+            PALETTE.draw(cx, &pts, left);
+            if fuse::flash(owner) > 0 {
+                look::puff(cx.host, cx.level, &Look::dust(FLASH, 2.4).spread(0.6, 0.9, 0.6).count(8), shape::up(ground, 1.0), Tier::Show);
+            }
+            // The hiss: quicker and higher as the fuse runs down.
+            let every = if left < 40 { 5 } else if left < 90 { 8 } else { 12 };
+            if self.tick % every == 0 {
+                let progress = 1.0 - (left as f64 / total as f64).clamp(0.0, 1.0);
+                let pitch = (0.55 + 0.95 * progress) as f32;
+                let from = cx.eyes().unwrap_or(at);
+                crate::common::cine::sound::play(cx.host, cx.level, "entity.creeper.primed", from, 1.6, pitch, Tier::Danger);
+            }
+        }
         let Some(eyes) = cx.eyes() else { return };
         if self.tick % 2 == 0 && self.sound.is_none() {
             let n = self.tnt.len().max(1);
@@ -215,6 +264,28 @@ impl Presence for UnlitFuse {
         for p in self.tnt.drain(..) {
             p.remove(host);
         }
+        if let Some(owner) = self.owner.take() {
+            fuse::remove(owner);
+        }
+    }
+}
+
+impl UnlitFuse {
+    /// The fuse ran out: one wide Physical blast, then it re-lights.
+    fn detonate(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) {
+        let Some(at) = cx.position() else { return };
+        let ground = spot(cx, at);
+        let radius = fuse::blast_radius();
+        let blow = Blow::new(fuse::blast_damage(), Kind::Physical).push(1.6, 0.6);
+        strike::disc(cx, ground, radius, 4.5, blow, 0.5, None);
+        impact::flash(cx.host, cx.level, shape::up(ground, 1.2), FLASH, Tier::Show);
+        impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(ground, 0.6), &BIG_BOOM, Tier::Show);
+        stage::play(cx.host, cx.dimension, Shockwave::new(ground, radius + 4.0, 14, Look::of(Pt::LargeSmoke).speed(0.03)).trail(Look::block("minecraft:coarse_dirt").count(2)));
+        stage::play(cx.host, cx.dimension, Shockwave::new(ground, radius + 1.5, 9, Look::dust(GREEN, 2.4)));
+        stage::play(cx.host, cx.dimension, Column::new(ground, 12.0, 1.2, 6, 20, Look::of(Pt::LargeSmoke).spread(0.4, 0.6, 0.4).speed(0.03)));
+        Debris::burst(cx.host, cx.dimension, "minecraft:mossy_cobblestone", shape::up(ground, 0.5), 8, 0.8, 0.48, rng);
+        crate::common::cine::sound::play(cx.host, cx.level, "entity.generic.explode", shape::up(ground, 0.5), 4.5, 0.55, Tier::Danger);
+        crate::common::cine::sound::play(cx.host, cx.level, "item.mace.smash_ground_heavy", shape::up(ground, 0.4), 3.5, 0.6, Tier::Danger);
     }
 }
 

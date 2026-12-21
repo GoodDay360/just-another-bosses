@@ -1,10 +1,10 @@
 //! The Fuse Creeper's moves.
 //!
-//! - **Minefield**: it scatters TNT around the fight, each on a marked ring, fuses fizzing;
-//!   they go off one after another in a ripple out from the first (physical; a shield toward
-//!   the charge holds). More of them in its second wind.
-//! - **Fuse Line**: a zigzag of gunpowder is drawn on the ground toward its target; a spark
-//!   runs along it and each stretch goes off a beat after the spark passes (physical).
+//! - **Fuse**: it lights its own fuse and swells: a ring closes around its whole body, then a
+//!   quick self-blast (physical; a shield facing it holds). Its own blast feeds its fuse.
+//! - **Chain Blast**: a zigzag of gunpowder is drawn on the ground toward its target; a spark
+//!   runs along it and each stretch goes off a beat after the spark passes (physical), each
+//!   blast feeding its fuse.
 //! - **Shrapnel Bloom**: it hisses, swelling; wedges fan out from it (gaps between them), and
 //!   it blasts stone along each (physical). Five wedges in its second wind.
 //! - **The Last Fuse** (second wind only): it climbs on a column of smoke, lightning finds
@@ -15,7 +15,6 @@ use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::cine::budget::Tier;
 use crate::common::cine::impact;
 use crate::common::cine::look::{self, Look, Pt};
-use crate::common::cine::prop::{Body, Pose, Prop, Style};
 use crate::common::cine::shape::{self, P};
 use crate::common::cine::sound::{Score, hit, roll};
 use crate::common::cine::stage::{self, Column, Debris, Shockwave};
@@ -25,18 +24,16 @@ use crate::common::damage::Kind;
 use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
 
+use super::fuse;
 use super::kit::{BIG_BOOM, BOOM, CHARGE, FLASH, GREEN, PALETTE};
 
 pub const CONFIG: &str = "\
-[minefield]
-# TNT on marked rings around the fight, going off in a ripple.
-range = 28.0
-damage = 9.0
-radius = 2.8
-mines = 6
-mines_enraged = 9
+[fuse]
+# A quick self-detonation: a ring closes around its body, then a blast (physical, blockable).
+damage = 13.0
+radius = 6.0
 
-[fuse_line]
+[chain_blast]
 # A spark runs along a marked zigzag of powder; each stretch goes off as it passes.
 range = 26.0
 damage = 8.0
@@ -61,105 +58,103 @@ fn ground(cx: &Ctx<'_>, at: P) -> P {
     cx.ground_below(shape::up(at, 1.0), 3.0, 8.0).unwrap_or(at)
 }
 
-// --- Minefield ------------------------------------------------------------------------------
+// --- Fuse -----------------------------------------------------------------------------------
 
-const SCATTER: Score = &[hit(0, "entity.creeper.primed", 0.6, 4.0), roll(2, "block.sand.place", 0.5, 3.0, 6, 2, 0.08), roll(4, "entity.tnt.primed", 0.6, 2.5, 3, 6, 0.1)];
+const LIGHT_FUSE: Score = &[
+    hit(0, "entity.creeper.primed", 0.5, 5.0),
+    roll(0, "entity.tnt.primed", 0.5, 3.5, 4, 5, 0.12),
+    hit(12, "item.goat_horn.sound.1", 0.55, 3.5),
+];
+const FUSE_BOOM: Score = &[
+    hit(0, "entity.generic.explode", 0.5, 5.5),
+    hit(0, "block.stone.break", 0.5, 4.0),
+    roll(2, "block.gravel.break", 0.5, 3.5, 5, 2, 0.08),
+];
 
-struct Mine {
-    mark: Mark,
-    prop: Option<Prop>,
-}
-
-pub struct Minefield {
-    mines: Vec<Mine>,
+pub struct FuseBlast {
+    center: P,
+    radius: f64,
     damage: f32,
+    left: i32,
+    total: i32,
+    locked: bool,
     voices: Voices,
-    after: i32,
+    tail: i32,
+    done: bool,
+    tick: i32,
 }
 
-impl Minefield {
-    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let range = value("minefield.range", 28.0, 4.0, 64.0);
-        let radius = value("minefield.radius", 2.8, 1.0, 6.0);
-        let first = cx.aim_at(focus, range)?;
-        let n = if enraged { value("minefield.mines_enraged", 9.0, 1.0, 20.0) } else { value("minefield.mines", 6.0, 1.0, 20.0) } as usize;
-        let origin = ground(cx, first);
-        let me = cx.eyes()?;
-        let mut spots = vec![origin];
-        for i in 1..n {
-            let a = i as f64 * 2.39996 + rng.unit() * 0.4;
-            let r = radius * 1.6 * (i as f64).sqrt() + rng.unit();
-            spots.push(ground(cx, [origin[0] + r * a.cos(), origin[1], origin[2] + r * a.sin()]));
-        }
-        let mut mines = Vec::new();
-        for at in spots {
-            // Ripples out from the first: further mines later.
-            let wait = tell::windup(rng, 30, 4, 0.0) + PALETTE.lock + (shape::flat_distance(at, origin) * 2.2) as i32;
-            let prop = Prop::spawn(cx.host, cx.dimension, Body::Block("minecraft:tnt"), shape::up(me, 0.5), [rng.range(0.0, 90.0) as f32, 0.0], Pose::block([0.8; 3]), Style::lit().glide(8));
-            if let Some(p) = &prop {
-                p.glide(cx.host, at, None);
-            }
-            mines.push(Mine { mark: Mark::new(at, radius, wait, 0), prop });
-        }
+impl FuseBlast {
+    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
+        let center = ground(cx, cx.position()?);
+        let left = tell::windup(rng, 18, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
-        voices.play(me, SCATTER);
-        Some(Self { mines, damage: value("minefield.damage", 9.0, 0.0, 1000.0) as f32, voices, after: 10 })
+        voices.play(shape::up(center, 1.0), LIGHT_FUSE);
+        Some(Self {
+            center,
+            radius: value("fuse.radius", 6.0, 2.5, 12.0),
+            damage: value("fuse.damage", 13.0, 0.0, 1000.0) as f32,
+            left,
+            total: left,
+            locked: false,
+            voices,
+            tail: 6,
+            done: false,
+            tick: 0,
+        })
     }
 }
 
-impl Attack for Minefield {
+impl Attack for FuseBlast {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
-        let mut gone = Vec::new();
-        for (i, mine) in self.mines.iter_mut().enumerate() {
-            let mut one = vec![mine.mark];
-            let landed = tell::tick_marks(cx, &PALETTE, &mut one);
-            if let Some(m) = one.pop() {
-                mine.mark = m;
-                if m.left % 3 == 0 {
-                    look::puff(cx.host, cx.level, &Look::of(Pt::Smoke).spread(0.05, 0.1, 0.05).speed(0.02), shape::up(m.at, 1.0), Tier::Ambient);
-                    look::puff(cx.host, cx.level, &Look::of(Pt::SmallFlame).spread(0.05, 0.05, 0.05), shape::up(m.at, 0.95), Tier::Ambient);
-                }
-                if m.left <= PALETTE.lock && m.left % 3 == 0 {
-                    look::puff(cx.host, cx.level, &Look::dust(FLASH, 2.5).spread(0.3, 0.3, 0.3).count(6), shape::up(m.at, 0.5), Tier::Show);
-                }
-            }
-            if !landed.is_empty() {
-                gone.push(i);
-            }
-        }
-        for i in gone.into_iter().rev() {
-            let mine = self.mines.remove(i);
-            let at = mine.mark.at;
-            if let Some(p) = mine.prop {
-                p.remove(cx.host);
-            }
-            let blow = Blow::new(self.damage, Kind::Physical).push(1.0, 0.6);
-            strike::disc(cx, at, mine.mark.radius, 3.0, blow, 0.6, None);
-            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &BOOM, Tier::Show);
-            stage::play(cx.host, cx.dimension, Shockwave::new(at, mine.mark.radius + 1.5, 6, Look::of(Pt::LargeSmoke).speed(0.02)));
-            look::puff(cx.host, cx.level, &Look::block("minecraft:coarse_dirt").spread(1.0, 0.3, 1.0).speed(0.3).count(20), at, Tier::Show);
-            Debris::burst(cx.host, cx.dimension, "minecraft:coarse_dirt", at, 2, 0.45, 0.3, rng);
-        }
-        self.voices.tick(cx.host, cx.level);
-        if self.mines.is_empty() {
-            self.after -= 1;
-            if self.after <= 0 {
+        self.tick += 1;
+        if self.done {
+            self.tail -= 1;
+            self.voices.tick(cx.host, cx.level);
+            if self.tail <= 0 {
                 return Progress::Done;
             }
+            return Progress::Running;
         }
+        if let Some(me) = cx.position() {
+            self.center = ground(cx, me);
+        }
+        let pts = crate::common::cine::shape::ring(shape::up(self.center, 0.12), self.radius, 34, 0.0);
+        let grow = 1.0 - (self.left - 1).max(0) as f64 / self.total.max(1) as f64;
+        let mut ring = pts;
+        ring.extend(crate::common::cine::shape::ring(shape::up(self.center, 0.12), (self.radius * grow).max(0.25), 20, self.left as f64 * 0.12));
+        PALETTE.draw(cx, &ring, self.left);
+        if self.tick % 3 == 0 {
+            look::puff(cx.host, cx.level, &Look::dust(FLASH, 2.2).spread(0.5, 0.8, 0.5).count(6), shape::up(self.center, 1.0), Tier::Show);
+        }
+        if self.left == PALETTE.lock && !self.locked {
+            self.locked = true;
+            crate::common::cine::sound::play(cx.host, cx.level, "entity.creeper.primed", shape::up(self.center, 1.0), 3.0, 1.3, Tier::Danger);
+        }
+        self.left -= 1;
+        if self.left <= 0 {
+            self.done = true;
+            self.tail = 6;
+            let blow = Blow::new(self.damage, Kind::Physical).push(1.5, 0.5);
+            strike::disc(cx, self.center, self.radius, 4.0, blow, 0.55, None);
+            impact::flash(cx.host, cx.level, shape::up(self.center, 1.0), FLASH, Tier::Show);
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.center, 0.6), &BIG_BOOM, Tier::Show);
+            stage::play(cx.host, cx.dimension, Shockwave::new(self.center, self.radius + 4.0, 13, Look::of(Pt::LargeSmoke).speed(0.03)).trail(Look::block("minecraft:coarse_dirt").count(2)));
+            stage::play(cx.host, cx.dimension, Shockwave::new(self.center, self.radius + 1.5, 9, Look::dust(GREEN, 2.2)));
+            Debris::burst(cx.host, cx.dimension, "minecraft:mossy_cobblestone", shape::up(self.center, 0.5), 8, 0.7, 0.42, rng);
+            crate::common::cine::sound::play(cx.host, cx.level, "entity.generic.explode", shape::up(self.center, 0.5), 3.8, 0.6, Tier::Danger);
+            self.voices.play(shape::up(self.center, 0.5), FUSE_BOOM);
+            // Its own blast feeds its fuse.
+            fuse::charge(cx, fuse::charge_ticks());
+        }
+        self.voices.tick(cx.host, cx.level);
         Progress::Running
     }
 
-    fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        for m in self.mines.drain(..) {
-            if let Some(p) = m.prop {
-                p.remove(host);
-            }
-        }
-    }
+    fn clean_up(&mut self, _host: &mut dyn ServerHost) {}
 }
 
-// --- Fuse Line ------------------------------------------------------------------------------
+// --- Chain Blast ----------------------------------------------------------------------------
 
 const LINE_HALF: f64 = 1.0;
 const SPARK_SPEED: f64 = 0.9;
@@ -176,7 +171,7 @@ struct Stretch {
     fuse: Option<i32>,
 }
 
-pub struct FuseLine {
+pub struct ChainBlast {
     stretches: Vec<Stretch>,
     left: i32,
     spark: f64,
@@ -184,9 +179,9 @@ pub struct FuseLine {
     voices: Voices,
 }
 
-impl FuseLine {
+impl ChainBlast {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let target = cx.aim_at(focus, value("fuse_line.range", 26.0, 4.0, 64.0))?;
+        let target = cx.aim_at(focus, value("chain_blast.range", 26.0, 4.0, 64.0))?;
         let me = cx.position()?;
         let toward = shape::flat_dir(me, target);
         let total = shape::flat_distance(me, target) + 6.0;
@@ -202,11 +197,11 @@ impl FuseLine {
         }
         let mut voices = Voices::default();
         voices.play(me, LIGHT);
-        Some(Self { stretches, left: tell::windup(rng, 22, 8, 0.0) + PALETTE.lock, spark: 0.0, damage: value("fuse_line.damage", 8.0, 0.0, 1000.0) as f32, voices })
+        Some(Self { stretches, left: tell::windup(rng, 22, 8, 0.0) + PALETTE.lock, spark: 0.0, damage: value("chain_blast.damage", 8.0, 0.0, 1000.0) as f32, voices })
     }
 }
 
-impl Attack for FuseLine {
+impl Attack for ChainBlast {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
         // The powder trail: each stretch drawn until it goes off.
         for s in &self.stretches {
@@ -250,6 +245,7 @@ impl Attack for FuseLine {
                         }
                         look::puff(cx.host, cx.level, &Look::block("minecraft:coarse_dirt").spread(s.length * 0.3, 0.3, s.length * 0.3).speed(0.3).count(20), shape::ahead(s.from, s.dir, s.length / 2.0), Tier::Show);
                         Debris::burst(cx.host, cx.dimension, "minecraft:coarse_dirt", shape::ahead(s.from, s.dir, s.length / 2.0), 2, 0.45, 0.3, rng);
+                        fuse::charge(cx, fuse::charge_ticks() / 2);
                     }
                 }
             }
@@ -337,6 +333,7 @@ impl Attack for ShrapnelBloom {
                 }
                 impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.apex, 1.0), &BIG_BOOM, Tier::Show);
                 self.voices.play(self.apex, BLOOM);
+                fuse::charge(cx, fuse::charge_ticks());
             }
         } else {
             self.after -= 1;
@@ -427,6 +424,7 @@ impl Attack for LastFuse {
             look::puff(cx.host, cx.level, &Look::dust(CHARGE, 2.2).spread(1.0, 0.4, 1.0).count(20), shape::up(m.at, 0.5), Tier::Show);
             stage::play(cx.host, cx.dimension, Shockwave::new(m.at, 3.0, 5, Look::of(Pt::ElectricSpark)));
             self.voices.play(m.at, STRIKE);
+            fuse::charge(cx, fuse::charge_ticks() / 3);
         }
         // The crater: marked from the climb, the drop at its end.
         if self.crater.left > 0 {
@@ -451,6 +449,7 @@ impl Attack for LastFuse {
                 Debris::burst(cx.host, cx.dimension, "minecraft:coarse_dirt", at, 8, 0.8, 0.5, rng);
                 Debris::burst(cx.host, cx.dimension, "minecraft:cobblestone", at, 6, 0.7, 0.45, rng);
                 self.voices.play(at, CRATER);
+                fuse::charge(cx, fuse::charge_ticks() * 2);
             }
         }
         if self.fall >= 0 && self.fall <= 6 {
