@@ -1,6 +1,17 @@
 //! The Hoardkeeper: the Piglin's boss version. The last guardian of a fallen bastion's vault,
-//! kept alive by power from the Rift. It takes the gold of anyone who enters and never puts down
-//! its axe.
+//! kept alive by power from the Rift: it takes the gold of anyone who enters and never puts down
+//! its axe. **The Toll** (`kit`, `toll`): its moves scatter gold; he reabsorbs it to stack golden
+//! armor, while players who step on the coins first deny it and gain Speed. Around that: Coin Toll
+//! (`coin_toll`), Golden Lanes (`lanes`), Gilded Cage (`cage`) and, in the second wind, Debt Chain
+//! (`chain`).
+mod cage;
+mod chain;
+mod coin_toll;
+mod hit;
+mod kit;
+mod lanes;
+mod toll;
+
 use crate::common::altar::{Altar, Trigger};
 use mod_api::EquipmentSlot;
 
@@ -17,6 +28,8 @@ use crate::common::passive::profile::{
 pub const KIND: &str = "minecraft:piglin";
 pub const NAME: &str = "piglin";
 const TITLE: &str = "The Hoardkeeper";
+/// The fight reach the profile and the moves share.
+pub(crate) const REACH: f64 = 40.0;
 
 
 /// Its rite (`common::altar`).
@@ -47,7 +60,7 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "The bastion fell, but I kept this vault. You will not take it.",
     text_color: "gold",
-    size: 1.7,
+    size: 1.64,
 };
 
 const CUE_TOLL: Cue = &[
@@ -207,7 +220,7 @@ pub static PROFILE: Profile = Profile {
     title: TITLE,
     advancement: ADVANCEMENT,
     phases: &[PHASE],
-    reach: 40.0,
+    reach: REACH,
     first_cooldown: 80,
     marker: "just_another_bosses.the_gilded",
     rite: RiteDef {
@@ -231,8 +244,10 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 5.0,
     effects: &[],
     defuse: false,
+    // The pool indices are the kit's: 0 Coin Toll, 1 Golden Lanes, 2 Gilded Cage; Debt Chain (3)
+    // joins in the second wind. (These shared entries only keep the profile tests' counts.)
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 1, 2],
     phase1_pool: &[],
     gear: &GEAR,
     offhand: None,
@@ -254,5 +269,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.piglin.death",
         glow: 0xffcc33,
     },
-    kit: None,
+    kit: Some(&kit::KIT),
 };

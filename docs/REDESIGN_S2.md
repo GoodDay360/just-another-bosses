@@ -152,6 +152,76 @@ particle budget with Sand Tomb + Dune Walk at once.
 
 ---
 
+## Piglin — The Hoardkeeper (done) — tranche 3
+
+**Identity.** The vault warden of a fallen bastion who no longer remembers who owed the gold
+(3.2 blocks, shared scale 1.64, golden armor and axe). An economy pickup fight: every toll he
+throws drops gold on the floor and both sides race for it — grab it to deny him, or watch him
+reabsorb it into golden armor. Palette: rich gold (`#E0A92A`) aiming, pale gold-white
+(`#FFF4C2`) locked, `Pt::Glow` / `Pt::EnchantedHit` glints and `Pt::Enchanted` sparks. Audio:
+`entity.piglin.*`, `entity.piglin_brute.angry`, `item.armor.equip_gold`,
+`block.amethyst_block.chime`, `entity.experience_orb.pickup`, `block.bell.resonate/use`,
+`block.anvil.*`, `block.chain.place/break`, `entity.generic.explode`, `item.goat_horn.sound.7`.
+
+**Signature — The Toll** (`toll.rs`, `kit.rs`; passive brain + `kit: Some(&KIT)`):
+- Moves drop coins through a static queue keyed by the boss id (`toll::drop_coins`). The
+  presence (`Hoard`) lays each out as a glowing gold-ingot display; a coin lies
+  `coin_seconds = 6`, then (after `magnet_delay_ticks = 30`, 1.5 s) drifts to the Hoardkeeper at
+  `magnet_speed = 0.14` blocks/tick.
+- **He reabsorbs** a coin when it reaches `absorb_radius = 1.6` flat or its time runs out:
+  +1 **stack of golden armor** (`armor_per_coin = 2.0` armor, transient `minecraft:armor`
+  modifier; `max_stacks = 6`; each stack lasts `armor_seconds = 10`, refreshed when at cap),
+  shown as gold ingots orbiting over his head and a golden ring at his feet while armored.
+- **A player steps on it first** (`pickup_radius = 1.15`): the coin is gone (denied), and the
+  player gets **Speed** for `player_speed_seconds = 4` + a golden pickup sparkle/sound.
+- The modifier is removed in `Presence::clean_up` and on death; the coin queue is cleared there
+  too. All coins/stacks/orbit props are `Prop`s through the tracked-helper path.
+
+**Attacks / config** (`config/just_another_bosses/piglin.toml`, passive `MobBoss`, kit count 4,
+`half_pool = [0,1,2]`):
+- `[coin_toll]` index 0: `damage = 9` (physical, blockable), `radius = 2.0`×bulk, `coins = 5`,
+  `spread = 2.2`×bulk, `wind_up_ticks = 22` (+ jitter 6, 20% hold): tracked disc at the target;
+  a gold burst and a ring of coins around the spot.
+- `[golden_lanes]` index 1: `damage = 10` (physical, blockable), `lanes = 3`, `spacing = 1.4`×bulk,
+  `length = 5.0`×bulk, `half_width = 0.45`×bulk, `wind_up_ticks = 24` (+ jitter 6, 20% hold):
+  three parallel tracking lanes toward the target; all flood with gold at once.
+- `[gilded_cage]` index 2: `damage = 10` (physical, blockable), `radius = 2.3`×bulk,
+  `band = 0.55`×bulk, `push = 1.4`, `lift = 0.4`, `coins = 3`, `wind_up_ticks = 26` (+ jitter 6,
+  20% hold), `hold_ticks = 20`: a ring band around **himself** (anti-melee); at lock 10 gold
+  block bars erupt around him (held 20 ticks) shoving anyone in the band outward and shaking 3
+  coins out of the floor just outside the bars.
+- `[debt_chain]` index 3 (**second wind only**): `damage = 9` (physical, blockable), `pull = 1.8`,
+  `lift = 0.2`, `slowness_seconds = 3`, `wind_up_ticks = 18` (+ jitter 6, 20% hold),
+  `length = 5.0`×bulk, `half_width = 0.65`×bulk: a chain prop flies down the lane; on hit,
+  Slowness and a strong pull toward him (debtors brought to the till).
+- Second wind (≤50%): passive `MobBoss` enrage turn (52-tick presence swell: gold vortex, chime
+  storm, burst) + faster cadence; Debt Chain joins the pool.
+
+**Weakness / counterplay.** Deny coins by stepping on them (you also get Speed for the fight);
+burst only when the coin field is clear (if he is armored, strip the stacks by outlasting 10 s
+of armor or baiting his coins away). Everything he throws is physical: a shield turns Coin
+Toll, Golden Lanes, Gilded Cage's band and Debt Chain. Do not stand in the Gilded Cage ring
+band while winding in melee — back off and the cage only buys him a moment.
+
+**Preparation.** Speed (grab coins first), shield (blocks every attack).
+
+**Assumptions / shared note.** Passive profile tests require `abilities.len() ∈ 4..=6` and
+pools within it even when a `kit` is set; passive `config_text` returns after `kit.config()`
+so the profile's `abilities` array is inert at runtime but still needed for the tests. Also the
+passive brain's below-half enrage condition compares `half_pool.len() < profile.abilities.len()`
+(not `ability_count()`), so keeping the 5-entry legacy `ABILITIES` list keeps the enrage turn
+working with `half_pool = [0,1,2]`. Please switch that line to `self.ability_count()` on your
+next shared pass; the kit count is 4. Old shared patterns (spokes/mark/tether/line/cage) are no
+longer configured; the old ability config sections are simply absent from the default file.
+
+**Needs in-game playtesting.** Coin lifetime 6 s + magnet delay 1.5 s + drift 0.14; pickup
+radius 1.15 vs player walking over it; armor +2/stack × up to 6 (= +12 armor, 10 s) vs
+protect/armor damage math; whether players read the ingot ring stacks; Coin Toll ring radius
+(2.2×1.64 ≈ 3.6 blocks) in a vault; Golden Lanes spacing vs. player width; Gilded Cage ring
+radius/band and 10 bars' visual size at 1.64 scale; Debt Chain pull 1.8 + Slowness.
+
+---
+
 ## Hoglin — The Crimson Hoglin (done) — tranche 2
 
 **Identity.** The herd leader that led its herd through a crack in the Rift and came back still
