@@ -1,23 +1,42 @@
-//! The Raid Captain, the pillager that leads a raid it never intends to end. A one-phase boss:
-//! fewer bolts above half health, the whole rain below it.
-use crate::common::altar::{Altar, Trigger};
-use mod_api::{EquipmentSlot, Host, ServerHost, ItemStack, Identifier};
+//! The Raid Captain, the pillager that leads a raid it never intends to end. One phase.
+//!
+//! Its fight is wave escalation and horn focus. Raider Volley rains bolts on marks around the
+//! target; Raider's Mark locks a reticle and stabs a javelin through it (sometimes held to
+//! catch an early dodge); Barrage cranks a stream of single bolts down narrow lanes; Smoke
+//! Step throws it behind you in a cloud; and below half health Powder Kegs burn the ground.
+//!
+//! Its signature is **The Horn** (`horn`): the captain raises its great horn and a horn bearer
+//! (two below half health) sounds the call. Kill every bearer before the ring closes to break
+//! the call — otherwise the raid answers and more raiders enter the fight.
+mod aim;
+mod barrage;
+mod horn;
+mod keg;
+mod mark;
+mod second_wind;
+mod smoke;
+mod volley;
+
+use mod_api::{EquipmentSlot, Host, ItemStack, Identifier, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
+use crate::common::altar::{Altar, Trigger};
 use crate::common::boss::{Attack, Boss, Ctx};
+use crate::common::cine::budget::Tier as ShowTier;
+use crate::common::cine::impact::{self, Blast};
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::prop::{Body, Prop, Style};
+use crate::common::cine::shape;
+use crate::common::cine::sound::{self, Score, hit, roll};
+use crate::common::cine::stage::{self, Column, Debris, Rain, Shockwave};
 use crate::common::config;
-use crate::common::cue::{self, Cue};
-use crate::common::damage::Kind;
-use crate::common::fx;
 use crate::common::phases::PhaseSpec;
 use crate::common::rng::Rng;
-use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
+use crate::common::summoned::moves;
+use crate::common::variant::{self, Brain, Variant, VariantSpec};
 
-use crate::common::summoned::moves::{self, Rain, RainDefaults, Ring, RingDefaults, Style};
-use crate::common::summoned::specials::{self, Steps, StepsDefaults, Zone, ZoneDefaults};
-
-mod smoke;
+use aim::AddList;
 
 pub const KIND: &str = "minecraft:pillager";
 pub const NAME: &str = "pillager";
@@ -25,7 +44,7 @@ pub const MARKER_TAG: &str = "just_another_bosses.pillager";
 
 const OWN_NAME: &str = "The Raid Captain";
 const REACH: f64 = 44.0;
-/// 21 x a pillager's 24 HP = 504 effective HP for one player, the Hollow's baseline.
+/// 21 x a pillager's 24 HP = 504 effective HP for one player, the baseline.
 const FIGHT_SCALE: f64 = 21.0;
 
 const CROSSBOW: &str = "minecraft:crossbow";
@@ -49,7 +68,7 @@ const PHASES: [PhaseSpec; 1] = [PhaseSpec {
     rise_subtitle: "",
     rise_line: "You have walked into a raid that never ended.",
     text_color: "dark_red",
-    size: 1.25,
+    size: 1.64,
 }];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
@@ -71,80 +90,6 @@ pub const RITE: RiteSpec = RiteSpec {
     glow: 0x9B2D2D,
     sound: "minecraft:event.raid.horn",
 };
-
-const VOLLEY: RainDefaults = RainDefaults {
-    waves: 3.0,
-    per_wave: 1.0,
-    spread: 4.0,
-    interval: 0.8,
-    fall: 1.0,
-    warn: 0.4,
-    radius: 2.0,
-    damage: 6.0,
-    height: 22.0,
-    scale: 1.0,
-    range: 40.0,
-};
-
-const BARRAGE: StepsDefaults = StepsDefaults {
-    count: 5.0,
-    interval: 0.35,
-    wind_up: 0.75,
-    jitter: 0.25,
-    warn: 0.35,
-    radius: 2.2,
-    damage: 5.0,
-    drop_height: 20.0,
-    scale: 1.0,
-};
-
-const MARK: RingDefaults = RingDefaults {
-    wind_up: 1.8,
-    jitter: 0.4,
-    warn: 0.5,
-    radius: 2.5,
-    damage: 12.0,
-    ground: 1.5,
-    height: 24.0,
-    scale: 1.2,
-};
-
-const FIREBOMB: ZoneDefaults = ZoneDefaults {
-    wind_up: 1.3,
-    jitter: 0.4,
-    warn: 0.45,
-    radius: 4.0,
-    duration: 4.0,
-    pulse: 0.8,
-    damage: 5.0,
-    scale: 1.0,
-};
-
-const VOLLEY_CUE: Cue = &[
-    cue::layer(0, "item.crossbow.shoot", 1.0, 2.0),
-    cue::layer(0, "entity.pillager.ambient", 0.7, 1.5),
-    cue::layer(3, "item.crossbow.loading_end", 0.8, 1.5),
-];
-const BARRAGE_CUE: Cue = &[
-    cue::layer(0, "item.crossbow.loading_middle", 0.7, 1.5),
-    cue::layer(0, "entity.pillager.celebrate", 0.6, 1.4),
-    cue::layer(5, "entity.arrow.shoot", 0.7, 1.9),
-];
-const MARK_CUE: Cue = &[
-    cue::layer(0, "item.crossbow.loading_end", 0.5, 2.0),
-    cue::layer(0, "entity.pillager.ambient", 0.6, 1.2),
-    cue::layer(8, "item.crossbow.shoot", 1.0, 2.0),
-];
-const FIRE_CUE: Cue = &[
-    cue::layer(0, "item.firecharge.use", 0.8, 1.7),
-    cue::layer(0, "block.fire.ambient", 0.6, 1.2),
-    cue::layer(6, "entity.blaze.shoot", 0.7, 1.4),
-];
-const CALL_CUE: Cue = &[
-    cue::layer(0, "event.raid.horn", 0.6, 2.5),
-    cue::layer(0, "entity.pillager.celebrate", 0.8, 2.0),
-    cue::layer(5, "entity.pillager.ambient", 0.7, 1.5),
-];
 
 static SPEC: VariantSpec = VariantSpec {
     name: NAME,
@@ -190,21 +135,12 @@ pub fn config_text() -> String {
         text.push('\n');
         text.push_str(&phase.config());
     }
-    text.push_str(&moves::rain_config("volley", &VOLLEY));
-    text.push_str(&moves::ring_config("raiders_mark", &MARK));
-    text.push_str(&specials::steps_config("barrage", &BARRAGE));
-    text.push_str(&specials::zone_config("firebomb", &FIREBOMB));
-    text.push_str(
-        "\n[smoke_step]\n\
-         # How far back it steps, and how long the puff lasts.\n\
-         distance = 10\n\
-         seconds = 0.5\n",
-    );
-    text.push_str(
-        "\n[reinforcements]\n\
-         # How many pillagers answer the horn.\n\
-         count = 2\n",
-    );
+    text.push_str(volley::CONFIG);
+    text.push_str(mark::CONFIG);
+    text.push_str(barrage::CONFIG);
+    text.push_str(keg::CONFIG);
+    text.push_str(smoke::CONFIG);
+    text.push_str(horn::CONFIG);
     text.push_str(
         "\n[rite]\n\
          # How many goat horns the altar's offering needs.\n\
@@ -213,33 +149,51 @@ pub fn config_text() -> String {
     text
 }
 
-struct Settings {
-    reinforcements: usize,
-}
+const ARRIVE: Score = &[
+    hit(0, "entity.pillager.ambient", 0.5, 4.5),
+    hit(0, "event.raid.horn", 0.55, 4.0),
+    hit(6, "item.mace.smash_ground", 0.55, 4.0),
+    roll(8, "block.wood.break", 0.6, 3.0, 4, 4, 0.06),
+    hit(18, "item.goat_horn.sound.1", 0.5, 4.0),
+];
+const DEATH: Score = &[
+    hit(0, "entity.pillager.death", 0.5, 5.0),
+    hit(0, "event.raid.horn", 0.7, 4.0),
+    roll(2, "block.wood.break", 0.55, 4.0, 5, 3, -0.03),
+    hit(20, "item.goat_horn.sound.6", 0.6, 4.0),
+];
 
-impl Settings {
-    fn load() -> Self {
-        let values = config::current(NAME);
-        Self {
-            reinforcements: values.count("reinforcements.count", 2, 0, 6),
-        }
-    }
-}
+const RAID_BLAST: Blast = Blast {
+    radius: 3.0,
+    centre: "minecraft:explosion",
+    scatter: &[("minecraft:poof", 4), ("minecraft:large_smoke", 2)],
+    sound: "minecraft:entity.generic.explode",
+};
 
 pub struct Pillager {
     last: Option<u32>,
-    adds: Vec<u32>,
-    summon_in: i32,
-    aura_in: i32,
+    adds: AddList,
+    pieces: Vec<Prop>,
+    spin: f64,
+    tick: i32,
+    enraged: bool,
+    second_wind: bool,
+    horn_in: i32,
+    intro_sound: Option<sound::Playing>,
 }
 
 impl Pillager {
     fn new(_id: u32) -> Self {
         Self {
             last: None,
-            adds: Vec::new(),
-            summon_in: 0,
-            aura_in: 0,
+            adds: AddList::default(),
+            pieces: Vec::new(),
+            spin: 0.0,
+            tick: 0,
+            enraged: false,
+            second_wind: false,
+            horn_in: 0,
+            intro_sound: None,
         }
     }
 
@@ -251,22 +205,79 @@ impl Pillager {
             .is_some_and(|health| health > 0.0)
     }
 
-    fn call(&mut self, cx: &mut Ctx<'_>, style: Style) -> Option<Box<dyn Attack>> {
-        let settings = Settings::load();
-        if settings.reinforcements == 0 || self.summon_in > 0 || !self.adds.is_empty() {
-            return None;
+    fn prune_adds(&mut self, cx: &Ctx<'_>) {
+        let ids: Vec<u32> = match self.adds.lock() {
+            Ok(list) => list.clone(),
+            Err(_) => return,
+        };
+        let keep: Vec<u32> = ids.into_iter().filter(|id| Self::alive(cx, *id)).collect();
+        if let Ok(mut list) = self.adds.lock() {
+            *list = keep;
         }
-        self.adds = moves::summon_adds(cx, KIND, settings.reinforcements, 4.0);
-        self.summon_in = 400;
-        if let Some(eyes) = cx.eyes() {
-            let mut cue = cue::Playing::new(style.cue);
-            while cue.tick(cx.host, cx.level, eyes) {}
-            fx::sound(cx.host, cx.level, style.impact_sound, eyes, 4.0, 0.7);
-            if let Some(particles) = fx::particles() {
-                fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.5; 3], 0.05, 30);
+    }
+
+    fn alive_adds(&self, cx: &Ctx<'_>) -> usize {
+        let ids: Vec<u32> = match self.adds.lock() {
+            Ok(list) => list.clone(),
+            Err(_) => return 0,
+        };
+        ids.into_iter().filter(|id| Self::alive(cx, *id)).count()
+    }
+
+    fn ensure_pieces(&mut self, cx: &mut Ctx<'_>) {
+        if !self.pieces.is_empty() || self.tick % 20 != 0 {
+            return;
+        }
+        let Some(eyes) = cx.eyes() else { return };
+        for i in 0..3 {
+            let pose = aim::arrow_pose(1.7)
+                .turned(shape::quat([0.0, 0.0, 1.0], 0.5))
+                .turned(shape::quat([0.0, 1.0, 0.0], i as f32 * 2.1));
+            if let Some(prop) = Prop::spawn(
+                cx.host,
+                cx.dimension,
+                Body::Item("minecraft:arrow"),
+                eyes,
+                [0.0, 0.0],
+                pose,
+                Style::glowing(aim::AIM as i32).glide(3),
+            ) {
+                self.pieces.push(prop);
             }
         }
-        None
+    }
+
+    fn place_pieces(&mut self, cx: &mut Ctx<'_>) {
+        let Some(eyes) = cx.eyes() else { return };
+        let [width, height] = cx.entity.dimensions(&*cx.host).unwrap_or([0.6, 2.0]);
+        let radius = width * 0.85;
+        let lift = height * 0.66;
+        let n = self.pieces.len().max(1);
+        for (i, prop) in self.pieces.iter().enumerate() {
+            let a = self.spin + i as f64 / n as f64 * std::f64::consts::TAU;
+            let bob = ((self.tick as f64 * 0.13) + i as f64 * 1.5).sin() * 0.1;
+            prop.glide(
+                cx.host,
+                [eyes[0] + radius * a.cos(), eyes[1] + lift + bob, eyes[2] + radius * a.sin()],
+                Some([(a.to_degrees() as f32) + 90.0, 0.0]),
+            );
+        }
+    }
+
+    fn horn_cooldown() -> i32 {
+        (config::current(NAME).ranged("horn_call.cooldown_seconds", 16.0, 4.0, 120.0) * 20.0).round() as i32
+    }
+
+    fn start_move(&self, choice: u8, cx: &mut Ctx<'_>, rng: &mut Rng, target: u32, low: bool) -> Option<Box<dyn Attack>> {
+        match choice {
+            0 => volley::Volley::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
+            1 => mark::RaiderMark::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
+            2 => barrage::Barrage::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
+            3 => keg::PowderKeg::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
+            4 => smoke::Smoke::start(cx, rng, target, low).map(|a| Box::new(a) as Box<dyn Attack>),
+            5 => horn::HornCall::start(cx, rng, low, self.adds.clone()).map(|a| Box::new(a) as Box<dyn Attack>),
+            _ => None,
+        }
     }
 }
 
@@ -292,135 +303,140 @@ impl Brain for Pillager {
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
-        let Some(particles) = fx::particles() else {
-            return None;
-        };
+        if self.second_wind
+            && let Some(attack) = second_wind::SecondWind::start(cx, rng)
+        {
+            self.second_wind = false;
+            return Some(Box::new(attack));
+        }
         let target = cx.pick_target(rng, REACH, self.last)?;
-        self.last = Some(target.id());
-        let kind = Kind::Physical;
-
-        let volley = Style {
-            cue: VOLLEY_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:entity.arrow.hit",
-            kind,
-            icon: ARROW,
-            glow: 0xA0A0A0,
-        };
-        let barrage = Style {
-            cue: BARRAGE_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.flame,
-            impact_sound: "minecraft:entity.arrow.hit_player",
-            kind,
-            icon: ARROW,
-            glow: 0xA0A0A0,
-        };
-        let mark = Style {
-            cue: MARK_CUE,
-            ground: particles.electric_spark,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:block.wood.break",
-            kind,
-            icon: ARROW,
-            glow: 0xC04040,
-        };
-        let fire = Style {
-            cue: FIRE_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.flame,
-            impact_sound: "minecraft:block.fire.extinguish",
-            kind,
-            icon: "minecraft:fire_charge",
-            glow: 0xFF7020,
-        };
-        let call = Style {
-            cue: CALL_CUE,
-            ground: particles.smoke,
-            warn: particles.flame,
-            air: particles.large_smoke,
-            impact_sound: "minecraft:event.raid.horn",
-            kind,
-            icon: "",
-            glow: 0,
-        };
-
+        let target_id = target.id();
+        self.last = Some(target_id);
         let low = cx.health_fraction() <= 0.5;
         let roll = rng.unit();
-        if !low {
-            if roll < 0.40 {
-                Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.65 {
-                let aim = target.position(&*cx.host)?;
-                Ring::start(cx, rng, aim, NAME, "raiders_mark", &MARK, mark)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
-            } else if roll < 0.85 {
-                Steps::start(cx, rng, target.id(), NAME, "barrage", &BARRAGE, barrage)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
+        let mut choice: u8 = if !low {
+            if roll < 0.28 {
+                0
+            } else if roll < 0.50 {
+                1
+            } else if roll < 0.75 {
+                2
+            } else if roll < 0.88 {
+                4
             } else {
-                smoke::Smoke::start(cx, rng, target.id())
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
+                5
             }
-        } else if roll < 0.20 {
-            Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.38 {
-            Steps::start(cx, rng, target.id(), NAME, "barrage", &BARRAGE, barrage)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
+        } else if roll < 0.18 {
+            0
+        } else if roll < 0.36 {
+            1
         } else if roll < 0.56 {
-            let aim = target.position(&*cx.host)?;
-            Zone::start(cx, rng, aim, NAME, "firebomb", &FIREBOMB, fire)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.74 {
-            let aim = target.position(&*cx.host)?;
-            Ring::start(cx, rng, aim, NAME, "raiders_mark", &MARK, mark)
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
-        } else if roll < 0.88 {
-            smoke::Smoke::start(cx, rng, target.id())
-                .map(|move_| Box::new(move_) as Box<dyn Attack>)
+            2
+        } else if roll < 0.73 {
+            3
+        } else if roll < 0.85 {
+            4
         } else {
-            self.adds.retain(|id| Self::alive(cx, *id));
-            if self.adds.is_empty() {
-                self.call(cx, call)
-            } else {
-                Rain::start_shielded(cx, rng, target.id(), NAME, "volley", &VOLLEY, volley)
-                    .map(|move_| Box::new(move_) as Box<dyn Attack>)
+            5
+        };
+        let max_adds = config::current(NAME).count("horn_call.max_adds", 4, 0, 12);
+        let horn_ready = self.horn_in <= 0 && self.alive_adds(cx) < max_adds;
+        if choice == 5 && !horn_ready {
+            choice = if low { 3 } else { 2 };
+        }
+        if choice == 3 && !low {
+            choice = 2;
+        }
+        if let Some(attack) = self.start_move(choice, cx, rng, target_id, low) {
+            if choice == 5 {
+                self.horn_in = Self::horn_cooldown();
+            }
+            return Some(attack);
+        }
+        for fallback in [2u8, 0, 1, 4] {
+            if fallback == choice {
+                continue;
+            }
+            if let Some(attack) = self.start_move(fallback, cx, rng, target_id, low) {
+                return Some(attack);
             }
         }
+        None
     }
 
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
-        if self.summon_in > 0 {
-            self.summon_in -= 1;
+        self.tick += 1;
+        if self.horn_in > 0 {
+            self.horn_in -= 1;
         }
-        self.aura_in -= 1;
-        if self.aura_in <= 0 {
-            self.aura_in = 8;
-            if let (Some(particles), Some(at)) = (fx::particles(), cx.position()) {
-                let ring = fx::ring([at[0], at[1] + 0.2, at[2]], 1.8, 10, 0.0);
-                fx::points(cx.host, cx.level, particles.smoke, &ring);
-            }
+        self.prune_adds(cx);
+        if !self.enraged && cx.health_fraction() <= 0.5 {
+            self.enraged = true;
+            self.second_wind = true;
+        }
+        self.ensure_pieces(cx);
+        self.spin += if self.enraged { 0.22 } else { 0.12 };
+        if self.tick % 2 == 0 {
+            self.place_pieces(cx);
+        }
+        if let Some(playing) = &mut self.intro_sound
+            && let Some(eyes) = cx.eyes()
+            && !playing.tick(cx.host, cx.level, eyes)
+        {
+            self.intro_sound = None;
+        }
+        if self.tick % 3 == 0
+            && let (Some(at), Some(eyes)) = (cx.position(), cx.eyes())
+        {
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Smoke).spread(0.5, 0.8, 0.5).speed(0.02).count(2),
+                eyes,
+                ShowTier::Ambient,
+            );
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::dust(aim::AIM, 1.1).spread(0.8, 0.08, 0.8).count(3),
+                shape::up(at, 0.15),
+                ShowTier::Ambient,
+            );
+        }
+        if self.enraged
+            && self.tick % 5 == 0
+            && let Some(eyes) = cx.eyes()
+        {
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::dust(aim::LOCKED, 1.3).spread(0.6, 0.9, 0.6).count(4),
+                eyes,
+                ShowTier::Ambient,
+            );
         }
     }
 
     fn enter(&mut self, cx: &mut Ctx<'_>, _phase: usize) {
-        if let (Some(eyes), Some(particles)) = (cx.eyes(), fx::particles()) {
-            fx::sound(
+        self.intro_sound = Some(sound::Playing::new(ARRIVE));
+        if let Some(at) = cx.position() {
+            let ground = aim::ground(cx, at);
+            stage::play(
                 cx.host,
-                cx.level,
-                "minecraft:entity.pillager.ambient",
-                eyes,
-                3.5,
-                0.6,
+                cx.dimension,
+                Shockwave::new(ground, 7.0, 14, Look::dust(aim::AIM, 1.5)).trail(Look::of(Pt::Poof)),
             );
-            fx::burst(cx.host, cx.level, particles.smoke, eyes, [1.3; 3], 0.05, 30);
-            fx::burst(cx.host, cx.level, particles.large_smoke, eyes, [1.0; 3], 0.04, 20);
+            stage::play(
+                cx.host,
+                cx.dimension,
+                Column::new(ground, 8.0, 0.7, 8, 10, Look::dust(aim::LOCKED, 1.3).spread(0.2, 0.4, 0.2).count(3)),
+            );
+            stage::play(
+                cx.host,
+                cx.dimension,
+                Rain { center: shape::up(ground, 0.0), radius: 6.0, height: 6.0, rate: 4, ticks: 40, look: Look::of(Pt::LargeSmoke).count(2), t: 0 },
+            );
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(ground, 1.0), &RAID_BLAST, ShowTier::Show);
         }
     }
 
@@ -429,22 +445,54 @@ impl Brain for Pillager {
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {
-        if let (Some(at), Some(particles)) = (cx.position(), fx::particles()) {
-            fx::burst(
-                cx.host,
-                cx.level,
-                particles.large_smoke,
-                [at[0], at[1] + 1.2, at[2]],
-                [1.5; 3],
-                0.1,
-                50,
-            );
-            fx::burst(cx.host, cx.level, particles.smoke, at, [1.5; 3], 0.08, 40);
+        let Some(at) = cx.position() else { return };
+        let ground = aim::ground(cx, at);
+        let mut rng = Rng::new(self.tick as u64 + 11);
+        let n = self.pieces.len().max(1) as f64;
+        for (i, prop) in self.pieces.drain(..).enumerate() {
+            if let Some(from) = prop.position(&*cx.host) {
+                let a = i as f64 / n * std::f64::consts::TAU;
+                Debris::fling(
+                    cx.host,
+                    cx.dimension,
+                    "minecraft:red_wool",
+                    from,
+                    [a.cos() * 0.1, 0.25, a.sin() * 0.1],
+                    ground[1],
+                    0.2,
+                    &mut rng,
+                );
+            }
+            prop.remove(cx.host);
         }
+        stage::play(cx.host, cx.dimension, stage::Sound::new(shape::up(ground, 1.0), DEATH));
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Shockwave::new(ground, 7.0, 14, Look::dust(aim::AIM, 1.4)).trail(Look::of(Pt::Poof)),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Column::new(ground, 12.0, 0.6, 10, 16, Look::of(Pt::LargeSmoke).spread(0.25, 0.4, 0.25).count(2)),
+        );
+        stage::play(
+            cx.host,
+            cx.dimension,
+            Rain { center: shape::up(ground, 0.0), radius: 7.0, height: 8.0, rate: 5, ticks: 60, look: Look::of(Pt::LargeSmoke).count(2), t: 0 },
+        );
+        impact::blast(cx.host, cx.level, None, shape::up(ground, 1.0), &RAID_BLAST, ShowTier::Show);
     }
 
     fn clean(&mut self, host: &mut dyn ServerHost) {
-        moves::discard(host, &mut self.adds);
+        for prop in self.pieces.drain(..) {
+            prop.remove(host);
+        }
+        let mut ids: Vec<u32> = match self.adds.lock() {
+            Ok(mut list) => std::mem::take(&mut *list),
+            Err(_) => Vec::new(),
+        };
+        moves::discard(host, &mut ids);
     }
 }
 

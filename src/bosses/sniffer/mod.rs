@@ -1,21 +1,37 @@
-//! The Rootkeeper: the Sniffer's boss version. A sniffer that found something older than the
-//! Dragon's seal and became its keeper. It wakes the ground under you, stomps, and drags up
-//! what should have stayed buried.
+//! The Rootkeeper: the Sniffer's boss version. A sniffer that roots up what was buried before
+//! the surface had a name, and keeps the buried things down.
+//!
+//! Its fight is **Buried Things**: **Burrow Dig** plows a lane through the earth and turns up
+//! two relics (old seeds that pop free; grab one for a shield and a burst of speed) and a root
+//! pod that bursts a beat later. Around it: Root Eruption (a cluster of root bursts around the
+//! mark), Ancient Stomp (a heavy stomp around its body, then a slow turn to punish), Seed Pods
+//! (lobbed pods that burst where they land) and, below half health, Primordial Wave (a ring of
+//! old magic that rolls out to its edge; solid cover stops it).
+mod aim;
+mod burrow_dig;
+mod presence;
+mod root_eruption;
+mod seed_pods;
+mod stomp;
+mod wave;
+
 use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
+use crate::common::boss::{Attack, Ctx};
 use crate::common::cue::{self, Cue};
 use crate::common::damage::Kind;
+use crate::common::kit::{Kit, Presence};
 use crate::common::phases::PhaseSpec;
+use crate::common::rng::Rng;
 
 use crate::common::passive::profile::{
-    Ability, Aura, BurrowSpec, ConstructSpec, DeathFx, FissureSpec, P, Pattern, PodSpec,
-    Profile, RiteDef, WaveSpec,
+    Ability, BurrowSpec, ConeSpec, DeathFx, NovaSpec, P, Pattern, Profile, RiteDef, SweepSpec,
+    VolleySpec,
 };
 
 pub const KIND: &str = "minecraft:sniffer";
 pub const NAME: &str = "sniffer";
 const TITLE: &str = "The Rootkeeper";
-
 
 /// Its rite (`common::altar`).
 pub const ALTAR: Altar = Altar {
@@ -45,129 +61,161 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "The things buried here are older than the Dragon's seal. I keep them buried.",
     text_color: "dark_green",
-    size: 2.2,
+    size: 6.5,
 };
 
 const CUE_ERUPTION: Cue = &[
-    cue::layer(0, "entity.sniffer.scenting", 0.6, 4.0),
-    cue::layer(0, "block.rooted_dirt.break", 0.6, 3.0),
-    cue::layer(10, "entity.warden.heartbeat", 0.6, 3.0),
+    cue::layer(0, "entity.sniffer.ambient", 0.55, 4.0),
+    cue::layer(0, "block.rooted_dirt.place", 0.6, 3.5),
+    cue::layer(3, "block.mangrove_roots.place", 0.65, 3.0),
+    cue::layer(12, "item.goat_horn.sound.1", 0.55, 3.5),
 ];
 const CUE_STOMP: Cue = &[
-    cue::layer(0, "entity.sniffer.ambient", 0.8, 4.0),
-    cue::layer(0, "entity.ravager.step", 0.7, 3.0),
-    cue::layer(8, "entity.generic.explode", 0.7, 2.0),
+    cue::layer(0, "entity.sniffer.ambient", 0.5, 4.5),
+    cue::layer(0, "entity.ravager.step", 0.55, 4.0),
+    cue::layer(3, "block.rooted_dirt.step", 0.6, 3.0),
+    cue::layer(12, "item.goat_horn.sound.0", 0.55, 3.5),
 ];
-const CUE_SEEDS: Cue = &[
+const CUE_DIG: Cue = &[
+    cue::layer(0, "entity.sniffer.digging", 0.6, 4.0),
+    cue::layer(0, "block.rooted_dirt.place", 0.6, 3.5),
+    cue::layer(3, "block.gravel.break", 0.6, 3.0),
+    cue::layer(12, "item.goat_horn.sound.4", 0.55, 3.5),
+];
+const CUE_PODS: Cue = &[
     cue::layer(0, "entity.sniffer.happy", 0.6, 4.0),
-    cue::layer(0, "block.mangrove_roots.break", 0.5, 3.0),
-    cue::layer(10, "entity.sniffer.sniffing", 0.5, 2.0),
-];
-const CUE_BURROW: Cue = &[
-    cue::layer(0, "entity.sniffer.digging", 0.7, 4.0),
-    cue::layer(0, "block.mud.break", 0.6, 3.0),
-    cue::layer(10, "entity.ravager.roar", 0.5, 2.0),
+    cue::layer(0, "block.mangrove_roots.place", 0.55, 3.5),
+    cue::layer(3, "block.pitcher_crop.place", 0.7, 3.0),
+    cue::layer(12, "item.goat_horn.sound.5", 0.55, 3.5),
 ];
 const CUE_WAVE: Cue = &[
-    cue::layer(0, "entity.sniffer.ambient", 0.8, 5.0),
-    cue::layer(0, "block.rooted_dirt.place", 0.7, 4.0),
-    cue::layer(12, "entity.warden.sonic_boom", 0.5, 2.0),
+    cue::layer(0, "entity.sniffer.ambient", 0.5, 5.0),
+    cue::layer(0, "block.rooted_dirt.place", 0.6, 4.0),
+    cue::layer(0, "block.mangrove_roots.place", 0.65, 3.5),
+    cue::layer(12, "entity.warden.sonic_boom", 0.5, 2.5),
 ];
 
+/// Picker metadata (weights and pools for the shared passive brain); the moves live in the kit.
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "root_eruption",
         cue: CUE_ERUPTION,
-        pattern: Pattern::Construct(ConstructSpec {
-            damage: 9.0,
-            radius: 2.6,
-            ring: 4.4,
+        pattern: Pattern::Volley(VolleySpec {
+            damage: 8.0,
+            radius: 2.4,
             count: 3,
-            windup: 30,
-            lock: 8,
+            interval: 7,
+            speed: 1.0,
             kind: Kind::Physical,
             particle: P::Mycelium,
-            display: "block:minecraft:mud",
-            top: Some("minecraft:mangrove_roots"),
-            pieces: 2,
-            stack: 0.7,
-            display_scale: 0.95,
-            glow: 0x88aa55,
-        }),
-    },
-    Ability {
-        name: "ancient_stomp",
-        cue: CUE_STOMP,
-        pattern: Pattern::Fissure(FissureSpec {
-            damage: 10.0,
-            length: 12.0,
-            width: 1.4,
-            windup: 34,
-            lock: 10,
-            travel: 10,
-            kind: Kind::Physical,
-            particle: P::Poof,
-            display: Some("block:minecraft:mud"),
-            display_scale: 0.9,
-            glow: 0xaa8855,
-        }),
-    },
-    Ability {
-        name: "seed_pods",
-        cue: CUE_SEEDS,
-        pattern: Pattern::Pod(PodSpec {
-            damage: 6.0,
-            radius: 2.2,
-            count: 3,
-            aim: 20,
-            lock: 8,
-            travel: 10,
-            grow: 16,
-            spacing: 8,
-            kind: Kind::Physical,
-            particle: P::Spore,
-            display: "minecraft:torchflower_seeds",
+            display: Some("minecraft:mangrove_roots"),
             display_scale: 1.2,
             glow: 0xffaa33,
         }),
     },
     Ability {
-        name: "burrow_charge",
-        cue: CUE_BURROW,
+        name: "ancient_stomp",
+        cue: CUE_STOMP,
+        pattern: Pattern::Nova(NovaSpec {
+            damage: 10.0,
+            radius: 5.5,
+            windup: 28,
+            warn: 8,
+            pulses: 1,
+            pulse_every: 0,
+            kind: Kind::Physical,
+            particle: P::Mycelium,
+            display: None,
+            display_scale: 1.0,
+            glow: 0xffaa33,
+        }),
+    },
+    Ability {
+        name: "burrow_dig",
+        cue: CUE_DIG,
         pattern: Pattern::Burrow(BurrowSpec {
-            damage: 8.0,
-            crash_damage: 11.0,
-            radius: 4.0,
-            length: 14.0,
-            width: 1.5,
-            windup: 30,
+            damage: 7.0,
+            crash_damage: 7.0,
+            radius: 2.6,
+            length: 11.0,
+            width: 3.2,
+            windup: 28,
             lock: 8,
             travel: 16,
             kind: Kind::Physical,
             particle: P::Mycelium,
-            display: "block:minecraft:mud",
+            display: "block:minecraft:rooted_dirt",
             display_scale: 1.0,
             glow: 0x886644,
             blockable: true,
         }),
     },
     Ability {
-        name: "primordial_wave",
-        cue: CUE_WAVE,
-        pattern: Pattern::Wave(WaveSpec {
+        name: "seed_pods",
+        cue: CUE_PODS,
+        pattern: Pattern::Cone(ConeSpec {
             damage: 6.0,
             radius: 8.0,
-            speed: 0.55,
-            band: 0.9,
-            height: 1.2,
-            charge: 32,
-            lock: 12,
+            half_angle: 45.0,
+            windup: 28,
+            lock: 9,
+            kind: Kind::Soul,
+            particle: P::Spore,
+            blockable: false,
+        }),
+    },
+    Ability {
+        name: "primordial_wave",
+        cue: CUE_WAVE,
+        pattern: Pattern::Sweep(SweepSpec {
+            damage: 6.0,
+            radius: 8.0,
+            width: 1.0,
+            windup: 26,
+            lock: 8,
+            sweep: 20,
+            arc: 360.0,
             kind: Kind::Soul,
             particle: P::Mycelium,
-            inner_particle: P::Soul,
+            blockable: false,
         }),
     },
 ];
+
+pub struct SnifferKit;
+static KIT: SnifferKit = SnifferKit;
+
+impl Kit for SnifferKit {
+    fn count(&self) -> usize {
+        5
+    }
+
+    fn config(&self) -> String {
+        [
+            root_eruption::CONFIG,
+            stomp::CONFIG,
+            burrow_dig::CONFIG,
+            seed_pods::CONFIG,
+            wave::CONFIG,
+        ]
+        .join("\n")
+    }
+
+    fn start(&self, index: usize, cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Box<dyn Attack>> {
+        match index {
+            0 => Some(Box::new(root_eruption::RootEruption::start(cx, rng, focus, enraged)?)),
+            1 => Some(Box::new(stomp::AncientStomp::start(cx, rng, enraged)?)),
+            2 => Some(Box::new(burrow_dig::BurrowDig::start(cx, rng, focus)?)),
+            3 => Some(Box::new(seed_pods::SeedPods::start(cx, rng, focus, enraged)?)),
+            4 => Some(Box::new(wave::PrimordialWave::start(cx, rng, enraged)?)),
+            _ => None,
+        }
+    }
+
+    fn presence(&self) -> Box<dyn Presence> {
+        Box::new(presence::Rootkeeper::default())
+    }
+}
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
@@ -200,17 +248,12 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1],
+    half_pool: &[0, 1, 2],
     phase1_pool: &[],
     gear: &[],
     offhand: None,
     offhand_name: None,
-    aura: Some(Aura {
-        particle: P::Mycelium,
-        radius: 1.8,
-        height: 1.0,
-        every: 5,
-    }),
+    aura: None,
     spawn_sound: "minecraft:entity.sniffer.ambient",
     enrage_sound: "minecraft:entity.sniffer.ambient",
     enrage_particle: P::Mycelium,
@@ -222,5 +265,5 @@ pub static PROFILE: Profile = Profile {
         sound: "minecraft:entity.sniffer.death",
         glow: 0x88aa55,
     },
-    kit: None,
+    kit: Some(&KIT),
 };

@@ -1,6 +1,7 @@
 //! Fuse Creeper: the Creeper's boss version. Its own fuse never lights; the fight is a series
 //! of marked blasts, a charge that ends in one, and a charged core that sweeps the ground.
 //! Its kit (`kit`): Minefield, Fuse Line, Shrapnel Bloom and, in its second wind, the Last Fuse.
+mod fuse;
 mod kit;
 mod moves;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};

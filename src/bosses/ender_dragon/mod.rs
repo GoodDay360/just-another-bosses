@@ -46,17 +46,13 @@ use crate::common::speech;
 
 mod art;
 mod breath;
-mod crystal_lance;
+mod crystal_guard;
 mod effects;
-mod ender_storm;
 mod finale;
 pub mod guard;
 mod skyfall;
-mod skyhammer;
-mod starless;
 mod transition;
 mod turning_eye;
-mod void_cascade;
 mod wing_gale;
 mod yielding;
 
@@ -148,7 +144,9 @@ const BOSS_CONFIG: &str = "\
 # fight while it remakes itself.
 transition_seconds = 8
 # End crystals rekindled above the fountain when phase 2 begins, and when phase 3 begins.
-# Each beams to the dragon and heals it until it is shot down. 0 for none.
+# Each beams to the dragon, heals it while it lives, and guards it (20% less damage taken per
+# standing crystal, up to 80%): break them to wound it. While any stands it may also call a
+# Crystal Guard. 0 for none.
 crystals_phase_2 = 2
 crystals_phase_3 = 4
 # Health per second each rekindled crystal feeds the dragon.
@@ -171,14 +169,10 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     for section in [
-        void_cascade::CONFIG,
         wing_gale::CONFIG,
-        ender_storm::CONFIG,
         breath::CONFIG,
-        skyhammer::CONFIG,
-        crystal_lance::CONFIG,
-        starless::CONFIG,
         turning_eye::CONFIG,
+        crystal_guard::CONFIG,
         skyfall::CONFIG,
         yielding::CONFIG,
     ] {
@@ -227,59 +221,37 @@ struct Anchor {
 /// sounds played as it starts, so a player knows which one is coming by ear.
 #[derive(Clone, Copy, PartialEq)]
 enum Move {
-    VoidCascade,
     WingGale,
-    EnderStorm,
     Breath,
-    Skyhammer,
-    CrystalLance,
-    Starless,
     TurningEye,
+    CrystalGuard,
     Skyfall,
 }
 
-const VOID_CASCADE_CUE: cue::Cue = &[
-    cue::layer(0, "entity.ender_dragon.growl", 0.6, 5.0),
-    cue::layer(3, "block.respawn_anchor.charge", 0.7, 3.0),
-    cue::layer(9, "entity.ender_dragon.ambient", 0.7, 4.0),
-];
 const WING_GALE_CUE: cue::Cue = &[
     cue::layer(0, "entity.ender_dragon.flap", 0.5, 6.0),
     cue::layer(4, "entity.breeze.wind_burst", 0.8, 0.6),
     cue::layer(4, "item.goat_horn.sound.4", 0.7, 4.0),
     cue::layer(12, "entity.ender_dragon.flap", 0.6, 6.0),
 ];
-const ENDER_STORM_CUE: cue::Cue = &[
-    cue::layer(0, "entity.ender_dragon.shoot", 0.6, 5.0),
-    cue::layer(6, "entity.lightning_bolt.throw", 0.6, 4.0),
-    cue::layer(16, "entity.lightning_bolt.thunder", 0.5, 5.0),
-];
 const BREATH_CUE: cue::Cue = &[
     cue::layer(0, "entity.ender_dragon.shoot", 0.5, 5.0),
     cue::layer(5, "block.fire.ambient", 0.6, 3.0),
     cue::layer(14, "entity.ender_dragon.ambient", 0.6, 5.0),
-];
-const SKYHAMMER_CUE: cue::Cue = &[
-    cue::layer(0, "entity.ender_dragon.flap", 0.5, 6.0),
-    cue::layer(7, "entity.lightning_bolt.throw", 0.7, 4.0),
-    cue::layer(18, "entity.lightning_bolt.thunder", 0.5, 6.0),
-];
-const CRYSTAL_LANCE_CUE: cue::Cue = &[
-    cue::layer(0, "block.beacon.activate", 0.8, 4.0),
-    cue::layer(6, "entity.enderman.teleport", 0.7, 3.0),
-    cue::layer(14, "block.amethyst_block.chime", 0.7, 4.0),
-];
-const STARLESS_CUE: cue::Cue = &[
-    cue::layer(0, "block.respawn_anchor.set_spawn", 0.7, 4.0),
-    cue::layer(5, "entity.enderman.scream", 0.6, 4.0),
-    cue::layer(13, "block.end_portal_frame.fill", 0.7, 0.8),
 ];
 const TURNING_EYE_CUE: cue::Cue = &[
     cue::layer(0, "block.beacon.activate", 0.7, 5.0),
     cue::layer(8, "entity.warden.sonic_charge", 0.6, 5.0),
     cue::layer(20, "entity.warden.sonic_boom", 0.6, 5.0),
 ];
-const SKYFALL_CUE: cue::Cue = &[
+
+
+const CRYSTAL_GUARD_CUE: cue::Cue = &[
+    cue::layer(0, "block.beacon.activate", 0.7, 5.0),
+    cue::layer(0, "block.respawn_anchor.charge", 0.6, 5.0),
+    cue::layer(6, "block.amethyst_block.chime", 0.7, 4.0),
+    cue::layer(18, "entity.ender_dragon.growl", 0.65, 5.0),
+];const SKYFALL_CUE: cue::Cue = &[
     cue::layer(0, "item.goat_horn.sound.0", 0.6, 6.0),
     cue::layer(4, "entity.ender_dragon.growl", 0.5, 7.0),
     cue::layer(20, "entity.lightning_bolt.thunder", 0.5, 7.0),
@@ -289,14 +261,10 @@ const SKYFALL_CUE: cue::Cue = &[
 impl Move {
     fn cue(self) -> cue::Cue {
         match self {
-            Move::VoidCascade => VOID_CASCADE_CUE,
             Move::WingGale => WING_GALE_CUE,
-            Move::EnderStorm => ENDER_STORM_CUE,
             Move::Breath => BREATH_CUE,
-            Move::Skyhammer => SKYHAMMER_CUE,
-            Move::CrystalLance => CRYSTAL_LANCE_CUE,
-            Move::Starless => STARLESS_CUE,
             Move::TurningEye => TURNING_EYE_CUE,
+            Move::CrystalGuard => CRYSTAL_GUARD_CUE,
             Move::Skyfall => SKYFALL_CUE,
         }
     }
@@ -544,6 +512,12 @@ impl EnderDragon {
             fx::discard_helper(host, anchor.id);
         }
         self.crystal_clock = 0;
+        // Its guard goes with its crystals.
+        if let Some(key) = host.effect_key("minecraft:resistance")
+            && let Some(living) = host.entity(self.id).and_then(|e| host.living(e))
+        {
+            living.remove_effect(host, key);
+        }
     }
 
     /// The rekindled crystals while they live: beams to the dragon, a trickle of its health
@@ -558,8 +532,19 @@ impl EnderDragon {
                 false
             }
         });
+        // The Vigil: each standing crystal guards the dragon (Resistance, 20% a crystal, up
+        // to 80%); with none left its guard is open.
+        let key = cx.host.effect_key("minecraft:resistance");
         if self.crystals.is_empty() {
+            if let Some(key) = key {
+                cx.living.remove_effect(cx.host, key);
+            }
             return;
+        }
+        if let Some(key) = key {
+            let amp = (self.crystals.len() as i32 - 1).clamp(0, 3);
+            let effect = mod_api::ActiveEffect::new(key, 30, amp, true, false, false);
+            cx.living.add_effect(cx.host, &effect);
         }
         let Some(eyes) = cx.eyes() else {
             return;
@@ -618,45 +603,25 @@ impl EnderDragon {
         let fraction = cx.health_fraction();
         let values = config::current(NAME);
         let weight = |section: &str| values.ranged(&format!("{section}.weight"), 1.0, 0.0, 100.0);
-        let below_breath =
-            values.ranged("breath_of_the_end.below_health", 0.5, 0.0, 1.0) as f32;
         let below_skyfall = values.ranged("skyfall.below_health", 0.5, 0.0, 1.0) as f32;
-        // The phase's own health decides how much it brings out: above half of its bar it
-        // holds some back, below half it uses everything it has.
+        // The rekindled crystals are the dragon's guard: while any stands, the Crystal Guard is
+        // offered and the crystals lend it their protection. Above half of a phase's bar it
+        // holds Skyfall back; in the last phase below half it brings it down once.
+        let guarded = !self.crystals.is_empty();
         let mut moves: Vec<(Move, f64)> = Vec::new();
         let offer = |offered: &mut Vec<(Move, f64)>, m: Move, w: f64| {
             if w > 0.0 {
                 offered.push((m, w));
             }
         };
-        match self.phase {
-            0 => offer(&mut moves, Move::VoidCascade, weight("void_cascade")),
-            1 => {
-                offer(&mut moves, Move::VoidCascade, weight("void_cascade"));
-                offer(&mut moves, Move::WingGale, weight("wing_gale"));
-                if fraction <= 0.5 {
-                    offer(&mut moves, Move::EnderStorm, weight("ender_storm"));
-                    offer(&mut moves, Move::CrystalLance, weight("crystal_lance"));
-                    if fraction <= below_breath {
-                        offer(&mut moves, Move::Breath, weight("breath_of_the_end"));
-                    }
-                }
-            }
-            _ => {
-                offer(&mut moves, Move::VoidCascade, weight("void_cascade"));
-                offer(&mut moves, Move::WingGale, weight("wing_gale"));
-                offer(&mut moves, Move::EnderStorm, weight("ender_storm"));
-                offer(&mut moves, Move::CrystalLance, weight("crystal_lance"));
-                offer(&mut moves, Move::Skyhammer, weight("skyhammer"));
-                offer(&mut moves, Move::Starless, weight("starless_barrage"));
-                offer(&mut moves, Move::TurningEye, weight("turning_eye"));
-                if fraction <= below_breath {
-                    offer(&mut moves, Move::Breath, weight("breath_of_the_end"));
-                }
-                if fraction <= below_skyfall && !self.skyfall_done {
-                    offer(&mut moves, Move::Skyfall, weight("skyfall"));
-                }
-            }
+        offer(&mut moves, Move::WingGale, weight("wing_gale"));
+        offer(&mut moves, Move::Breath, weight("breath_of_the_end"));
+        offer(&mut moves, Move::TurningEye, weight("turning_eye"));
+        if guarded {
+            offer(&mut moves, Move::CrystalGuard, weight("crystal_guard"));
+        }
+        if self.phase + 1 >= PHASES.len() && fraction <= below_skyfall && !self.skyfall_done {
+            offer(&mut moves, Move::Skyfall, weight("skyfall"));
         }
         if moves.is_empty() {
             return None;
@@ -698,37 +663,21 @@ impl EnderDragon {
         let focus = cx.pick_target(&mut self.rng, REACH, None).map(|entity| entity.id());
         let targets = cx.fighters(REACH);
         match chosen {
-            Move::VoidCascade => Some(Box::new(void_cascade::VoidCascade::start(
-                cx,
-                &mut self.rng,
-                &targets,
-            )?)),
             Move::WingGale => Some(Box::new(wing_gale::WingGale::start(cx, &mut self.rng)?)),
-            Move::EnderStorm => Some(Box::new(ender_storm::EnderStorm::start(
-                cx,
-                &mut self.rng,
-                &targets,
-            )?)),
             Move::Breath => Some(Box::new(breath::Breath::start(
                 cx,
                 &mut self.rng,
                 focus,
             )?)),
-            Move::Skyhammer => Some(Box::new(skyhammer::Skyhammer::start(
-                cx,
-                &mut self.rng,
-                focus,
-            )?)),
-            Move::CrystalLance => Some(Box::new(crystal_lance::CrystalLance::start(
-                cx,
-                &mut self.rng,
-                focus,
-            )?)),
-            Move::Starless => Some(Box::new(starless::Starless::start(cx, &mut self.rng)?)),
             Move::TurningEye => Some(Box::new(turning_eye::TurningEye::start(
                 cx,
                 &mut self.rng,
                 focus,
+            )?)),
+            Move::CrystalGuard => Some(Box::new(crystal_guard::CrystalGuard::start(
+                cx,
+                &mut self.rng,
+                &targets,
             )?)),
             Move::Skyfall => {
                 let attack = skyfall::Skyfall::start(cx, &mut self.rng)?;
