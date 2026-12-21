@@ -2,9 +2,9 @@
 //!
 //! - **Fen Rain**: one arrow loosed straight up; marks bloom one after another around its
 //!   target, and each takes an arrow out of the sky (physical; a shield held up holds).
-//! - **Rootsnare**: a lane from the archer to its target; roots tear up along it in a wave from
-//!   the archer outward, throwing what stands there up (physical). Three lanes, fanned, in its
-//!   second wind.
+//! - **Rootsnare** (the signature): root arrows into marked circles around its prey. Each root
+//!   patch coils around anyone standing still inside it; moving snaps the coils before they bind,
+//!   and if you stand still long enough the roots bind you (physical damage + deep slowness).
 //! - **Spore Bloom**: a giant mushroom swells out of the ground on its target over a marked
 //!   ring, then bursts in a cloud of spores (soul). Two in its second wind.
 //! - **Drowning Shot** (second wind only): it draws an arrow as long as a boat, water whirling
@@ -36,9 +36,19 @@ arrows = 5
 arrows_enraged = 7
 
 [rootsnare]
-# Roots tear up along a lane from the archer to its target (three, fanned, in its second wind).
-range = 24.0
-damage = 9.0
+# The signature: root patches at marked circles around the prey. Roots coil only around anyone
+# standing still inside one; moving snaps them. At coil_seconds of stillness the roots bind:
+# physical damage and deep slowness. The patches wither after snare_seconds.
+range = 30.0
+patches = 3
+patches_enraged = 4
+radius = 2.5
+damage = 8.0
+coil_seconds = 0.9
+coil_seconds_enraged = 0.7
+snare_seconds = 4.0
+slow_seconds = 1.8
+fuse_seconds = 1.0
 
 [spore_bloom]
 # A mushroom swells on the target over a marked ring and bursts (two in its second wind).
@@ -201,108 +211,274 @@ fn near(cx: &Ctx<'_>, at: P, radius: f64) -> Vec<(EntityRef, P)> {
 
 // --- Rootsnare ------------------------------------------------------------------------------
 
-const SNARE_LENGTH: f64 = 16.0;
-const SNARE_HALF: f64 = 1.0;
-/// Blocks the roots tear forward each tick.
-const SNARE_SPEED: f64 = 1.6;
-
 const SNARE_CALL: Score = &[
     hit(0, "entity.bogged.ambient", 0.5, 3.5),
     roll(0, "block.roots.place", 0.5, 3.0, 5, 4, 0.08),
     hit(12, "item.goat_horn.sound.0", 0.6, 2.5),
 ];
-const SNARE_TEAR: Score = &[
-    hit(0, "block.roots.break", 0.5, 4.0),
-    roll(0, "block.mangrove_roots.break", 0.5, 3.0, 6, 2, 0.05),
-    hit(0, "block.mud.break", 0.5, 3.0),
+const SNARE_BIND: Score = &[
+    hit(0, "block.roots.break", 0.5, 4.5),
+    hit(0, "block.mangrove_roots.break", 0.5, 3.5),
+    hit(1, "block.mud.break", 0.6, 3.0),
+    hit(2, "entity.bogged.ambient", 0.8, 2.5),
+];
+const SNARE_SNAP: Score = &[
+    hit(0, "block.roots.break", 1.0, 2.0),
+    hit(1, "block.mangrove_roots.break", 1.0, 1.6),
 ];
 
-struct Lane {
-    from: P,
-    dir: [f64; 2],
-    head: f64,
+/// Blocks a player must move in one tick to count as moving (roughly 0.9 blocks a second).
+const STILL_LIMIT: f64 = 0.045;
+
+struct Patch {
+    at: P,
+    active: bool,
+    active_left: i32,
+}
+
+struct Coil {
+    id: u32,
+    last: P,
+    coil: i32,
+    bound: bool,
 }
 
 pub struct Rootsnare {
-    lanes: Vec<Lane>,
-    left: i32,
-    damage: f32,
-    struck: Vec<u32>,
-    voices: Voices,
+    patches: Vec<Patch>,
+    coils: Vec<Coil>,
     focus: Option<u32>,
-    enraged: bool,
+    left: i32,
+    warned: bool,
+    damage: f32,
+    radius: f64,
+    coil_ticks: i32,
+    snare_ticks: i32,
+    slow_ticks: i32,
+    voices: Voices,
+    tick: i32,
 }
 
 impl Rootsnare {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        cx.aim_at(focus, value("rootsnare.range", 24.0, 4.0, 64.0))?;
+        let range = value("rootsnare.range", 30.0, 4.0, 64.0);
+        let target = ground(cx, cx.aim_at(focus, range)?);
+        let n = if enraged {
+            value("rootsnare.patches_enraged", 4.0, 1.0, 8.0)
+        } else {
+            value("rootsnare.patches", 3.0, 1.0, 8.0)
+        } as usize;
+        let mut patches = Vec::new();
+        let base = rng.range(0.0, std::f64::consts::TAU);
+        for i in 0..n.max(1) {
+            let at = if i == 0 {
+                target
+            } else {
+                let a = base + i as f64 / n.max(1) as f64 * std::f64::consts::TAU;
+                let raw = [target[0] + 3.8 * a.cos(), target[1], target[2] + 3.8 * a.sin()];
+                ground(cx, raw)
+            };
+            patches.push(Patch {
+                at,
+                active: false,
+                active_left: 0,
+            });
+        }
+        let total = tell::windup(rng, (value("rootsnare.fuse_seconds", 1.0, 0.2, 10.0) * 20.0) as i32 - 4, 6, 0.25).max(PALETTE.lock + 4);
+        let coil_ticks = if enraged {
+            value("rootsnare.coil_seconds_enraged", 0.7, 0.2, 10.0)
+        } else {
+            value("rootsnare.coil_seconds", 0.9, 0.2, 10.0)
+        };
         let mut voices = Voices::default();
         voices.play(cx.position()?, SNARE_CALL);
-        let mut me = Self { lanes: Vec::new(), left: tell::windup(rng, 22, 8, 0.25) + PALETTE.lock, damage: value("rootsnare.damage", 9.0, 0.0, 1000.0) as f32, struck: Vec::new(), voices, focus, enraged };
-        me.aim(cx);
-        Some(me)
+        Some(Self {
+            patches,
+            coils: Vec::new(),
+            focus,
+            left: total,
+            warned: false,
+            damage: value("rootsnare.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: value("rootsnare.radius", 2.5, 1.0, 8.0),
+            coil_ticks: ((coil_ticks * 20.0).round() as i32).max(4),
+            snare_ticks: ((value("rootsnare.snare_seconds", 4.0, 0.5, 20.0) * 20.0).round() as i32).max(10),
+            slow_ticks: ((value("rootsnare.slow_seconds", 1.8, 0.1, 10.0) * 20.0).round() as i32).max(5),
+            voices,
+            tick: 0,
+        })
     }
 
-    fn aim(&mut self, cx: &Ctx<'_>) {
-        let (Some(me), Some(target)) = (cx.position(), cx.aim_at(self.focus, 40.0)) else { return };
-        let dir = shape::flat_dir(me, target);
-        let from = shape::up(ground(cx, me), 0.0);
-        let angles: &[f64] = if self.enraged { &[-0.45, 0.0, 0.45] } else { &[0.0] };
-        self.lanes = angles.iter().map(|a| Lane { from, dir: shape::turn(dir, *a), head: 0.0 }).collect();
+    fn track(&mut self, cx: &Ctx<'_>) {
+        let Some(target) = cx.aim_at(self.focus, 40.0) else { return };
+        let at = ground(cx, target);
+        if let Some(first) = self.patches.first_mut() {
+            first.at = at;
+        }
+    }
+
+    fn active_patches(&self) -> impl Iterator<Item = &Patch> {
+        self.patches.iter().filter(|p| p.active && p.active_left > 0)
+    }
+
+    fn bind(&self, cx: &mut Ctx<'_>, entity: EntityRef, at: P, rng: &mut Rng) {
+        let _ = Kind::Physical.hurt(cx.host, entity, self.damage, Some(cx.entity), Some(cx.entity));
+        if let Some(key) = cx.host.effect_key("minecraft:slowness")
+            && let Some(living) = cx.host.living(entity)
+        {
+            let active = mod_api::ActiveEffect::new(key, self.slow_ticks, 2, false, true, true);
+            living.add_effect(cx.host, &active);
+        }
+        let _ = rng;
+        Spikes::erupt(cx.host, cx.dimension, "minecraft:mangrove_roots", &[at], 2.2, 0.55, 2, 14, 10, rng);
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::block("minecraft:mud").spread(0.5, 0.25, 0.5).speed(0.2).count(12),
+            shape::up(at, 0.3),
+            Tier::Show,
+        );
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::SporeAir).spread(0.5, 0.8, 0.5).count(6),
+            shape::up(at, 0.8),
+            Tier::Show,
+        );
     }
 }
 
 impl Attack for Rootsnare {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
+        self.tick += 1;
+        // The fuse: patches are marked and the first one follows its prey until locked.
         if self.left > 0 {
             if self.left > PALETTE.lock {
-                self.aim(cx);
+                self.track(cx);
             }
-            for lane in &self.lanes {
-                let mut pts = shape::strip(shape::up(lane.from, 0.1), lane.dir, SNARE_LENGTH, SNARE_HALF, 16, 3);
-                pts.extend(shape::line(shape::up(lane.from, 0.1), shape::up(shape::ahead(lane.from, lane.dir, SNARE_LENGTH), 0.1), 10));
+            let radius = self.radius * 1.0;
+            for patch in &self.patches {
+                let pts = Mark::new(patch.at, radius, self.left, 0).points();
                 PALETTE.draw(cx, &pts, self.left);
             }
-            if self.left == PALETTE.lock {
-                sound::play(cx.host, cx.level, "block.roots.break", self.lanes[0].from, 2.5, 0.6, Tier::Danger);
+            if !self.warned && self.left <= PALETTE.lock {
+                self.warned = true;
+                if let Some(first) = self.patches.first() {
+                    sound::play(cx.host, cx.level, "block.roots.place", shape::up(first.at, 0.6), 2.0, 1.0, Tier::Danger);
+                }
             }
             self.left -= 1;
-            if self.left == 0 {
-                self.voices.play(self.lanes[0].from, SNARE_TEAR);
-            }
-        } else {
-            let blow = Blow::new(self.damage, Kind::Physical).push(0.3, 0.95);
-            let mut done = true;
-            for i in 0..self.lanes.len() {
-                let (from, dir, head) = (self.lanes[i].from, self.lanes[i].dir, self.lanes[i].head);
-                if head >= SNARE_LENGTH {
-                    continue;
+            if self.left <= 0 {
+                if let Some(first) = self.patches.first() {
+                    let at = first.at;
+                    self.voices.play(at, SNARE_CALL);
                 }
-                done = false;
-                let next = (head + SNARE_SPEED).min(SNARE_LENGTH);
-                // The stretch the roots tore through this tick, exactly the lane's.
-                let seg_from = shape::ahead(from, dir, head);
-                for (entity, at) in near(cx, shape::ahead(from, dir, (head + next) / 2.0), SNARE_LENGTH) {
-                    if strike::on_lane(seg_from, dir, next - head, SNARE_HALF, at) && !self.struck.contains(&entity.id()) {
-                        self.struck.push(entity.id());
-                        strike::land(cx, entity, seg_from, blow, None);
-                    }
+                for patch in &mut self.patches {
+                    patch.active = true;
+                    patch.active_left = self.snare_ticks;
                 }
-                let spot = shape::ahead(from, dir, next);
-                let side = shape::turn(dir, std::f64::consts::FRAC_PI_2);
-                let pts = [shape::ahead(spot, side, rng.range(-0.5, 0.5)), shape::ahead(shape::ahead(spot, dir, -0.8), side, rng.range(-0.6, 0.6))];
-                Spikes::erupt(cx.host, cx.dimension, "minecraft:mangrove_roots", &pts, 2.4, 0.55, 2, 18, 10, rng);
-                look::puff(cx.host, cx.level, &Look::block("minecraft:mud").spread(0.6, 0.2, 0.6).speed(0.25).count(10), spot, Tier::Show);
-                look::puff(cx.host, cx.level, &Look::of(Pt::SporeAir).spread(0.5, 0.8, 0.5).count(4), shape::up(spot, 1.0), Tier::Ambient);
-                self.lanes[i].head = next;
             }
-            if done {
-                self.voices.tick(cx.host, cx.level);
+            self.voices.tick(cx.host, cx.level);
+            return Progress::Running;
+        }
+        // Active patches: roots coil around whoever stands still inside them.
+        let radius = self.radius;
+        let active: Vec<P> = self.active_patches().map(|p| p.at).collect();
+        if active.is_empty() {
+            if self.patches.iter().any(|p| p.active) {
                 return Progress::Done;
+            }
+            return Progress::Done;
+        }
+        // Draw the roots that are out: their ring is the patch boundary.
+        for at in &active {
+            let ring = shape::ring(shape::up(*at, 0.12), radius, 22, self.tick as f64 * 0.02);
+            look::draw(cx.host, cx.level, &PALETTE.locked, &ring, Tier::Danger);
+            if self.tick % 3 == 0 {
+                for _ in 0..2 {
+                    let p = shape::in_disc(*at, radius * 0.8, rng);
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::block("minecraft:mud").spread(0.1, 0.05, 0.1).count(1),
+                        shape::up(p, 0.15),
+                        Tier::Ambient,
+                    );
+                }
+            }
+        }
+        let fighters: Vec<(EntityRef, P)> = cx
+            .fighter_entities(64.0)
+            .into_iter()
+            .filter_map(|e| Some((e, e.position(&*cx.host)?)))
+            .collect();
+        // Drop coils for anyone who left every patch.
+        self.coils.retain(|coil| {
+            fighters.iter().any(|(e, p)| {
+                e.id() == coil.id
+                    && active.iter().any(|at| {
+                        shape::flat_distance(*p, *at) <= radius && (p[1] - at[1]).abs() <= 2.5
+                    })
+            })
+        });
+        for (entity, pos) in &fighters {
+            let inside = active.iter().any(|at| {
+                shape::flat_distance(*pos, *at) <= radius && (pos[1] - at[1]).abs() <= 2.5
+            });
+            if !inside {
+                continue;
+            }
+            let index = if let Some(i) = self.coils.iter().position(|c| c.id == entity.id()) {
+                i
+            } else {
+                self.coils.push(Coil {
+                    id: entity.id(),
+                    last: *pos,
+                    coil: 0,
+                    bound: false,
+                });
+                self.coils.len() - 1
+            };
+            let moved = shape::flat_distance(self.coils[index].last, *pos) > STILL_LIMIT;
+            self.coils[index].last = *pos;
+            if moved {
+                if self.coils[index].coil > 0 && self.coils[index].bound {
+                    look::puff(
+                        cx.host,
+                        cx.level,
+                        &Look::block("minecraft:mangrove_roots").spread(0.35, 0.15, 0.35).speed(0.1).count(8),
+                        shape::up(*pos, 0.3),
+                        Tier::Show,
+                    );
+                    self.voices.play(shape::up(*pos, 0.3), SNARE_SNAP);
+                }
+                self.coils[index].coil = 0;
+                self.coils[index].bound = false;
+            } else {
+                self.coils[index].coil += 1;
+                let frac = (self.coils[index].coil as f64 / self.coil_ticks as f64).clamp(0.0, 1.0);
+                // Roots closing visibly around their feet.
+                let ring = shape::ring(shape::up(*pos, 0.14), 1.5 * frac + 0.25, 12, self.tick as f64 * 0.15);
+                look::draw(cx.host, cx.level, &PALETTE.locked, &ring, Tier::Danger);
+                if self.coils[index].coil >= self.coil_ticks && !self.coils[index].bound {
+                    self.coils[index].bound = true;
+                    self.bind(cx, *entity, *pos, rng);
+                    self.voices.play(shape::up(*pos, 0.4), SNARE_BIND);
+                }
+            }
+        }
+        // The patches wither.
+        let mut any = false;
+        for patch in &mut self.patches {
+            if patch.active && patch.active_left > 0 {
+                patch.active_left -= 1;
+                any = true;
             }
         }
         self.voices.tick(cx.host, cx.level);
-        Progress::Running
+        if any {
+            Progress::Running
+        } else {
+            Progress::Done
+        }
     }
 
     fn clean_up(&mut self, _host: &mut dyn ServerHost) {}

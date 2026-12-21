@@ -42,7 +42,7 @@ const PHASE: PhaseSpec = PhaseSpec {
     rise_subtitle: "",
     rise_line: "I drowned in this fen, and the Rift would not let me rest.",
     text_color: "dark_green",
-    size: 2.0,
+    size: 1.51,
 };
 
 

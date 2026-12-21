@@ -885,3 +885,51 @@ advancement, config names, sizes from `common::sizes`, `check` + `test --lib` be
   lane length 22 through the row's centre vs. arena size; two-wall timing (16 ticks) and damage
   (8 soul twice); spacing narrow enough to leave a safe square after breaking a neighbour; prop
   and `strikes` cleanup on quit/death between walls.
+
+## Bogged — Bogged Archer (1 phase, size 1.51 → 3.0 blocks; mob brain, already on a bespoke `kit`)
+
+- **Fantasy:** a fen archer who sank with bow in hand; the Rift would not let it drown or rise, held
+  by the roots and the cold water; its quiver is full of spores.
+- **Fight identity:** keep-moving control fight around the signature **Rootsnare**. The boss was
+  already a bespoke kit (Presence `Shroud`, `FenGivesBack` rite, moves Fen Rain, Rootsnare, Spore
+  Bloom, Drowning Shot; 4 abilities). The redesign kept Fen Rain (arrows from the sky onto marks
+  around the prey, shield held up blocks), Spore Bloom (a giant mushroom bursts on the target,
+  soul) and Drowning Shot (second wind lane torrent, physical) and **rewrote Rootsnare** to match
+  the Rootsnare row.
+- **Rootsnare — the signature (Physical bind + Slowness III; roots coil only while you stand
+  still):** looses root arrows into 3 marked patches (4 below half) clustered around its prey — one
+  under the prey, the rest in a ring 3.8 blocks around it; the centre patch follows the prey until
+  it locks (bile-yellow, last 9 ticks of a ~1 s fuse). When the fuse ends roots sprout across each
+  2.5-block patch; the patches stay **active for 4 s** (their ring boundary drawn locked).
+  - **Coil:** every tick, each fighter standing inside an active patch is checked for movement
+    (more than ~0.9 blocks/s between ticks counts as moving). Standing still builds a coil
+    counter; a mint ring closes visibly around their feet as it fills. **Moving resets the coil**
+    (with a small snap of roots at the feet if they were already caught), so a moving or strafing
+    player is never bound — keep moving.
+  - **Bind:** at 0.9 s of stillness (0.7 s below half) the roots bind: 8 physical, mangrove-root
+    spikes erupt under them, and **Slowness III for 1.8 s**. Bound players stay bound while they
+    stay inside; stepping out clears the coil and the bind.
+  - The patches wither when their 4 s run out (the boss is held while they last, then cadence
+    resumes); nothing persists after the attack.
+- **Kept unchanged:** Fen Rain, Spore Bloom, Drowning Shot, Presence, 48-tick enrage turn, death,
+  rite show, `half_pool` [0,1,2] (Drowning Shot joins below half), ALTAR, ADVANCEMENT, config
+  name, marker, gear (chainmail set, The Fen's Answer). Phase fallback `size` updated 2.0 → 1.51
+  to match the shared size row (the table already applied 1.51).
+- **Tells / palette:** existing moss green → bile yellow; patches use the preserved `Mark` ring
+  style; active patches use the locked colour; mud/spore particles and root-spike props.
+- **Weakness / prep:** **keep moving** — movement resets the coil, and strafing inside a patch
+  works as well as leaving it; a bound player can be hit hard, so don't stop to shoot inside a
+  patch. Shield up against Fen Rain/Drowning Shot; ranged helps break the archer between roots.
+- **Config:** `[rootsnare]` rewritten (`range`, `patches`, `patches_enraged`, `radius`, `damage`,
+  `coil_seconds`, `coil_seconds_enraged`, `snare_seconds`, `slow_seconds`, `fuse_seconds`);
+  `[fen_rain]`, `[spore_bloom]`, `[drowning_shot]` unchanged.
+- **Assumptions:** "standing still" is measured by per-tick horizontal displacement (≤0.045
+  blocks/tick ≈ 0.9 blocks/s; walking, sneaking and knockback all count as moving); the first
+  patch tracks the prey until locked while the others are fixed at cast; coil state lives in the
+  attack and resets when a fighter leaves all patches; the bind uses the shared `Kind::Physical`
+  hit (armor applies) and vanilla Slowness III; the 4 s hold is the attack running (the boss stays
+  paused during it, then cadence resumes).
+- **Needs playtesting:** stillness threshold (sneaking 1.3 b/s counts as moving — is that the
+  right feel or should sneak count as still?); coil 0.9 s / bind 1.8 s Slowness III; patch layout
+  around the prey and 2.5 radius; whether 4 s of active patches feels long on the cadence; root
+  spike/ring visuals clarity; marks in cramped terrain (2.5-block patches snapping to ground).
