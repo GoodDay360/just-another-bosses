@@ -1006,3 +1006,23 @@ phase-2 half-speed stall; Stillness Advance 10-block lunge and 2 lunges in enrag
 Slowness III 1.6 s and squares 3/5; Trunk Slam reach 3.0×2.59 ≈ 7.8 blocks, 14 physical;
 Pale Grove quantity/size; heart prop scale changes on watch.
 
+
+---
+
+# S2 assist batch (tranche 5) — S1's caster/ranged bosses, taken over while S1 finishes
+
+## Blaze — Cinder Blaze (assist, done)
+
+Existing kit kept (rods, lattice, flare step, sunfall, rite, advancement, single phase,
+`half_pool [0,1,2]`, kit count 4, `PHASES.size` 2.0 → shared table 1.67). **Cinder Lattice**
+upgraded to the table's destructible lattice: every lane of both lane sets is anchored by a
+planted rod (`minecraft:blaze_rod` item display, glow ember, at mid-lane) with a tracked
+`interaction` hitbox (`strikes::watch`). Strike a rod before its set locks and it shatters
+(crit/metal burst, flash, `entity.blaze.hurt` + `block.glass.break`): that lane is **snuffed** —
+not drawn, never erupts, leaving one more gap in the grid. Rods are removed (and `strikes::
+forget` + helper discard) when broken, when their set erupts, and in `clean_up`. `[ember_lattice]`
+config comment updated; no key changes.
+Needs playtesting: rod hitbox 1.1×1.9 at 1.67 scale, rod position mid-lane (reachable without
+crossing the lane before lock?), whether smashing rods trivialises the lattice, rod visibility
+against flames.
+
