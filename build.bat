@@ -18,7 +18,7 @@ where cargo >nul 2>nul || (
 set "INSTANCE_ID=just-another-bosses-dev"
 set "INSTANCE_NAME=Just Another Bosses Dev"
 rem The Horizon build the SDK in Cargo.toml is pinned to.
-set "HORIZON_VERSION=nightly-2026-12-06-11cd443"
+set "HORIZON_VERSION=nightly-2026-12-25-0342a42"
 
 rem The Easy Horizon launcher; EASY_HORIZON overrides the search.
 set "HORIZON=%EASY_HORIZON%"

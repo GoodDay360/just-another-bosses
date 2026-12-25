@@ -258,7 +258,7 @@ folder with `cp`, then trim it: no need to read it through first.
   **Just Another Bosses Dev** instance (`horizon-mods/` + `horizon-mods.txt`).
 - `./play.sh [--world Test --creative]`: starts that instance.
 - `cargo horizon-mod check`: compile check against the pinned SDK; `cargo test --lib`: unit tests.
-- Pinned to Horizon SDK `f1bb66f` (Nov 22 build, game 26.3): `[package.metadata.horizon] sdk` in `Cargo.toml`. CI builds against it, so keep the local `.horizon/sdk` on that pin too (`sdk.json` → `build.commit`): a newer local SDK compiles calls CI lacks.
+- Pinned to Horizon SDK `0342a42` (Dec 25 build, game 26.4.1): `[package.metadata.horizon] sdk` in `Cargo.toml`. CI builds against it, so keep the local `.horizon/sdk` on that pin too (`sdk.json` → `build.commit`): a newer local SDK compiles calls CI lacks.
   The SDK lives in `.horizon/sdk` (gitignored); `cargo-horizon-mod` must be built from the same commit.
 - The `[wasm]` table in `horizon-mod.toml` is written by the tool: don't edit it by hand.
 - No `rust-toolchain.toml`: the package refuses it. This folder has `rustup override set 1.99.1` locally.
