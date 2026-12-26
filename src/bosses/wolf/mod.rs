@@ -37,6 +37,8 @@ mod frenzy;
 mod pack_circle;
 mod pounce;
 mod savage_bite;
+mod rite;
+mod rise;
 
 use aim::{AIM, LOCKED};
 
@@ -226,6 +228,14 @@ pub struct WolfKit;
 pub static KIT: WolfKit = WolfKit;
 
 impl Kit for WolfKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::UnendingHunt::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::pack_calls(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

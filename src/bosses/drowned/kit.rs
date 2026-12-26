@@ -49,6 +49,14 @@ pub struct CaptainKit;
 pub static KIT: CaptainKit = CaptainKit;
 
 impl Kit for CaptainKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::SunkenAdmiral::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::fleet_answers(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

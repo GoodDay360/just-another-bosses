@@ -24,6 +24,8 @@ mod kit;
 mod mines;
 mod trident;
 mod undertow;
+mod rite;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{
