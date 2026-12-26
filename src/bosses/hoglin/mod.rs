@@ -9,6 +9,8 @@ mod kit;
 mod stampede;
 mod toss;
 mod tusks;
+mod rite;
+mod rise;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;

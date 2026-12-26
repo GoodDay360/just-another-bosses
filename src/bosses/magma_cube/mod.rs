@@ -16,6 +16,8 @@ mod molten_core;
 mod presence;
 mod split;
 mod state;
+mod rite;
+mod rise;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::boss::{Attack, Ctx};
@@ -79,6 +81,14 @@ pub struct MagmaKit;
 static KIT: MagmaKit = MagmaKit;
 
 impl Kit for MagmaKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::KeptSoul::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::core_forms(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

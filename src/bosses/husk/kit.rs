@@ -24,6 +24,14 @@ pub struct HuskKit;
 pub static KIT: HuskKit = HuskKit;
 
 impl Kit for HuskKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::Thirst::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::thirst_calls(at))
+    }
+
     fn count(&self) -> usize {
         4
     }

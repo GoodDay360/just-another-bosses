@@ -5,6 +5,8 @@ mod kit;
 mod shroud;
 mod thirst;
 mod tomb;
+mod rite;
+mod rise;
 
 use mod_api::EquipmentSlot;
 

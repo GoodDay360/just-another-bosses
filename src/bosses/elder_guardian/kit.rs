@@ -56,6 +56,10 @@ pub struct AncientKit;
 pub static KIT: AncientKit = AncientKit;
 
 impl Kit for AncientKit {
+    fn rite(&self, at: P) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::hall_wakes(at))
+    }
+
     fn count(&self) -> usize {
         6
     }
