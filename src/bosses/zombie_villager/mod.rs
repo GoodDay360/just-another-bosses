@@ -44,34 +44,20 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:emerald_block"),
 };
 
-const PHASES: [PhaseSpec; 2] = [
-    PhaseSpec {
-        key: "phase_1",
-        name: OWN_NAME,
-        bar_color: "green",
-        health_percent: 35.0,
-        delay_seconds: None,
-        death_line: "The rot loosens its grip, and the stall goes quiet.",
-        rise_title: "",
-        rise_subtitle: "",
-        rise_line: "I kept my emerald, and I am still waiting for a customer.",
-        text_color: "dark_green",
-        size: 1.44,
-    },
-    PhaseSpec {
-        key: "phase_2",
-        name: "The Rot Unbound",
-        bar_color: "red",
-        health_percent: 65.0,
-        delay_seconds: Some(7.0),
-        death_line: "The rot is gone, and the villager finally rests.",
-        rise_title: "The Rift Opens",
-        rise_subtitle: "The Rot Unbound",
-        rise_line: "The Rift keeps the stall open, and the rot comes back to trade.",
-        text_color: "dark_green",
-        size: 1.44,
-    },
-];
+/// One phase only: the whole kit (including what used to be its second wind) from the start.
+const PHASES: [PhaseSpec; 1] = [PhaseSpec {
+    key: "phase_1",
+    name: OWN_NAME,
+    bar_color: "green",
+    health_percent: 100.0,
+    delay_seconds: None,
+    death_line: "The rot is gone, and the villager finally rests.",
+    rise_title: "",
+    rise_subtitle: "",
+    rise_line: "I kept my emerald, and I am still waiting for a customer.",
+    text_color: "dark_green",
+    size: 1.44,
+}];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombie_villager",

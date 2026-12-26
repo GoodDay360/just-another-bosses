@@ -412,19 +412,19 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Pack Circle, Savage Bite, Alpha Howl. Phase 2 adds Pounce, then Frenzy below half.
 
 ### Villager: The Greedy Villager
-- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Villager. **Armor:** 6, toughness 2. **Gear:** an emerald in each hand. A player-like opponent: it sprints, throws ender pearls, places blocks and eats golden apples.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **One phase** — the whole kit from the start. **Health:** 22× a Villager. **Armor:** 6, toughness 2. **Gear:** an emerald in each hand. A player-like opponent: it sprints, throws ender pearls, places blocks and eats golden apples.
 - **Rite:** `P.P / C@C / PCP` (P oak planks, C cobblestone); place an emerald block in the middle last (keystone).
 - **Tells:** rot green while aiming, pale sick-white once locked; emerald rings glow living green (good) or dull moss-green (bad).
 - **Signature — Lava Chicken:** its stall plays the **Lava Chicken** disc to the players around it (restarted each phase, cut when the fight ends). At its 157 BPM the boss keeps Speed V, every move starts on a beat and the beats pulse ember rings; its recoveries are short (~0.4 s) and its rhythm is quick.
-- **Ender Pearl (reposition, no damage):** it throws a pearl 5–9 blocks around its prey (a glowing pearl arc) and blinks to where it lands — once a throw in phase 1, twice in a row in phase 2.
+- **Ender Pearl (reposition, no damage):** it throws a pearl 5–9 blocks around its prey (a glowing pearl arc) and blinks to where it lands — twice in a row.
 - **Build Up (blocks):** it places real blocks like a player — either towers up three oak planks under itself and hops to the top, or throws up a three-wide, two-high plank wall between itself and its prey for cover. Every block it placed is put back when the fight ends.
 - **Golden Apple:** it eats a golden apple over ~1.3 s, healing 6 and gaining Absorption and Regeneration. Any hit during the bite spoils it.
 - **The Bad Trade:** **Emerald Toss** throws 3 (4 below half) emeralds onto marked spots (half good, fewer good below half). Each lies 4.0 s (1.35-block pickup). **Step on a good one** (living green) for instant health, Regeneration 3 s and a cure of hexes; **step on a bad one** (dull moss-green) for Poison + Slowness 5 s and the rot heals him. Read the colour and refuse the bad ones.
 - **Rot Bargain (Soul):** a tracked 2.6×bulk disc with a rotten emerald above it; 9 Soul + Poison and Slowness 4 s. Dodge out.
-- **Rot Feast (Soul, phase 2):** a 3.6×bulk ring closes around it; everyone inside takes 9 Soul and the rot **heals him 3 per victim caught** (capped at 8). Step out before it locks.
+- **Rot Feast (Soul):** a 3.6×bulk ring closes around it; everyone inside takes 9 Soul and the rot **heals him 3 per victim caught** (capped at 8). Step out before it locks.
 - **Plague Cloud (Soul):** a locked 2.8-block disc that blooms into a 2.6 s cloud pulsing 6 Soul every 12 ticks to whoever stays in it; it is drawn the whole time.
 - **Weakness & prep:** take good emeralds, refuse bad ones; hit it while it eats the golden apple; break its wall; milk clears the hexes; step out of Rot Feast's ring; keep distance.
-- Phase 1: Emerald Toss, Rot Bargain, Pearl Toss, Build Up, Golden Apple, Plague Cloud. Phase 2 adds Rot Feast, two pearl hops, and the full kit from the start.
+- Full kit from the start: Emerald Toss, Rot Bargain, Pearl Toss (two hops), Build Up, Golden Apple, Plague Cloud and Rot Feast.
 
 ### Zombified Piglin: The Wrathful Dead
 - **Tier & size:** Large knight, 4.0 blocks (2.05×). **Two phases** (35% / 65%; phase 2 **The Unquenched Wrath**). **Health:** 22× a Zombified Piglin. **Armor:** 6, toughness 2. **Gear:** golden sword.

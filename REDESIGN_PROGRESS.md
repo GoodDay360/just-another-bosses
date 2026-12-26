@@ -225,3 +225,5 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   in variant, mob, neutral, passive, zombie and skeleton brains, so no ability can lock a fight.
 - **Creaking:** the stare freeze is gone — it moves and attacks at all times; looking at it only
   opens its heart to full damage in phase 1 (unobserved still soaks half).
+- **Greedy Villager single phase:** one phase at 100% health; the second-wind moves (Rot Feast,
+  two pearl hops, the below-half extras and faster rhythm) are merged into phase 1.

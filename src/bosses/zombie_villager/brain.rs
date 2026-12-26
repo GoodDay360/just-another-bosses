@@ -422,14 +422,14 @@ impl Rotting {
         &mut self,
         rng: &mut Rng,
         has_live: bool,
-        phase: usize,
+        _phase: usize,
         can_build: bool,
         can_apple: bool,
     ) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if has_live { 0.6 } else { 1.6 }), // Emerald Toss
             (1, 1.0),                              // Rot Bargain
-            (2, if phase == 0 { 0.0 } else { 1.05 }), // Rot Feast
+            (2, 1.05),                             // Rot Feast (merged second-wind move)
             (3, 0.85),                             // Plague Cloud
             (4, 1.15),                             // Pearl Toss (blink)
             (5, if can_build { 1.05 } else { 0.0 }), // Build Up (blocks)
@@ -472,7 +472,7 @@ impl Brain for Rotting {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
         // Every move starts on a beat of the disc (hold waits for the next one).
         if !self.beat_now {
             return None;
@@ -480,10 +480,10 @@ impl Brain for Rotting {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         // Phase 2 fights with the full kit from the very start.
-        let low = phase > 0;
+        let low = cx.health_fraction() <= 0.5;
         let can_build = self.build_cd <= 0;
         let can_apple = self.apple_cd <= 0 && cx.health_fraction() <= 0.85;
-        let choice = self.pick_weighted(rng, !self.live.is_empty(), phase, can_build, can_apple);
+        let choice = self.pick_weighted(rng, !self.live.is_empty(), _phase, can_build, can_apple);
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => toss::EmeraldToss::start(cx, rng, Some(target.id()), self.board.clone(), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
@@ -493,7 +493,7 @@ impl Brain for Rotting {
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             3 => plague::PlagueCloud::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
-            4 => pearl::PearlToss::start(cx, rng, Some(target.id()), if phase > 0 { 2 } else { 1 })
+            4 => pearl::PearlToss::start(cx, rng, Some(target.id()), 2)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             5 => {
                 let tower = rng.unit() < 0.5;
@@ -515,7 +515,7 @@ impl Brain for Rotting {
         attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
         self.frame = self.frame.wrapping_add(1);
         self.build_cd = self.build_cd.saturating_sub(1);
         self.apple_cd = self.apple_cd.saturating_sub(1);
@@ -523,7 +523,7 @@ impl Brain for Rotting {
         self.tick_song(cx);
         let k = hit::bulk(cx);
         self.lay_out(cx, k);
-        if !self.enraged && phase > 0 {
+        if !self.enraged && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.turn(cx);
         }
@@ -626,13 +626,11 @@ impl Brain for Rotting {
         Some(Box::new(super::rite::StallReopens::new()))
     }
 
-    fn rate(&self, phase: usize, health: f32) -> f64 {
-        if phase == 0 {
-            1.8
-        } else if health > 0.5 {
-            2.1
+    fn rate(&self, _phase: usize, health: f32) -> f64 {
+        if health > 0.5 {
+            1.9
         } else {
-            2.8
+            2.6
         }
     }
 
