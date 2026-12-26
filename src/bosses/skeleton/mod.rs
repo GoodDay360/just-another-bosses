@@ -76,6 +76,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: "minecraft:bow",
     glow: 0xE8E4D8,
     sound: "minecraft:entity.skeleton.ambient",
+    show: None,
 };
 
 const OWN_NAME: &str = "The Bonewright";
@@ -695,7 +696,13 @@ impl Boss for Skeleton {
         }
         self.last_health = health;
         self.bar.tick(cx, &phase);
-        self.scaling.tick(cx, phase.health_share);
+        // A gimmick attack that shields the boss (its `Attack::shields`): untouchable until it ends.
+        if matches!(&self.state, State::Attacking(attack) if attack.shields()) {
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+        } else {
+            self.scaling.tick(cx, phase.health_share);
+        }
         self.refresh_in -= 1;
         if self.refresh_in <= 0 {
             self.refresh_in = 20;

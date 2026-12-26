@@ -101,6 +101,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: INFESTED,
     glow: 0x7A8070,
     sound: "minecraft:entity.silverfish.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

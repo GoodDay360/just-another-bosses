@@ -94,6 +94,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: STAND,
     glow: 0xA050B0,
     sound: "minecraft:entity.witch.ambient",
+    show: None,
 };
 
 // --- The palette: cauldron violet while a danger is still choosing, acid green once it locks ---

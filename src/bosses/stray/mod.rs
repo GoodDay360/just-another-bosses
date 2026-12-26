@@ -107,6 +107,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: ARROW,
     glow: 0x9FD4E8,
     sound: "minecraft:entity.stray.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

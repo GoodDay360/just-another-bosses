@@ -589,7 +589,13 @@ impl Boss for MobBoss {
             return;
         }
         self.bar.tick(cx, &phase);
-        self.scaling.tick(cx, phase.health_share);
+        // A gimmick attack that shields the boss (its `Attack::shields`): untouchable until it ends.
+        if matches!(&self.state, State::Attacking(attack) if attack.shields()) {
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+        } else {
+            self.scaling.tick(cx, phase.health_share);
+        }
         // While a next phase is left, its death brings it.
         phases::guard(self.id, !self.last_phase());
 

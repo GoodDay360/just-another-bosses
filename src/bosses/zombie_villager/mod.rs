@@ -86,6 +86,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: EMERALD,
     glow: 0x50A060,
     sound: "minecraft:entity.zombie_villager.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

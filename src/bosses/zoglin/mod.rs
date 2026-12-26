@@ -87,6 +87,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: FUNGUS,
     glow: 0x9A3040,
     sound: "minecraft:entity.zoglin.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

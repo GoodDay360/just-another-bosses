@@ -87,6 +87,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SADDLE,
     glow: 0x6B4A2E,
     sound: "minecraft:entity.ravager.roar",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

@@ -512,7 +512,13 @@ impl Boss for Variant {
             }
             return;
         }
-        self.scaling.tick(cx, phase.health_share);
+        // A gimmick attack that shields the boss (its `Attack::shields`): untouchable until it ends.
+        if matches!(&self.state, State::Attacking(attack) if attack.shields()) {
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+        } else {
+            self.scaling.tick(cx, phase.health_share);
+        }
         self.aggravate(cx);
         self.armor.tick(cx, &self.settings.armor);
         self.brain.tick(cx, &mut self.rng, self.phase);

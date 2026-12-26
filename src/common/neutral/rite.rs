@@ -13,6 +13,7 @@ use crate::common::altar::{self, Keystone};
 use mod_api::{Compound, EntityRef, Host, LevelRef, ServerHost, Tag};
 
 use crate::common::fx;
+use crate::common::kit::RiteShow;
 
 use super::profile::Profile;
 
@@ -36,6 +37,8 @@ struct Ritual {
     profile: &'static Profile,
     tick: i32,
     pieces: Vec<u32>,
+    /// The boss's own rite show, when its kit has one.
+    show: Option<Box<dyn RiteShow>>,
 }
 
 static RITUALS: Mutex<Vec<Ritual>> = Mutex::new(Vec::new());
@@ -207,6 +210,22 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
     consume_altar(host, dimension, at, profile);
     let center = [
         f64::from(at[0]) + 0.5,
+        f64::from(at[1]) + 0.6,
+        f64::from(at[2]) + 0.5,
+    ];
+    if let Some(show) = profile.kit.and_then(|kit| kit.rite(center)) {
+        rituals().push(Ritual {
+            dimension: dimension.to_owned(),
+            at,
+            profile,
+            tick: 0,
+            pieces: Vec::new(),
+            show: Some(show),
+        });
+        return;
+    }
+    let center = [
+        f64::from(at[0]) + 0.5,
         f64::from(at[1]) + 0.5,
         f64::from(at[2]) + 0.5,
     ];
@@ -264,6 +283,7 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
         profile,
         tick: 0,
         pieces,
+        show: None,
     });
 }
 
@@ -286,6 +306,33 @@ pub fn tick_rituals(host: &mut dyn ServerHost) {
     let all = std::mem::take(&mut *rituals());
     let mut keep = Vec::new();
     for mut ritual in all {
+        if let Some(mut show) = ritual.show.take() {
+            let mut tick = ritual.tick;
+            let at = ritual.at;
+            let profile = ritual.profile;
+            let dimension = ritual.dimension.clone();
+            let running = crate::common::rite::advance_show(
+                &mut show,
+                host,
+                &dimension,
+                at,
+                &mut tick,
+                |host| {
+                    let feet = [
+                        f64::from(at[0]) + 0.5,
+                        f64::from(at[1]) + 1.0,
+                        f64::from(at[2]) + 0.5,
+                    ];
+                    host.summon(&dimension, profile.kind, feet, summon_nbt(profile))
+                },
+            );
+            if running {
+                ritual.tick = tick;
+                ritual.show = Some(show);
+                keep.push(ritual);
+            }
+            continue;
+        }
         ritual.tick += 1;
         let center = [
             f64::from(ritual.at[0]) + 0.5,
@@ -399,6 +446,9 @@ pub fn forget(host: &mut dyn ServerHost) {
     for ritual in &mut rituals {
         for id in ritual.pieces.drain(..) {
             fx::discard_helper(host, id);
+        }
+        if let Some(mut show) = ritual.show.take() {
+            show.clean_up(host);
         }
     }
     pending.clear();

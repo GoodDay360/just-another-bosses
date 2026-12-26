@@ -1535,7 +1535,13 @@ impl Boss for Zombie {
         }
         self.last_health = health;
         self.bar.tick(cx, &phase);
-        self.scaling.tick(cx, phase.health_share);
+        // A gimmick attack that shields the boss (its `Attack::shields`): untouchable until it ends.
+        if matches!(&self.state, State::Attacking(attack) if attack.shields()) {
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+        } else {
+            self.scaling.tick(cx, phase.health_share);
+        }
         // The court's echoes and courtiers.
         court::tick(cx, &mut self.rng);
         // Its size and name are transient/derived: set them again every second.

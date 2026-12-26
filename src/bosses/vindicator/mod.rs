@@ -87,6 +87,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: AXE,
     glow: 0xA84030,
     sound: "minecraft:entity.vindicator.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

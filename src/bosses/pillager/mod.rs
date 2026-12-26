@@ -104,6 +104,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: CROSSBOW,
     glow: 0x9B2D2D,
     sound: "minecraft:event.raid.horn",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

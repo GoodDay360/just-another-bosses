@@ -102,6 +102,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SWORD,
     glow: 0x8FA8D8,
     sound: "minecraft:entity.vex.ambient",
+    show: None,
 };
 
 // --- The palette: spectral blue while a danger is choosing, sold amber once it is locked ------

@@ -10,6 +10,7 @@ use std::sync::Mutex;
 use mod_api::{EntityRef, LevelRef, ServerHost, Tag};
 
 use crate::common::fx;
+use crate::common::kit::RiteShow;
 
 use super::profile::Profile;
 use crate::common::altar::{self, Keystone};
@@ -40,6 +41,31 @@ struct Ritual {
     profile: &'static Profile,
     tick: i32,
     pieces: Vec<u32>,
+    /// The boss's own rite show, when its kit has one.
+    show: Option<Box<dyn RiteShow>>,
+}
+
+/// Opens a ritual at `at`, with the boss's own rite show when its kit has one.
+fn begin_ritual(
+    _host: &mut dyn ServerHost,
+    dimension: &str,
+    at: [i32; 3],
+    profile: &'static Profile,
+) -> Ritual {
+    let center = [
+        f64::from(at[0]) + 0.5,
+        f64::from(at[1]) + 1.0,
+        f64::from(at[2]) + 0.5,
+    ];
+    let show = profile.kit.and_then(|kit| kit.rite(center));
+    Ritual {
+        dimension: dimension.to_owned(),
+        at,
+        profile,
+        tick: 0,
+        pieces: Vec::new(),
+        show,
+    }
 }
 
 static RITUALS: Mutex<Vec<Ritual>> = Mutex::new(Vec::new());
@@ -94,6 +120,9 @@ pub fn forget(host: &mut dyn ServerHost) {
     for mut ritual in rituals {
         // Summon now, before the last save, so a rite interrupted by the server stopping still
         // brings its boss back on the next load.
+        if let Some(mut show) = ritual.show.take() {
+            show.clean_up(host);
+        }
         if let Some(level) = host.level(&ritual.dimension) {
             summon(host, level, &mut ritual);
         } else {
@@ -165,13 +194,8 @@ fn check_offerings(host: &mut dyn ServerHost) {
         queue.extend(keep);
     }
     if let Some((dimension, at, profile)) = started {
-        rituals().push(Ritual {
-            dimension,
-            at,
-            profile,
-            tick: 0,
-            pieces: Vec::new(),
-        });
+        let ritual = begin_ritual(host, &dimension, at, profile);
+        rituals().push(ritual);
     }
 }
 
@@ -193,13 +217,8 @@ pub fn on_keystone(host: &mut dyn ServerHost, keystone: &Keystone) -> bool {
         }
         let Some(turn) = altar.found(&*host, level, keystone.at) else { continue };
         altar.consume(host, level, keystone.at, turn);
-        rituals().push(Ritual {
-            dimension: keystone.dimension.clone(),
-            at: keystone.at,
-            profile,
-            tick: 0,
-            pieces: Vec::new(),
-        });
+        let ritual = begin_ritual(host, &keystone.dimension, keystone.at, profile);
+        rituals().push(ritual);
         return true;
     }
     false
@@ -222,6 +241,33 @@ fn run_rituals(host: &mut dyn ServerHost) {
             continue;
         };
         ran += 1;
+        if let Some(mut show) = ritual.show.take() {
+            let mut tick = ritual.tick;
+            let at = ritual.at;
+            let profile = ritual.profile;
+            let dimension = ritual.dimension.clone();
+            let running = crate::common::rite::advance_show(
+                &mut show,
+                host,
+                &dimension,
+                at,
+                &mut tick,
+                |host| {
+                    let feet = [
+                        f64::from(at[0]) + 0.5,
+                        f64::from(at[1]) + 1.0,
+                        f64::from(at[2]) + 0.5,
+                    ];
+                    summon_boss(host, &dimension, profile, feet)
+                },
+            );
+            if running {
+                ritual.tick = tick;
+                ritual.show = Some(show);
+                keep.push(ritual);
+            }
+            continue;
+        }
         let center = [
             f64::from(ritual.at[0]) + 0.5,
             f64::from(ritual.at[1]) + 1.0,
@@ -319,6 +365,22 @@ fn run_rituals(host: &mut dyn ServerHost) {
     rituals().extend(keep);
 }
 
+/// Summons `profile`'s boss at `feet`, marked as its rite's.
+fn summon_boss(
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    profile: &'static Profile,
+    feet: [f64; 3],
+) -> Option<u32> {
+    let Tag::Compound(nbt) = fx::compound(vec![
+        ("Tags", Tag::List(vec![Tag::String(profile.marker.into())])),
+        ("PersistenceRequired", Tag::Byte(1)),
+    ]) else {
+        unreachable!()
+    };
+    host.summon(dimension, profile.kind, feet, nbt)
+}
+
 /// Ends a ritual: its pieces go, its sound and colours break out, and the boss arrives.
 fn summon(host: &mut dyn ServerHost, level: LevelRef, ritual: &mut Ritual) {
     let center = [
@@ -329,15 +391,8 @@ fn summon(host: &mut dyn ServerHost, level: LevelRef, ritual: &mut Ritual) {
     for id in ritual.pieces.drain(..) {
         fx::discard_helper(host, id);
     }
-    let tags = vec![Tag::String(ritual.profile.marker.into())];
-    let Tag::Compound(nbt) = fx::compound(vec![
-        ("Tags", Tag::List(tags)),
-        ("PersistenceRequired", Tag::Byte(1)),
-    ]) else {
-        unreachable!()
-    };
     let feet = [center[0], f64::from(ritual.at[1]) + 1.0, center[2]];
-    let _ = host.summon(&ritual.dimension, ritual.profile.kind, feet, nbt);
+    let _ = summon_boss(host, &ritual.dimension, ritual.profile, feet);
     fx::sound(host, level, ritual.profile.spawn_sound, center, 4.5, 0.6);
     if let Some(key) = ritual.profile.rite.particle.key() {
         fx::burst(host, level, key, center, [2.4; 3], 0.1, 70);

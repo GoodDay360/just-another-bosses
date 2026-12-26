@@ -89,6 +89,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SKULL,
     glow: 0x606060,
     sound: "minecraft:entity.wither_skeleton.ambient",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

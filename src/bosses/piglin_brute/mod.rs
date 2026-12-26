@@ -87,6 +87,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: GOLDEN_AXE,
     glow: 0xF2C230,
     sound: "minecraft:entity.piglin_brute.angry",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

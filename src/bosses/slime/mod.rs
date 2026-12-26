@@ -108,6 +108,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SLIME_BALL,
     glow: 0x6FA85F,
     sound: "minecraft:entity.slime.squish",
+    show: None,
 };
 
 static SPEC: VariantSpec = VariantSpec {

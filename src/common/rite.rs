@@ -17,6 +17,8 @@ use mod_api::{Compound, EntityRef, ServerHost, Tag};
 use crate::common::altar::{self, Altar, Keystone};
 use crate::common::config;
 use crate::common::fx;
+use crate::common::kit::RiteShow;
+use crate::common::rng::Rng;
 
 /// One boss's rite.
 pub struct RiteSpec {
@@ -34,6 +36,8 @@ pub struct RiteSpec {
     pub glow: i32,
     /// The sound the ritual opens with.
     pub sound: &'static str,
+    /// The boss's own rite cinematic (centre of the altar). None keeps the shared one.
+    pub show: Option<fn([f64; 3]) -> Box<dyn RiteShow>>,
 }
 
 /// A dropped offering being watched while it falls or rests.
@@ -63,6 +67,8 @@ struct Ritual {
     rite: usize,
     tick: i32,
     pieces: Vec<u32>,
+    /// The boss's own rite show, when its spec has one.
+    show: Option<Box<dyn RiteShow>>,
 }
 
 static RITUALS: Mutex<Vec<Ritual>> = Mutex::new(Vec::new());
@@ -216,6 +222,20 @@ fn start(
         f64::from(at[1]) + 0.5,
         f64::from(at[2]) + 0.5,
     ];
+    if let Some(make) = rite.show {
+        RITUALS
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .push(Ritual {
+                dimension: dimension.to_owned(),
+                at,
+                rite: index,
+                tick: 0,
+                pieces: Vec::new(),
+                show: Some(make(center)),
+            });
+        return;
+    }
     let mut pieces = Vec::new();
     for piece in 0..PIECES {
         let here = start_at(center, piece);
@@ -242,7 +262,47 @@ fn start(
             rite: index,
             tick: 0,
             pieces,
+            show: None,
         });
+}
+
+/// A fresh RNG for a rite show.
+static SHOW_SEED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0x51E0_4A17);
+
+fn show_rng() -> Rng {
+    Rng::new(SHOW_SEED.fetch_add(0x9E37_79B9, std::sync::atomic::Ordering::Relaxed))
+}
+
+/// Advances a boss's own rite show ([`common::kit::RiteShow`]) by one tick. While it runs,
+/// returns true. When it reaches its length, `summon` brings the boss, its finale plays and its
+/// helpers are removed. If the level is gone, the show is cleaned up and it returns false.
+pub fn advance_show(
+    show: &mut Box<dyn RiteShow>,
+    host: &mut dyn ServerHost,
+    dimension: &str,
+    at: [i32; 3],
+    tick: &mut i32,
+    summon: impl FnOnce(&mut dyn ServerHost) -> Option<u32>,
+) -> bool {
+    let center = [
+        f64::from(at[0]) + 0.5,
+        f64::from(at[1]) + 0.5,
+        f64::from(at[2]) + 0.5,
+    ];
+    let Some(level) = host.level(dimension) else {
+        show.clean_up(host);
+        return false;
+    };
+    let mut rng = show_rng();
+    if *tick < show.length() {
+        show.tick(host, level, dimension, *tick, &mut rng);
+        *tick += 1;
+        return true;
+    }
+    let boss = summon(host);
+    show.finale(host, level, dimension, boss, &mut rng);
+    show.clean_up(host);
+    false
 }
 
 /// One source point of the ritual's display ring.
@@ -292,6 +352,23 @@ fn tick_rituals(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
             }
             continue;
         };
+        if let Some(mut show) = ritual.show.take() {
+            let mut tick = ritual.tick;
+            let at = ritual.at;
+            let kind = rite.kind;
+            let nbt = summon_nbt(rite);
+            let dimension = ritual.dimension.clone();
+            let running = advance_show(&mut show, host, &dimension, at, &mut tick, |host| {
+                let feet = [f64::from(at[0]) + 0.5, f64::from(at[1]) + 1.0, f64::from(at[2]) + 0.5];
+                host.summon(&dimension, kind, feet, nbt)
+            });
+            if running {
+                ritual.tick = tick;
+                ritual.show = Some(show);
+                keep.push(ritual);
+            }
+            continue;
+        }
         ritual.tick += 1;
         let center = [
             f64::from(ritual.at[0]) + 0.5,
@@ -431,6 +508,9 @@ pub fn forget(host: &mut dyn ServerHost) {
     for mut ritual in running {
         for id in ritual.pieces.drain(..) {
             fx::discard_helper(host, id);
+        }
+        if let Some(mut show) = ritual.show.take() {
+            show.clean_up(host);
         }
     }
 }
