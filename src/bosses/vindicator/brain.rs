@@ -19,7 +19,7 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain};
 
 use super::shared::{self, GLOW};
-use super::{AXE, REACH, axe, cleave, mark, stance};
+use super::{AXE, REACH, axe, cleave, mark, sentence, stance};
 
 /// The List: at most one name, and the ticks left on it.
 #[derive(Default)]
@@ -57,6 +57,9 @@ pub struct Vindicator {
     brand: Option<Prop>,
     frame: i32,
     enraged: bool,
+    /// The Sentence is due in this phase (its health is low enough and it hasn't been read).
+    sentence_due: bool,
+    sentence_phase: Option<usize>,
 }
 
 impl Vindicator {
@@ -70,6 +73,8 @@ impl Vindicator {
             brand: None,
             frame: 0,
             enraged: false,
+            sentence_due: false,
+            sentence_phase: None,
         }
     }
 
@@ -182,6 +187,14 @@ impl Brain for Vindicator {
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
+        if self.sentence_due {
+            self.sentence_due = false;
+            self.sentence_phase = Some(phase);
+            self.last_move = Some(5);
+            if let Some(attack) = sentence::Sentence::start(cx, rng) {
+                return Some(Box::new(attack));
+            }
+        }
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         // A living name on the List, in reach, calls for the execution.
@@ -238,6 +251,9 @@ impl Brain for Vindicator {
         if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.turn(cx);
+        }
+        if self.sentence_phase != Some(phase) && cx.health_fraction() <= 0.62 {
+            self.sentence_due = true;
         }
         let mut shown: Option<u32> = None;
         let alive = |cx: &Ctx<'_>, id: u32| -> bool {

@@ -20,6 +20,7 @@ mod brain;
 mod cleave;
 mod mark;
 mod rite;
+mod sentence;
 mod shared;
 mod stance;
 

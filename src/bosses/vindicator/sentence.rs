@@ -1,0 +1,258 @@
+//! The Sentence: once in each phase, at two-thirds health, the Last Vindicator halts and reads
+//! the house's sentence from three hovering writs. Until every writ is struck down he cannot be
+//! hurt; each writ is a paper seal with its own hitbox (`common::strikes`). Breaking all three
+//! drops him into a long, open reel — the fight's biggest window.
+//!
+//! Fair by design: the writs glow crimson and hover at sword height around him, each ring draws
+//! its own circle on the ground, and nothing here hurts the players. A sentence left standing
+//! burns out on its own after a while so a fight can never stall.
+use mod_api::{ServerHost, Tag};
+
+use crate::FX_TAG;
+use crate::common::boss::{Attack, Ctx, Progress};
+use crate::common::cine::budget::Tier;
+use crate::common::cine::look::{self, Look, Pt};
+use crate::common::cine::prop::{Body, Pose, Prop, Style};
+use crate::common::cine::shape::{self, P};
+use crate::common::fx;
+use crate::common::rng::Rng;
+use crate::common::strikes;
+
+const CRIMSON: u32 = 0xA84030;
+const PALE: u32 = 0xFFE2C8;
+
+const SEALS: usize = 3;
+const RING: f64 = 4.3;
+const HOVER: f64 = 1.35;
+const HITBOX: (f32, f32) = (1.0, 1.0);
+/// Longest a sentence holds before it burns out (16 s).
+const MAX_CHANNEL: i32 = 320;
+/// The open reel once the sentence is broken (or burns out).
+const REEL: i32 = 64;
+const REEL_BURNT: i32 = 30;
+
+struct Writ {
+    at: P,
+    prop: Option<Prop>,
+    hitbox: Option<u32>,
+    broken: bool,
+}
+
+pub struct Sentence {
+    writs: Vec<Writ>,
+    reel: Option<i32>,
+    frame: i32,
+}
+
+impl Sentence {
+    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
+        let boss = cx.position()?;
+        let turn = rng.unit();
+        let mut writs = Vec::new();
+        for i in 0..SEALS {
+            let a = turn + i as f64 / SEALS as f64 * std::f64::consts::TAU;
+            let foot = [boss[0] + a.cos() * RING, boss[1], boss[2] + a.sin() * RING];
+            let at = shape::up(foot, HOVER);
+            let pose = Pose::sized(1.25).turned(shape::quat([0.0, 1.0, 0.0], a as f32));
+            let prop = Prop::spawn(
+                cx.host,
+                cx.dimension,
+                Body::Item("minecraft:paper"),
+                at,
+                [0.0, 0.0],
+                pose,
+                Style::glowing(CRIMSON as i32).glide(4),
+            );
+            let hitbox = summon_hitbox(cx, [foot[0], foot[1] + HOVER, foot[2]]);
+            writs.push(Writ {
+                at,
+                prop,
+                hitbox,
+                broken: false,
+            });
+        }
+        if let Some(particles) = fx::particles() {
+            for w in &writs {
+                fx::burst(cx.host, cx.level, particles.crit, w.at, [0.3, 0.5, 0.3], 0.04, 10);
+            }
+        }
+        fx::sound(
+            cx.host,
+            cx.level,
+            "minecraft:block.bell.resonate",
+            shape::up(boss, 1.6),
+            4.0,
+            0.6,
+        );
+        Some(Self {
+            writs,
+            reel: None,
+            frame: 0,
+        })
+    }
+
+    fn intact(&self) -> bool {
+        self.writs.iter().any(|w| !w.broken)
+    }
+
+    fn drop_writ(&mut self, host: &mut dyn ServerHost, index: usize) {
+        let w = &mut self.writs[index];
+        if let Some(prop) = w.prop.take() {
+            prop.remove(host);
+        }
+        if let Some(id) = w.hitbox.take() {
+            strikes::forget(id);
+            fx::discard_helper(host, id);
+        }
+        w.broken = true;
+    }
+
+    fn clear_all(&mut self, host: &mut dyn ServerHost) {
+        for index in 0..self.writs.len() {
+            if !self.writs[index].broken {
+                self.drop_writ(host, index);
+            }
+        }
+    }
+}
+
+fn summon_hitbox(cx: &mut Ctx<'_>, at: P) -> Option<u32> {
+    let Tag::Compound(nbt) = fx::compound(vec![
+        ("width", fx::float(HITBOX.0)),
+        ("height", fx::float(HITBOX.1)),
+        ("response", Tag::Byte(1)),
+        ("Tags", Tag::List(vec![fx::string(FX_TAG)])),
+    ]) else {
+        return None;
+    };
+    let foot = shape::up(at, -f64::from(HITBOX.1) / 2.0);
+    let id = fx::summon_helper(cx.host, cx.dimension, "minecraft:interaction", foot, nbt)?;
+    strikes::watch(id);
+    Some(id)
+}
+
+impl Attack for Sentence {
+    fn shields(&self) -> bool {
+        self.reel.is_none() && self.intact()
+    }
+
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) -> Progress {
+        self.frame += 1;
+        if let Some(left) = self.reel {
+            let left = left - 1;
+            if left <= 0 {
+                return Progress::Done;
+            }
+            self.reel = Some(left);
+            if self.frame % 4 == 0
+                && let Some(at) = cx.position()
+            {
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::dust(PALE, 1.4).spread(0.7, 0.9, 0.7).speed(0.05).count(5),
+                    shape::up(at, 1.8),
+                    Tier::Show,
+                );
+            }
+            return Progress::Running;
+        }
+        // Read the hits on the writs.
+        let mut newly_broken = false;
+        for index in 0..self.writs.len() {
+            if self.writs[index].broken {
+                continue;
+            }
+            let Some(id) = self.writs[index].hitbox else { continue };
+            if !strikes::take(id) {
+                continue;
+            }
+            let at = self.writs[index].at;
+            self.drop_writ(cx.host, index);
+            newly_broken = true;
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Crit).spread(0.7, 0.8, 0.7).speed(0.1).count(16),
+                at,
+                Tier::Show,
+            );
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::dust(PALE, 1.5).spread(0.7, 0.8, 0.7).count(14),
+                at,
+                Tier::Show,
+            );
+            fx::sound(
+                cx.host,
+                cx.level,
+                "minecraft:block.bell.resonate",
+                at,
+                3.5,
+                1.25,
+            );
+        }
+        if !self.intact() {
+            // The sentence breaks: he reels, wide open.
+            self.reel = Some(REEL);
+            if let Some(at) = cx.position() {
+                fx::sound(cx.host, cx.level, "minecraft:block.anvil.land", shape::up(at, 1.4), 4.5, 0.55);
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::dust(CRIMSON, 1.6).spread(1.2, 1.4, 1.2).speed(0.1).count(26),
+                    shape::up(at, 1.6),
+                    Tier::Show,
+                );
+            }
+            return Progress::Running;
+        }
+        // It burns out if left too long.
+        if self.frame >= MAX_CHANNEL {
+            self.clear_all(cx.host);
+            self.reel = Some(REEL_BURNT);
+            if let Some(at) = cx.position() {
+                look::puff(
+                    cx.host,
+                    cx.level,
+                    &Look::of(Pt::LargeSmoke).spread(0.6, 1.0, 0.6).speed(0.06).count(14),
+                    shape::up(at, 1.6),
+                    Tier::Show,
+                );
+            }
+            return Progress::Running;
+        }
+        // The writs hover and mark their ground.
+        let _ = newly_broken;
+        for w in &self.writs {
+            if w.broken {
+                continue;
+            }
+            if self.frame % 2 == 0
+                && let Some(prop) = &w.prop
+            {
+                let bob = (self.frame as f64 * 0.16 + w.at[0]).sin() * 0.08;
+                prop.glide(cx.host, shape::up(w.at, bob), Some([self.frame as f32 * 8.0, 0.0]));
+                let ring = shape::ring(shape::up(w.at, -HOVER + 0.12), 1.05, 16, self.frame as f64 * 0.06);
+                look::draw(cx.host, cx.level, &Look::dust(CRIMSON, 1.3), &ring, Tier::Danger);
+            }
+        }
+        if self.frame % 20 == 0 {
+            let at = cx.position().unwrap_or([0.0; 3]);
+            fx::sound(
+                cx.host,
+                cx.level,
+                "minecraft:block.bell.resonate",
+                at,
+                2.5,
+                0.45,
+            );
+        }
+        Progress::Running
+    }
+
+    fn clean_up(&mut self, host: &mut dyn ServerHost) {
+        self.clear_all(host);
+    }
+}

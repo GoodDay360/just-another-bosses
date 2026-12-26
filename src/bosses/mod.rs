@@ -221,6 +221,33 @@ pub fn tick_keystones(host: &mut dyn mod_api::ServerHost) {
 }
 
 #[cfg(test)]
+mod bespoke_tests {
+    /// No boss rides the shared rite or the shared rift rise: every one brings its own show.
+    #[test]
+    fn every_boss_has_its_own_rite_and_rise() {
+        for profile in super::mobs::PROFILES {
+            let kit = profile.kit.unwrap_or_else(|| panic!("{} has no kit", profile.name));
+            assert!(kit.rite([0.0; 3]).is_some(), "{}: shared rite", profile.name);
+            assert!(kit.prelude().is_some(), "{}: shared rise", profile.name);
+        }
+        for profile in super::neutrals::PROFILES {
+            let kit = profile.kit.unwrap_or_else(|| panic!("{} has no kit", profile.name));
+            assert!(kit.rite([0.0; 3]).is_some(), "{}: shared rite", profile.name);
+            assert!(kit.prelude().is_some(), "{}: shared rise", profile.name);
+        }
+        for profile in super::passives::PROFILES {
+            let kit = profile.kit.unwrap_or_else(|| panic!("{} has no kit", profile.name));
+            assert!(kit.rite([0.0; 3]).is_some(), "{}: shared rite", profile.name);
+            assert!(kit.prelude().is_some(), "{}: shared rise", profile.name);
+        }
+        for rite in &super::variants::RITES {
+            assert!(rite.show.is_some(), "{}: shared rite", rite.name);
+        }
+        assert!(super::skeleton::RITE.show.is_some(), "skeleton: shared rite");
+    }
+}
+
+#[cfg(test)]
 mod altar_tests {
     use crate::common::advancements::Encounter;
     use crate::common::altar::{self, Trigger};
