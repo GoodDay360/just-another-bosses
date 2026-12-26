@@ -21,6 +21,7 @@ mod gale;
 mod kit;
 mod perch;
 mod stare;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

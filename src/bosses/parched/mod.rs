@@ -22,6 +22,7 @@ mod mirage;
 mod shards;
 mod sunsweep;
 mod volley;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

@@ -57,6 +57,10 @@ pub struct PhantomKit;
 pub static KIT: PhantomKit = PhantomKit;
 
 impl Kit for PhantomKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::SleeplessSky::new()))
+    }
+
     fn count(&self) -> usize {
         5
     }

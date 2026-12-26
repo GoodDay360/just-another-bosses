@@ -19,6 +19,7 @@ mod kit;
 mod pull;
 mod rain;
 mod wail;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

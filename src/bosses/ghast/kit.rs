@@ -51,6 +51,10 @@ pub struct GhastKit;
 pub static KIT: GhastKit = GhastKit;
 
 impl Kit for GhastKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::EndlessCry::new()))
+    }
+
     fn count(&self) -> usize {
         5
     }

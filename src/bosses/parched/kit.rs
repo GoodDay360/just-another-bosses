@@ -51,6 +51,10 @@ pub struct ParchedKit;
 pub static KIT: ParchedKit = ParchedKit;
 
 impl Kit for ParchedKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::DryAnswer::new()))
+    }
+
     fn count(&self) -> usize {
         6
     }

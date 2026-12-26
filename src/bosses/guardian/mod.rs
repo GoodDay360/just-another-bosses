@@ -23,6 +23,7 @@ mod kit;
 mod retreat;
 mod ring;
 mod tail;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

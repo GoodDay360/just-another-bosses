@@ -55,6 +55,10 @@ pub struct GuardianKit;
 pub static KIT: GuardianKit = GuardianKit;
 
 impl Kit for GuardianKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::UnblinkingEye::new()))
+    }
+
     fn count(&self) -> usize {
         5
     }
