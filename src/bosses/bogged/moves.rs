@@ -35,7 +35,7 @@ pub const CONFIG: &str = "\
 [fen_rain]
 # Marks bloom around the target, one after another; an arrow falls into each.
 range = 30.0
-damage = 7.0
+damage = 11.0
 arrows = 5
 arrows_enraged = 7
 
@@ -44,21 +44,21 @@ arrows_enraged = 7
 # damage + Slowness for snare_seconds); move to snap the coils. A lane from the archer to its
 # target also tears up in a wave (three, fanned, in its second wind).
 range = 24.0
-damage = 9.0
-coil_ticks = 18
-snare_damage = 6.0
+damage = 12.0
+coil_ticks = 16
+snare_damage = 9.0
 snare_seconds = 2.0
 
 [spore_bloom]
 # A mushroom swells on the target over a marked ring and bursts (two in its second wind).
 range = 28.0
-damage = 7.0
-radius = 4.0
+damage = 10.5
+radius = 5.0
 
 [drowning_shot]
 # Second wind only: a giant arrow along a marked lane.
 range = 30.0
-damage = 13.0
+damage = 16.0
 ";
 
 fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -112,13 +112,13 @@ impl FenRain {
         let mut to_place = vec![centre];
         for i in 1..n {
             let a = i as f64 * 2.4 + rng.unit() * 0.5;
-            let r = 2.4 + i as f64 * 0.55;
+            let r = 2.2 + i as f64 * 0.5;
             to_place.push(ground(cx, [centre[0] + r * a.cos(), centre[1], centre[2] + r * a.sin()]));
         }
         to_place.reverse();
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, LOOSE);
-        Some(Self { marks: Vec::new(), to_place, place_in: 10, falling: Vec::new(), damage: value("fen_rain.damage", 7.0, 0.0, 1000.0) as f32, voices, t: 0 })
+        Some(Self { marks: Vec::new(), to_place, place_in: 8, falling: Vec::new(), damage: value("fen_rain.damage", 11.0, 0.0, 1000.0) as f32, voices, t: 0 })
     }
 }
 
@@ -136,10 +136,10 @@ impl Attack for FenRain {
         if self.place_in <= 0
             && let Some(at) = self.to_place.pop()
         {
-            let wind = tell::windup(rng, 22, 6, 0.0) + PALETTE.lock;
-            self.marks.push(Mark::new(at, 1.8, wind, 0));
+            let wind = tell::windup(rng, 18, 5, 0.0) + PALETTE.lock;
+            self.marks.push(Mark::new(at, 2.25, wind, 0));
             sound::play(cx.host, cx.level, "block.moss.place", at, 2.0, 0.5, Tier::Danger);
-            self.place_in = 5;
+            self.place_in = 4;
         }
         // An arrow appears high above each mark in its last ticks, and falls in.
         for mark in &self.marks {
@@ -168,7 +168,7 @@ impl Attack for FenRain {
             look::puff(cx.host, cx.level, &Look::block("minecraft:mud").spread(0.6, 0.1, 0.6).speed(0.2).count(14), mark.at, Tier::Show);
             look::puff(cx.host, cx.level, &Look::of(Pt::Splash).spread(0.6, 0.2, 0.6).count(16), shape::up(mark.at, 0.2), Tier::Show);
             look::puff(cx.host, cx.level, &Look::of(Pt::Crit).spread(0.3, 0.3, 0.3).speed(0.4).count(10), shape::up(mark.at, 0.5), Tier::Show);
-            stage::play(cx.host, cx.dimension, Shockwave::new(mark.at, 2.4, 5, Look::of(Pt::SporeAir)));
+            stage::play(cx.host, cx.dimension, Shockwave::new(mark.at, 3.0, 5, Look::of(Pt::SporeAir)));
             self.voices.play(mark.at, FALL);
             // The arrow stays planted a moment, then crumbles.
             if let Some(i) = self.falling.iter().position(|f| shape::flat_distance(f.at, mark.at) < 0.01)
@@ -210,10 +210,10 @@ fn near(cx: &Ctx<'_>, at: P, radius: f64) -> Vec<(EntityRef, P)> {
 
 // --- Rootsnare ------------------------------------------------------------------------------
 
-const SNARE_LENGTH: f64 = 16.0;
-const SNARE_HALF: f64 = 1.0;
+const SNARE_LENGTH: f64 = 18.0;
+const SNARE_HALF: f64 = 1.3;
 /// Blocks the roots tear forward each tick.
-const SNARE_SPEED: f64 = 1.6;
+const SNARE_SPEED: f64 = 1.9;
 
 const SNARE_CALL: Score = &[
     hit(0, "entity.bogged.ambient", 0.5, 3.5),
@@ -260,11 +260,11 @@ impl Rootsnare {
         voices.play(cx.position()?, SNARE_CALL);
         let mut me = Self {
             lanes: Vec::new(),
-            left: tell::windup(rng, 22, 8, 0.25) + PALETTE.lock,
-            damage: value("rootsnare.damage", 9.0, 0.0, 1000.0) as f32,
-            snare_damage: value("rootsnare.snare_damage", 6.0, 0.0, 1000.0) as f32,
+            left: tell::windup(rng, 18, 7, 0.25) + PALETTE.lock,
+            damage: value("rootsnare.damage", 12.0, 0.0, 1000.0) as f32,
+            snare_damage: value("rootsnare.snare_damage", 9.0, 0.0, 1000.0) as f32,
             snare_ticks: (value("rootsnare.snare_seconds", 2.0, 0.0, 20.0) * 20.0).round() as i32,
-            coil_ticks: value("rootsnare.coil_ticks", 18.0, 6.0, 80.0) as i32,
+            coil_ticks: value("rootsnare.coil_ticks", 16.0, 6.0, 80.0) as i32,
             coils: HashMap::new(),
             struck: Vec::new(),
             voices,
@@ -360,7 +360,7 @@ impl Rootsnare {
         let (Some(me), Some(target)) = (cx.position(), cx.aim_at(self.focus, 40.0)) else { return };
         let dir = shape::flat_dir(me, target);
         let from = shape::up(ground(cx, me), 0.0);
-        let angles: &[f64] = if self.enraged { &[-0.45, 0.0, 0.45] } else { &[0.0] };
+        let angles: &[f64] = if self.enraged { &[-0.55, 0.0, 0.55] } else { &[0.0] };
         self.lanes = angles.iter().map(|a| Lane { from, dir: shape::turn(dir, *a), head: 0.0 }).collect();
     }
 }
@@ -454,26 +454,27 @@ pub struct SporeBloom {
 impl SporeBloom {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let range = value("spore_bloom.range", 28.0, 4.0, 64.0);
-        let radius = value("spore_bloom.radius", 4.0, 1.5, 10.0);
+        let radius = value("spore_bloom.radius", 5.0, 1.5, 10.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots = vec![ground(cx, first)];
         if enraged {
             let other = cx.fighters(range).into_iter().find(|p| shape::flat_distance(*p, first) > radius * 2.0).unwrap_or_else(|| {
                 let a = rng.unit() * std::f64::consts::TAU;
-                [first[0] + 7.0 * a.cos(), first[1], first[2] + 7.0 * a.sin()]
+                let r = radius * 1.8;
+                [first[0] + r * a.cos(), first[1], first[2] + r * a.sin()]
             });
             spots.push(ground(cx, other));
         }
         let mut voices = Voices::default();
         let mut blooms = Vec::new();
         for (i, at) in spots.into_iter().enumerate() {
-            let wind = tell::windup(rng, 30, 8, 0.0) + PALETTE.lock + i as i32 * 12;
+            let wind = tell::windup(rng, 25, 7, 0.0) + PALETTE.lock + i as i32 * 10;
             voices.play(at, BLOOM_CALL);
             let stem = Prop::spawn(cx.host, cx.dimension, Body::Block("minecraft:mushroom_stem"), at, [rng.range(0.0, 90.0) as f32, 0.0], Pose::block([0.6, 0.01, 0.6]), Style::plain());
             let cap = Prop::spawn(cx.host, cx.dimension, Body::Block("minecraft:red_mushroom_block"), shape::up(at, 0.2), [rng.range(0.0, 90.0) as f32, 0.0], Pose::block([0.2, 0.1, 0.2]), Style::glowing(BILE as i32));
             blooms.push(Bloom { mark: Mark::new(at, radius, wind, 0), cap, stem, grown: false });
         }
-        Some(Self { blooms, damage: value("spore_bloom.damage", 7.0, 0.0, 1000.0) as f32, voices, after: 10 })
+        Some(Self { blooms, damage: value("spore_bloom.damage", 10.5, 0.0, 1000.0) as f32, voices, after: 7 })
     }
 }
 
@@ -488,7 +489,7 @@ impl Attack for SporeBloom {
                     s.pose(cx.host, Pose::block([0.9, 2.6, 0.9]), total, Tier::Show);
                 }
                 if let Some(c) = &mut b.cap {
-                    c.pose(cx.host, Pose::block([3.6, 1.2, 3.6]).moved([-1.8, 2.4, -1.8]), total, Tier::Show);
+                    c.pose(cx.host, Pose::block([4.2, 1.2, 4.2]).moved([-2.1, 2.4, -2.1]), total, Tier::Show);
                 }
             }
             let mut one = vec![b.mark];
@@ -512,7 +513,7 @@ impl Attack for SporeBloom {
             for p in [b.cap, b.stem].into_iter().flatten() {
                 p.remove(cx.host);
             }
-            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 2.5), &Blast { radius: 4.5, ..FEN_BLAST }, Tier::Show);
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 2.5), &Blast { radius: 5.5, ..FEN_BLAST }, Tier::Show);
             stage::play(cx.host, cx.dimension, Shockwave::new(at, b.mark.radius + 2.0, 9, Look::of(Pt::SporeAir).count(3)).trail(Look::of(Pt::Composter)));
             stage::play(cx.host, cx.dimension, Column::new(at, 7.0, 1.6, 6, 14, Look::of(Pt::Spore).spread(0.6, 0.4, 0.6).count(2)));
             look::puff(cx.host, cx.level, &Look::dust(BILE, 3.0).spread(2.0, 1.5, 2.0).count(40), shape::up(at, 2.0), Tier::Show);
@@ -540,8 +541,8 @@ impl Attack for SporeBloom {
 
 // --- Drowning Shot --------------------------------------------------------------------------
 
-const SHOT_LENGTH: f64 = 26.0;
-const SHOT_HALF: f64 = 1.3;
+const SHOT_LENGTH: f64 = 28.0;
+const SHOT_HALF: f64 = 1.65;
 
 const DRAW: Score = &[
     hit(0, "item.crossbow.loading_start", 0.5, 4.0),
@@ -577,8 +578,8 @@ impl DrowningShot {
         let arrow = Prop::spawn(cx.host, cx.dimension, Body::Item("minecraft:arrow"), shape::ahead(eyes, dir, 1.5), [shape::yaw_of(dir), 90.0], arrow_pose(0.2), Style::glowing(MOSS as i32).glide(2));
         let mut voices = Voices::default();
         voices.play(eyes, DRAW);
-        stage::play(cx.host, cx.dimension, Vortex { center: shape::up(me, 0.5), radius: 4.0, height: 2.0, ticks: 34, arms: 5, inward: true, look: Look::of(Pt::Splash).count(3), t: 0 });
-        Some(Self { focus, arrow, from: ground(cx, me), dir, left: tell::windup(rng, 30, 10, 0.2) + PALETTE.lock, flight: -1, damage: value("drowning_shot.damage", 13.0, 0.0, 1000.0) as f32, voices })
+        stage::play(cx.host, cx.dimension, Vortex { center: shape::up(me, 0.5), radius: 4.0, height: 2.0, ticks: 30, arms: 5, inward: true, look: Look::of(Pt::Splash).count(3), t: 0 });
+        Some(Self { focus, arrow, from: ground(cx, me), dir, left: tell::windup(rng, 25, 8, 0.2) + PALETTE.lock, flight: -1, damage: value("drowning_shot.damage", 16.0, 0.0, 1000.0) as f32, voices })
     }
 }
 

@@ -1,7 +1,7 @@
 //! Burrow Bite: the Endermite dives into the floor (a puff of dust and portal light) and travels
 //! under it toward its prey — a trail of kicked-up dust shows it coming while a circle under the
 //! prey follows them and turns mint-white for the last ticks. At the lock it bursts straight up
-//! through the marked circle: 10 physical (50% at the rim) and a launch, then it sits in the
+//! through the marked circle: 13 physical (50% at the rim) and a launch, then it sits in the
 //! open for a breath (the opening). Below half health the fuse is shorter.
 use mod_api::ServerHost;
 
@@ -28,10 +28,10 @@ pub const CONFIG: &str = "\
 # It burrows under the ground toward its prey; a circle follows them until it locks, then it
 # bursts up through it: physical damage (falloff to edge_share), launch.
 range = 40.0
-radius = 2.4
-damage = 10.0
+radius = 3.0
+damage = 13.0
 edge_share = 0.5
-fuse_seconds = 1.3
+fuse_seconds = 1.05
 ";
 
 const OPEN: Score = &[
@@ -58,11 +58,11 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let fuse = (v.ranged("burrow_bite.fuse_seconds", 1.3, 0.3, 5.0) * 20.0).round() as i32;
+        let fuse = (v.ranged("burrow_bite.fuse_seconds", 1.05, 0.3, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("burrow_bite.range", 40.0, 8.0, 64.0),
-            radius: v.ranged("burrow_bite.radius", 2.4, 1.0, 8.0),
-            damage: v.ranged("burrow_bite.damage", 10.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("burrow_bite.radius", 3.0, 1.0, 8.0),
+            damage: v.ranged("burrow_bite.damage", 13.0, 0.0, 1000.0) as f32,
             edge: v.ranged("burrow_bite.edge_share", 0.5, 0.0, 1.0) as f32,
             fuse: if enraged {
                 (fuse as f64 * 0.84).round() as i32

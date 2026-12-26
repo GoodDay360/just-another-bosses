@@ -2,7 +2,7 @@
 //! seconds — the bait. **Hit it while it is low** and it is knocked out of the air, crashing to
 //! the ground dazed for the long opening and cancelling everything that follows.
 //!
-//! If it is left alone, the hover ends in a close wing-shriek (a small 3.2-block gust; the marked
+//! If it is left alone, the hover ends in a close wing-shriek (a small 3.8-block gust; the marked
 //! circle grows under it while it is low, locking moon-white for the last ticks) and it
 //! immediately slides a shadow out from under itself for a quick Shadow Dive onto its prey.
 use mod_api::ServerHost;
@@ -31,17 +31,17 @@ pub const CONFIG: &str = "\
 # rest is cancelled. Left alone it shrieks (radius, physical damage) and follows with a quick dive
 # (dive_radius, physical damage; a raised shield blocks both). Below half health it perches less.
 range = 44.0
-radius = 3.2
-damage = 7.0
-dive_radius = 2.8
-dive_damage = 10.0
-perch_seconds = 2.6
+radius = 3.8
+damage = 10.0
+dive_radius = 3.4
+dive_damage = 13.0
+perch_seconds = 2.3
 hover_seconds = 0.5
-dive_fuse_seconds = 1.3
+dive_fuse_seconds = 1.05
 ";
 
 /// Ticks the shriek ring is visible before it goes off (also the lock lead-in).
-const SHRIEK_LEAD: i32 = 18;
+const SHRIEK_LEAD: i32 = 15;
 const DOWN_TICKS: i32 = 44;
 
 const OPEN: Score = &[
@@ -83,19 +83,19 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let perch = ticks("perch.perch_seconds", 2.6);
+        let perch = ticks("perch.perch_seconds", 2.3);
         Self {
             range: v.ranged("perch.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("perch.radius", 3.2, 1.0, 8.0),
-            damage: v.ranged("perch.damage", 7.0, 0.0, 1000.0) as f32,
-            dive_radius: v.ranged("perch.dive_radius", 2.8, 1.0, 8.0),
-            dive_damage: v.ranged("perch.dive_damage", 10.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("perch.radius", 3.8, 1.0, 8.0),
+            damage: v.ranged("perch.damage", 10.0, 0.0, 1000.0) as f32,
+            dive_radius: v.ranged("perch.dive_radius", 3.4, 1.0, 8.0),
+            dive_damage: v.ranged("perch.dive_damage", 13.0, 0.0, 1000.0) as f32,
             perch: if enraged {
                 (perch as f64 * 0.82).round() as i32
             } else {
                 perch
             },
-            dive_fuse: ticks("perch.dive_fuse_seconds", 1.3).max(LOCK + 6),
+            dive_fuse: ticks("perch.dive_fuse_seconds", 1.05).max(LOCK + 6),
         }
     }
 }
@@ -128,7 +128,7 @@ impl Perch {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         let target = landing(cx, cx.aim_at(focus, settings.range * 1.5)?);
-        let total = tell::windup(rng, (settings.perch - 8).max(LOCK + 8), 8, 0.25).max(LOCK + 6);
+        let total = tell::windup(rng, (settings.perch - 8).max(LOCK + 8), 6, 0.25).max(LOCK + 6);
         // It comes down to a low hover right over its prey.
         descend(cx, shape::up(target, HOVER));
         let mut sound = Vec::new();
@@ -297,7 +297,7 @@ impl Attack for Perch {
                             .trail(Look::of(Pt::Ash)),
                     );
                     score(&mut self.sound, shape::up(at, 0.8), IMPACT);
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Dive {
                         left: left - 1,

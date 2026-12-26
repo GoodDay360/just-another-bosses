@@ -1,5 +1,7 @@
 //! Fuse Creeper: the Creeper's boss version. Its own fuse never lights; the fight is a series
 //! of marked blasts, a charge that ends in one, and a charged core that sweeps the ground.
+//! Its first phase is a false end: the fuse is not done with it, and through the Rift it rises
+//! unbound.
 //! Its kit (`kit`): Minefield, Fuse Line, Shrapnel Bloom and, in its second wind, the Last Fuse.
 mod fuse;
 mod kit;
@@ -30,19 +32,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "I finally chose when my own end would come.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I was made to explode, but I chose to wait.",
-    text_color: "green",
-    size: 2.0,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "Not yet|The fuse is not done with me.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I was made to explode, but I chose to wait.",
+        text_color: "green",
+        size: 2.0,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Fuse Creeper: Fuse Unbound",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "I chose when it ended, and I chose right.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The fuse lights at last",
+        rise_line: "I held it in all this time, and the Rift has lit the fuse.",
+        text_color: "green",
+        size: 2.0,
+    },
+];
 
 
 pub static PROFILE: Profile = Profile {
@@ -50,16 +67,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 70,
+    first_cooldown: 45,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.last_fuse",
     rite: Some(&ALTAR),
-    base_armor: 0.0,
-    base_toughness: 0.0,
-    melee_damage: 4.0,
+    base_armor: 2.0,
+    base_toughness: 1.0,
+    melee_damage: 7.0,
     knockback: 0.3,
     health_scale: 25.0,
     vanilla_armor: 0.0,
@@ -69,8 +86,9 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: true,
     abilities: &[],
+    // Phase 1: Fuse and Chain Blast. Phase 2: Shrapnel Bloom joins above half health, the Last Fuse below.
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

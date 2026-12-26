@@ -1,5 +1,5 @@
 //! Spike Ring: the Guardian's shell seals shut (the eye is not exposed) and a ring band around it
-//! — 2.6 to 4.2 blocks out, its own body inside the safe centre, open ground beyond the outer
+//! — 3.0 to 5.2 blocks out, its own body inside the safe centre, open ground beyond the outer
 //! edge — fills with prismarine spikes. Both rings are drawn sea-cyan and lock coral for the last
 //! ticks; when they close, spikes erupt all round the band: physical damage and a launch upward
 //! (a raised shield facing the Guardian blocks it). Then the shell cracks open and the eye glints
@@ -29,11 +29,11 @@ pub const CONFIG: &str = "\
 # and a launch (a raised shield facing the Guardian blocks it). The centre and beyond the outer
 # edge are safe. After the eruption the eye opens for open_seconds (a window).
 range = 40.0
-inner = 2.6
-outer = 4.2
-damage = 8.0
-windup_seconds = 1.2
-open_seconds = 0.8
+inner = 3.0
+outer = 5.2
+damage = 11.5
+windup_seconds = 1.0
+open_seconds = 0.7
 ";
 
 const OPEN: Score = &[
@@ -62,17 +62,17 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 20.0) * 20.0).round() as i32
         };
-        let windup = ticks("spike_ring.windup_seconds", 1.2);
+        let windup = ticks("spike_ring.windup_seconds", 1.0);
         Self {
-            inner: v.ranged("spike_ring.inner", 2.6, 1.0, 10.0),
-            outer: v.ranged("spike_ring.outer", 4.2, 1.5, 12.0),
-            damage: v.ranged("spike_ring.damage", 8.0, 0.0, 1000.0) as f32,
+            inner: v.ranged("spike_ring.inner", 3.0, 1.0, 10.0),
+            outer: v.ranged("spike_ring.outer", 5.2, 1.5, 12.0),
+            damage: v.ranged("spike_ring.damage", 11.5, 0.0, 1000.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
                 windup
             },
-            open: ticks("spike_ring.open_seconds", 0.8),
+            open: ticks("spike_ring.open_seconds", 0.7),
         }
     }
 }

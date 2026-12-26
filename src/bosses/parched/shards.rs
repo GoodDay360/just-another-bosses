@@ -1,6 +1,6 @@
 //! Bone Shards: the Parched draws and looses a fan of three bone-tipped arrows at once — three
-//! narrow lanes fanned 14° apart from its position toward its prey (the bearing follows them until
-//! it locks crimson). Each strip (14 blocks, 0.7 blocks each side) is the exact hitbox: physical
+//! narrow lanes fanned 17° apart from its position toward its prey (the bearing follows them until
+//! it locks crimson). Each strip (17 blocks, 0.95 blocks each side) is the exact hitbox: physical
 //! damage to anyone on a lane (a raised shield facing the Parched blocks it), once per target.
 //! Below half health it charges faster.
 use mod_api::ServerHost;
@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 # Three fan-shaped lanes from the Parched toward its prey, loosed at once: physical damage on the
 # strips (a raised shield facing the Parched blocks it), each target hit once.
 range = 44.0
-length = 14.0
-half_width = 0.7
-spread_degrees = 14.0
-damage = 8.0
-windup_seconds = 1.1
+length = 17.0
+half_width = 0.95
+spread_degrees = 17.0
+damage = 12.0
+windup_seconds = 0.95
 ";
 
 const OPEN: Score = &[
@@ -55,13 +55,13 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("bone_shards.windup_seconds", 1.1, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("bone_shards.windup_seconds", 0.95, 0.2, 10.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("bone_shards.range", 44.0, 8.0, 64.0),
-            length: v.ranged("bone_shards.length", 14.0, 4.0, 32.0),
-            half: v.ranged("bone_shards.half_width", 0.7, 0.2, 3.0),
-            spread: v.ranged("bone_shards.spread_degrees", 14.0, 2.0, 45.0).to_radians(),
-            damage: v.ranged("bone_shards.damage", 8.0, 0.0, 1000.0) as f32,
+            length: v.ranged("bone_shards.length", 17.0, 4.0, 32.0),
+            half: v.ranged("bone_shards.half_width", 0.95, 0.2, 3.0),
+            spread: v.ranged("bone_shards.spread_degrees", 17.0, 2.0, 45.0).to_radians(),
+            damage: v.ranged("bone_shards.damage", 12.0, 0.0, 1000.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
@@ -190,7 +190,7 @@ impl Attack for BoneShards {
                     }
                     impact::flash(cx.host, cx.level, origin, CRIMSON, Tier::Show);
                     score(&mut self.sound, origin, FIRE);
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

@@ -1,7 +1,7 @@
 //! Blink Bite: the Endermite picks the nearest standing pearl to its prey and marks a short, wide
-//! bite lane from that pearl through its prey (the strip and the 2-block bite circle at its end
+//! bite lane from that pearl through its prey (the strip and the 2.6-block bite circle at its end
 //! are the exact hitbox; physical — a raised shield facing the pearl blocks it). At the lock it
-//! blinks to the pearl and snaps down the lane: 9 physical on the lane, 11 in the bite circle.
+//! blinks to the pearl and snaps down the lane: 12 physical on the lane, 14 in the bite circle.
 //!
 //! It needs a pearl to blink from: if the pearl it chose is smashed during the wind-up it picks
 //! another; if none are left, the blink fails — it twitches in place, dazed for the opening.
@@ -31,12 +31,12 @@ pub const CONFIG: &str = "\
 # pearl and snaps the lane (lane damage, bite circle damage; physical, a shield facing the pearl
 # blocks it). No standing pearl: the blink fails and the Endermite is dazed.
 range = 40.0
-lane_half_width = 0.8
-lane_extra = 1.6
-bite_radius = 2.0
-damage = 9.0
-bite_damage = 11.0
-fuse_seconds = 1.0
+lane_half_width = 1.05
+lane_extra = 2.0
+bite_radius = 2.6
+damage = 12.0
+bite_damage = 14.0
+fuse_seconds = 0.85
 ";
 
 const FIZZLE_TICKS: i32 = 34;
@@ -72,14 +72,14 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let fuse = (v.ranged("blink_bite.fuse_seconds", 1.0, 0.2, 5.0) * 20.0).round() as i32;
+        let fuse = (v.ranged("blink_bite.fuse_seconds", 0.85, 0.2, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("blink_bite.range", 40.0, 8.0, 64.0),
-            half: v.ranged("blink_bite.lane_half_width", 0.8, 0.3, 3.0),
-            extra: v.ranged("blink_bite.lane_extra", 1.6, 0.5, 5.0),
-            radius: v.ranged("blink_bite.bite_radius", 2.0, 0.8, 6.0),
-            damage: v.ranged("blink_bite.damage", 9.0, 0.0, 1000.0) as f32,
-            bite_damage: v.ranged("blink_bite.bite_damage", 11.0, 0.0, 1000.0) as f32,
+            half: v.ranged("blink_bite.lane_half_width", 1.05, 0.3, 3.0),
+            extra: v.ranged("blink_bite.lane_extra", 2.0, 0.5, 5.0),
+            radius: v.ranged("blink_bite.bite_radius", 2.6, 0.8, 6.0),
+            damage: v.ranged("blink_bite.damage", 12.0, 0.0, 1000.0) as f32,
+            bite_damage: v.ranged("blink_bite.bite_damage", 14.0, 0.0, 1000.0) as f32,
             fuse: if enraged {
                 (fuse as f64 * 0.84).round() as i32
             } else {

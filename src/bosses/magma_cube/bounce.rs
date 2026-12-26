@@ -25,8 +25,8 @@ pub const CONFIG: &str = "\
 [bounce]
 # A leap and slam onto the marked circle; the landing cools its shell (the Crust & Core window).
 range = 30.0
-damage = 12.0
-radius = 4.6
+damage = 15.0
+radius = 5.8
 weight = 1.0
 ";
 
@@ -48,13 +48,13 @@ const LAND: Score = &[
 ];
 
 const SLAM_BLAST: Blast = Blast {
-    radius: 4.2,
+    radius: 5.0,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:flame", 4), ("minecraft:lava", 2), ("minecraft:large_smoke", 2)],
     sound: "minecraft:item.mace.smash_ground",
 };
 
-const LEAP: i32 = 12;
+const LEAP: i32 = 10;
 
 enum Phase {
     Aim,
@@ -84,16 +84,16 @@ impl Bounce {
         let range = aim::value("bounce.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let center = aim::ground(cx, target);
-        let left = aim::windup(rng, 20, 7, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 17, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
-        let radius = aim::value("bounce.radius", 4.6, 2.0, 9.0) + if enraged { 0.4 } else { 0.0 };
+        let radius = aim::value("bounce.radius", 5.8, 2.0, 9.0) + if enraged { 0.4 } else { 0.0 };
         Some(Self {
             center,
             radius,
-            damage: aim::value("bounce.damage", 12.0, 0.0, 1000.0) as f32,
+            damage: aim::value("bounce.damage", 15.0, 0.0, 1000.0) as f32,
             range,
             focus,
             left,
@@ -103,7 +103,7 @@ impl Bounce {
             leap_left: 0,
             locked: false,
             voices,
-            tail: 6,
+            tail: 4,
             tick: 0,
         })
     }
@@ -163,7 +163,7 @@ impl Attack for Bounce {
                     // The landing cools its shell: Crust & Core opens.
                     state::cool(cx, crust_ticks());
                     self.phase = Phase::Tail;
-                    self.tail = 6;
+                    self.tail = 4;
                 }
             }
             Phase::Tail => {

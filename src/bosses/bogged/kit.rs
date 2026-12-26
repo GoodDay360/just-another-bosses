@@ -21,7 +21,7 @@ use super::moves;
 
 pub const MOSS: u32 = 0x7FA33A;
 pub const BILE: u32 = 0xE8F06A;
-pub const PALETTE: Palette = Palette::new(Look::dust(MOSS, 1.5), Look::dust(BILE, 1.8), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(MOSS, 1.5), Look::dust(BILE, 1.8), 8);
 
 /// The fen bursting: mud, spores and water.
 pub const FEN_BLAST: Blast = Blast {

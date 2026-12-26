@@ -24,17 +24,17 @@ pub const CONFIG: &str = "\
 # step sideways and the chase curls past you. Physical (a raised shield facing the Evoker blocks
 # it). Below half health the chase is longer and quicker.
 range = 30.0
-damage = 8.0
-radius = 1.7
+damage = 11.0
+radius = 2.1
 fangs = 7
 fangs_enraged = 10
-step_blocks = 1.9
+step_blocks = 1.7
 ";
 
 /// Ticks a placed fang is drawn before it erupts (its last `LOCK` in bone-white).
-const FUSE: i32 = 14;
+const FUSE: i32 = 12;
 /// How far the path may turn toward the prey each step (radians).
-const TURN: f64 = 0.34;
+const TURN: f64 = 0.40;
 
 const OPEN: Score = &[
     hit(0, "entity.evoker.prepare_attack", 0.55, 4.0),
@@ -61,10 +61,10 @@ impl Settings {
         let key = if enraged { "fang_chase.fangs_enraged" } else { "fang_chase.fangs" };
         Self {
             range: v.ranged("fang_chase.range", 30.0, 6.0, 64.0),
-            damage: v.ranged("fang_chase.damage", 8.0, 0.0, 1000.0) as f32,
-            radius: v.ranged("fang_chase.radius", 1.7, 0.8, 6.0),
+            damage: v.ranged("fang_chase.damage", 11.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("fang_chase.radius", 2.1, 0.8, 6.0),
             fangs: v.ranged(key, if enraged { 10.0 } else { 7.0 }, 1.0, 24.0) as i32,
-            step: v.ranged("fang_chase.step_blocks", 1.9, 0.8, 5.0),
+            step: v.ranged("fang_chase.step_blocks", 1.7, 0.8, 5.0),
         }
     }
 }
@@ -114,7 +114,7 @@ impl FangChase {
             dir,
             placed: 0,
             // The first fang is sometimes held a beat to catch an early dodge.
-            next_in: windup(rng, if enraged { 10 } else { 14 }, 8, 0.3),
+            next_in: windup(rng, if enraged { 9 } else { 12 }, 8, 0.3),
             fangs: Vec::new(),
             sound,
         })

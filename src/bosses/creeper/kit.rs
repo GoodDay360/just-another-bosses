@@ -26,7 +26,7 @@ use super::moves;
 pub const GREEN: u32 = 0x5FCB3A;
 pub const FLASH: u32 = 0xFFFFFF;
 pub const CHARGE: u32 = 0x7FD4FF;
-pub const PALETTE: Palette = Palette::new(Look::dust(GREEN, 1.5), Look::dust(FLASH, 1.9), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(GREEN, 1.5), Look::dust(FLASH, 1.9), 8);
 
 pub const BOOM: Blast = Blast {
     radius: 3.0,
@@ -144,7 +144,7 @@ impl Presence for UnlitFuse {
             fuse::Event::Reset => {
                 if let Some(at) = cx.position() {
                     let ground = spot(cx, at);
-                    let snap = shape::ring(shape::up(ground, 0.12), 2.2, 24, 0.0);
+                    let snap = shape::ring(shape::up(ground, 0.12), fuse::blast_radius(), 44, 0.0);
                     look::draw(cx.host, cx.level, &Look::dust(FLASH, 1.6), &snap, Tier::Show);
                     look::puff(cx.host, cx.level, &Look::of(Pt::LargeSmoke).spread(0.5, 0.5, 0.5).count(10), shape::up(ground, 1.0), Tier::Show);
                     crate::common::cine::sound::play(cx.host, cx.level, "block.fire.extinguish", shape::up(ground, 1.0), 2.6, 0.8, Tier::Danger);
@@ -157,9 +157,10 @@ impl Presence for UnlitFuse {
         let total = fuse::total_ticks().max(1);
         if let Some(at) = cx.position() {
             let ground = spot(cx, at);
+            let radius = fuse::blast_radius();
             let grow: f64 = 1.0 - (left - 1).max(0) as f64 / total as f64;
-            let mut pts = shape::ring(shape::up(ground, 0.12), 2.2, 26, 0.0);
-            pts.extend(shape::ring(shape::up(ground, 0.12), (2.2 * grow).max(0.2), 16, left as f64 * 0.1));
+            let mut pts = shape::ring(shape::up(ground, 0.12), radius, 44, 0.0);
+            pts.extend(shape::ring(shape::up(ground, 0.12), (radius * grow).max(0.25), 24, left as f64 * 0.1));
             PALETTE.draw(cx, &pts, left);
             if fuse::flash(owner) > 0 {
                 look::puff(cx.host, cx.level, &Look::dust(FLASH, 2.4).spread(0.6, 0.9, 0.6).count(8), shape::up(ground, 1.0), Tier::Show);

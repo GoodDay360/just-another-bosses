@@ -27,13 +27,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [sand_tomb]
 # Sand Tomb (second wind): three marked pits that erupt in turn, then a short quicksand well.
-damage = 9.0
-erupt_drain = 15.0
+damage = 12.0
+erupt_drain = 18.0
 # Moisture taken per second while standing in a pit's quicksand.
-drain_per_second = 10.0
+drain_per_second = 12.0
 pits = 3
-radius = 1.35
-quicksand_ticks = 50
+radius = 1.75
+quicksand_ticks = 44
 ";
 
 struct Settings {
@@ -49,12 +49,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("sand_tomb.damage", 9.0, 0.0, 1000.0) as f32,
-            erupt_drain: v.ranged("sand_tomb.erupt_drain", 15.0, 0.0, 200.0) as f32,
-            drain_per_second: v.ranged("sand_tomb.drain_per_second", 10.0, 0.0, 200.0) as f32,
+            damage: v.ranged("sand_tomb.damage", 12.0, 0.0, 1000.0) as f32,
+            erupt_drain: v.ranged("sand_tomb.erupt_drain", 18.0, 0.0, 200.0) as f32,
+            drain_per_second: v.ranged("sand_tomb.drain_per_second", 12.0, 0.0, 200.0) as f32,
             pits: v.ranged("sand_tomb.pits", 3.0, 1.0, 5.0) as usize,
-            radius: v.ranged("sand_tomb.radius", 1.35, 0.5, 5.0),
-            quicksand: v.ranged("sand_tomb.quicksand_ticks", 50.0, 10.0, 200.0) as i32,
+            radius: v.ranged("sand_tomb.radius", 1.75, 0.5, 5.0),
+            quicksand: v.ranged("sand_tomb.quicksand_ticks", 44.0, 10.0, 200.0) as i32,
         }
     }
 }
@@ -76,7 +76,7 @@ const ERUPT_ONE: &[crate::common::cine::sound::Note] = &[
 ];
 
 /// Ticks between one pit's eruption and the next.
-const STAGGER: i32 = 4;
+const STAGGER: i32 = 3;
 /// Slowness amplifier in quicksand (1 = Slowness II).
 const MUD_SLOW: i32 = 1;
 
@@ -111,7 +111,7 @@ impl SandTomb {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let dir = shape::flat_dir(me, aim);
-        let wind = tell::windup(rng, 20, 6, 0.25).max(LOCK + 2);
+        let wind = tell::windup(rng, 17, 5, 0.25).max(LOCK + 2);
         let mut tomb = Self {
             settings: Settings::load(),
             k,
@@ -137,7 +137,7 @@ impl SandTomb {
         let n = self.settings.pits.max(1);
         let k = self.k;
         let side = [-dir[1], dir[0]];
-        let offset = 2.0 * k;
+        let offset = 2.4 * k;
         let ground_at = |x: f64, z: f64, y: f64| -> P {
             cx.ground_below([x, y + 1.5, z], 3.0, 6.0)
                 .unwrap_or([x, y, z])

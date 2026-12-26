@@ -24,8 +24,8 @@ pub const CONFIG: &str = "\
 [split]
 # Below half health: small magma cubes pinched off its shell (they cool and leave after a while).
 count = 2
-cooldown_seconds = 15.0
-lifetime_seconds = 12.0
+cooldown_seconds = 12.0
+lifetime_seconds = 10.0
 weight = 1.0
 ";
 
@@ -70,7 +70,7 @@ impl Split {
         }
         let count = aim::value("split.count", 2.0, 1.0, 5.0) as usize;
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 14, 5, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 12, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
         Some(Self {
@@ -105,9 +105,9 @@ impl Attack for Split {
                 self.left -= 1;
                 if self.left == 0 {
                     self.done = true;
-                    self.after = 8;
-                    state::split_cooldown(owner, (aim::value("split.cooldown_seconds", 15.0, 3.0, 120.0) * 20.0).round() as i32);
-                    let life = (aim::value("split.lifetime_seconds", 12.0, 2.0, 60.0) * 20.0).round() as i32;
+                    self.after = 6;
+                    state::split_cooldown(owner, (aim::value("split.cooldown_seconds", 12.0, 3.0, 120.0) * 20.0).round() as i32);
+                    let life = (aim::value("split.lifetime_seconds", 10.0, 2.0, 60.0) * 20.0).round() as i32;
                     let ids = moves::summon_adds(cx, KIND, self.count, 2.8);
                     for id in ids {
                         if let Some(entity) = cx.host.entity(id) {

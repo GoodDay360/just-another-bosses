@@ -34,12 +34,12 @@ range = 30.0
 runes = 4
 runes_enraged = 5
 # The rune's circle radius (the exact hitbox) and its soul damage at the centre.
-radius = 1.7
-damage = 9.0
+radius = 2.1
+damage = 11.0
 # Seconds a player must stay inside a rune to silence it.
 hold_seconds = 0.5
 # Seconds from speaking to eruption (each rune of a set is staggered a little later).
-fuse_seconds = 2.1
+fuse_seconds = 1.9
 ";
 
 const OPEN: Score = &[
@@ -89,10 +89,10 @@ impl Settings {
             range: v.ranged("spoken_runes.range", 30.0, 6.0, 64.0),
             runes: v.ranged("spoken_runes.runes", 4.0, 1.0, 10.0) as i32,
             runes_enraged: v.ranged("spoken_runes.runes_enraged", 5.0, 1.0, 10.0) as i32,
-            radius: v.ranged("spoken_runes.radius", 1.7, 0.8, 6.0),
-            damage: v.ranged("spoken_runes.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("spoken_runes.radius", 2.1, 0.8, 6.0),
+            damage: v.ranged("spoken_runes.damage", 11.0, 0.0, 1000.0) as f32,
             hold: ticks("spoken_runes.hold_seconds", 0.5).max(4),
-            fuse: ticks("spoken_runes.fuse_seconds", 2.1).max(LOCK + 6),
+            fuse: ticks("spoken_runes.fuse_seconds", 1.9).max(LOCK + 6),
         }
     }
 }

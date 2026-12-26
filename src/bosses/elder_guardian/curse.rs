@@ -28,13 +28,13 @@ pub const CONFIG: &str = "\
 # channel and the curse lifts at once, the Elder reels (broken_seconds) and the move ends.
 range = 40.0
 pylons = 3
-pylon_ring = 6.5
-plant_ticks = 22
-channel_seconds = 8.0
+pylon_ring = 7.5
+plant_ticks = 18
+channel_seconds = 6.5
 hall_radius = 34.0
 curse_darkness_seconds = 3.5
 curse_fatigue_seconds = 2.5
-broken_seconds = 2.4
+broken_seconds = 2.0
 ";
 
 const OPEN: Score = &[
@@ -79,13 +79,13 @@ impl Settings {
         Self {
             range: v.ranged("hall_curse.range", 40.0, 8.0, 64.0),
             count: v.ranged("hall_curse.pylons", 3.0, 1.0, 6.0) as usize,
-            ring: v.ranged("hall_curse.pylon_ring", 6.5, 2.0, 16.0),
-            plant: ticks("hall_curse.plant_ticks", 22.0 / 20.0).max(4),
-            channel: ticks("hall_curse.channel_seconds", 8.0).max(20),
+            ring: v.ranged("hall_curse.pylon_ring", 7.5, 2.0, 16.0),
+            plant: ticks("hall_curse.plant_ticks", 18.0 / 20.0).max(4),
+            channel: ticks("hall_curse.channel_seconds", 6.5).max(20),
             hall: v.ranged("hall_curse.hall_radius", 34.0, 8.0, 64.0),
             dark: ticks("hall_curse.curse_darkness_seconds", 3.5),
             fatigue: ticks("hall_curse.curse_fatigue_seconds", 2.5),
-            broken: ticks("hall_curse.broken_seconds", 2.4),
+            broken: ticks("hall_curse.broken_seconds", 2.0),
         }
     }
 }

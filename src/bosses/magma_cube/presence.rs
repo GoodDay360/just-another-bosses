@@ -69,7 +69,7 @@ const DEATH_BLAST: Blast = Blast {
 
 /// Crust lasts this long after a Bounce landing (config `crust.crust_seconds`).
 pub fn crust_ticks() -> i32 {
-    (aim::value("crust.crust_seconds", 2.8, 0.5, 8.0) * 20.0).round() as i32
+    (aim::value("crust.crust_seconds", 2.4, 0.5, 8.0) * 20.0).round() as i32
 }
 
 pub struct Magma {

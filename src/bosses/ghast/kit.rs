@@ -16,7 +16,7 @@ use crate::common::kit::{Kit, Mood, Presence, RiteShow};
 use crate::common::rng::Rng;
 use crate::common::sizes;
 
-use super::{bloom, echo, pull, rain, wail, NAME, PHASE};
+use super::{bloom, echo, pull, rain, wail, NAME, PHASES};
 
 // The palette.
 /// A danger still being aimed: tear blue.
@@ -32,7 +32,7 @@ pub const PALETTE: crate::common::cine::tell::Palette =
     crate::common::cine::tell::Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays white before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// The tear blast of a grief strike.
 pub const TEAR_BLAST: Blast = Blast {
@@ -91,7 +91,7 @@ impl Kit for GhastKit {
 
 /// The boss's scale relative to this folder's tuned constants (1.0 at the shared table's scale).
 pub fn scaled(base: f64) -> f64 {
-    base * sizes::scale_for(NAME, PHASE.key, PHASE.size) / PHASE.size
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
 /// Draws a danger: tear blue while it can still move, white once locked.

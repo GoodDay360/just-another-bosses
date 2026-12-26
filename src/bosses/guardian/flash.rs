@@ -1,6 +1,6 @@
 //! Blinding Flash: the Guardian parts its shell (the eye glints — vulnerable while it charges and
-//! briefly after) and aims a short, bright cone at its prey (8 blocks, 80° wide). The cone is the
-//! exact hitbox: 6 soul (70% at the far arc) and **Blindness** for 3 s (milk lifts it). Step out
+//! briefly after) and aims a short, bright cone at its prey (9.5 blocks, 96° wide). The cone is
+//! the exact hitbox: 9 soul (70% at the far arc) and **Blindness** for 3 s (milk lifts it). Step out
 //! of the cone, or out of the eye's sight. Below half health it charges faster.
 use mod_api::ServerHost;
 use std::sync::atomic::AtomicBool;
@@ -27,13 +27,13 @@ pub const CONFIG: &str = "\
 # Eye open (vulnerable) while it aims a short cone and while it recovers. The cone (length,
 # half-angle in degrees) is the exact hitbox: soul damage plus blindness (milk lifts it).
 range = 40.0
-length = 8.0
-half_angle_degrees = 40.0
-damage = 6.0
+length = 9.5
+half_angle_degrees = 48.0
+damage = 9.0
 edge_share = 0.7
-window_seconds = 0.8
+window_seconds = 0.65
 blind_seconds = 3.0
-after_seconds = 0.5
+after_seconds = 0.4
 ";
 
 const OPEN: Score = &[
@@ -65,12 +65,12 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 20.0) * 20.0).round() as i32
         };
-        let window = ticks("blinding_flash.window_seconds", 0.8);
+        let window = ticks("blinding_flash.window_seconds", 0.65);
         Self {
             range: v.ranged("blinding_flash.range", 40.0, 8.0, 64.0),
-            length: v.ranged("blinding_flash.length", 8.0, 2.0, 20.0),
-            half: v.ranged("blinding_flash.half_angle_degrees", 40.0, 10.0, 100.0).to_radians(),
-            damage: v.ranged("blinding_flash.damage", 6.0, 0.0, 1000.0) as f32,
+            length: v.ranged("blinding_flash.length", 9.5, 2.0, 20.0),
+            half: v.ranged("blinding_flash.half_angle_degrees", 48.0, 10.0, 100.0).to_radians(),
+            damage: v.ranged("blinding_flash.damage", 9.0, 0.0, 1000.0) as f32,
             edge: v.ranged("blinding_flash.edge_share", 0.7, 0.0, 1.0) as f32,
             window: if enraged {
                 (window as f64 * 0.84).round() as i32
@@ -78,7 +78,7 @@ impl Settings {
                 window
             },
             blind: ticks("blinding_flash.blind_seconds", 3.0),
-            after: ticks("blinding_flash.after_seconds", 0.5),
+            after: ticks("blinding_flash.after_seconds", 0.4),
         }
     }
 }

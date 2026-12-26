@@ -1,7 +1,7 @@
 //! Gate Rush — the Pearl Endermite's signature play: **Pearl Gates**.
 //!
 //! It tops its standing pearls up to three (planting new ones around its prey's spot), dissolves
-//! into a pearl glint, and a marked 2.2-block burst opens on every pearl it holds. The circles
+//! into a pearl glint, and a marked 2.8-block burst opens on every pearl it holds. The circles
 //! lock mint-white for the last ticks, then it rushes through the gates one after another, a few
 //! ticks apart, bursting at each pearl: physical damage (a raised shield facing a pearl blocks
 //! that burst) and the pearl is spent. Below half health it plants and rushes quicker.
@@ -37,10 +37,10 @@ pub const CONFIG: &str = "\
 # and the rush fizzles.
 range = 40.0
 pearls = 3
-radius = 2.2
-damage = 8.0
+radius = 2.8
+damage = 11.0
 edge_share = 0.6
-fuse_seconds = 1.2
+fuse_seconds = 1.0
 ";
 
 const FIZZLE_TICKS: i32 = 40;
@@ -74,12 +74,12 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let fuse = (v.ranged("gate_rush.fuse_seconds", 1.2, 0.3, 5.0) * 20.0).round() as i32;
+        let fuse = (v.ranged("gate_rush.fuse_seconds", 1.0, 0.3, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("gate_rush.range", 40.0, 8.0, 64.0),
             pearls: v.ranged("gate_rush.pearls", 3.0, 1.0, 6.0) as usize,
-            radius: v.ranged("gate_rush.radius", 2.2, 0.8, 8.0),
-            damage: v.ranged("gate_rush.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("gate_rush.radius", 2.8, 0.8, 8.0),
+            damage: v.ranged("gate_rush.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("gate_rush.edge_share", 0.6, 0.0, 1.0) as f32,
             fuse: if enraged {
                 (fuse as f64 * 0.84).round() as i32

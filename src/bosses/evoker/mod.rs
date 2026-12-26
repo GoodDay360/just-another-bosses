@@ -3,13 +3,14 @@
 //! Phase 1 is the voice of the rite testing you with **Spoken Runes** (the signature: hold a lit
 //! rune to silence it, or it erupts). At 25% the totem in its offhand takes the blow; the rite
 //! carries on, and the full kit rises: runes, **Fang Chase** (a curving fang trail that turns
-//! too slowly to follow a strafing target), **Totem Leap** (blink-slam onto a marked circle),
-//! **Wololo** (a cover-clipped wedge of spoken power), **Fang Ring** (the classic fang circle,
-//! answering twice below half health) and, below half health, **Rite Unbound** (a double spiral
-//! of fangs unwinding from its feet). Its moves, look, phase prelude, death and rite are its own.
+//! too slowly to follow a strafing target), **Fang Jaws** (two parallel fang walls closing inward
+//! across a marked corridor around the prey), **Wololo** (a cover-clipped wedge of spoken
+//! power), **Fang Ring** (the classic fang circle, answering twice below half health) and,
+//! below half health, **Rite Unbound** (a double spiral of fangs unwinding from its feet). Its
+//! moves, look, phase prelude, death and rite are its own.
 mod chase;
 mod kit;
-mod leap;
+mod jaws;
 mod ring;
 mod runes;
 mod spiral;
@@ -17,8 +18,8 @@ mod wololo;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{
-    clear_line, danger, hex, hit_disc, landing, mark_points, rune_points, score, totem_prop,
-    windup, ASH, FANG_BLAST, JADE, LOCK,
+    clear_line, danger, hex, hit_disc, landing, mark_points, rune_points, score, windup, ASH,
+    JADE, LOCK,
 };
 
 use mod_api::EquipmentSlot;
@@ -53,7 +54,7 @@ pub const PHASES: [PhaseSpec; 2] = [
     PhaseSpec {
         key: "phase_1",
         name: TITLE,
-        bar_color: "gray",
+        bar_color: "white",
         health_percent: 25.0,
         delay_seconds: None,
         death_line: "The word goes on|You have silenced me, but the word still speaks through my totem.",
@@ -105,14 +106,14 @@ pub static PROFILE: Profile = Profile {
     advancement: ADVANCEMENT,
     phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 55,
+    first_cooldown: 40,
     spawn_chance: 0.4,
     natural_only: false,
     marker: "just_another_bosses.rite_unspoken",
     rite: Some(&ALTAR),
-    base_armor: 8.0,
-    base_toughness: 4.0,
-    melee_damage: 4.0,
+    base_armor: 9.0,
+    base_toughness: 5.0,
+    melee_damage: 7.0,
     knockback: 0.5,
     health_scale: 40.0,
     vanilla_armor: 0.0,
@@ -122,7 +123,7 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &[],
-    // Phase 2 opens with runes, the chase, the leap, the word and the ring; Rite Unbound joins
+    // Phase 2 opens with runes, the chase, the jaws, the word and the ring; Rite Unbound joins
     // in its second wind (below half health).
     half_pool: &[0, 1, 2, 3, 4],
     phase1_pool: &[0],

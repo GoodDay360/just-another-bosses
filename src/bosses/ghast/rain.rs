@@ -1,5 +1,5 @@
 //! Sorrow Rain: the Ghast cries and tears fall from the sky onto marked circles around its prey,
-//! each a 2.6-block soul strike a second and a bit after its ring appears. The tears come one
+//! each a 3.3-block soul strike about a second after its ring appears. The tears come one
 //! after another, following where the prey moves.
 //!
 //! **The arena matters:** a tear falls from 24 blocks up and breaks on whatever it meets first.
@@ -33,12 +33,12 @@ pub const CONFIG: &str = "\
 range = 44.0
 tears = 5
 tears_enraged = 6
-radius = 2.6
-damage = 7.0
+radius = 3.3
+damage = 10.0
 # Seconds a tear takes to fall, how high it starts, and the gap between tears.
-fall_seconds = 1.3
+fall_seconds = 1.1
 drop_height = 24.0
-interval_seconds = 0.5
+interval_seconds = 0.4
 ";
 
 const OPEN: Score = &[
@@ -74,11 +74,11 @@ impl Settings {
         Self {
             range: v.ranged("sorrow_rain.range", 44.0, 8.0, 64.0),
             tears: v.ranged(key, if enraged { 6.0 } else { 5.0 }, 1.0, 12.0) as i32,
-            radius: v.ranged("sorrow_rain.radius", 2.6, 1.0, 8.0),
-            damage: v.ranged("sorrow_rain.damage", 7.0, 0.0, 1000.0) as f32,
-            fall: (v.ranged("sorrow_rain.fall_seconds", 1.3, 0.3, 6.0) * 20.0).round() as i32,
+            radius: v.ranged("sorrow_rain.radius", 3.3, 1.0, 8.0),
+            damage: v.ranged("sorrow_rain.damage", 10.0, 0.0, 1000.0) as f32,
+            fall: (v.ranged("sorrow_rain.fall_seconds", 1.1, 0.3, 6.0) * 20.0).round() as i32,
             height: v.ranged("sorrow_rain.drop_height", 24.0, 8.0, 48.0),
-            interval: (v.ranged("sorrow_rain.interval_seconds", 0.5, 0.1, 5.0) * 20.0).round() as i32,
+            interval: (v.ranged("sorrow_rain.interval_seconds", 0.4, 0.1, 5.0) * 20.0).round() as i32,
         }
     }
 }

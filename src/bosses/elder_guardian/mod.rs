@@ -4,9 +4,10 @@
 //! Its kit (`kit`) is all its own: **Hall Curse** (the signature: prismarine curse pylons) plants
 //! strikeable pylons in a ring and channels the curse (Darkness and Mining Fatigue while any
 //! pylon stands); break them all and the curse lifts and the Elder reels dazed. Around it:
-//! **Beam Cross** (two crossing soul beams), **Tide Push** (a charged outward shove), **Phantom
-//! Charge** (a half-spectral rush down a lane), **Whirlpool** (a placed pull-and-pulse) and
-//! **Sweeping Beam** (a ray sweeping a wide sector). Phase 1 (25%) only teases Hall Curse and
+//! **Beam Cross** (two crossing soul beams), **Tide Push** (a charged outward shove), **Deep
+//! Pressure** (a crushing circle around it with one mint safe air pocket), **Whirlpool** (a
+//! placed pull-and-pulse) and **Sweeping Beam** (a ray sweeping a wide sector). Phase 1 (25%)
+//! only teases Hall Curse and
 //! Beam Cross; at 25% the first body falls, the Rising Tide prelude gathers in the silence, and
 //! the full kit rises: above half Hall Curse, Beam Cross and Tide Push; below half all six.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -15,9 +16,9 @@ use crate::common::phases::PhaseSpec;
 use crate::common::mob::profile::*;
 
 mod beam_cross;
-mod charge;
 mod curse;
 mod kit;
+mod pressure;
 mod push;
 mod pylons;
 mod sweep;
@@ -80,14 +81,14 @@ pub static PROFILE: Profile = Profile {
     advancement: ADVANCEMENT,
     phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 65,
+    first_cooldown: 45,
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.tyrant_of_the_deep",
     rite: None,
-    base_armor: 10.0,
-    base_toughness: 4.0,
-    melee_damage: 8.0,
+    base_armor: 11.0,
+    base_toughness: 5.0,
+    melee_damage: 11.0,
     knockback: 0.8,
     health_scale: 12.0,
     vanilla_armor: 0.0,

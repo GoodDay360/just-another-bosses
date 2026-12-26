@@ -25,7 +25,7 @@ use super::watcher;
 
 pub const BARK: u32 = 0xD9D4CC;
 pub const HEART: u32 = 0xFF8A2A;
-pub const PALETTE: Palette = Palette::new(Look::dust(BARK, 1.4), Look::dust(HEART, 1.8), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(BARK, 1.4), Look::dust(HEART, 1.8), 8);
 pub const LOG: &str = "minecraft:pale_oak_log";
 pub const HEART_BLOCK: &str = "minecraft:creaking_heart";
 

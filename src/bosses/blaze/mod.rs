@@ -1,6 +1,7 @@
 //! Cinder Blaze: the Blaze's boss version. Fire given a crown. Its moves, look, turn, death
 //! and rite are its own (`kit`): thrown cinder rods that burst in crosses, a lattice of fire
-//! lanes, a step through the flame, and in its second wind the Sunfall.
+//! lanes, a step through the flame, and in its second wind the Sunfall. Its first phase is a
+//! false end: the fire gutters, and through the Rift it rises unquenched.
 mod kit;
 mod lattice;
 mod rods;
@@ -33,35 +34,50 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "yellow",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "At last, the fire I stole from the Rift is out.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I took the Rift's fire, and I have kept it.",
-    text_color: "gold",
-    size: 2.0,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "yellow",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The fire gutters|The Rift will not let its stolen flame go out.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I took the Rift's fire, and I have kept it.",
+        text_color: "gold",
+        size: 2.0,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Cinder Blaze: The Unquenched",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The stolen fire is out, and the Rift's heat leaves me at last.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The unquenched fire rises",
+        rise_line: "The hole the Rift left in me is open, and the fire comes through.",
+        text_color: "gold",
+        size: 2.0,
+    },
+];
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 60,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.cinder_sovereign",
     rite: Some(&ALTAR),
-    base_armor: 2.0,
-    base_toughness: 0.0,
-    melee_damage: 6.0,
+    base_armor: 3.0,
+    base_toughness: 1.0,
+    melee_damage: 9.0,
     knockback: 0.4,
     health_scale: 25.0,
     vanilla_armor: 0.0,
@@ -71,9 +87,9 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &[],
-    // Rods, lattice and step from the start; the Sunfall joins in its second wind.
+    // Phase 1: rods and lattice only. Phase 2: the step joins above half health, the Sunfall below.
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

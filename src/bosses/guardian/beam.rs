@@ -1,7 +1,7 @@
 //! Watchful Beam — the Tide Guardian's signature: **The Watchful Eye**.
 //!
 //! It opens its eye (the shell parts: a bright eye glints at its face — this is the only time it
-//! can be hurt) and charges a wide beam wedge locked on its prey: a 14-block wedge, 110° wide,
+//! can be hurt) and charges a wide beam wedge locked on its prey: a 16.5-block wedge, 128° wide,
 //! drawn sea-cyan and turning coral for the last ticks as its bearing follows the prey. When it
 //! fires, everyone in the wedge takes soul damage (full near the eye, 60% at the far arc — armour
 //! does not help; sidestep the wedge or get behind it). Afterwards the eye **stays open** while
@@ -31,12 +31,12 @@ pub const CONFIG: &str = "\
 # half-angle in degrees) is the exact hitbox: soul damage, full near the eye to edge_share at the
 # far arc. Sidestep the wedge.
 range = 40.0
-length = 14.0
-half_angle_degrees = 55.0
-damage = 10.0
+length = 16.5
+half_angle_degrees = 64.0
+damage = 12.0
 edge_share = 0.6
-window_seconds = 1.4
-recoil_seconds = 1.4
+window_seconds = 1.2
+recoil_seconds = 1.1
 ";
 
 const OPEN: Score = &[
@@ -67,19 +67,19 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let window = ticks("watchful_beam.window_seconds", 1.4);
+        let window = ticks("watchful_beam.window_seconds", 1.2);
         Self {
             range: v.ranged("watchful_beam.range", 40.0, 8.0, 64.0),
-            length: v.ranged("watchful_beam.length", 14.0, 4.0, 30.0),
-            half: v.ranged("watchful_beam.half_angle_degrees", 55.0, 15.0, 120.0).to_radians(),
-            damage: v.ranged("watchful_beam.damage", 10.0, 0.0, 1000.0) as f32,
+            length: v.ranged("watchful_beam.length", 16.5, 4.0, 30.0),
+            half: v.ranged("watchful_beam.half_angle_degrees", 64.0, 15.0, 120.0).to_radians(),
+            damage: v.ranged("watchful_beam.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("watchful_beam.edge_share", 0.6, 0.0, 1.0) as f32,
             window: if enraged {
                 (window as f64 * 0.84).round() as i32
             } else {
                 window
             },
-            recoil: ticks("watchful_beam.recoil_seconds", 1.4),
+            recoil: ticks("watchful_beam.recoil_seconds", 1.1),
         }
     }
 }

@@ -24,14 +24,14 @@ pub const CONFIG: &str = "\
 # Arrows arcing onto tracked marks one after another: physical damage (a raised shield facing the
 # Parched blocks it) and Wither for wither_seconds (milk lifts it). One more arrow below half.
 range = 44.0
-radius = 2.2
-damage = 6.0
+radius = 2.8
+damage = 10.0
 edge_share = 0.5
-wither_seconds = 3.0
+wither_seconds = 3.5
 arrows = 3
 arrows_enraged = 4
-flight_ticks = 14
-interval_ticks = 4
+flight_ticks = 11
+interval_ticks = 3
 ";
 
 const OPEN: Score = &[
@@ -70,13 +70,13 @@ impl Settings {
         let key = if enraged { "withering_volley.arrows_enraged" } else { "withering_volley.arrows" };
         Self {
             range: v.ranged("withering_volley.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("withering_volley.radius", 2.2, 0.8, 8.0),
-            damage: v.ranged("withering_volley.damage", 6.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("withering_volley.radius", 2.8, 0.8, 8.0),
+            damage: v.ranged("withering_volley.damage", 10.0, 0.0, 1000.0) as f32,
             edge: v.ranged("withering_volley.edge_share", 0.5, 0.0, 1.0) as f32,
-            wither: ticks("withering_volley.wither_seconds", 3.0),
+            wither: ticks("withering_volley.wither_seconds", 3.5),
             arrows: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as i32,
-            flight: v.ranged("withering_volley.flight_ticks", 14.0, LOCK as f64 + 2.0, 40.0) as i32,
-            interval: v.ranged("withering_volley.interval_ticks", 4.0, 1.0, 20.0) as i32,
+            flight: v.ranged("withering_volley.flight_ticks", 11.0, LOCK as f64 + 2.0, 40.0) as i32,
+            interval: v.ranged("withering_volley.interval_ticks", 3.0, 1.0, 20.0) as i32,
         }
     }
 }
@@ -118,7 +118,7 @@ impl WitheringVolley {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         let target = landing(cx, cx.aim_at(focus, settings.range * 1.5)?);
-        let left = tell::windup(rng, 14, 6, 0.2).max(8);
+        let left = tell::windup(rng, 12, 5, 0.2).max(8);
         let mut me = Self {
             settings,
             focus,
@@ -146,7 +146,7 @@ impl WitheringVolley {
             return;
         };
         let at = landing(cx, target);
-        let left = tell::windup(rng, 10, 6, 0.25).max(6);
+        let left = tell::windup(rng, 9, 5, 0.25).max(6);
         self.aim = Some(Aim {
             at,
             left,

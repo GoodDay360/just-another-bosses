@@ -1,7 +1,7 @@
-//! Sweeping Beam: the Ancient Guardian's eye swells and a wide sector (15 blocks out, 150° wide)
+//! Sweeping Beam: the Ancient Guardian's eye swells and a wide sector (17 blocks out, 165° wide)
 //! is scored faintly on the floor; its base bearing follows its prey while it charges. Then the
 //! beam fires from the eye and **sweeps** across the whole sector from one edge to the other over
-//! about a second: the moving ray (1.1 blocks wide each side, drawn bright as it travels) is the
+//! about a second: the moving ray (1.4 blocks wide each side, drawn bright as it travels) is the
 //! danger — soul damage to anyone it crosses, once per sweep, more near the Elder. Read the
 //! direction of the sweep and get out of its arc, or slip behind the ray.
 use mod_api::ServerHost;
@@ -26,13 +26,13 @@ pub const CONFIG: &str = "\
 # ray sweeps from one edge to the other over sweep_seconds: soul damage on the ray (falloff to
 # edge_share near the far end), each target once per sweep.
 range = 40.0
-length = 15.0
-width = 1.1
-arc_degrees = 150.0
-damage = 8.0
+length = 17.0
+width = 1.4
+arc_degrees = 165.0
+damage = 11.0
 edge_share = 0.6
-charge_seconds = 0.6
-sweep_seconds = 1.1
+charge_seconds = 0.5
+sweep_seconds = 1.0
 ";
 
 const OPEN: Score = &[
@@ -64,14 +64,14 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 10.0) * 20.0).round() as i32
         };
-        let charge = ticks("sweeping_beam.charge_seconds", 0.6);
-        let sweep = ticks("sweeping_beam.sweep_seconds", 1.1);
+        let charge = ticks("sweeping_beam.charge_seconds", 0.5);
+        let sweep = ticks("sweeping_beam.sweep_seconds", 1.0);
         Self {
             range: v.ranged("sweeping_beam.range", 40.0, 8.0, 64.0),
-            length: v.ranged("sweeping_beam.length", 15.0, 4.0, 32.0),
-            width: v.ranged("sweeping_beam.width", 1.1, 0.4, 4.0),
-            arc: v.ranged("sweeping_beam.arc_degrees", 150.0, 30.0, 320.0).to_radians(),
-            damage: v.ranged("sweeping_beam.damage", 8.0, 0.0, 1000.0) as f32,
+            length: v.ranged("sweeping_beam.length", 17.0, 4.0, 32.0),
+            width: v.ranged("sweeping_beam.width", 1.4, 0.4, 4.0),
+            arc: v.ranged("sweeping_beam.arc_degrees", 165.0, 30.0, 320.0).to_radians(),
+            damage: v.ranged("sweeping_beam.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("sweeping_beam.edge_share", 0.6, 0.0, 1.0) as f32,
             charge: if enraged {
                 (charge as f64 * 0.85).round() as i32
@@ -117,7 +117,7 @@ impl SweepingBeam {
         let from = cx.position()?;
         let center = ground_at(cx, from);
         let base = shape::flat_dir(center, target);
-        let total = tell::windup(rng, (settings.charge - 4).max(LOCK + 2), 6, 0.25).max(LOCK + 3);
+        let total = tell::windup(rng, (settings.charge - 4).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);

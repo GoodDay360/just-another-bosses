@@ -3,7 +3,7 @@
 //! 12 soul at the centre, down to 40% at the rim, with a pillar of grief. Run out of the circle.
 //!
 //! **The counter:** it is wide open while it wails. Deal it `interrupt_share` of its health
-//! (8% of the phase bar) before the wail finishes and the wail breaks — the blast never comes,
+//! (7% of the phase bar) before the wail finishes and the wail breaks — the blast never comes,
 //! the Ghast crashes to the ground, and it lies there dazed and unable to act for `grounded_seconds`
 //! (the longest opening in the fight). Its wide body needs a clear spot to land on, searched
 //! nearby when the crash comes.
@@ -32,12 +32,12 @@ pub const CONFIG: &str = "\
 # channel by dealing it interrupt_share of its health meanwhile: the blast is cancelled, it
 # crashes to the ground and lies dazed for grounded_seconds.
 range = 44.0
-radius = 10.0
+radius = 12.0
 damage = 12.0
 edge_share = 0.4
-channel_seconds = 2.5
+channel_seconds = 2.1
 grounded_seconds = 2.5
-interrupt_share = 0.08
+interrupt_share = 0.07
 ";
 
 const OPEN: Score = &[
@@ -75,15 +75,15 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.2, 20.0) * 20.0).round() as i32
         };
-        let channel = ticks("grounded_wail.channel_seconds", 2.5);
+        let channel = ticks("grounded_wail.channel_seconds", 2.1);
         Self {
             range: v.ranged("grounded_wail.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("grounded_wail.radius", 10.0, 3.0, 24.0),
+            radius: v.ranged("grounded_wail.radius", 12.0, 3.0, 24.0),
             damage: v.ranged("grounded_wail.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("grounded_wail.edge_share", 0.4, 0.0, 1.0) as f32,
             channel: if enraged { (channel as f64 * 0.82).round() as i32 } else { channel },
             grounded: ticks("grounded_wail.grounded_seconds", 2.5).max(10),
-            interrupt: v.ranged("grounded_wail.interrupt_share", 0.08, 0.005, 0.5) as f32,
+            interrupt: v.ranged("grounded_wail.interrupt_share", 0.07, 0.005, 0.5) as f32,
         }
     }
 }

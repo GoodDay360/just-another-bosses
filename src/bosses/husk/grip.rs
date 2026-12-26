@@ -27,10 +27,10 @@ pub const CONFIG: &str = "\
 [withering_grip]
 # Withering Grip: a lane hand that drains moisture and drags whoever it catches into a quick
 # cleave. Miss the grip and there is no follow-up.
-damage = 8.0
-drain = 30.0
-follow_damage = 11.0
-follow_drain = 22.0
+damage = 12.0
+drain = 34.0
+follow_damage = 14.0
+follow_drain = 26.0
 # Push toward the Husk applied to a grabbed victim.
 drag = 1.2
 ";
@@ -47,10 +47,10 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("withering_grip.damage", 8.0, 0.0, 1000.0) as f32,
-            drain: v.ranged("withering_grip.drain", 30.0, 0.0, 200.0) as f32,
-            follow: v.ranged("withering_grip.follow_damage", 11.0, 0.0, 1000.0) as f32,
-            follow_drain: v.ranged("withering_grip.follow_drain", 22.0, 0.0, 200.0) as f32,
+            damage: v.ranged("withering_grip.damage", 12.0, 0.0, 1000.0) as f32,
+            drain: v.ranged("withering_grip.drain", 34.0, 0.0, 200.0) as f32,
+            follow: v.ranged("withering_grip.follow_damage", 14.0, 0.0, 1000.0) as f32,
+            follow_drain: v.ranged("withering_grip.follow_drain", 26.0, 0.0, 200.0) as f32,
             drag: v.ranged("withering_grip.drag", 1.2, 0.0, 5.0),
         }
     }
@@ -102,7 +102,7 @@ impl WitheringGrip {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let dir = shape::flat_dir(me, aim);
-        let wind = tell::windup(rng, 14, 6, 0.2).max(2);
+        let wind = tell::windup(rng, 11, 5, 0.2).max(2);
         let mut grip = Self {
             settings: Settings::load(),
             k,
@@ -156,8 +156,8 @@ impl WitheringGrip {
 
     fn grab(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, me: P, dir: [f64; 2]) {
         let k = self.k;
-        let len = 3.8 * k;
-        let half = 0.55 * k;
+        let len = 4.8 * k;
+        let half = 0.7 * k;
         let blow = Blow::new(self.settings.damage, Kind::Physical);
         let outcome = hit::lane_hit(cx, me, dir, len, half, 3.0 * k, blow);
         let mut caught: Option<mod_api::EntityRef> = None;
@@ -196,19 +196,19 @@ impl WitheringGrip {
             let dir = tp
                 .map(|at| shape::flat_dir(me, at))
                 .unwrap_or(dir);
-            let wind = tell::windup(rng, 11, 4, 0.2).max(2);
+            let wind = tell::windup(rng, 9, 4, 0.2).max(2);
             self.step = Step::FollowWind { left: wind, dir };
             self.sound.push((shape::up(me, 1.2 * k), Playing::new(FOLLOW)));
         } else {
-            self.step = Step::Leave { left: 8 };
+            self.step = Step::Leave { left: 6 };
         }
     }
 
     fn follow_cut(&mut self, cx: &mut Ctx<'_>, me: P, dir: [f64; 2]) {
         let k = self.k;
-        let radius = 2.3 * k;
+        let radius = 2.8 * k;
         let blow = Blow::new(self.settings.follow, Kind::Physical).push(0.6, 0.25);
-        let outcome = hit::arc_hit(cx, me, dir, radius, 1.1, 3.2 * k, blow);
+        let outcome = hit::arc_hit(cx, me, dir, radius, 1.4, 3.2 * k, blow);
         for victim in &outcome.struck {
             thirst::drain(cx, *victim, self.settings.follow_drain);
         }
@@ -251,8 +251,8 @@ impl Attack for WitheringGrip {
                 {
                     dir = shape::flat_dir(me, aim);
                 }
-                let len = 3.8 * k;
-                let half = 0.55 * k;
+                let len = 4.8 * k;
+                let half = 0.7 * k;
                 let pts = hit::lane_points(me, dir, len, half);
                 hit::danger(cx, &pts, locked);
                 self.place_hand(cx, me, dir, len * 0.86);
@@ -280,11 +280,11 @@ impl Attack for WitheringGrip {
                 {
                     dir = shape::flat_dir(me, aim);
                 }
-                let pts = hit::arc_points(me, dir, 2.3 * k, 1.1);
+                let pts = hit::arc_points(me, dir, 2.8 * k, 1.4);
                 hit::danger(cx, &pts, locked);
                 if left <= 1 {
                     self.follow_cut(cx, me, dir);
-                    self.step = Step::Leave { left: 8 };
+                    self.step = Step::Leave { left: 6 };
                 } else {
                     self.step = Step::FollowWind { left: left - 1, dir };
                 }

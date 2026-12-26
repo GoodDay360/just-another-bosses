@@ -1,5 +1,6 @@
 //! Gale Breeze: the Breeze's boss version. It never quite lands: it bursts, circles, drags
-//! the fight inward, and cuts the air with arcs of wind.
+//! the fight inward, and cuts the air with arcs of wind. Its first phase is a false end: the
+//! air falls still, and through the Rift the endless gale returns.
 //! Its kit (`kit`): Cyclone Lanes, Downburst, Gale Crescents and, in its second wind, the Eye of the Storm.
 mod kit;
 mod moves;
@@ -29,19 +30,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The wind has stopped, and I can rest at last.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I tried to be still, and the Rift took my place.",
-    text_color: "aqua",
-    size: 1.8,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The air falls still|The Rift still holds the shape I left.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I tried to be still, and the Rift took my place.",
+        text_color: "aqua",
+        size: 1.8,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Gale Breeze: The Endless Gale",
+        bar_color: "purple",
+        health_percent: 65.0,
+        delay_seconds: Some(6.5),
+        death_line: "The wind stops, and the air is only air again.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The endless gale returns",
+        rise_line: "The Rift took my place, and now it wears my wind.",
+        text_color: "aqua",
+        size: 1.8,
+    },
+];
 
 
 pub static PROFILE: Profile = Profile {
@@ -49,16 +65,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 55,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: false,
     marker: "just_another_bosses.hollow_gale",
     rite: Some(&ALTAR),
-    base_armor: 2.0,
-    base_toughness: 0.0,
-    melee_damage: 3.0,
+    base_armor: 3.0,
+    base_toughness: 1.0,
+    melee_damage: 6.0,
     knockback: 0.0,
     health_scale: 16.0,
     vanilla_armor: 0.0,
@@ -68,8 +84,9 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &[],
+    // Phase 1: Cyclone Lanes and Downburst. Phase 2: Gale Crescents joins above half health, the Eye of the Storm below.
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

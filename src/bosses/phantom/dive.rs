@@ -35,13 +35,13 @@ pub const CONFIG: &str = "\
 # a second, locks, then the Phantom dives onto the marked circle (physical: a raised shield
 # blocks it). Below half health it dives twice.
 range = 44.0
-radius = 3.0
-damage = 12.0
+radius = 3.8
+damage = 15.0
 edge_share = 0.4
-shadow_speed = 5.5
-fuse_seconds = 1.6
+shadow_speed = 6.2
+fuse_seconds = 1.35
 # Seconds it hovers low after a dive (in reach: hit it there to knock it down).
-hover_seconds = 0.8
+hover_seconds = 0.75
 ";
 
 /// Ticks the knocked-down Phantom lies dazed on the ground (the opening).
@@ -81,15 +81,15 @@ impl Settings {
         let seconds = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let fuse = seconds("shadow_dive.fuse_seconds", 1.6);
+        let fuse = seconds("shadow_dive.fuse_seconds", 1.35);
         Self {
             range: v.ranged("shadow_dive.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("shadow_dive.radius", 3.0, 1.0, 10.0),
-            damage: v.ranged("shadow_dive.damage", 12.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("shadow_dive.radius", 3.8, 1.0, 10.0),
+            damage: v.ranged("shadow_dive.damage", 15.0, 0.0, 1000.0) as f32,
             edge: v.ranged("shadow_dive.edge_share", 0.4, 0.0, 1.0) as f32,
-            speed: v.ranged("shadow_dive.shadow_speed", 5.5, 1.0, 20.0),
+            speed: v.ranged("shadow_dive.shadow_speed", 6.2, 1.0, 20.0),
             fuse: if enraged { (fuse as f64 * 0.82).round() as i32 } else { fuse },
-            hover: seconds("shadow_dive.hover_seconds", 0.8).max(8),
+            hover: seconds("shadow_dive.hover_seconds", 0.75).max(8),
             dives: if enraged { 2 } else { 1 },
         }
     }
@@ -129,7 +129,7 @@ impl ShadowDive {
         let settings = Settings::load(enraged);
         let target = cx.aim_at(focus, settings.range * 1.5)?;
         let at = landing(cx, target);
-        let total = tell::windup(rng, (settings.fuse - 8).max(LOCK + 8), 10, 0.25).max(LOCK + 6);
+        let total = tell::windup(rng, (settings.fuse - 8).max(LOCK + 8), 8, 0.25).max(LOCK + 6);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -320,12 +320,12 @@ impl Attack for ShadowDive {
                 } else if left <= 1 {
                     if self.dives_left > 0 {
                         // A second dive: hide again and let the shadow slide anew, quicker.
-                        self.begin_dive(cx, 28, at);
+                        self.begin_dive(cx, 24, at);
                         self.phase
                     } else {
                         let pos = cx.position().unwrap_or(shape::up(at, HOVER));
                         soar(cx, pos);
-                        Phase::Settle { left: 8 }
+                        Phase::Settle { left: 6 }
                     }
                 } else {
                     // A soft ring marks where it hovers, open to a hit.

@@ -1,6 +1,6 @@
-//! Debt Mark: the Endermite marks the ground under its prey with a debt circle (2.8 blocks) that
+//! Debt Mark: the Endermite marks the ground under its prey with a debt circle (3.5 blocks) that
 //! follows them while teal and locks mint-white for the last ticks, then snaps. If the prey (or a
-//! standing pearl) is inside at the snap, the debt is collected: 8 soul and slowness for a few
+//! standing pearl) is inside at the snap, the debt is collected: 10 soul and slowness for a few
 //! seconds — unless a pearl stands inside the circle, in which case the debt discharges into the
 //! pearl: it shatters and no one is hurt. Soul damage (armour does not help); milk lifts the
 //! slowness.
@@ -30,11 +30,11 @@ pub const CONFIG: &str = "\
 # edge_share) and slowness, unless a standing pearl is inside it — then the pearl shatters and
 # pays the debt instead.
 range = 40.0
-radius = 2.8
-damage = 8.0
+radius = 3.5
+damage = 10.0
 edge_share = 0.4
-fuse_seconds = 1.4
-slow_seconds = 3.0
+fuse_seconds = 1.15
+slow_seconds = 3.5
 ";
 
 const OPEN: Score = &[
@@ -69,18 +69,18 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let fuse = ticks("debt_mark.fuse_seconds", 1.4);
+        let fuse = ticks("debt_mark.fuse_seconds", 1.15);
         Self {
             range: v.ranged("debt_mark.range", 40.0, 8.0, 64.0),
-            radius: v.ranged("debt_mark.radius", 2.8, 1.0, 10.0),
-            damage: v.ranged("debt_mark.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("debt_mark.radius", 3.5, 1.0, 10.0),
+            damage: v.ranged("debt_mark.damage", 10.0, 0.0, 1000.0) as f32,
             edge: v.ranged("debt_mark.edge_share", 0.4, 0.0, 1.0) as f32,
             fuse: if enraged {
                 (fuse as f64 * 0.84).round() as i32
             } else {
                 fuse
             },
-            slow: ticks("debt_mark.slow_seconds", 3.0),
+            slow: ticks("debt_mark.slow_seconds", 3.5),
         }
     }
 }

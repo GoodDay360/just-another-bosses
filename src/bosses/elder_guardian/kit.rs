@@ -21,7 +21,7 @@ use crate::common::rng::Rng;
 use crate::common::sizes;
 
 use super::{
-    beam_cross, charge, curse, push, sweep, whirl, NAME, PHASES, pylons,
+    beam_cross, curse, pressure, push, sweep, whirl, NAME, PHASES, pylons,
 };
 
 // The palette.
@@ -37,7 +37,7 @@ pub const LOCKED: Look = Look::dust(CURSE, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays curse-violet before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// An abyssal blast of the Ancient Guardian's magic.
 pub const DEEP_BLAST: Blast = Blast {
@@ -65,7 +65,7 @@ impl Kit for AncientKit {
             curse::CONFIG,
             beam_cross::CONFIG,
             push::CONFIG,
-            charge::CONFIG,
+            pressure::CONFIG,
             whirl::CONFIG,
             sweep::CONFIG,
         ]
@@ -85,7 +85,7 @@ impl Kit for AncientKit {
             0 => Some(Box::new(curse::HallCurse::start(cx, rng, focus, enraged, k)?)),
             1 => Some(Box::new(beam_cross::BeamCross::start(cx, rng, focus, enraged, k)?)),
             2 => Some(Box::new(push::TidePush::start(cx, rng, focus, enraged, k)?)),
-            3 => Some(Box::new(charge::PhantomCharge::start(cx, rng, focus, enraged, k)?)),
+            3 => Some(Box::new(pressure::DeepPressure::start(cx, rng, focus, enraged, k)?)),
             4 => Some(Box::new(whirl::Whirlpool::start(cx, rng, focus, enraged, k)?)),
             5 => Some(Box::new(sweep::SweepingBeam::start(cx, rng, focus, enraged, k)?)),
             _ => None,

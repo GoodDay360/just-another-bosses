@@ -2,9 +2,9 @@ mod cleave;
 mod grip;
 mod hit;
 mod kit;
+mod shroud;
 mod thirst;
 mod tomb;
-mod walk;
 
 use mod_api::EquipmentSlot;
 
@@ -35,19 +35,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "yellow",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The debt is settled, and the sand can keep me now.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The desert took everything from me, but it still owes me a debt.",
-    text_color: "gold",
-    size: 1.59,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "yellow",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "Not yet|The sand has not finished taking its due.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The desert took everything from me, but it still owes me a debt.",
+        text_color: "gold",
+        size: 1.59,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Dune Husk: The Thirst",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The debt is paid, and the desert can have what is left.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The thirst returns",
+        rise_line: "The desert took my name, but the Rift remembers what I am owed.",
+        text_color: "gold",
+        size: 1.59,
+    },
+];
 
 const SAND: i32 = 0xd2b48c;
 
@@ -103,16 +118,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: REACH,
-    first_cooldown: 55,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.thirst_that_remains",
     rite: Some(&ALTAR),
-    base_armor: 2.0,
-    base_toughness: 1.0,
-    melee_damage: 7.0,
+    base_armor: 4.0,
+    base_toughness: 2.0,
+    melee_damage: 10.0,
     knockback: 0.4,
     health_scale: 25.0,
     vanilla_armor: 2.0,
@@ -121,10 +136,10 @@ pub static PROFILE: Profile = Profile {
     vanilla_melee: 3.0,
     effects: &[],
     defuse: false,
-    // Above half: Dry Cleave, Withering Grip, Dune Walk. Sand Tomb joins in the second wind.
+    // Phase 1: Dry Cleave and Withering Grip. Phase 2 above half adds Dune Walk; Sand Tomb joins below half.
     abilities: &[],
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &GEAR,
     offhand: None,
     offhand_name: None,

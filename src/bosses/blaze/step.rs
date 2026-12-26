@@ -24,12 +24,12 @@ pub const CONFIG: &str = "\
 [flare_step]
 # It vanishes and bursts out behind its target in a ring of flame (twice in its second wind).
 range = 24.0
-damage = 8.0
-radius = 3.5
+damage = 11.0
+radius = 4.4
 ";
 
 /// How far behind the target it surfaces.
-const BEHIND: f64 = 2.5;
+const BEHIND: f64 = 3.0;
 
 const VANISH: Score = &[
     hit(0, "block.fire.extinguish", 0.5, 4.0),
@@ -73,15 +73,15 @@ impl FlareStep {
             boss: cx.entity.id(),
             focus,
             range,
-            damage: v.ranged("flare_step.damage", 8.0, 0.0, 1000.0) as f32,
-            radius: v.ranged("flare_step.radius", 3.5, 1.0, 8.0),
+            damage: v.ranged("flare_step.damage", 11.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("flare_step.radius", 4.4, 1.0, 8.0),
             steps_left: if enraged { 2 } else { 1 },
             at: cx.position()?,
             step: Step::Out { left: 0 },
             sound: Vec::new(),
             hidden: false,
         };
-        me.vanish(cx, rng, 18);
+        me.vanish(cx, rng, 15);
         Some(me)
     }
 
@@ -100,7 +100,7 @@ impl FlareStep {
             self.at = cx.ground_below(shape::up(spot, 1.0), 3.0, 8.0).or_else(|| cx.ground_below(shape::up(target, 0.5), 2.0, 6.0)).unwrap_or(target);
         }
         self.sound.push((self.at, Playing::new(KINDLE)));
-        let total = kit::windup(rng, least, 8, 0.2) + LOCK;
+        let total = kit::windup(rng, least, 7, 0.2) + LOCK;
         self.step = Step::Hidden { left: total, total };
         self.steps_left -= 1;
     }
@@ -113,7 +113,7 @@ impl FlareStep {
         let blow = Blow::new(self.damage, Kind::Soul).push(1.1, 0.5);
         strike::disc(cx, at, self.radius, 3.0, blow, 0.5, None);
         impact::flash(cx.host, cx.level, shape::up(at, 1.0), WHITE_HOT, Tier::Show);
-        impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &Blast { radius: 3.5, ..FIRE_BLAST }, Tier::Show);
+        impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &Blast { radius: 4.2, ..FIRE_BLAST }, Tier::Show);
         stage::play(cx.host, cx.dimension, Shockwave::new(at, self.radius + 1.5, 7, FLAME).trail(Look::of(Pt::Lava)));
         stage::play(cx.host, cx.dimension, Column::new(at, 5.0, 0.5, 4, 4, Look::of(Pt::Flame).spread(0.15, 0.3, 0.15)));
         look::puff(cx.host, cx.level, &Look::block("minecraft:netherrack").spread(1.2, 0.2, 1.2).speed(0.25).count(24), at, Tier::Show);
@@ -140,7 +140,7 @@ impl Attack for FlareStep {
                 }
                 self.step = if left <= 1 {
                     self.burst(cx, rng);
-                    Step::Out { left: 8 }
+                    Step::Out { left: 6 }
                 } else {
                     Step::Hidden { left: left - 1, total }
                 };
@@ -148,7 +148,7 @@ impl Attack for FlareStep {
             Step::Out { left } => {
                 if left <= 1 {
                     if self.steps_left > 0 {
-                        self.vanish(cx, rng, 12);
+                        self.vanish(cx, rng, 10);
                     } else {
                         return self.finish(cx);
                     }

@@ -1,5 +1,5 @@
 //! Rite Unbound: the Evoker's second-wind finisher. It lifts its totem and the unfinished rite
-//! spirals out of it: two arms of fangs unwind from its feet to nine blocks out, a rotating
+//! spirals out of it: two arms of fangs unwind from its feet to 10.5 blocks out, a rotating
 //! pinwheel of bone that erupts pair by pair as it turns. Each fang draws its circle then
 //! erupts (physical: a shield facing the Evoker blocks it). The arms are close near the Evoker
 //! and spread apart outward — run between them, or outside their reach.
@@ -24,15 +24,15 @@ pub const CONFIG: &str = "\
 [rite_unbound]
 # The finisher: a double spiral of fangs unwinds from the Evoker out to reach, spinning as it
 # goes. Physical (a shield facing the Evoker blocks it). Only used below half health.
-reach = 9.0
+reach = 10.5
 pairs = 14
-fang_radius = 1.35
-damage = 8.0
+fang_radius = 1.65
+damage = 11.0
 spin_degrees = 24.0
 ";
 
 /// Ticks a fang of the spiral is drawn before it erupts.
-const FUSE: i32 = 15;
+const FUSE: i32 = 12;
 
 const OPEN: Score = &[
     hit(0, "entity.evoker.prepare_wololo", 0.45, 4.5),
@@ -58,10 +58,10 @@ impl Settings {
     fn load(_enraged: bool) -> Self {
         let v = config::current(NAME);
         Self {
-            reach: v.ranged("rite_unbound.reach", 9.0, 4.0, 20.0),
+            reach: v.ranged("rite_unbound.reach", 10.5, 4.0, 20.0),
             pairs: v.ranged("rite_unbound.pairs", 14.0, 4.0, 30.0) as i32,
-            fang_radius: v.ranged("rite_unbound.fang_radius", 1.35, 0.6, 4.0),
-            damage: v.ranged("rite_unbound.damage", 8.0, 0.0, 1000.0) as f32,
+            fang_radius: v.ranged("rite_unbound.fang_radius", 1.65, 0.6, 4.0),
+            damage: v.ranged("rite_unbound.damage", 11.0, 0.0, 1000.0) as f32,
             spin: v.ranged("rite_unbound.spin_degrees", 24.0, 4.0, 90.0).to_radians(),
         }
     }
@@ -101,7 +101,7 @@ impl RiteUnbound {
             k,
             angle: rng.range(0.0, std::f64::consts::TAU),
             placed: 0,
-            next_in: tell::windup(rng, 16, 8, 0.25),
+            next_in: tell::windup(rng, 14, 8, 0.25),
             fangs: Vec::new(),
             sound,
         })

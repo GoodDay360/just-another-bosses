@@ -17,7 +17,7 @@ use crate::common::kit::{Kit, Mood, Presence, RiteShow};
 use crate::common::rng::Rng;
 use crate::common::sizes;
 
-use super::{debt, hail, mirage, shards, sunsweep, volley, NAME, PHASE};
+use super::{debt, hail, mirage, shards, sunsweep, volley, NAME, PHASES};
 
 // The palette.
 /// A danger still being aimed: sun gold.
@@ -32,7 +32,7 @@ pub const LOCKED: Look = Look::dust(CRIMSON, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays crimson before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// A blast of sun-heat (soul).
 pub const SUN_BLAST: Blast = Blast {
@@ -100,7 +100,7 @@ impl Kit for ParchedKit {
 
 /// The boss's scale relative to this folder's tuned constants (1.0 at the shared table's scale).
 pub fn scaled(base: f64) -> f64 {
-    base * sizes::scale_for(NAME, PHASE.key, PHASE.size) / PHASE.size
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
 /// Draws a danger: gold while it can still move, crimson once locked.

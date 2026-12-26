@@ -35,14 +35,14 @@ range = 44.0
 shots = 3
 shots_enraged = 4
 # The shot's circle and soul damage, and the smaller ghost echo's.
-radius = 3.2
-damage = 8.0
-echo_radius = 2.5
-echo_damage = 6.0
+radius = 4.0
+damage = 10.5
+echo_radius = 3.1
+echo_damage = 8.0
 # How long before a shot a ghost remembers (seconds), and how long after the shot its echo waits.
 echo_lag_seconds = 1.0
 echo_delay_seconds = 0.5
-flight_seconds = 0.8
+flight_seconds = 0.65
 ";
 
 const OPEN: Score = &[
@@ -98,13 +98,13 @@ impl Settings {
         Self {
             range: v.ranged("wail_echo.range", 44.0, 8.0, 64.0),
             shots: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as i32,
-            radius: v.ranged("wail_echo.radius", 3.2, 1.0, 8.0),
-            damage: v.ranged("wail_echo.damage", 8.0, 0.0, 1000.0) as f32,
-            echo_radius: v.ranged("wail_echo.echo_radius", 2.5, 0.8, 8.0),
-            echo_damage: v.ranged("wail_echo.echo_damage", 6.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("wail_echo.radius", 4.0, 1.0, 8.0),
+            damage: v.ranged("wail_echo.damage", 10.5, 0.0, 1000.0) as f32,
+            echo_radius: v.ranged("wail_echo.echo_radius", 3.1, 0.8, 8.0),
+            echo_damage: v.ranged("wail_echo.echo_damage", 8.0, 0.0, 1000.0) as f32,
             echo_lag: ticks("wail_echo.echo_lag_seconds", 1.0).max(2),
             echo_delay: ticks("wail_echo.echo_delay_seconds", 0.5).max(4),
-            flight: ticks("wail_echo.flight_seconds", 0.8).max(LOCK + 4),
+            flight: ticks("wail_echo.flight_seconds", 0.65).max(LOCK + 4),
         }
     }
 }
@@ -182,7 +182,7 @@ impl WailEcho {
             return;
         };
         let at = landing(cx, target);
-        let least = if self.settings.shots > 3 { 10 } else { 13 };
+        let least = if self.settings.shots > 3 { 9 } else { 11 };
         let left = tell::windup(rng, least, 8, 0.25).max(6);
         let total = left + self.settings.flight;
         self.aim = Some(Aim {

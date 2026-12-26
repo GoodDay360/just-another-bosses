@@ -27,13 +27,13 @@ pub const CONFIG: &str = "\
 # The inhale drags everyone in pull_radius with a clear line to the Ghast toward it, then bursts
 # in burst_radius under it. Cover stops the pull; sprinting out of the marked circle escapes it.
 range = 44.0
-pull_radius = 14.0
-burst_radius = 5.5
-damage = 10.0
+pull_radius = 15.0
+burst_radius = 6.8
+damage = 12.0
 edge_share = 0.4
-pull_seconds = 1.5
+pull_seconds = 1.25
 # The drift toward the Ghast each pulse (applied every other tick), and the lift.
-pull_strength = 0.11
+pull_strength = 0.14
 pull_lift = 0.06
 ";
 
@@ -65,12 +65,12 @@ impl Settings {
         let v = config::current(NAME);
         Self {
             range: v.ranged("mourning_pull.range", 44.0, 8.0, 64.0),
-            pull_radius: v.ranged("mourning_pull.pull_radius", 14.0, 4.0, 32.0),
-            burst_radius: v.ranged("mourning_pull.burst_radius", 5.5, 1.5, 16.0),
-            damage: v.ranged("mourning_pull.damage", 10.0, 0.0, 1000.0) as f32,
+            pull_radius: v.ranged("mourning_pull.pull_radius", 15.0, 4.0, 32.0),
+            burst_radius: v.ranged("mourning_pull.burst_radius", 6.8, 1.5, 16.0),
+            damage: v.ranged("mourning_pull.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("mourning_pull.edge_share", 0.4, 0.0, 1.0) as f32,
-            pull: (v.ranged("mourning_pull.pull_seconds", 1.5, 0.4, 8.0) * 20.0).round() as i32,
-            strength: v.ranged("mourning_pull.pull_strength", 0.11, 0.0, 1.0),
+            pull: (v.ranged("mourning_pull.pull_seconds", 1.25, 0.4, 8.0) * 20.0).round() as i32,
+            strength: v.ranged("mourning_pull.pull_strength", 0.14, 0.0, 1.0),
             lift: v.ranged("mourning_pull.pull_lift", 0.06, 0.0, 1.0),
         }
     }

@@ -1,4 +1,6 @@
-//! Tide Guardian: the Guardian's boss version. A watcher of the drowned hall with one open eye.
+//! Tide Guardian: the Guardian's boss version, a two-phase watcher of the drowned hall with one
+//! open eye. At 35% the first body is broken; the eye opens again and the Unblinking Eye rises
+//! for the second phase.
 //!
 //! Its kit (`kit`) is all its own: **The Watchful Eye** — while its shell is sealed between moves
 //! it cannot be hurt; every attack parts the shell for a moment (a bright eye glints at its face)
@@ -6,8 +8,9 @@
 //! wedge charges and while it recovers after firing), **Blinding Flash** (a short soul cone that
 //! blinds), **Tail Sweep** (an arc band lashed around it, the shell cracking open after),
 //! **Spike Ring** (prisms erupt in a ring around it, then it peeks out) and **Retreat** (seals the
-//! shell and glides out of reach). Above half health it uses Watchful Beam, Blinding Flash and
-//! Spike Ring; below half health Tail Sweep and Retreat join in and every move turns up.
+//! shell and glides out of reach). Phase 1 uses only Watchful Beam and Blinding Flash; phase 2
+//! above half health adds Spike Ring, and below half health Tail Sweep and Retreat join in and
+//! every move turns up.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;
 
@@ -52,36 +55,51 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-pub const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "aqua",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "My watch is over, and the drowned hall can rest.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I kept this watch long after the drowned hall forgot me.",
-    text_color: "dark_aqua",
-    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
-    size: 3.6,
-};
+pub const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "blue",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The shell is broken|The watch does not end with the shell.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I kept this watch long after the drowned hall forgot me.",
+        text_color: "dark_aqua",
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 3.6,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Tide Guardian: The Unblinking Eye",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(6.5),
+        death_line: "My watch is over; the tide can keep it.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The eye opens again",
+        rise_line: "I watched this hall until the Rift watched back, and it does not blink.",
+        text_color: "dark_aqua",
+        size: 3.6,
+    },
+];
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: REACH,
-    first_cooldown: 55,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.drowned_watch",
     rite: Some(&ALTAR),
-    base_armor: 4.0,
-    base_toughness: 2.0,
-    melee_damage: 6.0,
+    base_armor: 5.0,
+    base_toughness: 3.0,
+    melee_damage: 9.0,
     knockback: 0.6,
     health_scale: FIGHT_SCALE,
     vanilla_armor: 0.0,
@@ -91,9 +109,10 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:water_breathing"],
     defuse: false,
     abilities: &[],
-    // Above half health: Watchful Beam, Blinding Flash and Spike Ring. Below half: all five.
+    // Phase 1: Watchful Beam and Blinding Flash. Phase 2 above half health adds Spike Ring;
+    // below half health all five.
     half_pool: &[0, 1, 3],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

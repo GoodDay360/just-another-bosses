@@ -4,7 +4,7 @@
 //! first phase it is the heart-bound shell: a creaking heart beats in its chest; while a
 //! player stares at it (view cone + line of sight) it freezes and the heart opens (hits land in
 //! full), while unobserved its bark hides the heart and soaks half of every hit. At 25% the
-//! heart shatters; its icon pieces pull together and the heartless thing rises, bigger and
+//! heart shatters; a knot of roots closes in and the heartless thing rises, bigger and
 //! faster — from then on a stare only slows it (half speed), and the full kit is its own.
 //! Its moves: Stillness Advance, Root Snare, Trunk Slam and, in its second wind, the Pale
 //! Grove. The boss is summoned without a creaking-heart link, so it can be hurt; the heart is
@@ -77,14 +77,14 @@ pub static PROFILE: Profile = Profile {
     advancement: ADVANCEMENT,
     phases: &PHASES,
     reach: REACH,
-    first_cooldown: 60,
+    first_cooldown: 45,
     spawn_chance: 0.5,
     natural_only: false,
     marker: "just_another_bosses.heartless_wood",
     rite: Some(&ALTAR),
-    base_armor: 6.0,
-    base_toughness: 3.0,
-    melee_damage: 6.0,
+    base_armor: 7.0,
+    base_toughness: 4.0,
+    melee_damage: 9.0,
     knockback: 0.6,
     health_scale: 900.0,
     vanilla_armor: 0.0,

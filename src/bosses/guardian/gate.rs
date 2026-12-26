@@ -17,8 +17,9 @@ use crate::common::boss::Ctx;
 use crate::common::cine::stage;
 use crate::common::config;
 use crate::common::health;
+use crate::common::phases;
 
-use super::{FIGHT_SCALE, NAME, REACH};
+use super::{FIGHT_SCALE, NAME, PHASES, REACH};
 
 struct Slot {
     boss: u32,
@@ -110,7 +111,7 @@ impl stage::Effect for ShellGate {
 }
 
 /// Writes the Guardian's real health scale for the fight (the same formula as
-/// `common::health::Scaling::tick`, single phase share = 1.0).
+/// `common::health::Scaling::tick`, multiplied by the current phase's share of the fight).
 fn refresh_scale(host: &mut dyn ServerHost, level: LevelRef, boss: u32) {
     let v = config::current(NAME);
     let health_scale = v.ranged("boss.health_scale", FIGHT_SCALE, 0.01, 1000.0);
@@ -121,12 +122,18 @@ fn refresh_scale(host: &mut dyn ServerHost, level: LevelRef, boss: u32) {
         100.0,
     );
     let max_players = v.count("boss.max_scaled_players", health::MAX_SCALED_PLAYERS, 0, 1000);
-    let Some(at) = host
-        .entity(boss)
-        .and_then(|entity| entity.position(&*host))
-    else {
+    let Some(entity) = host.entity(boss) else {
         return;
     };
+    let Some(at) = entity.position(&*host) else {
+        return;
+    };
+    let all = phases::load_all(&PHASES, NAME);
+    let index = phases::saved_phase(&*host, entity).unwrap_or(0);
+    let share = all
+        .get(index)
+        .map(|phase| phase.health_share as f32)
+        .unwrap_or(1.0);
     let players = level
         .online_players(host)
         .unwrap_or_default()
@@ -147,6 +154,6 @@ fn refresh_scale(host: &mut dyn ServerHost, level: LevelRef, boss: u32) {
                 .is_some_and(|pos| crate::common::boss::distance(pos, at) <= REACH)
         })
         .count();
-    let fight = health::scale_for(health_scale, extra, players, max_players);
+    let fight = health::scale_for(health_scale, extra, players, max_players) * share;
     health::update(boss, fight);
 }

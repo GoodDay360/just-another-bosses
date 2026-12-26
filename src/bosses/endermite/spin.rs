@@ -1,6 +1,6 @@
-//! Orbit Spin: the Endermite picks its prey, marks a dim track in a ring around them (3.4 blocks)
+//! Orbit Spin: the Endermite picks its prey, marks a dim track in a ring around them (4.2 blocks)
 //! and a burst circle at one point on it, then blinks onto the ring and spins around them like a
-//! saw blade. The circle it carries (1.8 blocks, drawn mint-white around it) is the hitbox:
+//! saw blade. The circle it carries (2.3 blocks, drawn mint-white around it) is the hitbox:
 //! physical damage, a raised shield facing the Endermite blocks it; each target can be hit once
 //! per spin. Step out of its ring — or step through the track where it has already passed; the
 //! centre and the ground outside the ring are safe once the blade has moved on.
@@ -25,12 +25,12 @@ pub const CONFIG: &str = "\
 # for spin_ticks ticks; each target is struck at most once. Physical (a raised shield facing the
 # Endermite blocks it).
 range = 40.0
-orbit_radius = 3.4
-hit_radius = 1.8
-damage = 8.0
+orbit_radius = 4.2
+hit_radius = 2.3
+damage = 11.0
 edge_share = 0.7
-windup_seconds = 0.8
-spin_ticks = 26
+windup_seconds = 0.65
+spin_ticks = 24
 # Radians the blade moves around the ring each tick.
 turn_per_tick = 0.42
 ";
@@ -61,19 +61,19 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("orbit_spin.windup_seconds", 0.8, 0.2, 5.0) * 20.0).round() as i32;
+        let windup = (v.ranged("orbit_spin.windup_seconds", 0.65, 0.2, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("orbit_spin.range", 40.0, 8.0, 64.0),
-            orbit: v.ranged("orbit_spin.orbit_radius", 3.4, 1.5, 10.0),
-            hit: v.ranged("orbit_spin.hit_radius", 1.8, 0.8, 6.0),
-            damage: v.ranged("orbit_spin.damage", 8.0, 0.0, 1000.0) as f32,
+            orbit: v.ranged("orbit_spin.orbit_radius", 4.2, 1.5, 10.0),
+            hit: v.ranged("orbit_spin.hit_radius", 2.3, 0.8, 6.0),
+            damage: v.ranged("orbit_spin.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("orbit_spin.edge_share", 0.7, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.82).round() as i32
             } else {
                 windup
             },
-            spin: v.ranged("orbit_spin.spin_ticks", 26.0, 6.0, 120.0) as i32,
+            spin: v.ranged("orbit_spin.spin_ticks", 24.0, 6.0, 120.0) as i32,
             turn: v.ranged("orbit_spin.turn_per_tick", 0.42, 0.05, 1.2),
         }
     }
@@ -106,7 +106,7 @@ impl OrbitSpin {
         let from = cx.position()?;
         let fwd = shape::flat_dir(target, from);
         let angle = fwd[1].atan2(fwd[0]);
-        let total = tell::windup(rng, (settings.windup - 4).max(LOCK + 1), 6, 0.25).max(LOCK + 2);
+        let total = tell::windup(rng, (settings.windup - 4).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);

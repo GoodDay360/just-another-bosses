@@ -22,11 +22,11 @@ pub const CONFIG: &str = "\
 [eruption]
 # A line of staggered geysers from the Cube toward the mark (longer below half health).
 range = 30.0
-damage = 9.0
-radius = 2.4
+damage = 11.0
+radius = 3.0
 count = 4
 count_low = 5
-spacing = 2.6
+spacing = 3.0
 weight = 1.0
 ";
 
@@ -43,7 +43,7 @@ const BURST: Score = &[
 ];
 
 const GEYSER_BLAST: Blast = Blast {
-    radius: 2.6,
+    radius: 3.2,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:flame", 4), ("minecraft:lava", 1), ("minecraft:large_smoke", 1)],
     sound: "minecraft:block.lava.pop",
@@ -66,24 +66,24 @@ impl Eruption {
         let dir = shape::flat_dir(from, target);
         let count = aim::value("eruption.count", 4.0, 1.0, 8.0) as usize
             + if enraged { aim::value("eruption.count_low", 5.0, 1.0, 8.0) as usize - 4 } else { 0 };
-        let spacing = aim::value("eruption.spacing", 2.6, 1.5, 5.0);
-        let radius = aim::value("eruption.radius", 2.4, 1.0, 6.0);
-        let base = aim::windup(rng, 18, 6, 0.2) + PALETTE.lock;
+        let spacing = aim::value("eruption.spacing", 3.0, 1.5, 5.0);
+        let radius = aim::value("eruption.radius", 3.0, 1.0, 6.0);
+        let base = aim::windup(rng, 15, 5, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(from, 0.5), CALL);
         let mut marks = Vec::new();
         for i in 0..count.max(1) {
             let flat = shape::ahead(from, dir, 2.0 + i as f64 * spacing);
             let at = cx.ground_below([flat[0], flat[1] + 2.0, flat[2]], 3.0, 6.0).unwrap_or(flat);
-            marks.push(Mark::new(at, radius, base + i as i32 * 7, 0));
+            marks.push(Mark::new(at, radius, base + i as i32 * 6, 0));
         }
         Some(Self {
             marks,
             radius,
-            damage: aim::value("eruption.damage", 9.0, 0.0, 1000.0) as f32,
+            damage: aim::value("eruption.damage", 11.0, 0.0, 1000.0) as f32,
             voices,
             tick: 0,
-            tail: 4,
+            tail: 3,
         })
     }
 }

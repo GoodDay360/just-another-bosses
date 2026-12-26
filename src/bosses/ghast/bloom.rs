@@ -29,18 +29,18 @@ pub const CONFIG: &str = "\
 range = 44.0
 drops = 3
 drops_enraged = 4
-radius = 1.8
-damage = 6.0
+radius = 2.2
+damage = 8.5
 petals = 8
-petal_ring = 3.4
-petal_radius = 1.05
-petal_damage = 6.0
+petal_ring = 4.0
+petal_radius = 1.35
+petal_damage = 8.0
 # Seconds from the drop landing to the petal ring appearing, the petals' fuse, the fall and the
 # gap between drops.
-beat_seconds = 0.5
-petal_fuse_seconds = 0.7
-fall_seconds = 0.9
-interval_seconds = 0.45
+beat_seconds = 0.4
+petal_fuse_seconds = 0.6
+fall_seconds = 0.75
+interval_seconds = 0.38
 ";
 
 const OPEN: Score = &[
@@ -81,18 +81,18 @@ impl Settings {
         Self {
             range: v.ranged("sorrow_bloom.range", 44.0, 8.0, 64.0),
             drops: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as i32,
-            radius: v.ranged("sorrow_bloom.radius", 1.8, 0.8, 6.0),
-            damage: v.ranged("sorrow_bloom.damage", 6.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("sorrow_bloom.radius", 2.2, 0.8, 6.0),
+            damage: v.ranged("sorrow_bloom.damage", 8.5, 0.0, 1000.0) as f32,
             petals: v.ranged("sorrow_bloom.petals", 8.0, 3.0, 16.0) as usize,
-            petal_ring: v.ranged("sorrow_bloom.petal_ring", 3.4, 1.5, 8.0),
-            petal_radius: v.ranged("sorrow_bloom.petal_radius", 1.05, 0.4, 4.0),
-            petal_damage: v.ranged("sorrow_bloom.petal_damage", 6.0, 0.0, 1000.0) as f32,
-            beat: (v.ranged("sorrow_bloom.beat_seconds", 0.5, 0.1, 5.0) * 20.0).round() as i32,
-            petal_fuse: ((v.ranged("sorrow_bloom.petal_fuse_seconds", 0.7, 0.1, 5.0) * 20.0).round() as i32)
-                .max(LOCK + 2),
-            fall: ((v.ranged("sorrow_bloom.fall_seconds", 0.9, 0.2, 5.0) * 20.0).round() as i32)
+            petal_ring: v.ranged("sorrow_bloom.petal_ring", 4.0, 1.5, 8.0),
+            petal_radius: v.ranged("sorrow_bloom.petal_radius", 1.35, 0.4, 4.0),
+            petal_damage: v.ranged("sorrow_bloom.petal_damage", 8.0, 0.0, 1000.0) as f32,
+            beat: (v.ranged("sorrow_bloom.beat_seconds", 0.4, 0.1, 5.0) * 20.0).round() as i32,
+            petal_fuse: ((v.ranged("sorrow_bloom.petal_fuse_seconds", 0.6, 0.1, 5.0) * 20.0).round() as i32)
                 .max(LOCK + 4),
-            interval: (v.ranged("sorrow_bloom.interval_seconds", 0.45, 0.05, 5.0) * 20.0).round() as i32,
+            fall: ((v.ranged("sorrow_bloom.fall_seconds", 0.75, 0.2, 5.0) * 20.0).round() as i32)
+                .max(LOCK + 4),
+            interval: (v.ranged("sorrow_bloom.interval_seconds", 0.38, 0.05, 5.0) * 20.0).round() as i32,
         }
     }
 }
