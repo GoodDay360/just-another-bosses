@@ -33,6 +33,7 @@ mod crumble;
 mod skitter;
 mod gnaw;
 mod stone_hide;
+mod rite;
 
 use aim::{AIM, LOCKED};
 
@@ -101,7 +102,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: INFESTED,
     glow: 0x7A8070,
     sound: "minecraft:entity.silverfish.ambient",
-    show: None,
+    show: Some(rite::nest_stirs),
 };
 
 static SPEC: VariantSpec = VariantSpec {
@@ -312,6 +313,13 @@ impl Nest {
 }
 
 impl Brain for Nest {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::StoneRemembers::new()))
+    }
+
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         if self.second_wind
             && let Some(attack) = SecondWind::start(cx, rng)

@@ -35,6 +35,7 @@ mod mire;
 mod second_wind;
 mod slime_wave;
 mod split;
+mod rite;
 
 use aim::AddList;
 use devour::Devour;
@@ -108,7 +109,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SLIME_BALL,
     glow: 0x6FA85F,
     sound: "minecraft:entity.slime.squish",
-    show: None,
+    show: Some(rite::hunger_wakes),
 };
 
 static SPEC: VariantSpec = VariantSpec {
@@ -330,6 +331,13 @@ impl Sludge {
 }
 
 impl Brain for Sludge {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::BottomlessHunger::new()))
+    }
+
     fn dress(&mut self, _cx: &mut Ctx<'_>) {}
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
