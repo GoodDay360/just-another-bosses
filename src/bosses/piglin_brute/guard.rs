@@ -31,13 +31,13 @@ pub const CONFIG: &str = "\
 [crown_guard]
 # Crown Guard: a shell bursts outward as a ring band (physical), then holds guard_ticks during
 # which hits on him are soaked whole and break no crown blocks.
-damage = 6.0
-push = 1.6
+damage = 9.0
+push = 1.8
 lift = 0.3
-radius = 1.9
-band = 0.5
-wind_up_ticks = 14
-guard_ticks = 36
+radius = 2.3
+band = 0.65
+wind_up_ticks = 11
+guard_ticks = 30
 ";
 
 struct Settings {
@@ -54,13 +54,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("crown_guard.damage", 6.0, 0.0, 500.0) as f32,
-            push: v.ranged("crown_guard.push", 1.6, 0.0, 10.0),
+            damage: v.ranged("crown_guard.damage", 9.0, 0.0, 500.0) as f32,
+            push: v.ranged("crown_guard.push", 1.8, 0.0, 10.0),
             lift: v.ranged("crown_guard.lift", 0.3, 0.0, 4.0),
-            radius: v.ranged("crown_guard.radius", 1.9, 0.5, 8.0),
-            band: v.ranged("crown_guard.band", 0.5, 0.1, 3.0),
-            wind: v.ranged("crown_guard.wind_up_ticks", 14.0, 4.0, 100.0) as i32,
-            guard: v.ranged("crown_guard.guard_ticks", 36.0, 10.0, 200.0) as i32,
+            radius: v.ranged("crown_guard.radius", 2.3, 0.5, 8.0),
+            band: v.ranged("crown_guard.band", 0.65, 0.1, 3.0),
+            wind: v.ranged("crown_guard.wind_up_ticks", 11.0, 4.0, 100.0) as i32,
+            guard: v.ranged("crown_guard.guard_ticks", 30.0, 10.0, 200.0) as i32,
         }
     }
 }

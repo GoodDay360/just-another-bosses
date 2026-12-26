@@ -1,4 +1,4 @@
-//! The Raid Captain, the pillager that leads a raid it never intends to end. One phase.
+//! The Raid Captain, the pillager that leads a raid it never intends to end. Two phases.
 //!
 //! Its fight is wave escalation and horn focus. Raider Volley rains bolts on marks around the
 //! target; Raider's Mark locks a reticle and stabs a javelin through it (sometimes held to
@@ -57,19 +57,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Offering("minecraft:goat_horn", 1),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "red",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The raid is over, and the horn will call no one else.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "You have walked into a raid that never ended.",
-    text_color: "dark_red",
-    size: 1.64,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "red",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The captain falls, and the horn has not stopped.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "You have walked into a raid that never ended.",
+        text_color: "dark_red",
+        size: 1.64,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Raid Unending",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The raid is over, and the horn will call no one else.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Raid Unending",
+        rise_line: "The Rift answers the horn, and the raid does not end.",
+        text_color: "dark_red",
+        size: 1.64,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "pillager",
@@ -103,11 +118,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 50,
-    recovery_seconds: 1.8,
-    base_armor: 10.0,
-    base_toughness: 3.0,
-    melee_damage: 8.0,
+    first_cooldown: 35,
+    recovery_seconds: 1.25,
+    base_armor: 11.0,
+    base_toughness: 4.0,
+    melee_damage: 11.0,
     knockback: 0.4,
     fire_resistance: false,
     icon: CROSSBOW,
@@ -302,7 +317,7 @@ impl Brain for Pillager {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         if self.second_wind
             && let Some(attack) = second_wind::SecondWind::start(cx, rng)
         {
@@ -312,9 +327,18 @@ impl Brain for Pillager {
         let target = cx.pick_target(rng, REACH, self.last)?;
         let target_id = target.id();
         self.last = Some(target_id);
-        let low = cx.health_fraction() <= 0.5;
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
         let roll = rng.unit();
-        let mut choice: u8 = if !low {
+        let mut choice: u8 = if phase == 0 {
+            // Phase 1: only the crossbow and the horn — the raid's opening beat.
+            if roll < 0.36 {
+                0
+            } else if roll < 0.72 {
+                1
+            } else {
+                5
+            }
+        } else if !low {
             if roll < 0.28 {
                 0
             } else if roll < 0.50 {
@@ -342,7 +366,7 @@ impl Brain for Pillager {
         let max_adds = config::current(NAME).count("horn_call.max_adds", 4, 0, 12);
         let horn_ready = self.horn_in <= 0 && self.alive_adds(cx) < max_adds;
         if choice == 5 && !horn_ready {
-            choice = if low { 3 } else { 2 };
+            choice = if low { 3 } else if phase == 0 { 1 } else { 2 };
         }
         if choice == 3 && !low {
             choice = 2;
@@ -364,13 +388,13 @@ impl Brain for Pillager {
         None
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.tick += 1;
         if self.horn_in > 0 {
             self.horn_in -= 1;
         }
         self.prune_adds(cx);
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.second_wind = true;
         }
@@ -440,8 +464,14 @@ impl Brain for Pillager {
         }
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.35 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.35
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

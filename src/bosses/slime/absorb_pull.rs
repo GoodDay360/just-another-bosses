@@ -22,8 +22,8 @@ pub const CONFIG: &str = "\
 [absorb_pull]
 # A marked ring; everything in it is dragged toward the Slime (no damage).
 range = 30.0
-radius = 9.0
-pull_seconds = 0.7
+radius = 11.0
+pull_seconds = 0.8
 weight = 1.0
 ";
 
@@ -68,15 +68,15 @@ impl AbsorbPull {
         let center = aim::ground(cx, cx.position()?);
         let range = aim::value("absorb_pull.range", 30.0, 4.0, 64.0);
         cx.aim_at(focus, range)?;
-        let left = aim::windup(rng, 22, 7, 0.2) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
-        let pull = (aim::value("absorb_pull.pull_seconds", 0.7, 0.2, 3.0) * 20.0).round() as i32;
+        let pull = (aim::value("absorb_pull.pull_seconds", 0.8, 0.2, 3.0) * 20.0).round() as i32;
         let _ = rng;
         Some(Self {
             devour,
             center,
-            radius: aim::value("absorb_pull.radius", 9.0, 3.0, 16.0),
+            radius: aim::value("absorb_pull.radius", 11.0, 3.0, 16.0),
             focus,
             left,
             total: left,

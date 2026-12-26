@@ -1,4 +1,4 @@
-//! The Coven Matriarch: the Witch's boss version. Her potions no longer fade.
+//! The Coven Matriarch: the Witch's boss version. Her potions no longer fade. Two phases.
 //!
 //! Her fight is a risk-and-interruption puzzle: she plants a cauldron and channels **The Brew** —
 //! break her channel with any hit and it spoils harmlessly while she reels; let it finish and the
@@ -46,20 +46,35 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:cauldron"),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "purple",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The cauldron is cold, and her brews are finally still.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I brewed these potions with power from the Rift, and they are mine.",
-    text_color: "light_purple",
-    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
-    size: 1.54,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "purple",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The cauldron tips, and the brew runs dry.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I brewed these potions with power from the Rift, and they are mine.",
+        text_color: "light_purple",
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 1.54,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Unending Brew",
+        bar_color: "green",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The cauldron is cold, and her brews are finally still.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Unending Brew",
+        rise_line: "The Rift spills into the cauldron, and the brew starts over.",
+        text_color: "light_purple",
+        size: 1.54,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "witch",
@@ -88,7 +103,7 @@ pub const VIOLET: u32 = 0x9B30FF;
 /// A danger locked in: it lands where it is drawn.
 pub const ACID: u32 = 0xE6FF8A;
 /// Ticks a danger stays acid green before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 7;
 
 pub const AIM: Look = Look::dust(VIOLET, 1.5);
 pub const LOCKED: Look = Look::dust(ACID, 1.8);
@@ -119,11 +134,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 36,
-    recovery_seconds: 1.5,
-    base_armor: 6.0,
-    base_toughness: 2.0,
-    melee_damage: 8.0,
+    first_cooldown: 30,
+    recovery_seconds: 1.1,
+    base_armor: 7.0,
+    base_toughness: 3.0,
+    melee_damage: 11.0,
     knockback: 0.2,
     fire_resistance: false,
     icon: STAND,
@@ -247,13 +262,16 @@ impl Hex {
         }
     }
 
-    fn choose(&self, rng: &mut Rng, low: bool) -> u8 {
+    fn choose(&self, rng: &mut Rng, low: bool, phase: usize) -> u8 {
         let mut options: Vec<(u8, f64)> = vec![
             (0, if low { 1.5 } else { 1.25 }), // Cauldron Hex (The Brew)
             (1, 1.0),                          // Bottle Toss
             (3, if low { 0.95 } else { 0.7 }), // Vanish
         ];
-        if self.circle_in <= 0 {
+        if phase == 0 {
+            // Phase 1: the cauldron and the flasks, with the odd vanish.
+            options = vec![(0, 1.25), (1, 1.0), (3, 0.7)];
+        } else if self.circle_in <= 0 {
             options.push((2, if low { 1.1 } else { 0.85 })); // Coven Circle
         }
         if let Some(last) = self.last_move {
@@ -288,11 +306,11 @@ impl Brain for Hex {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
-        let low = cx.health_fraction() <= 0.5;
-        let move_ = self.choose(rng, low);
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        let move_ = self.choose(rng, low, phase);
         let k = scaled(1.0);
         let attack: Option<Box<dyn Attack>> = match move_ {
             0 => brew::Brew::start(cx, rng, target.id(), low, k)
@@ -391,8 +409,14 @@ impl Brain for Hex {
         );
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.45 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.45
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

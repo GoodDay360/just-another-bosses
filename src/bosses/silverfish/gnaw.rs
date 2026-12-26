@@ -21,8 +21,8 @@ use super::aim::{self, AIM, LOCKED};
 pub const CONFIG: &str = "\
 [gnaw]
 # Three quick bites all around the Nest; get out of its ring.
-radius = 3.4
-damage = 6.0
+radius = 4.2
+damage = 9.0
 bits = 3
 weight = 0.9
 ";
@@ -71,14 +71,14 @@ impl Gnaw {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
         let bits = aim::value("gnaw.bits", 3.0, 1.0, 6.0) as u8;
-        let left = aim::windup(rng, 8, 4, 0.2) + FAST.lock;
+        let left = aim::windup(rng, 7, 3, 0.2) + FAST.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
         let _ = enraged;
         Some(Self {
             center,
-            radius: aim::value("gnaw.radius", 3.4, 1.5, 8.0),
-            damage: aim::value("gnaw.damage", 6.0, 0.0, 1000.0) as f32,
+            radius: aim::value("gnaw.radius", 4.2, 1.5, 8.0),
+            damage: aim::value("gnaw.damage", 9.0, 0.0, 1000.0) as f32,
             left,
             total: left,
             bits_left: bits.max(1),
@@ -115,7 +115,7 @@ impl Attack for Gnaw {
                         self.phase = Phase::Tail;
                         self.tail = 4;
                     } else {
-                        self.left = aim::windup(rng, 6, 3, 0.2) + FAST.lock;
+                        self.left = aim::windup(rng, 5, 2, 0.2) + FAST.lock;
                         self.total = self.left;
                         self.locked = false;
                     }

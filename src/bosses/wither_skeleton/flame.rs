@@ -27,12 +27,12 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [black_flame]
 # Black Flame: a cluster of marked circles around the target that erupt in turn (soul).
-damage = 9.0
+damage = 11.0
 marks = 3
-radius = 1.7
-spread = 2.0
-wind_up_ticks = 24
-wind_up_jitter = 8
+radius = 2.2
+spread = 2.4
+wind_up_ticks = 20
+wind_up_jitter = 6
 stagger_ticks = 6
 ";
 
@@ -50,12 +50,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("black_flame.damage", 9.0, 0.0, 500.0) as f32,
+            damage: v.ranged("black_flame.damage", 11.0, 0.0, 500.0) as f32,
             marks: v.ranged("black_flame.marks", 3.0, 1.0, 8.0) as usize,
-            radius: v.ranged("black_flame.radius", 1.7, 0.4, 6.0),
-            spread: v.ranged("black_flame.spread", 2.0, 0.4, 8.0),
-            wind: v.ranged("black_flame.wind_up_ticks", 24.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("black_flame.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
+            radius: v.ranged("black_flame.radius", 2.2, 0.4, 6.0),
+            spread: v.ranged("black_flame.spread", 2.4, 0.4, 8.0),
+            wind: v.ranged("black_flame.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("black_flame.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
             stagger: v.ranged("black_flame.stagger_ticks", 6.0, 1.0, 40.0) as i32,
         }
     }

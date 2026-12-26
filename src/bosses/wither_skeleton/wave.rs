@@ -25,11 +25,11 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [cinder_wave]
 # Cinder Wave: a front of soul fire rolls along a drawn lane; stand off it.
-damage = 10.0
-wind_up_ticks = 22
-wind_up_jitter = 8
-length = 6.0
-half_width = 0.9
+damage = 11.0
+wind_up_ticks = 18
+wind_up_jitter = 6
+length = 7.0
+half_width = 1.2
 travel_ticks = 16
 ";
 
@@ -46,11 +46,11 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("cinder_wave.damage", 10.0, 0.0, 500.0) as f32,
-            wind: v.ranged("cinder_wave.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("cinder_wave.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
-            length: v.ranged("cinder_wave.length", 6.0, 1.0, 14.0),
-            half: v.ranged("cinder_wave.half_width", 0.9, 0.2, 5.0),
+            damage: v.ranged("cinder_wave.damage", 11.0, 0.0, 500.0) as f32,
+            wind: v.ranged("cinder_wave.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("cinder_wave.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            length: v.ranged("cinder_wave.length", 7.0, 1.0, 14.0),
+            half: v.ranged("cinder_wave.half_width", 1.2, 0.2, 5.0),
             travel: v.ranged("cinder_wave.travel_ticks", 16.0, 4.0, 80.0) as i32,
         }
     }

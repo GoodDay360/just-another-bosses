@@ -28,13 +28,13 @@ pub const CONFIG: &str = "\
 # bands burst from the inside out, stagger_ticks apart. The gaps between bands and the ground
 # beyond the last are safe. Soul damage per band. Below half health one more band.
 range = 32.0
-inner = 2.4
-spacing = 2.4
-band_half = 0.65
+inner = 2.2
+spacing = 2.6
+band_half = 0.8
 bands = 3
 bands_enraged = 4
-damage = 7.0
-windup_ticks = 20
+damage = 9.0
+windup_ticks = 17
 stagger_ticks = 8
 ";
 
@@ -72,12 +72,12 @@ impl Settings {
         let key = if enraged { "wail.bands_enraged" } else { "wail.bands" };
         Self {
             range: v.ranged("wail.range", 32.0, 6.0, 48.0),
-            inner: v.ranged("wail.inner", 2.4, 1.0, 8.0),
-            spacing: v.ranged("wail.spacing", 2.4, 1.5, 6.0),
-            half: v.ranged("wail.band_half", 0.65, 0.2, 2.0),
+            inner: v.ranged("wail.inner", 2.2, 1.0, 8.0),
+            spacing: v.ranged("wail.spacing", 2.6, 1.5, 6.0),
+            half: v.ranged("wail.band_half", 0.8, 0.2, 2.0),
             bands: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as usize,
-            damage: v.ranged("wail.damage", 7.0, 0.0, 1000.0) as f32,
-            windup: v.ranged("wail.windup_ticks", 20.0, LOCK as f64 + 4.0, 80.0) as i32,
+            damage: v.ranged("wail.damage", 9.0, 0.0, 1000.0) as f32,
+            windup: v.ranged("wail.windup_ticks", 17.0, LOCK as f64 + 4.0, 80.0) as i32,
             stagger: v.ranged("wail.stagger_ticks", 8.0, 4.0, 40.0) as i32,
         }
     }

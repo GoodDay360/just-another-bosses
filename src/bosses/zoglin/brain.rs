@@ -171,11 +171,11 @@ impl Brain for Rampager {
 
     fn rate(&self, phase: usize, health: f32) -> f64 {
         if phase == 0 {
-            1.0
+            0.75
         } else if health > 0.5 {
-            1.1
+            1.05
         } else {
-            1.6
+            1.55
         }
     }
 

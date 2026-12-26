@@ -29,15 +29,15 @@ pub const CONFIG: &str = "\
 [rampage_stomp]
 # Rampage Stomp: a slam on the disc around it that also shatters a cross of floor tiles (nine
 # tiles in the second wind) into hazard pits. Physical, blockable.
-damage = 14.0
+damage = 16.0
 edge_share = 0.5
 push = 1.0
 lift = 0.4
-radius = 1.6
-tile_half = 1.0
-wind_up_ticks = 26
-wind_up_jitter = 6
-settle_ticks = 16
+radius = 1.9
+tile_half = 1.2
+wind_up_ticks = 22
+wind_up_jitter = 5
+settle_ticks = 14
 ";
 
 struct Settings {
@@ -56,15 +56,15 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("rampage_stomp.damage", 14.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("rampage_stomp.damage", 16.0, 0.0, 1000.0) as f32,
             edge: v.ranged("rampage_stomp.edge_share", 0.5, 0.0, 1.0) as f32,
             push: v.ranged("rampage_stomp.push", 1.0, 0.0, 10.0),
             lift: v.ranged("rampage_stomp.lift", 0.4, 0.0, 4.0),
-            radius: v.ranged("rampage_stomp.radius", 1.6, 0.4, 8.0),
-            tile_half: v.ranged("rampage_stomp.tile_half", 1.0, 0.3, 4.0),
-            wind: v.ranged("rampage_stomp.wind_up_ticks", 26.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("rampage_stomp.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            settle: v.ranged("rampage_stomp.settle_ticks", 16.0, 2.0, 80.0) as i32,
+            radius: v.ranged("rampage_stomp.radius", 1.9, 0.4, 8.0),
+            tile_half: v.ranged("rampage_stomp.tile_half", 1.2, 0.3, 4.0),
+            wind: v.ranged("rampage_stomp.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("rampage_stomp.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            settle: v.ranged("rampage_stomp.settle_ticks", 14.0, 2.0, 80.0) as i32,
         }
     }
 }

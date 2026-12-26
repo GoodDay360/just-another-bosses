@@ -26,8 +26,8 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [rot_bargain]
 # Rot Bargain: a marked disc at the target; soul damage and a hex (Poison + Slowness) inside it.
-damage = 7.0
-radius = 2.0
+damage = 9.0
+radius = 2.6
 hex_seconds = 4.0
 ";
 
@@ -41,8 +41,8 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("rot_bargain.damage", 7.0, 0.0, 1000.0) as f32,
-            radius: v.ranged("rot_bargain.radius", 2.0, 0.5, 10.0),
+            damage: v.ranged("rot_bargain.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("rot_bargain.radius", 2.6, 0.5, 10.0),
             hex_seconds: v.ranged("rot_bargain.hex_seconds", 4.0, 0.5, 30.0),
         }
     }
@@ -85,7 +85,7 @@ impl RotBargain {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let spot = cx.ground_below(shape::up(aim, 0.6), 2.0, 8.0).unwrap_or(aim);
-        let wind = tell::windup(rng, 24, 8, 0.25).max(LOCK + 2);
+        let wind = tell::windup(rng, 20, 6, 0.25).max(LOCK + 2);
         let pose = Pose::sized(0.9 * k as f32).turned(shape::quat([0.0, 1.0, 0.0], 0.4));
         let prop = Prop::spawn(
             cx.host,

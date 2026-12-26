@@ -16,7 +16,7 @@ pub const AIM: u32 = 0xA8F0C8;
 /// A danger locked in: vivid lime.
 pub const LOCKED: u32 = 0xC8FF3C;
 /// The Slime's telegraph palette (mint aims, lime locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 7);
 
 /// The split's small slimes, shared with the brain (which prunes and cleans them).
 pub type AddList = Arc<Mutex<Vec<u32>>>;

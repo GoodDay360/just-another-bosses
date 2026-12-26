@@ -23,12 +23,12 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [tusks]
 # Tusks: a fast, short gore arc with a shove; sometimes a second swipe.
-damage = 10.0
+damage = 13.0
 push = 0.8
 lift = 0.3
-radius = 1.6
-wind_up_ticks = 10
-wind_up_jitter = 4
+radius = 2.0
+wind_up_ticks = 8
+wind_up_jitter = 3
 ";
 
 struct Settings {
@@ -44,12 +44,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("tusks.damage", 10.0, 0.0, 500.0) as f32,
+            damage: v.ranged("tusks.damage", 13.0, 0.0, 500.0) as f32,
             push: v.ranged("tusks.push", 0.8, 0.0, 10.0),
             lift: v.ranged("tusks.lift", 0.3, 0.0, 4.0),
-            radius: v.ranged("tusks.radius", 1.6, 0.4, 8.0),
-            wind: v.ranged("tusks.wind_up_ticks", 10.0, 3.0, 100.0) as i32,
-            jitter: v.ranged("tusks.wind_up_jitter", 4.0, 0.0, 50.0) as i32,
+            radius: v.ranged("tusks.radius", 2.0, 0.4, 8.0),
+            wind: v.ranged("tusks.wind_up_ticks", 8.0, 3.0, 100.0) as i32,
+            jitter: v.ranged("tusks.wind_up_jitter", 3.0, 0.0, 50.0) as i32,
         }
     }
 }

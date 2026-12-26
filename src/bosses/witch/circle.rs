@@ -30,13 +30,13 @@ pub const CONFIG: &str = "\
 # Three stands rise in a triangle of this circumradius around the marked spot (snapped to the
 # ground). Everything inside the triangle is hit by each pulse.
 range = 28.0
-radius = 4.6
+radius = 5.6
 # Seconds the triangle is drawn before the first pulse. Below half health she charges faster
 # and the stands answer one more time.
-charge_seconds = 1.7
+charge_seconds = 1.4
 pulses = 3
-pulse_seconds = 0.7
-damage = 4.0
+pulse_seconds = 0.6
+damage = 6.0
 ";
 
 const OPEN: Score = &[
@@ -66,15 +66,15 @@ impl Settings {
         let seconds = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 30.0) * 20.0).round() as i32
         };
-        let charge = seconds("coven_circle.charge_seconds", 1.7).max(LOCK + 2);
+        let charge = seconds("coven_circle.charge_seconds", 1.4).max(LOCK + 2);
         let pulses = v.ranged("coven_circle.pulses", 3.0, 1.0, 8.0) as i32;
         Self {
             range: v.ranged("coven_circle.range", 28.0, 6.0, 64.0),
-            radius: v.ranged("coven_circle.radius", 4.6, 2.0, 12.0),
+            radius: v.ranged("coven_circle.radius", 5.6, 2.0, 12.0),
             charge: if enraged { (charge as f64 * 0.78).round() as i32 } else { charge },
             pulses: if enraged { pulses + 1 } else { pulses },
-            pulse_every: seconds("coven_circle.pulse_seconds", 0.7).max(6),
-            damage: v.ranged("coven_circle.damage", 4.0, 0.0, 1000.0) as f32,
+            pulse_every: seconds("coven_circle.pulse_seconds", 0.6).max(6),
+            damage: v.ranged("coven_circle.damage", 6.0, 0.0, 1000.0) as f32,
         }
     }
 }
@@ -173,7 +173,7 @@ impl CovenCircle {
             }
         }
         // The circle is announced at the centroid.
-        let total = tell::windup(rng, (settings.charge - 6).max(LOCK + 2), 8, 0.3);
+        let total = tell::windup(rng, (settings.charge - 6).max(LOCK + 2), 6, 0.3);
         Some(Self {
             settings,
             k,

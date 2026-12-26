@@ -23,9 +23,9 @@ pub const CONFIG: &str = "\
 [crumble]
 # The stones under the mark burst, then fall in a second time a beat later.
 range = 30.0
-damage = 9.0
-second_damage = 11.0
-radius = 3.2
+damage = 12.0
+second_damage = 14.0
+radius = 4.0
 weight = 1.0
 ";
 
@@ -47,7 +47,7 @@ const GIVE: Score = &[
 ];
 
 const CRUMBLE_BLAST: Blast = Blast {
-    radius: 3.0,
+    radius: 3.8,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:poof", 4), ("minecraft:large_smoke", 2)],
     sound: "minecraft:block.stone.break",
@@ -76,7 +76,7 @@ pub struct Crumble {
 impl Crumble {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let range = aim::value("crumble.range", 30.0, 4.0, 64.0);
-        let radius = aim::value("crumble.radius", 3.2, 1.2, 8.0);
+        let radius = aim::value("crumble.radius", 4.0, 1.2, 8.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots_at = vec![aim::ground(cx, first)];
         if enraged {
@@ -93,7 +93,7 @@ impl Crumble {
         let mut voices = Voices::default();
         let mut spots = Vec::new();
         for (i, at) in spots_at.into_iter().enumerate() {
-            let wind = aim::windup(rng, 20, 7, 0.2) + PALETTE.lock + i as i32 * 8;
+            let wind = aim::windup(rng, 17, 6, 0.2) + PALETTE.lock + i as i32 * 8;
             voices.play(at, CALL);
             spots.push(Stage1 {
                 at,
@@ -106,8 +106,8 @@ impl Crumble {
         }
         Some(Self {
             spots,
-            damage: aim::value("crumble.damage", 9.0, 0.0, 1000.0) as f32,
-            second_damage: aim::value("crumble.second_damage", 11.0, 0.0, 1000.0) as f32,
+            damage: aim::value("crumble.damage", 12.0, 0.0, 1000.0) as f32,
+            second_damage: aim::value("crumble.second_damage", 14.0, 0.0, 1000.0) as f32,
             voices,
             tick: 0,
         })

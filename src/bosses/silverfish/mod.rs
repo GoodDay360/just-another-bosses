@@ -3,10 +3,10 @@
 //! Its fight is hide-and-seek in the stone: **Stone Hide**. It merges into a cube of the local
 //! stone and roots there, invisible, betraying itself only by crumbling grit, chitter and
 //! tremors; break the block (or blast it out) to flush it and leave it dazed and open for a
-//! long punish window. Around it: Mandible Dash (a quick cover-limited lane dash, a second one
-//! below half health), Crumble (the floor under the mark bursts, then falls in a second time),
-//! Gnaw (three quick bites around it if you hug it) and, below half health, Swarm (the brood
-//! answers out of the walls).
+//! long punish window. Around it: Skitter (a short cover-limited rush that any hit breaks to
+//! daze it, a second one below half health), Crumble (the floor under the mark bursts, then
+//! falls in a second time), Gnaw (three quick bites around it if you hug it) and, below half
+//! health, Swarm (the brood answers out of the walls).
 use mod_api::{Host, ServerHost};
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -30,7 +30,7 @@ use crate::common::variant::{self, Brain, Variant, VariantSpec};
 mod aim;
 mod call;
 mod crumble;
-mod dash;
+mod skitter;
 mod gnaw;
 mod stone_hide;
 
@@ -54,19 +54,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:chiseled_stone_bricks"),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The nest is broken, and the stone is quiet again.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "This stone is full of silverfish, and they are all awake.",
-    text_color: "dark_gray",
-    size: 1.5,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The nest splits, and the stone begins to churn.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "This stone is full of silverfish, and they are all awake.",
+        text_color: "dark_gray",
+        size: 1.5,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Swarming Nest",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The nest is broken, and the stone is quiet again.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Swarming Nest",
+        rise_line: "The Rift cracks the stone, and something answers from inside.",
+        text_color: "dark_gray",
+        size: 1.5,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "silverfish",
@@ -100,11 +115,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
-    recovery_seconds: 1.2,
-    base_armor: 4.0,
-    base_toughness: 2.0,
-    melee_damage: 10.0,
+    first_cooldown: 32,
+    recovery_seconds: 1.0,
+    base_armor: 6.0,
+    base_toughness: 3.0,
+    melee_damage: 13.0,
     knockback: 0.2,
     fire_resistance: false,
     icon: INFESTED,
@@ -135,7 +150,7 @@ pub fn config_text() -> String {
     }
     text.push_str(stone_hide::CONFIG);
     text.push_str(crumble::CONFIG);
-    text.push_str(dash::CONFIG);
+    text.push_str(skitter::CONFIG);
     text.push_str(gnaw::CONFIG);
     text.push_str(call::CONFIG);
     text
@@ -283,7 +298,7 @@ impl Nest {
         match choice {
             0 => stone_hide::StoneHide::start(cx, rng).map(|a| Box::new(a) as Box<dyn Attack>),
             1 => crumble::Crumble::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
-            2 => dash::MandibleDash::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
+            2 => skitter::Skitter::start(cx, rng, Some(target), low).map(|a| Box::new(a) as Box<dyn Attack>),
             3 => gnaw::Gnaw::start(cx, rng, low).map(|a| Box::new(a) as Box<dyn Attack>),
             4 => {
                 let settings = Settings::load();
@@ -298,7 +313,7 @@ impl Nest {
 }
 
 impl Brain for Nest {
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         if self.second_wind
             && let Some(attack) = SecondWind::start(cx, rng)
         {
@@ -308,15 +323,24 @@ impl Brain for Nest {
         let target = cx.pick_target(rng, REACH, self.last)?;
         let target_id = target.id();
         self.last = Some(target_id);
-        let low = cx.health_fraction() <= 0.5;
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
         let close = match (cx.position(), target.position(&*cx.host)) {
             (Some(me), Some(t)) => shape::flat_distance(me, t) <= aim::value("gnaw.radius", 3.4, 1.5, 8.0) + 1.5,
             _ => false,
         };
         let settings = Settings::load();
-        let swarm_ready = settings.swarm > 0 && self.summon_in <= 0 && !self.has_adds(cx);
+        let swarm_ready = phase > 0 && settings.swarm > 0 && self.summon_in <= 0 && !self.has_adds(cx);
         let roll = rng.unit();
-        let mut choice: u8 = if !low {
+        let mut choice: u8 = if phase == 0 {
+            // Phase 1: hide, crumble and gnaw only.
+            if roll < 0.36 {
+                0
+            } else if roll < 0.68 {
+                1
+            } else {
+                3
+            }
+        } else if !low {
             if roll < 0.34 {
                 0
             } else if roll < 0.60 {
@@ -338,7 +362,7 @@ impl Brain for Nest {
             4
         };
         if choice == 3 && !close {
-            choice = if low && swarm_ready { 4 } else { 2 };
+            choice = if low && swarm_ready { 4 } else if phase > 0 { 2 } else { 1 };
         }
         if choice == 4 && !swarm_ready {
             choice = 1;
@@ -349,7 +373,8 @@ impl Brain for Nest {
         if let Some(attack) = self.start_move(choice, cx, rng, target_id, low) {
             return Some(attack);
         }
-        for fallback in [2u8, 1, 0, 3] {
+        let fallbacks: &[u8] = if phase == 0 { &[1, 0, 3] } else { &[2, 1, 0, 3] };
+        for &fallback in fallbacks {
             if fallback == choice {
                 continue;
             }
@@ -360,13 +385,13 @@ impl Brain for Nest {
         None
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.tick += 1;
         if self.summon_in > 0 {
             self.summon_in -= 1;
         }
         self.prune_adds(cx);
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.second_wind = true;
         }
@@ -403,8 +428,14 @@ impl Brain for Nest {
         }
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.08 } else { 1.45 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.4
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

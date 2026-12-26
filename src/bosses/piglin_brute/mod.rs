@@ -3,7 +3,7 @@
 //!
 //! Its **Gilded Crown** (`brain`, `crown`): a ring of gold blocks over its head soaks hits and
 //! is knocked off block by block; when the last falls it reels and is open until it `Reforges`
-//! the crown (`reforge`). Its own moves (`cyclone`, `rush`, `guard`): Axe Cyclone, Golden Rush
+//! the crown (`reforge`). Its own moves (`cyclone`, `hook`, `guard`): Axe Cyclone, Golden Hook
 //! and Crown Guard (a golden shell that swallows hits whole). Phase 1 is still mostly the beast
 //! with the odd golden move; phase 2 is the full hall's warden.
 use crate::common::altar::{Altar, Trigger};
@@ -20,7 +20,7 @@ mod cyclone;
 mod guard;
 mod hit;
 mod reforge;
-mod rush;
+mod hook;
 
 pub const KIND: &str = "minecraft:piglin_brute";
 pub const NAME: &str = "piglin_brute";
@@ -59,10 +59,10 @@ const PHASES: [PhaseSpec; 2] = [
         name: OWN_NAME,
         bar_color: "red",
         health_percent: 75.0,
-        delay_seconds: Some(5.0),
+        delay_seconds: Some(6.0),
         death_line: "The hall's gold is unguarded at last.",
-        rise_title: "",
-        rise_subtitle: "",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Gilded Warden",
         rise_line: "I will not yield|The gold in this hall is my charge, and I will not leave it.",
         text_color: "gold",
         size: 2.31,
@@ -101,11 +101,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 50,
-    recovery_seconds: 1.8,
-    base_armor: 16.0,
-    base_toughness: 4.0,
-    melee_damage: 16.0,
+    first_cooldown: 40,
+    recovery_seconds: 1.25,
+    base_armor: 17.0,
+    base_toughness: 5.0,
+    melee_damage: 18.0,
     knockback: 1.0,
     fire_resistance: false,
     icon: GOLDEN_AXE,
@@ -137,7 +137,7 @@ pub fn config_text() -> String {
     for section in [
         brain::CONFIG,
         cyclone::CONFIG,
-        rush::CONFIG,
+        hook::CONFIG,
         guard::CONFIG,
         reforge::CONFIG,
     ] {

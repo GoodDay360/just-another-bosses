@@ -35,10 +35,10 @@ pub const CONFIG: &str = "\
 seconds = 12.0
 # Line length and half-width, distance in front of him, in vanilla-humanoid units x bulk.
 length = 7.0
-half_width = 0.55
+half_width = 0.75
 distance = 1.4
 pulse_ticks = 12
-pulse_damage = 4.0
+pulse_damage = 5.0
 # Boss-only soul burn when caught on his own line (scaled by his health scale like any hit).
 self_burn_damage = 150.0
 stagger_ticks = 40
@@ -61,10 +61,10 @@ impl Settings {
         Self {
             seconds: v.ranged("oath_line.seconds", 12.0, 2.0, 60.0),
             length: v.ranged("oath_line.length", 7.0, 2.0, 20.0),
-            half: v.ranged("oath_line.half_width", 0.55, 0.1, 3.0),
+            half: v.ranged("oath_line.half_width", 0.75, 0.1, 3.0),
             distance: v.ranged("oath_line.distance", 1.4, 0.2, 6.0),
             pulse: v.ranged("oath_line.pulse_ticks", 12.0, 4.0, 40.0) as i32,
-            pulse_damage: v.ranged("oath_line.pulse_damage", 4.0, 0.0, 200.0) as f32,
+            pulse_damage: v.ranged("oath_line.pulse_damage", 5.0, 0.0, 200.0) as f32,
             self_burn: v.ranged("oath_line.self_burn_damage", 150.0, 0.0, 10000.0) as f32,
             stagger: v.ranged("oath_line.stagger_ticks", 40.0, 5.0, 200.0) as i32,
         }

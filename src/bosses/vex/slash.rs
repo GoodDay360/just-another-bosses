@@ -28,14 +28,14 @@ pub const CONFIG: &str = "\
 # only then can it be hurt. The circle under it locks amber and cuts for physical damage (a
 # raised shield facing the Vex blocks it). Below half health it cuts one more time.
 range = 32.0
-radius = 2.3
-damage = 9.0
+radius = 2.9
+damage = 12.0
 edge_share = 0.7
 cuts = 2
 cuts_enraged = 3
 # Ticks it hangs before phasing in, and how long the solid swing window lasts before the cut.
-prep_ticks = 8
-window_ticks = 16
+prep_ticks = 6
+window_ticks = 14
 # How far beside the prey it appears (must be inside the cut circle).
 offset = 1.5
 ";
@@ -68,12 +68,12 @@ impl Settings {
         let key = if enraged { "phase_slash.cuts_enraged" } else { "phase_slash.cuts" };
         Self {
             range: v.ranged("phase_slash.range", 32.0, 6.0, 48.0),
-            radius: v.ranged("phase_slash.radius", 2.3, 1.0, 8.0),
-            damage: v.ranged("phase_slash.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("phase_slash.radius", 2.9, 1.0, 8.0),
+            damage: v.ranged("phase_slash.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("phase_slash.edge_share", 0.7, 0.0, 1.0) as f32,
             cuts: v.ranged(key, if enraged { 3.0 } else { 2.0 }, 1.0, 6.0) as i32,
-            prep: v.ranged("phase_slash.prep_ticks", 8.0, 2.0, 40.0) as i32,
-            window: v.ranged("phase_slash.window_ticks", 16.0, LOCK as f64 + 2.0, 60.0) as i32,
+            prep: v.ranged("phase_slash.prep_ticks", 6.0, 2.0, 40.0) as i32,
+            window: v.ranged("phase_slash.window_ticks", 14.0, LOCK as f64 + 2.0, 60.0) as i32,
             offset: v.ranged("phase_slash.offset", 1.5, 0.5, 5.0),
         }
     }

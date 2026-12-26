@@ -27,12 +27,12 @@ pub const CONFIG: &str = "\
 [cauldron_hex]
 # The Brew: she channels this long (spoiled by any damage to her meanwhile). Below half health
 # she channels faster.
-channel_seconds = 2.2
+channel_seconds = 2.0
 # Seconds the flask is in the air once the channel completes.
 flight_seconds = 0.6
 # The landing ring (exact hitbox), the soul damage at its centre, and the share kept at the rim.
-radius = 4.2
-damage = 9.0
+radius = 5.2
+damage = 11.0
 edge_share = 0.4
 # Seconds the hex lasts: poison, slowness and weakness. Milk clears it.
 curse_seconds = 6.0
@@ -86,10 +86,10 @@ impl Settings {
         let seconds = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 30.0) * 20.0).round() as i32
         };
-        let channel = seconds("cauldron_hex.channel_seconds", 2.2);
+        let channel = seconds("cauldron_hex.channel_seconds", 2.0);
         Self {
-            radius: v.ranged("cauldron_hex.radius", 4.2, 1.5, 12.0),
-            damage: v.ranged("cauldron_hex.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("cauldron_hex.radius", 5.2, 1.5, 12.0),
+            damage: v.ranged("cauldron_hex.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("cauldron_hex.edge_share", 0.4, 0.0, 1.0) as f32,
             channel: if enraged { (channel as f64 * 0.78).round() as i32 } else { channel },
             flight: seconds("cauldron_hex.flight_seconds", 0.6).max(4),
@@ -136,7 +136,7 @@ impl Brew {
         let at = landing(cx, aim);
         let radius = settings.radius * k;
         // A jittered channel, sometimes held longer to catch an early interrupt.
-        let total = tell::windup(rng, (settings.channel - 8).max(10), 12, 0.3).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.channel - 8).max(10), 9, 0.3).max(LOCK + 4);
         let dir = shape::flat_dir(feet, aim);
         let ahead = shape::ahead(feet, dir, 0.85 * k);
         let cauldron_at = cx.ground_below(shape::up(ahead, 0.8), 2.0, 6.0).unwrap_or(feet);

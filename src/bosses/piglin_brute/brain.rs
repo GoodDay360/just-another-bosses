@@ -25,7 +25,7 @@ use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain};
 
 use super::hit::{self, GLOW};
-use super::{GOLDEN_AXE, REACH, cyclone, guard, reforge, rush};
+use super::{GOLDEN_AXE, REACH, cyclone, guard, hook, reforge};
 
 /// The crown's own config, written into the profile's file before the moves' sections.
 pub const CONFIG: &str = "\
@@ -205,7 +205,7 @@ impl Warden {
     fn pick_weighted(&mut self, rng: &mut Rng, has_crown: bool, low: bool) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if low { 1.1 } else { 0.95 }), // Axe Cyclone
-            (1, 1.0),                          // Golden Rush
+            (1, 1.1),                          // Golden Hook
             (2, if has_crown { 1.0 } else { 0.0 }), // Crown Guard
             (3, if has_crown { 0.0 } else { 2.8 }), // Reforge
         ];
@@ -270,7 +270,7 @@ impl Brain for Warden {
                 return None;
             }
             let move_ = if rng.unit() < 0.5 {
-                rush::GoldenRush::start(cx, rng, Some(target.id()), false)
+                hook::GoldenHook::start(cx, rng, Some(target.id()), false)
                     .map(|m| Box::new(m) as Box<dyn Attack>)
             } else {
                 cyclone::AxeCyclone::start(cx, rng, Some(target.id()), false)
@@ -286,7 +286,7 @@ impl Brain for Warden {
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => cyclone::AxeCyclone::start(cx, rng, Some(target.id()), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
-            1 => rush::GoldenRush::start(cx, rng, Some(target.id()), low)
+            1 => hook::GoldenHook::start(cx, rng, Some(target.id()), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             2 => guard::CrownGuard::start(cx, rng, self.guard_active.clone(), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),

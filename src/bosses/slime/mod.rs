@@ -1,4 +1,4 @@
-//! The Devouring Slime: a slime that has eaten too much and kept all of it. One phase.
+//! The Devouring Slime: a slime that has eaten too much and kept all of it. Two phases.
 //!
 //! Its fight is growth management. **Devour**: its attacks pop slime morsels onto the arena
 //! (real dropped slime balls that players can grab to deny it); every morsel the Slime eats is
@@ -61,19 +61,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:slime_block"),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "What it swallowed is finally free.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "Everything that touches the ground is mine to keep.",
-    text_color: "green",
-    size: 2.8,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "It splits apart, and the Rift pulls it back together.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "Everything that touches the ground is mine to keep.",
+        text_color: "green",
+        size: 2.8,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Bottomless Hunger",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "What it swallowed is finally free.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Bottomless Hunger",
+        rise_line: "The Rift spills open where it fell, and it eats what comes out.",
+        text_color: "green",
+        size: 2.8,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "slime",
@@ -107,11 +122,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
-    recovery_seconds: 1.4,
-    base_armor: 2.0,
-    base_toughness: 1.0,
-    melee_damage: 10.0,
+    first_cooldown: 32,
+    recovery_seconds: 1.1,
+    base_armor: 4.0,
+    base_toughness: 2.0,
+    melee_damage: 13.0,
     knockback: 0.3,
     fire_resistance: false,
     icon: SLIME_BALL,
@@ -154,7 +169,7 @@ pub fn config_text() -> String {
          damage_per_stack = 0.06\n\
          # Seconds a morsel lasts before spoiling, and how close it must be to eat one.\n\
          morsel_seconds = 12.0\n\
-         eat_radius = 1.8\n",
+         eat_radius = 2.0\n",
     );
     text.push_str(body_slam::CONFIG);
     text.push_str(absorb_pull::CONFIG);
@@ -302,7 +317,7 @@ impl Sludge {
                 .map(|a| Box::new(a) as Box<dyn Attack>),
             2 => mire::Mire::start(cx, rng, Some(target), low, self.devour.clone())
                 .map(|a| Box::new(a) as Box<dyn Attack>),
-            3 => slime_wave::SlimeWave::start(cx, rng, self.devour.clone()).map(|a| Box::new(a) as Box<dyn Attack>),
+            3 => slime_wave::SlimeWave::start(cx, rng, Some(target), self.devour.clone()).map(|a| Box::new(a) as Box<dyn Attack>),
             4 => {
                 let settings = Settings::load();
                 if settings.brood == 0 {
@@ -318,7 +333,7 @@ impl Sludge {
 impl Brain for Sludge {
     fn dress(&mut self, _cx: &mut Ctx<'_>) {}
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         if self.second_wind
             && let Some(attack) = second_wind::SecondWind::start(cx, rng)
         {
@@ -328,9 +343,18 @@ impl Brain for Sludge {
         let target = cx.pick_target(rng, REACH, self.last)?;
         let target_id = target.id();
         self.last = Some(target_id);
-        let low = cx.health_fraction() <= 0.5;
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
         let roll = rng.unit();
-        let mut choice: u8 = if !low {
+        let mut choice: u8 = if phase == 0 {
+            // Phase 1: body slam, pull and mire only.
+            if roll < 0.40 {
+                0
+            } else if roll < 0.68 {
+                1
+            } else {
+                2
+            }
+        } else if !low {
             if roll < 0.34 {
                 0
             } else if roll < 0.58 {
@@ -352,9 +376,9 @@ impl Brain for Sludge {
             4
         };
         let settings = Settings::load();
-        let split_ready = settings.brood > 0 && self.summon_in <= 0 && !self.has_adds(cx);
+        let split_ready = phase > 0 && settings.brood > 0 && self.summon_in <= 0 && !self.has_adds(cx);
         if choice == 4 && (!low || !split_ready) {
-            choice = if low && !split_ready { 0 } else { 3 };
+            choice = if low && !split_ready { 0 } else if phase > 0 { 3 } else { 2 };
         }
         if choice == 4 {
             self.summon_in = settings.split_cooldown;
@@ -362,7 +386,8 @@ impl Brain for Sludge {
         if let Some(attack) = self.start_move(choice, cx, rng, target_id, low) {
             return Some(attack);
         }
-        for fallback in [0u8, 3, 2, 1] {
+        let fallbacks: &[u8] = if phase == 0 { &[0, 2, 1] } else { &[0, 3, 2, 1] };
+        for &fallback in fallbacks {
             if fallback == choice {
                 continue;
             }
@@ -373,7 +398,7 @@ impl Brain for Sludge {
         None
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.tick += 1;
         if self.summon_in > 0 {
             self.summon_in -= 1;
@@ -386,7 +411,7 @@ impl Brain for Sludge {
         }
         // Devour: eat any morsel that has come within reach.
         if let Some(me) = cx.position() {
-            let radius = config::current(NAME).ranged("devour.eat_radius", 1.8, 0.6, 5.0);
+            let radius = config::current(NAME).ranged("devour.eat_radius", 2.0, 0.6, 5.0);
             let eaten = devour::tick_morsels(cx, &self.devour, me, radius);
             if eaten > 0 {
                 self.devour.add_stacks(eaten);
@@ -408,7 +433,7 @@ impl Brain for Sludge {
                 );
             }
         }
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.second_wind = true;
         }
@@ -434,8 +459,14 @@ impl Brain for Sludge {
         }
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.05 } else { 1.5 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.5
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

@@ -1,7 +1,7 @@
-//! The Rimebound Archer: a stray that kept its post long after the cold took it. One phase.
+//! The Rimebound Archer: a stray that kept its post long after the cold took it. Two phases.
 //!
 //! Its fight is cold attrition at range. Frost Shot looses a frozen arrow down a lane; Ice
-//! Lance sends a wave of ice spikes along the ground; a Rime Field bursts under the mark and
+//! Bloom buries a bolt in a marked circle and bursts ice lances out in a star; a Rime Field bursts under the mark and
 //! then lingers, feeding the cold; Long Watch calls the rest of the old watch. Below half
 //! health it comes on faster, snaps a ring of ice at anyone hugging it, and every frost attack
 //! can string a second one behind the first.
@@ -60,19 +60,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:blue_ice"),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "blue",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The watch is over, and the archer is finally free.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I was ordered to hold this post, and no one has released me.",
-    text_color: "aqua",
-    size: 1.51,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "blue",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The cold takes the archer, and still the bow is raised.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I was ordered to hold this post, and no one has released me.",
+        text_color: "aqua",
+        size: 1.51,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Rimebound Sentinel",
+        bar_color: "white",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The watch is over, and the archer is finally free.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Rimebound Sentinel",
+        rise_line: "The Rift thaws the frost for a breath, and the watch will not end.",
+        text_color: "aqua",
+        size: 1.51,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "stray",
@@ -106,11 +121,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 2.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
-    recovery_seconds: 1.4,
-    base_armor: 8.0,
-    base_toughness: 2.0,
-    melee_damage: 8.0,
+    first_cooldown: 35,
+    recovery_seconds: 1.1,
+    base_armor: 9.0,
+    base_toughness: 3.0,
+    melee_damage: 11.0,
     knockback: 0.2,
     fire_resistance: false,
     icon: ARROW,
@@ -302,7 +317,7 @@ impl Watch {
         match choice {
             0 => frost_shot::FrostShot::start(cx, rng, Some(target), low)
                 .map(|a| Box::new(a.with_queue(self.queue.clone())) as Box<dyn Attack>),
-            1 => ice_lance::IceLance::start(cx, rng, Some(target), low, self.queue.clone())
+            1 => ice_lance::IceBloom::start(cx, rng, Some(target), low, self.queue.clone())
                 .map(|a| Box::new(a) as Box<dyn Attack>),
             2 => rime_field::RimeField::start(cx, rng, Some(target), low, self.queue.clone())
                 .map(|a| Box::new(a) as Box<dyn Attack>),
@@ -343,7 +358,7 @@ impl Brain for Watch {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         if self.second_wind
             && let Some(attack) = second_wind::SecondWind::start(cx, rng)
         {
@@ -359,9 +374,18 @@ impl Brain for Watch {
         let can_see = cx
             .eyes()
             .is_some_and(|eyes| aim::sight(cx, eyes, shape::up(target_at, 1.2)));
-        let low = cx.health_fraction() <= 0.5;
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
         let roll = rng.unit();
-        let mut choice: u8 = if !low {
+        let mut choice: u8 = if phase == 0 {
+            // Phase 1: Frost Shot, Ice Bloom and Rime Field only.
+            if roll < 0.42 {
+                0
+            } else if roll < 0.74 {
+                1
+            } else {
+                2
+            }
+        } else if !low {
             if roll < 0.38 {
                 0
             } else if roll < 0.66 {
@@ -383,7 +407,7 @@ impl Brain for Watch {
             4
         };
         let settings = Settings::load();
-        let guard_ready = settings.guard > 0 && self.summon_in <= 0 && !self.has_adds(cx);
+        let guard_ready = phase > 0 && settings.guard > 0 && self.summon_in <= 0 && !self.has_adds(cx);
         if choice == 4 && !guard_ready {
             choice = 2;
         }
@@ -393,7 +417,7 @@ impl Brain for Watch {
         }
         if choice == 3 {
             let close = cx.position().is_some_and(|me| {
-                shape::flat_distance(me, target_at) <= aim::value("snap.radius", 6.5, 2.0, 12.0) + 1.5
+                shape::flat_distance(me, target_at) <= aim::value("snap.radius", 8.0, 2.0, 12.0) + 1.5
             });
             if !close {
                 choice = 2;
@@ -413,7 +437,7 @@ impl Brain for Watch {
         None
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) {
         self.tick += 1;
         if self.summon_in > 0 {
             self.summon_in -= 1;
@@ -421,8 +445,8 @@ impl Brain for Watch {
         self.prune_adds(cx);
         self.frost.tick(cx, rng, &self.queue);
 
-        // Second wind at half health: one dramatic turn, then the faster rhythm.
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        // Second wind at half of the last phase: one dramatic turn, then the faster rhythm.
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.second_wind = true;
         }
@@ -494,8 +518,14 @@ impl Brain for Watch {
         }
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.4 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.4
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

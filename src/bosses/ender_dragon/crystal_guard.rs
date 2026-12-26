@@ -29,11 +29,11 @@ pub const CONFIG: &str = "\
 # How likely it is picked against its other attacks (their weights add up; 0 turns it off).
 weight = 1.0
 # Seconds the crystal's light hangs over each mark before it falls.
-charge_seconds = 1.8
+charge_seconds = 1.5
 # The disc's radius, its damage at the centre and at the edge, and its push.
-radius = 4.5
-damage = 10.0
-damage_edge = 5.0
+radius = 5.2
+damage = 11.0
+damage_edge = 6.0
 knockback = 0.8
 # The most fighters it marks at once.
 max_marks = 6
@@ -53,10 +53,10 @@ impl Settings {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("crystal_guard.{name}");
         Self {
-            charge: (values.ranged(&key("charge_seconds"), 1.8, 0.2, 20.0) * 20.0) as i32,
-            radius: values.ranged(&key("radius"), 4.5, 2.0, 16.0),
-            damage: values.ranged(&key("damage"), 10.0, 0.0, 1000.0) as f32,
-            damage_edge: values.ranged(&key("damage_edge"), 5.0, 0.0, 1000.0) as f32,
+            charge: (values.ranged(&key("charge_seconds"), 1.5, 0.2, 20.0) * 20.0) as i32,
+            radius: values.ranged(&key("radius"), 5.2, 2.0, 16.0),
+            damage: values.ranged(&key("damage"), 11.0, 0.0, 1000.0) as f32,
+            damage_edge: values.ranged(&key("damage_edge"), 6.0, 0.0, 1000.0) as f32,
             knockback: values.ranged(&key("knockback"), 0.8, 0.0, 8.0) as f32,
             max_marks: values.count(&key("max_marks"), 6, 1, 12),
         }

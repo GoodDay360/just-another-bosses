@@ -1,4 +1,4 @@
-//! The Last Vindicator: a vindicator whose orders outlived the one who gave them. One phase.
+//! The Last Vindicator: a vindicator whose orders outlived the one who gave them. Two phases.
 //!
 //! It keeps the house's **List**: one player's name is written on it in crimson, and the next
 //! Verdict Cleave is carried out on that player as a three-cut execution whose held final cut
@@ -40,19 +40,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Offering("minecraft:writable_book", 1),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "red",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The order is finished, and the last vindicator falls.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The house gave me an order before it fell. I am still carrying it out.",
-    text_color: "dark_red",
-    size: 1.79,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "red",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The List is torn, but the order still stands.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The house gave me an order before it fell. I am still carrying it out.",
+        text_color: "dark_red",
+        size: 1.79,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Final Verdict",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The order is finished, and the last vindicator falls.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Final Verdict",
+        rise_line: "The Rift writes my name back on the List.",
+        text_color: "dark_red",
+        size: 1.79,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "vindicator",
@@ -86,13 +101,13 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 40,
+    first_cooldown: 32,
     // The opening after every move, on top of any stumble the move itself leaves: the window
     // to punish the executioner.
-    recovery_seconds: 1.6,
-    base_armor: 15.0,
-    base_toughness: 4.0,
-    melee_damage: 14.0,
+    recovery_seconds: 1.15,
+    base_armor: 16.0,
+    base_toughness: 5.0,
+    melee_damage: 16.0,
     knockback: 0.4,
     fire_resistance: false,
     icon: AXE,

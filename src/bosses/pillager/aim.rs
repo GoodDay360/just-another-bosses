@@ -19,7 +19,7 @@ pub const AIM: u32 = 0xC23B3B;
 /// A danger locked in: gold flare.
 pub const LOCKED: u32 = 0xFFD26A;
 /// The captain's telegraph palette.
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.4), Look::dust(LOCKED, 1.8), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.4), Look::dust(LOCKED, 1.8), 7);
 
 /// The raised raiders, shared between the brain (which prunes and cleans them) and the call.
 pub type AddList = Arc<Mutex<Vec<u32>>>;

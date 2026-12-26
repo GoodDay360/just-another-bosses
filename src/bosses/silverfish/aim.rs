@@ -14,7 +14,7 @@ pub const AIM: u32 = 0xA8B0B8;
 /// A danger locked in: hot rust.
 pub const LOCKED: u32 = 0xFF5F2E;
 /// The Nest's telegraph palette (grey stone aims, rust locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 7);
 
 /// One of the Nest's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {

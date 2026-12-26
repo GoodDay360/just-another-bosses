@@ -19,7 +19,7 @@ pub const SOUL_FLAME: Look = Look::of(Pt::SoulFlame).spread(0.15, 0.5, 0.15).spe
 /// The phantom blade's glow.
 pub const GLOW: i32 = 0x9BD65C;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.

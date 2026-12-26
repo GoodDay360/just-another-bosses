@@ -68,7 +68,7 @@ impl NamedMark {
         let values = config::current(NAME);
         let k = shared::bulk(cx);
         let seconds = values.ranged("named_mark.list_seconds", 14.0, 3.0, 60.0);
-        let wind = tell::windup(rng, 22, 8, 0.25);
+        let wind = tell::windup(rng, 18, 6, 0.25);
         let pose = Pose::sized(0.9 * k as f32).turned(shape::quat([0.0, 1.0, 0.0], 0.7));
         let prop = Prop::spawn(
             cx.host,

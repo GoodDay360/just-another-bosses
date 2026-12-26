@@ -25,10 +25,10 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [plague_cloud]
 # Plague Cloud: a lingering rot cloud on a marked disc; soul damage in pulses while inside.
-damage = 4.0
-radius = 2.2
+damage = 6.0
+radius = 2.8
 cloud_seconds = 2.6
-pulse_ticks = 15
+pulse_ticks = 12
 ";
 
 struct Settings {
@@ -42,10 +42,10 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("plague_cloud.damage", 4.0, 0.0, 500.0) as f32,
-            radius: v.ranged("plague_cloud.radius", 2.2, 0.5, 10.0),
+            damage: v.ranged("plague_cloud.damage", 6.0, 0.0, 500.0) as f32,
+            radius: v.ranged("plague_cloud.radius", 2.8, 0.5, 10.0),
             cloud: (v.ranged("plague_cloud.cloud_seconds", 2.6, 0.5, 20.0) * 20.0) as i32,
-            pulse: v.ranged("plague_cloud.pulse_ticks", 15.0, 4.0, 100.0) as i32,
+            pulse: v.ranged("plague_cloud.pulse_ticks", 12.0, 4.0, 100.0) as i32,
         }
     }
 }
@@ -91,7 +91,7 @@ impl PlagueCloud {
         let k = hit::bulk(cx);
         let settings = Settings::load();
         let spot = cx.ground_below(shape::up(aim, 0.6), 2.0, 8.0).unwrap_or(aim);
-        let wind = tell::windup(rng, 18, 6, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, 15, 5, 0.2).max(LOCK + 2);
         let mut cloud = Self {
             settings,
             k,

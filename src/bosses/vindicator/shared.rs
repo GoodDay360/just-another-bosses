@@ -15,7 +15,7 @@ pub const LOCKED: Look = Look::dust(0xFFE7C2, 1.6);
 /// The phantom axe's glow.
 pub const GLOW: i32 = 0xB01818;
 /// Ticks a danger stays locked (pale gold) before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach and radius below
 /// is a vanilla-sized number times this, so the shared size table retunes the whole moveset.

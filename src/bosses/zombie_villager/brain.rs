@@ -26,7 +26,7 @@ use crate::common::variant::{self, Brain};
 
 use super::hit::{self, BAD, GOOD};
 use super::trade::{self, Pending};
-use super::{EMERALD, NAME, REACH, bargain, lurch, plague, toss};
+use super::{EMERALD, NAME, REACH, bargain, drain, plague, toss};
 
 pub const CONFIG: &str = "\
 [the_bad_trade]
@@ -221,11 +221,11 @@ impl Rotting {
         }
     }
 
-    fn pick_weighted(&mut self, rng: &mut Rng, has_live: bool) -> usize {
+    fn pick_weighted(&mut self, rng: &mut Rng, has_live: bool, phase: usize) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if has_live { 0.6 } else { 1.6 }), // Emerald Toss
             (1, 1.0),                              // Rot Bargain
-            (2, 1.05),                             // Lurch
+            (2, if phase == 0 { 0.0 } else { 1.05 }), // Rot Feast
             (3, 0.85),                             // Plague Cloud
         ];
         if let Some(last) = self.last_move {
@@ -238,6 +238,9 @@ impl Rotting {
         let total: f64 = options.iter().map(|(_, w)| *w).sum();
         let mut roll = rng.unit() * total;
         for (index, weight) in &options {
+            if *weight <= 0.0 {
+                continue;
+            }
             roll -= *weight;
             if roll < 0.0 {
                 return *index;
@@ -257,17 +260,17 @@ impl Brain for Rotting {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let low = cx.health_fraction() <= 0.5;
-        let choice = self.pick_weighted(rng, !self.live.is_empty());
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        let choice = self.pick_weighted(rng, !self.live.is_empty(), phase);
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => toss::EmeraldToss::start(cx, rng, Some(target.id()), self.board.clone(), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             1 => bargain::RotBargain::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
-            2 => lurch::Lurch::start(cx, rng, Some(target.id()))
+            2 => drain::RotFeast::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             3 => plague::PlagueCloud::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
@@ -279,11 +282,11 @@ impl Brain for Rotting {
         attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.frame = self.frame.wrapping_add(1);
         let k = hit::bulk(cx);
         self.lay_out(cx, k);
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.turn(cx);
         }
@@ -366,8 +369,14 @@ impl Brain for Rotting {
         }
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.4 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.4
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

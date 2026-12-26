@@ -1,5 +1,5 @@
 //! The Cinder Knight: a wither skeleton that swore to hold a gate long after the gate burned.
-//! One phase.
+//! Two phases.
 //!
 //! Its **Gate Oath** (`oath`): it plants a blighted line across the ground in front of it
 //! (`oath_line`); the line burns anyone standing on it and burns the Knight too if he steps
@@ -42,19 +42,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Offering("minecraft:wither_skeleton_skull", 1),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The oath is kept, and the knight can finally rest.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I swore to hold this gate, and death has not released me.",
-    text_color: "gray",
-    size: 1.75,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The gate burns behind him, and the oath still holds.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I swore to hold this gate, and death has not released me.",
+        text_color: "gray",
+        size: 1.75,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Oath Unbroken",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The oath is kept, and the knight can finally rest.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Oath Unbroken",
+        rise_line: "The Rift feeds the flame, and the oath takes hold again.",
+        text_color: "gray",
+        size: 1.75,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "wither_skeleton",
@@ -88,11 +103,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 2.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 35,
-    recovery_seconds: 1.5,
-    base_armor: 12.0,
-    base_toughness: 3.0,
-    melee_damage: 12.0,
+    first_cooldown: 30,
+    recovery_seconds: 1.1,
+    base_armor: 13.0,
+    base_toughness: 4.0,
+    melee_damage: 14.0,
     knockback: 0.35,
     fire_resistance: true,
     icon: SKULL,

@@ -25,8 +25,8 @@ pub const CONFIG: &str = "\
 [body_slam]
 # A leap and slam onto the marked circle; leaves slime morsels for the Slime to eat.
 range = 30.0
-damage = 14.0
-radius = 4.4
+damage = 16.0
+radius = 5.4
 weight = 1.0
 ";
 
@@ -48,7 +48,7 @@ const LAND: Score = &[
 ];
 
 const SLAM_BLAST: Blast = Blast {
-    radius: 4.0,
+    radius: 4.8,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:item_slime", 5), ("minecraft:poof", 3)],
     sound: "minecraft:block.slime_block.break",
@@ -85,13 +85,13 @@ impl BodySlam {
         let range = aim::value("body_slam.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let center = aim::ground(cx, target);
-        let left = aim::windup(rng, 22, 8, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
-        let base = aim::value("body_slam.radius", 4.4, 2.0, 9.0);
-        let base_damage = aim::value("body_slam.damage", 14.0, 0.0, 1000.0);
+        let base = aim::value("body_slam.radius", 5.4, 2.0, 9.0);
+        let base_damage = aim::value("body_slam.damage", 16.0, 0.0, 1000.0);
         let _ = enraged;
         Some(Self {
             radius: devour.widen(base),

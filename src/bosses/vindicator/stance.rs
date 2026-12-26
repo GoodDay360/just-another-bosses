@@ -32,9 +32,9 @@ pub const CONFIG: &str = "\
 [stance]
 # Executioner's Stance (second wind): held `guard_ticks` ticks. A hit during it answers with the
 # full-turn counter; an untouched stance ends in a held lane cut and a long stumble.
-guard_ticks = 44
-counter_damage = 15.0
-rebuke_damage = 13.0
+guard_ticks = 40
+counter_damage = 16.0
+rebuke_damage = 15.0
 ";
 
 /// How long the stumble after the rebuke leaves him open.
@@ -78,9 +78,9 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            guard: v.ranged("stance.guard_ticks", 44.0, 10.0, 200.0) as i32,
-            counter: v.ranged("stance.counter_damage", 15.0, 0.0, 1000.0) as f32,
-            rebuke: v.ranged("stance.rebuke_damage", 13.0, 0.0, 1000.0) as f32,
+            guard: v.ranged("stance.guard_ticks", 40.0, 10.0, 200.0) as i32,
+            counter: v.ranged("stance.counter_damage", 16.0, 0.0, 1000.0) as f32,
+            rebuke: v.ranged("stance.rebuke_damage", 15.0, 0.0, 1000.0) as f32,
         }
     }
 }
@@ -142,7 +142,7 @@ impl Executioner {
 
     fn counter_cut(&mut self, cx: &mut Ctx<'_>, me: P) {
         let k = self.k;
-        let radius = 2.5 * k;
+        let radius = 3.0 * k;
         let blow = Blow::new(self.settings.counter, Kind::Physical).push(1.2, 0.45);
         shared::disc_hit(cx, me, radius, 3.2 * k, blow);
         stage::play(
@@ -246,7 +246,7 @@ impl Attack for Executioner {
                     let aim = self.aim_pos(cx, me);
                     let dir = shape::flat_dir(me, aim);
                     self.sound.push((shape::up(me, 1.5 * k), Playing::new(REBUKE_RAISE)));
-                    let wind = tell::windup(_rng, 11, 4, 0.2);
+                    let wind = tell::windup(_rng, 9, 4, 0.2);
                     self.step = Step::RebukeWind {
                         left: wind,
                         dir,
@@ -274,7 +274,7 @@ impl Attack for Executioner {
                 }
             }
             Step::CounterWind { left } => {
-                let radius = 2.5 * k;
+                let radius = 3.0 * k;
                 let pts = shared::disc_points(me, radius);
                 shared::danger(cx, &pts, left <= LOCK);
                 if left == LOCK {

@@ -1,8 +1,9 @@
-//! Slime Wave: the Slime flattens and a ring of slime bursts out around its whole body.
+//! Slime Wave: the Slime rears and slings a broad sheet of itself forward in an arc.
 //!
-//! The ring is drawn on the ground around it and closes in the last ticks; everything inside
-//! is hit at once (Physical; a shield facing the Slime stops it) and thrown back. Its size and
-//! the blow grow with Devour stacks.
+//! The wedge it will wash over is drawn in front of it and turns with it until it locks (the
+//! last ticks in vivid lime); the wave bursts across that arc (Physical; a shield facing the
+//! Slime stops it) and shoves away what it catches. Get behind it or out of the wedge. Its
+//! reach and the blow grow with Devour stacks.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -11,7 +12,7 @@ use crate::common::cine::impact::{self, Blast};
 use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::shape::{self, P};
 use crate::common::cine::sound::{self, Score, hit, roll};
-use crate::common::cine::stage::{self, Shockwave};
+use crate::common::cine::stage::{self, Shockwave, Slash};
 use crate::common::cine::tell::Voices;
 use crate::common::damage::Kind;
 use crate::common::rng::Rng;
@@ -22,9 +23,12 @@ use super::devour::Devour;
 
 pub const CONFIG: &str = "\
 [slime_wave]
-# A ring bursts out around the Slime, shoving away what stands there.
-radius = 6.5
-damage = 9.0
+# A broad wave bursts forward in an arc in front of it (physical, blockable): stand behind it
+# or out of the wedge. Radius is in blocks, half-angle either side of the line it faces.
+range = 28.0
+radius = 5.5
+half_angle_degrees = 75
+damage = 12.0
 weight = 1.0
 ";
 
@@ -40,7 +44,7 @@ const SNAP: Score = &[
 ];
 
 const WAVE_BLAST: Blast = Blast {
-    radius: 3.8,
+    radius: 4.4,
     centre: "minecraft:explosion_emitter",
     scatter: &[("minecraft:item_slime", 5), ("minecraft:poof", 3)],
     sound: "minecraft:block.slime_block.break",
@@ -49,10 +53,13 @@ const WAVE_BLAST: Blast = Blast {
 pub struct SlimeWave {
     devour: Devour,
     center: P,
+    dir: [f64; 2],
+    range: f64,
+    focus: Option<u32>,
     radius: f64,
+    half_angle: f64,
     damage: f32,
     left: i32,
-    total: i32,
     locked: bool,
     voices: Voices,
     tail: i32,
@@ -60,25 +67,51 @@ pub struct SlimeWave {
 }
 
 impl SlimeWave {
-    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, devour: Devour) -> Option<Self> {
+    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, devour: Devour) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 18, 7, 0.2) + PALETTE.lock;
+        let range = aim::value("slime_wave.range", 28.0, 4.0, 64.0);
+        let target = cx.aim_at(focus, range)?;
+        let dir = shape::flat_dir(center, target);
+        let left = aim::windup(rng, 16, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
-        let base = aim::value("slime_wave.radius", 6.5, 2.5, 12.0);
-        let damage = aim::value("slime_wave.damage", 9.0, 0.0, 1000.0);
+        let base = aim::value("slime_wave.radius", 5.5, 2.5, 12.0);
+        let damage = aim::value("slime_wave.damage", 12.0, 0.0, 1000.0);
         Some(Self {
             radius: devour.widen(base),
+            half_angle: aim::value("slime_wave.half_angle_degrees", 75.0, 20.0, 120.0).to_radians(),
             damage: (damage * devour.power()) as f32,
             devour,
             center,
+            dir,
+            range,
+            focus,
             left,
-            total: left,
             locked: false,
             voices,
             tail: 5,
             done: false,
         })
+    }
+
+    fn arc_points(&self) -> Vec<P> {
+        let ground = shape::up(self.center, 0.12);
+        let mut pts = shape::wedge(ground, self.dir, self.radius, self.half_angle * 2.0, 28);
+        pts.extend(shape::arc(ground, self.radius * 0.58, self.dir, self.half_angle * 2.0, 12));
+        pts
+    }
+
+    fn inside(&self, at: P) -> bool {
+        let dx = at[0] - self.center[0];
+        let dz = at[2] - self.center[2];
+        let d = (dx * dx + dz * dz).sqrt();
+        if d > self.radius {
+            return false;
+        }
+        if d < 0.05 {
+            return true;
+        }
+        ((dx * self.dir[0] + dz * self.dir[1]) / d) >= self.half_angle.cos()
     }
 }
 
@@ -94,14 +127,19 @@ impl Attack for SlimeWave {
         }
         if let Some(me) = cx.position() {
             self.center = aim::ground(cx, me);
+            if self.left > PALETTE.lock
+                && let Some(target) = cx.aim_at(self.focus, self.range)
+            {
+                self.dir = shape::flat_dir(self.center, target);
+            }
         }
-        let pts = aim::circle_points(self.center, self.radius, self.left.max(1), self.total.max(1));
+        let pts = self.arc_points();
         PALETTE.draw(cx, &pts, self.left);
         if self.left % 3 == 0 {
             look::puff(
                 cx.host,
                 cx.level,
-                &Look::of(Pt::ItemSlime).spread(self.radius * 0.4, 0.1, self.radius * 0.4).count(3),
+                &Look::of(Pt::ItemSlime).spread(self.radius * 0.35, 0.1, self.radius * 0.35).count(3),
                 shape::up(self.center, 0.15),
                 Tier::Ambient,
             );
@@ -115,7 +153,27 @@ impl Attack for SlimeWave {
             self.done = true;
             self.tail = 5;
             let blow = Blow::new(self.damage, Kind::Physical).push(1.1, 0.35);
-            strike::disc(cx, self.center, self.radius, 3.0, blow, 0.65, None);
+            let mut hit_ids = Vec::new();
+            for (entity, at) in strike::within(cx, self.center, self.radius, 3.0) {
+                if self.inside(at) && !hit_ids.contains(&entity.id()) {
+                    hit_ids.push(entity.id());
+                    strike::land(cx, entity, self.center, blow, None);
+                }
+            }
+            stage::play(
+                cx.host,
+                cx.dimension,
+                Slash {
+                    center: shape::up(self.center, 0.6),
+                    radius: self.radius * 0.94,
+                    from: self.dir,
+                    sweep: self.half_angle * 2.0,
+                    ticks: 8,
+                    look: Look::of(Pt::ItemSlime).spread(0.2, 0.2, 0.2).count(2),
+                    depth: 2,
+                    t: 0,
+                },
+            );
             impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.center, 0.7), &WAVE_BLAST, Tier::Show);
             stage::play(
                 cx.host,
@@ -126,7 +184,7 @@ impl Attack for SlimeWave {
             look::puff(
                 cx.host,
                 cx.level,
-                &Look::of(Pt::ItemSlime).spread(self.radius * 0.5, 0.4, self.radius * 0.5).speed(0.12).count(22),
+                &Look::of(Pt::ItemSlime).spread(self.radius * 0.4, 0.4, self.radius * 0.4).speed(0.12).count(22),
                 shape::up(self.center, 0.5),
                 Tier::Show,
             );

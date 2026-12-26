@@ -24,8 +24,8 @@ pub const CONFIG: &str = "\
 [mire]
 # A sticky patch bursts (Soul), then slows whoever stands in it (no damage) and hides a morsel.
 range = 28.0
-damage = 5.0
-radius = 4.5
+damage = 8.0
+radius = 5.5
 seconds = 5.0
 weight = 1.0
 ";
@@ -43,7 +43,7 @@ const BURST: Score = &[
 ];
 
 const MIRE_BLAST: Blast = Blast {
-    radius: 3.2,
+    radius: 4.0,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:item_slime", 4), ("minecraft:poof", 2)],
     sound: "minecraft:entity.generic.splash",
@@ -70,7 +70,7 @@ pub struct Mire {
 impl Mire {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool, devour: Devour) -> Option<Self> {
         let range = aim::value("mire.range", 28.0, 4.0, 64.0);
-        let radius = aim::value("mire.radius", 4.5, 1.5, 10.0);
+        let radius = aim::value("mire.radius", 5.5, 1.5, 10.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots = vec![aim::ground(cx, first)];
         if enraged {
@@ -87,7 +87,7 @@ impl Mire {
         let mut voices = Voices::default();
         let mut patches = Vec::new();
         for (i, at) in spots.into_iter().enumerate() {
-            let wind = aim::windup(rng, 24, 8, 0.15) + PALETTE.lock + i as i32 * 12;
+            let wind = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock + i as i32 * 12;
             voices.play(at, CALL);
             patches.push(Patch {
                 at,
@@ -101,7 +101,7 @@ impl Mire {
         Some(Self {
             devour,
             patches,
-            damage: aim::value("mire.damage", 5.0, 0.0, 1000.0) as f32,
+            damage: aim::value("mire.damage", 8.0, 0.0, 1000.0) as f32,
             duration: (aim::value("mire.seconds", 5.0, 1.0, 15.0) * 20.0).round() as i32,
             voices,
             tick: 0,

@@ -34,8 +34,8 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [cleave]
 # Verdict Cleave: the combo arcs, the overhead lane cut, and the execution's held Verdict cut.
-damage = 12.0
-overhead_damage = 14.0
+damage = 14.0
+overhead_damage = 15.0
 verdict_damage = 17.0
 ";
 
@@ -49,8 +49,8 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("cleave.damage", 12.0, 0.0, 1000.0) as f32,
-            overhead: v.ranged("cleave.overhead_damage", 14.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("cleave.damage", 14.0, 0.0, 1000.0) as f32,
+            overhead: v.ranged("cleave.overhead_damage", 15.0, 0.0, 1000.0) as f32,
             verdict: v.ranged("cleave.verdict_damage", 17.0, 0.0, 1000.0) as f32,
         }
     }
@@ -138,7 +138,7 @@ impl VerdictCleave {
         let k = shared::bulk(cx);
         let settings = Settings::load();
         let dir = shape::flat_dir(me, aim);
-        let first = tell::windup(rng, 11, 6, 0.25);
+        let first = tell::windup(rng, 10, 5, 0.25);
         let sweep = if rng.unit() < 0.5 { 1.0 } else { -1.0 };
         let mut move_ = Self {
             settings,
@@ -184,15 +184,15 @@ impl VerdictCleave {
                 // Quick or held: the timing changes between combos, so one dodge rhythm
                 // never fits twice.
                 let wind = if rng.unit() < 0.3 {
-                    tell::windup(rng, 16, 6, 0.0)
+                    tell::windup(rng, 14, 5, 0.0)
                 } else {
-                    tell::windup(rng, 8, 4, 0.0)
+                    tell::windup(rng, 7, 4, 0.0)
                 };
                 self.wind(cx, wind, CutKind::Arc);
             }
             2 => {
                 if rng.unit() < 0.3 {
-                    let wind = tell::windup(rng, 15, 6, 0.3);
+                    let wind = tell::windup(rng, 13, 5, 0.3);
                     self.wind(cx, wind, CutKind::Overhead);
                 } else {
                     self.step = Step::Leave { left: 6 };
@@ -224,9 +224,9 @@ impl VerdictCleave {
         let height = 3.2 * k;
         match kind {
             CutKind::Arc => {
-                let radius = 2.4 * k;
+                let radius = 2.9 * k;
                 let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.8, 0.3);
-                shared::arc_hit(cx, me, dir, radius, 1.05, height, blow);
+                shared::arc_hit(cx, me, dir, radius, 1.15, height, blow);
                 stage::play(
                     cx.host,
                     cx.dimension,
@@ -333,14 +333,14 @@ impl VerdictCleave {
         if self.execution {
             match self.beat {
                 1 => {
-                    let wind = tell::windup(rng, 9, 4, 0.3);
+                    let wind = tell::windup(rng, 8, 3, 0.3);
                     self.wind(cx, wind, CutKind::Arc);
                 }
                 2 => {
                     self.sound
                         .push((shape::up(me, 1.5 * k), Playing::new(VERDICT_RAISE)));
                     self.spawn_axe(cx, me);
-                    let wind = tell::windup(rng, 22, 8, 0.35);
+                    let wind = tell::windup(rng, 19, 6, 0.35);
                     self.wind(cx, wind, CutKind::Verdict);
                 }
                 _ => self.step = Step::Leave { left: 8 },
@@ -390,7 +390,7 @@ impl Attack for VerdictCleave {
                     dir = shape::flat_dir(me, aim);
                 }
                 let pts = match kind {
-                    CutKind::Arc => shared::arc_points(me, dir, 2.4 * k, 1.05),
+                    CutKind::Arc => shared::arc_points(me, dir, 2.9 * k, 1.15),
                     CutKind::Overhead => shared::lane_points(me, dir, 3.0 * k, 0.6 * k),
                     CutKind::Verdict => shared::lane_points(me, dir, 5.0 * k, 0.75 * k),
                 };

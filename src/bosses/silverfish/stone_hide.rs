@@ -28,8 +28,8 @@ pub const CONFIG: &str = "\
 # It merges into a wall block. Break the block (hits) to flush it out and stagger it; any
 # damage dealt while hidden flushes it early. If nobody finds it in time it slips out.
 hits = 3
-hide_seconds = 5.0
-stagger_seconds = 2.5
+hide_seconds = 4.5
+stagger_seconds = 2.8
 weight = 1.2
 ";
 
@@ -94,7 +94,7 @@ impl StoneHide {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
         let at = aim::ground(cx, cx.position()?);
         let block = aim::disguise_for(cx, at);
-        let left = aim::windup(rng, 12, 5, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 10, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -106,7 +106,7 @@ impl StoneHide {
             phase: Phase::Merge,
             left,
             total: left,
-            hide_left: (aim::value("stone_hide.hide_seconds", 5.0, 1.0, 20.0) * 20.0).round() as i32,
+            hide_left: (aim::value("stone_hide.hide_seconds", 4.5, 1.0, 20.0) * 20.0).round() as i32,
             hits_left: aim::value("stone_hide.hits", 3.0, 1.0, 10.0) as i32,
             stagger_left: 0,
             prop: None,
@@ -192,7 +192,7 @@ impl StoneHide {
             sound::play(cx.host, cx.level, "block.stone.break", at, 3.4, 0.6, Tier::Danger);
             sound::play(cx.host, cx.level, "item.mace.smash_ground", shape::up(self.at, 0.2), 2.6, 0.6, Tier::Danger);
             self.voices.play(at, FLUSH);
-            self.stagger_left = (aim::value("stone_hide.stagger_seconds", 2.5, 0.5, 8.0) * 20.0).round() as i32;
+            self.stagger_left = (aim::value("stone_hide.stagger_seconds", 2.8, 0.5, 8.0) * 20.0).round() as i32;
             self.phase = Phase::Stagger;
         } else {
             sound::play(cx.host, cx.level, "block.stone.hit", at, 2.2, 0.8, Tier::Danger);

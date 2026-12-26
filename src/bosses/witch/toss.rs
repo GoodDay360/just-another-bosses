@@ -29,15 +29,15 @@ flasks = 3
 flasks_enraged = 4
 range = 28.0
 # The flask's ring radius and the soul damage at impact.
-radius = 2.2
-damage = 5.0
+radius = 2.8
+damage = 8.0
 # The pool left where it lands: seconds it lingers, its radius, its pulse cadence and damage.
 pool_seconds = 2.4
-pool_radius = 2.2
-pulse_seconds = 0.7
-pool_damage = 2.5
+pool_radius = 2.8
+pulse_seconds = 0.6
+pool_damage = 3.0
 # Seconds the flask is in the air.
-flight_seconds = 0.8
+flight_seconds = 0.7
 ";
 
 const OPEN: Score = &[
@@ -93,13 +93,13 @@ impl Settings {
         Self {
             flasks: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as i32,
             range: v.ranged("bottle_toss.range", 28.0, 6.0, 64.0),
-            radius: v.ranged("bottle_toss.radius", 2.2, 0.8, 8.0),
-            damage: v.ranged("bottle_toss.damage", 5.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("bottle_toss.radius", 2.8, 0.8, 8.0),
+            damage: v.ranged("bottle_toss.damage", 8.0, 0.0, 1000.0) as f32,
             pool_ticks: seconds("bottle_toss.pool_seconds", 2.4),
-            pool_radius: v.ranged("bottle_toss.pool_radius", 2.2, 0.8, 8.0),
-            pulse_every: seconds("bottle_toss.pulse_seconds", 0.7).max(4),
-            pool_damage: v.ranged("bottle_toss.pool_damage", 2.5, 0.0, 1000.0) as f32,
-            flight: seconds("bottle_toss.flight_seconds", 0.8).max(LOCK + 4),
+            pool_radius: v.ranged("bottle_toss.pool_radius", 2.8, 0.8, 8.0),
+            pulse_every: seconds("bottle_toss.pulse_seconds", 0.6).max(4),
+            pool_damage: v.ranged("bottle_toss.pool_damage", 3.0, 0.0, 1000.0) as f32,
+            flight: seconds("bottle_toss.flight_seconds", 0.7).max(LOCK + 4),
         }
     }
 }
@@ -166,7 +166,7 @@ impl BottleToss {
         };
         let at = landing(cx, aim);
         let least = if self.settings.flasks > 3 { 7 } else { 9 };
-        let left = tell::windup(rng, least, 7, 0.25).max(6);
+        let left = tell::windup(rng, least, 5, 0.25).max(6);
         let total = left + self.settings.flight;
         self.aim = Some(Aim {
             at,

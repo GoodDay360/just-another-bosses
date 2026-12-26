@@ -23,13 +23,13 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [gore]
 # Gore: a short, precise tusk thrust down a lane that stops at cover. Physical, blockable.
-damage = 14.0
+damage = 16.0
 push = 1.0
 lift = 0.35
-wind_up_ticks = 16
-wind_up_jitter = 6
+wind_up_ticks = 13
+wind_up_jitter = 5
 length = 2.4
-half_width = 0.85
+half_width = 1.1
 ";
 
 struct Settings {
@@ -46,18 +46,18 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("gore.damage", 14.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("gore.damage", 16.0, 0.0, 1000.0) as f32,
             push: v.ranged("gore.push", 1.0, 0.0, 10.0),
             lift: v.ranged("gore.lift", 0.35, 0.0, 4.0),
-            wind: v.ranged("gore.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("gore.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            wind: v.ranged("gore.wind_up_ticks", 13.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("gore.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
             length: v.ranged("gore.length", 2.4, 0.5, 8.0),
-            half: v.ranged("gore.half_width", 0.85, 0.2, 5.0),
+            half: v.ranged("gore.half_width", 1.1, 0.2, 5.0),
         }
     }
 }
 
-const SETTLE: i32 = 12;
+const SETTLE: i32 = 10;
 
 const CUE: Score = &[
     hit(0, "entity.ravager.roar", 0.6, 3.5),

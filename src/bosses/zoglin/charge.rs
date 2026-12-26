@@ -27,14 +27,14 @@ pub const CONFIG: &str = "\
 [fearless_charge]
 # Fearless Charge: an unstoppable straight run down a lane; only a wall stops it, and the wall
 # dazes it. Everyone on the lane is run down once. Physical, blockable.
-damage = 13.0
+damage = 15.0
 push = 1.2
 lift = 0.4
-wind_up_ticks = 20
-wind_up_jitter = 6
-speed = 1.5
+wind_up_ticks = 16
+wind_up_jitter = 5
+speed = 1.6
 length = 7.0
-half_width = 1.1
+half_width = 1.4
 daze_ticks = 60
 ";
 
@@ -54,14 +54,14 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("fearless_charge.damage", 13.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("fearless_charge.damage", 15.0, 0.0, 1000.0) as f32,
             push: v.ranged("fearless_charge.push", 1.2, 0.0, 10.0),
             lift: v.ranged("fearless_charge.lift", 0.4, 0.0, 4.0),
-            wind: v.ranged("fearless_charge.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("fearless_charge.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            speed: v.ranged("fearless_charge.speed", 1.5, 0.2, 8.0),
+            wind: v.ranged("fearless_charge.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("fearless_charge.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            speed: v.ranged("fearless_charge.speed", 1.6, 0.2, 8.0),
             length: v.ranged("fearless_charge.length", 7.0, 1.0, 20.0),
-            half: v.ranged("fearless_charge.half_width", 1.1, 0.2, 6.0),
+            half: v.ranged("fearless_charge.half_width", 1.4, 0.2, 6.0),
             daze: v.ranged("fearless_charge.daze_ticks", 60.0, 10.0, 300.0) as i32,
         }
     }

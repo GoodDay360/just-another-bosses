@@ -69,7 +69,7 @@ const OWN_NAME: &str = "Ender Dragon";
 /// How far its fight reaches: the whole central island, for player counting and its words.
 const REACH: f64 = 100.0;
 /// Ticks from a phase starting to its first signature attack.
-const FIRST_COOLDOWN: i32 = 180;
+const FIRST_COOLDOWN: i32 = 140;
 /// The tag that keeps a reload from greeting the players again.
 const GREETED_TAG: &str = "just_another_bosses.dragon_greeted";
 /// It has already brought the sky down once: it does not do it again.
@@ -152,9 +152,9 @@ crystals_phase_3 = 4
 # Health per second each rekindled crystal feeds the dragon.
 crystal_heal_per_second = 2
 # Longest seconds it stays open after a signature attack (it varies, down to 40% shorter).
-recovery_seconds = 2.5
-# How much faster it attacks in phase 3, in percent (40: its cooldowns are divided by 1.4).
-phase_3_attack_rate = 40
+recovery_seconds = 2.0
+# How much faster it attacks in phase 3, in percent (50: its cooldowns are divided by 1.5).
+phase_3_attack_rate = 50
 ";
 
 /// Its config file's default text.
@@ -412,7 +412,7 @@ impl EnderDragon {
         let settings = Settings::load();
         let rate = if self.phase + 1 >= PHASES.len() {
             let percent = config::current(NAME)
-                .ranged("boss.phase_3_attack_rate", 40.0, 0.0, 1000.0);
+                .ranged("boss.phase_3_attack_rate", 50.0, 0.0, 1000.0);
             1.0 + percent / 100.0
         } else {
             1.0
@@ -584,7 +584,7 @@ impl EnderDragon {
 
     /// Its rhythm's opening: at most `recovery_seconds`, often less.
     fn recovery(&mut self) -> i32 {
-        let base = config::current(NAME).ranged("boss.recovery_seconds", 2.5, 0.0, 60.0) * 20.0;
+        let base = config::current(NAME).ranged("boss.recovery_seconds", 2.0, 0.0, 60.0) * 20.0;
         ((base * self.rng.range(0.6, 1.0)).round() as i32).max(10)
     }
 
