@@ -25,12 +25,12 @@ pub const CONFIG: &str = "\
 # both strips are the hitbox. Physical (a shield facing the landing circle blocks it). Below half
 # health it strikes twice.
 range = 40.0
-radius = 2.2
-arm = 4.6
-half_width = 0.9
-damage = 11.0
+radius = 2.8
+arm = 5.7
+half_width = 1.1
+damage = 14.0
 edge_share = 0.6
-windup_seconds = 1.1
+windup_seconds = 0.9
 ";
 
 /// How far beyond the prey the Seer lands.
@@ -68,13 +68,13 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("blink_strike.windup_seconds", 1.1, 0.2, 5.0) * 20.0).round() as i32;
+        let windup = (v.ranged("blink_strike.windup_seconds", 0.9, 0.2, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("blink_strike.range", 40.0, 8.0, 64.0),
-            radius: v.ranged("blink_strike.radius", 2.2, 0.8, 8.0),
-            arm: v.ranged("blink_strike.arm", 4.6, 1.5, 12.0),
-            half: v.ranged("blink_strike.half_width", 0.9, 0.3, 4.0),
-            damage: v.ranged("blink_strike.damage", 11.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("blink_strike.radius", 2.8, 0.8, 8.0),
+            arm: v.ranged("blink_strike.arm", 5.7, 1.5, 12.0),
+            half: v.ranged("blink_strike.half_width", 1.1, 0.3, 4.0),
+            damage: v.ranged("blink_strike.damage", 14.0, 0.0, 1000.0) as f32,
             edge: v.ranged("blink_strike.edge_share", 0.6, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.82).round() as i32
@@ -120,7 +120,7 @@ impl BlinkStrike {
             phase: Phase::Done,
             sound: Vec::new(),
         };
-        let first = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.3);
+        let first = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.3);
         me.begin(cx, first, true);
         Some(me)
     }
@@ -287,9 +287,9 @@ impl Attack for BlinkStrike {
                     self.cut(cx, at, dir);
                     self.strikes_left -= 1;
                     if self.strikes_left > 0 {
-                        Phase::Beat { left: 10 }
+                        Phase::Beat { left: 8 }
                     } else {
-                        Phase::Settle { left: 16 }
+                        Phase::Settle { left: 12 }
                     }
                 } else {
                     Phase::Aim {
@@ -315,7 +315,7 @@ impl Attack for BlinkStrike {
                     );
                 }
                 if left <= 1 {
-                    let second = tell::windup(rng, 13, 8, 0.25);
+                    let second = tell::windup(rng, 11, 6, 0.25);
                     self.begin(cx, second, false);
                     self.phase
                 } else {
@@ -323,7 +323,7 @@ impl Attack for BlinkStrike {
                 }
             }
             Phase::Settle { left } => {
-                if left == 16
+                if left == 12
                     && let Some(eyes) = cx.eyes()
                 {
                     look::puff(

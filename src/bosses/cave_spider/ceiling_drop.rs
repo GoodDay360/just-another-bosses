@@ -27,8 +27,8 @@ pub const CONFIG: &str = "\
 # She hangs from the roof and drops onto the marked circle; below half health a second drop
 # follows on the mark's new position.
 range = 30.0
-damage = 12.0
-radius = 3.4
+damage = 16.0
+radius = 4.25
 weight = 1.0
 ";
 
@@ -90,7 +90,7 @@ impl CeilingDrop {
         let range = aim::value("ceiling_drop.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let center = aim::ground(cx, target);
-        let left = aim::windup(rng, 24, 8, 0.2) + PALETTE.lock;
+        let left = aim::windup(rng, 19, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CLIMB);
@@ -100,8 +100,8 @@ impl CeilingDrop {
             owner: cx.entity.id(),
             center,
             hang: hang_point(cx, me),
-            radius: aim::value("ceiling_drop.radius", 3.4, 1.2, 8.0),
-            damage: aim::value("ceiling_drop.damage", 12.0, 0.0, 1000.0) as f32,
+            radius: aim::value("ceiling_drop.radius", 4.25, 1.2, 8.0),
+            damage: aim::value("ceiling_drop.damage", 16.0, 0.0, 1000.0) as f32,
             range,
             focus,
             left,
@@ -191,7 +191,7 @@ impl Attack for CeilingDrop {
                             self.center = aim::ground(cx, target);
                         }
                         self.hang = hang_point(cx, self.center);
-                        self.left = aim::windup(rng, 12, 5, 0.2) + PALETTE.lock;
+                        self.left = aim::windup(rng, 10, 4, 0.2) + PALETTE.lock;
                         self.total = self.left;
                         self.hung = false;
                         self.locked = false;

@@ -1,12 +1,15 @@
-//! The Rootkeeper: the Sniffer's boss version. A sniffer that roots up what was buried before
-//! the surface had a name, and keeps the buried things down.
+//! The Rootkeeper: the Sniffer's boss version, a two-phase boss. A sniffer that roots up what
+//! was buried before the surface had a name, and keeps the buried things down.
 //!
-//! Its fight is **Buried Things**: **Burrow Dig** plows a lane through the earth and turns up
-//! two relics (old seeds that pop free; grab one for a shield and a burst of speed) and a root
-//! pod that bursts a beat later. Around it: Root Eruption (a cluster of root bursts around the
-//! mark), Ancient Stomp (a heavy stomp around its body, then a slow turn to punish), Seed Pods
-//! (lobbed pods that burst where they land) and, below half health, Primordial Wave (a ring of
-//! old magic that rolls out to its edge; solid cover stops it).
+//! Its fight is **Buried Things**: **Burrow Dig** roots it in place and digs at range under its
+//! prey — the marked circle erupts and turns up two relics (old seeds that pop free; grab one
+//! for a shield and a burst of speed) and a root pod that bursts a beat later. Around it: Root
+//! Eruption (a cluster of root bursts around the mark), Ancient Stomp (a heavy stomp around its
+//! body, then a slow turn to punish), Seed Pods (lobbed pods that burst where they land) and,
+//! below half health, Primordial Wave (a ring of old magic that rolls out to its edge; solid
+//! cover stops it). Phase 1 (The Rootkeeper) uses Root Eruption and Burrow Dig; when the Rift
+//! opens, The First Root adds Ancient Stomp, and Seed Pods and Primordial Wave join below half
+//! health.
 mod aim;
 mod burrow_dig;
 mod presence;
@@ -25,7 +28,7 @@ use crate::common::phases::PhaseSpec;
 use crate::common::rng::Rng;
 
 use crate::common::passive::profile::{
-    Ability, BurrowSpec, ConeSpec, DeathFx, NovaSpec, P, Pattern, Profile, RiteDef, SweepSpec,
+    Ability, ConeSpec, DeathFx, MarkSpec, NovaSpec, P, Pattern, Profile, RiteDef, SweepSpec,
     VolleySpec,
 };
 
@@ -50,19 +53,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "What I kept buried will sleep again. My watch is over.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The things buried here are older than the Dragon's seal. I keep them buried.",
-    text_color: "dark_green",
-    size: 6.5,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "What was buried is not done with you.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The things buried here are older than the Dragon's seal. I keep them buried.",
+        text_color: "dark_green",
+        size: 6.5,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The First Root",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "What I kept buried will sleep again. My watch is over.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The First Root",
+        rise_line: "The Rift opens beneath the roots. What was buried first wakes with me.",
+        text_color: "dark_green",
+        size: 6.5,
+    },
+];
 
 const CUE_ERUPTION: Cue = &[
     cue::layer(0, "entity.sniffer.ambient", 0.55, 4.0),
@@ -96,13 +114,15 @@ const CUE_WAVE: Cue = &[
 ];
 
 /// Picker metadata (weights and pools for the shared passive brain); the moves live in the kit.
+/// The indices are the kit's: 0 Root Eruption, 1 Ancient Stomp, 2 Burrow Dig, 3 Seed Pods,
+/// 4 Primordial Wave.
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "root_eruption",
         cue: CUE_ERUPTION,
         pattern: Pattern::Volley(VolleySpec {
-            damage: 8.0,
-            radius: 2.4,
+            damage: 12.5,
+            radius: 3.0,
             count: 3,
             interval: 7,
             speed: 1.0,
@@ -117,9 +137,9 @@ const ABILITIES: [Ability; 5] = [
         name: "ancient_stomp",
         cue: CUE_STOMP,
         pattern: Pattern::Nova(NovaSpec {
-            damage: 10.0,
-            radius: 5.5,
-            windup: 28,
+            damage: 13.5,
+            radius: 6.8,
+            windup: 20,
             warn: 8,
             pulses: 1,
             pulse_every: 0,
@@ -133,32 +153,31 @@ const ABILITIES: [Ability; 5] = [
     Ability {
         name: "burrow_dig",
         cue: CUE_DIG,
-        pattern: Pattern::Burrow(BurrowSpec {
-            damage: 7.0,
-            crash_damage: 7.0,
-            radius: 2.6,
-            length: 11.0,
-            width: 3.2,
-            windup: 28,
+        pattern: Pattern::Mark(MarkSpec {
+            damage: 13.0,
+            radius: 4.2,
+            count: 1,
+            aim: 24,
             lock: 8,
-            travel: 16,
+            fall: 8,
+            height: 8.0,
+            spacing: 0,
             kind: Kind::Physical,
             particle: P::Mycelium,
-            display: "block:minecraft:rooted_dirt",
+            display: Some("block:minecraft:rooted_dirt"),
             display_scale: 1.0,
             glow: 0x886644,
-            blockable: true,
         }),
     },
     Ability {
         name: "seed_pods",
         cue: CUE_PODS,
         pattern: Pattern::Cone(ConeSpec {
-            damage: 6.0,
+            damage: 9.5,
             radius: 8.0,
             half_angle: 45.0,
-            windup: 28,
-            lock: 9,
+            windup: 19,
+            lock: 8,
             kind: Kind::Soul,
             particle: P::Spore,
             blockable: false,
@@ -168,10 +187,10 @@ const ABILITIES: [Ability; 5] = [
         name: "primordial_wave",
         cue: CUE_WAVE,
         pattern: Pattern::Sweep(SweepSpec {
-            damage: 6.0,
-            radius: 8.0,
+            damage: 9.5,
+            radius: 10.0,
             width: 1.0,
-            windup: 26,
+            windup: 19,
             lock: 8,
             sweep: 20,
             arc: 360.0,
@@ -222,9 +241,9 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 42.0,
-    first_cooldown: 80,
+    first_cooldown: 55,
     marker: "just_another_bosses.the_first_root",
     rite: RiteDef {
         altar: &ALTAR,
@@ -232,13 +251,13 @@ pub static PROFILE: Profile = Profile {
         particle: P::Mycelium,
         sound: "minecraft:entity.sniffer.ambient",
     },
-    base_armor: 5.0,
-    base_toughness: 3.0,
-    melee_damage: 9.0,
+    base_armor: 6.0,
+    base_toughness: 4.0,
+    melee_damage: 12.5,
     knockback: 0.8,
     health_scale: 32.0,
     armor_below: 0.5,
-    armor_bonus: 6.0,
+    armor_bonus: 7.0,
     toughness_bonus: 4.0,
     no_weathering: false,
     vanilla_armor: 0.0,
@@ -248,8 +267,10 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
+    // Phase 1 (The Rootkeeper): Root Eruption, Burrow Dig. The First Root adds Ancient Stomp
+    // above half; Seed Pods and Primordial Wave join below half health.
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 2],
     gear: &[],
     offhand: None,
     offhand_name: None,

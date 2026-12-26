@@ -23,13 +23,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [grave_miasma]
 # Grave Miasma: a lingering soul cloud on a marked circle; pulses damage and Wither while inside.
-damage = 3.0
-radius = 2.2
+damage = 9.5
+radius = 2.8
 cloud_seconds = 2.4
 pulse_ticks = 12
 wither_ticks = 40
-wind_up_ticks = 22
-wind_up_jitter = 6
+wind_up_ticks = 18
+wind_up_jitter = 5
 ";
 
 struct Settings {
@@ -46,13 +46,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("grave_miasma.damage", 3.0, 0.0, 500.0) as f32,
-            radius: v.ranged("grave_miasma.radius", 2.2, 0.5, 8.0),
+            damage: v.ranged("grave_miasma.damage", 9.5, 0.0, 500.0) as f32,
+            radius: v.ranged("grave_miasma.radius", 2.8, 0.5, 8.0),
             cloud: (v.ranged("grave_miasma.cloud_seconds", 2.4, 0.5, 20.0) * 20.0) as i32,
             pulse: v.ranged("grave_miasma.pulse_ticks", 12.0, 4.0, 80.0) as i32,
             wither: v.ranged("grave_miasma.wither_ticks", 40.0, 0.0, 400.0) as i32,
-            wind: v.ranged("grave_miasma.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("grave_miasma.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            wind: v.ranged("grave_miasma.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("grave_miasma.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }

@@ -29,11 +29,11 @@ pub const CONFIG: &str = "\
 range = 44.0
 mines = 3
 mines_enraged = 4
-arm_seconds = 1.0
+arm_seconds = 0.8
 armed_seconds = 4.0
-trigger_radius = 1.5
-blast_radius = 2.3
-damage = 9.0
+trigger_radius = 1.9
+blast_radius = 2.9
+damage = 13.0
 edge_share = 0.5
 push = 0.6
 lift = 0.4
@@ -74,7 +74,7 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 20.0) * 20.0).round() as i32
         };
-        let arm = ticks("barnacle_mines.arm_seconds", 1.0);
+        let arm = ticks("barnacle_mines.arm_seconds", 0.8);
         let armed = ticks("barnacle_mines.armed_seconds", 4.0);
         let key = if enraged { "barnacle_mines.mines_enraged" } else { "barnacle_mines.mines" };
         Self {
@@ -86,9 +86,9 @@ impl Settings {
                 arm
             },
             armed,
-            trigger: v.ranged("barnacle_mines.trigger_radius", 1.5, 0.5, 5.0),
-            blast: v.ranged("barnacle_mines.blast_radius", 2.3, 1.0, 8.0),
-            damage: v.ranged("barnacle_mines.damage", 9.0, 0.0, 1000.0) as f32,
+            trigger: v.ranged("barnacle_mines.trigger_radius", 1.9, 0.5, 5.0),
+            blast: v.ranged("barnacle_mines.blast_radius", 2.9, 1.0, 8.0),
+            damage: v.ranged("barnacle_mines.damage", 13.0, 0.0, 1000.0) as f32,
             edge: v.ranged("barnacle_mines.edge_share", 0.5, 0.0, 1.0) as f32,
             push: v.ranged("barnacle_mines.push", 0.6, 0.0, 4.0),
             lift: v.ranged("barnacle_mines.lift", 0.4, 0.0, 3.0),
@@ -225,7 +225,7 @@ impl Attack for BarnacleMines {
             } else if let Some(spot) = self.spots.first().copied() {
                 self.spots.remove(0);
                 self.plant(cx, spot);
-                self.gap = 6;
+                self.gap = 5;
             }
         }
         let trigger = self.settings.trigger * self.k;

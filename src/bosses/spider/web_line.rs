@@ -27,9 +27,9 @@ pub const CONFIG: &str = "\
 # She climbs onto the bridge between two anchors; cut a supporting anchor to drop her.
 range = 40.0
 # Damage of the drop from the bridge if the bridge holds.
-damage = 15.0
+damage = 18.0
 # Radius of the marked circle she drops onto.
-radius = 4.5
+radius = 5.4
 weight = 1.1
 ";
 
@@ -64,9 +64,9 @@ const DROP_BLAST: Blast = Blast {
 };
 
 /// Ticks she sits on the bridge before dropping.
-const PERCH: i32 = 84;
+const PERCH: i32 = 72;
 /// How long the marked drop circle is telegraphed while she sits on the bridge.
-const MARK: i32 = 32;
+const MARK: i32 = 26;
 
 enum Phase {
     Climb,
@@ -127,7 +127,7 @@ impl WebLine {
         let top_b = web::strand_top(anchors.iter().find(|a| a.0 == j)?.1);
         let mut perch = shape::lerp(top_a, top_b, 0.5);
         perch[1] -= 0.65;
-        let left = aim::windup(rng, 26, 8, 0.2) + PALETTE.lock;
+        let left = aim::windup(rng, 22, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CLIMB);
@@ -146,12 +146,12 @@ impl WebLine {
             leap_left: 0,
             leap_from: perch,
             leap_total: 12,
-            radius: aim::value("web_line.radius", 4.5, 1.5, 10.0),
-            damage: aim::value("web_line.damage", 15.0, 0.0, 1000.0) as f32,
+            radius: aim::value("web_line.radius", 5.4, 1.5, 10.0),
+            damage: aim::value("web_line.damage", 18.0, 0.0, 1000.0) as f32,
             range,
             focus: Some(target.id()),
             enraged,
-            tail: 8,
+            tail: 6,
             tick: 0,
             locked: false,
             voices,

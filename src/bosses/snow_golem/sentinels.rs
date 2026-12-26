@@ -24,8 +24,8 @@ pub const CONFIG: &str = "\
 [snowbound_sentinels]
 # Snow sentinels swell on marked circles around the mark and burst; one more below half health.
 range = 30.0
-damage = 5.0
-radius = 2.5
+damage = 9.5
+radius = 3.1
 count = 3
 count_low = 4
 weight = 1.0
@@ -44,11 +44,14 @@ const BURST: Score = &[
 ];
 
 const SENTINEL_BLAST: Blast = Blast {
-    radius: 2.8,
+    radius: 3.2,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:snowflake", 5), ("minecraft:poof", 3)],
     sound: "minecraft:block.snow.break",
 };
+
+/// Distance of each sentinel from the mark: far enough that their circles do not overlap.
+const RING: f64 = 5.0;
 
 struct Sentinel {
     spot: P,
@@ -73,21 +76,21 @@ impl Sentinels {
         let range = aim::value("snowbound_sentinels.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let centre = aim::ground(cx, target);
-        let radius = aim::value("snowbound_sentinels.radius", 2.5, 1.2, 6.0);
+        let radius = aim::value("snowbound_sentinels.radius", 3.1, 1.2, 6.0);
         let count = if enraged {
             aim::value("snowbound_sentinels.count_low", 4.0, 1.0, 6.0) as usize
         } else {
             aim::value("snowbound_sentinels.count", 3.0, 1.0, 6.0) as usize
         };
-        let base = aim::windup(rng, 24, 6, 0.1) + PALETTE.lock;
+        let base = aim::windup(rng, 20, 5, 0.1) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
         let mut sentinels = Vec::new();
         for i in 0..count {
-            let a = i as f64 / count.max(1) as f64 * std::f64::consts::TAU + rng.unit() * 0.5;
-            let at = aim::ground(cx, [centre[0] + 4.5 * a.cos(), centre[1], centre[2] + 4.5 * a.sin()]);
+            let a = i as f64 / count.max(1) as f64 * std::f64::consts::TAU;
+            let at = aim::ground(cx, [centre[0] + RING * a.cos(), centre[1], centre[2] + RING * a.sin()]);
             let body = Prop::spawn(
                 cx.host,
                 cx.dimension,
@@ -118,7 +121,7 @@ impl Sentinels {
         Some(Self {
             sentinels,
             radius,
-            damage: aim::value("snowbound_sentinels.damage", 5.0, 0.0, 1000.0) as f32,
+            damage: aim::value("snowbound_sentinels.damage", 9.5, 0.0, 1000.0) as f32,
             voices,
             tail: 6,
             tick: 0,

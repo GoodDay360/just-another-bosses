@@ -1,9 +1,9 @@
 //! Rod Grid: the Timekeeper plants copper lightning rods in a ring around the mark.
 //!
-//! Each rod grows out of the ground with a crackle (Physical spark on the spot) and then
-//! stands as a conductor: every beat of the storm it carries its own lightning mark, so
-//! fighting near the grid is dangerous. The rods are strike hitboxes: **break them** (or wait
-//! for them to cool) to pull the grid's teeth.
+//! Each rod grows out of the ground with a crackle (Soul spark on the marked circle, through
+//! armor) and then stands as a conductor: every beat of the storm it carries its own lightning
+//! mark, so fighting near the grid is dangerous. The rods are strike hitboxes: **break them**
+//! (or wait for them to cool) to pull the grid's teeth.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -23,10 +23,14 @@ use super::storm;
 pub const CONFIG: &str = "\
 [rod_grid]
 # Copper rods planted in a ring around the mark; each is a conductor the storm uses every beat.
+# A rod erupting catches everyone inside spark_radius for Soul damage (through armor).
 range = 30.0
 ring = 4.4
 count = 4
-damage = 5.0
+spark_radius = 2.0
+damage = 8.5
+wind_up_ticks = 18
+wind_up_jitter = 5
 weight = 1.0
 ";
 
@@ -68,7 +72,12 @@ impl RodGrid {
             let a = i as f64 / count.max(1) as f64 * std::f64::consts::TAU + rng.unit() * 0.4;
             spots.push(aim::ground(cx, [centre[0] + ring * a.cos(), centre[1], centre[2] + ring * a.sin()]));
         }
-        let left = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
+        let left = aim::windup(
+            rng,
+            aim::value("rod_grid.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            aim::value("rod_grid.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            0.15,
+        ) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -77,8 +86,8 @@ impl RodGrid {
         Some(Self {
             owner,
             spots,
-            mark_radius: 1.5,
-            damage: aim::value("rod_grid.damage", 5.0, 0.0, 1000.0) as f32,
+            mark_radius: aim::value("rod_grid.spark_radius", 2.0, 0.8, 6.0),
+            damage: aim::value("rod_grid.damage", 8.5, 0.0, 1000.0) as f32,
             left,
             total: left,
             planted: false,
@@ -110,8 +119,8 @@ impl Attack for RodGrid {
                     let spots = self.spots.clone();
                     for at in spots {
                         storm::plant_rod(cx, self.owner, at);
-                        let blow = Blow::new(self.damage, Kind::Physical).push(0.4, 0.2);
-                        for (entity, _) in aim::near(cx, at, 1.8) {
+                        let blow = Blow::new(self.damage, Kind::Soul).push(0.5, 0.25);
+                        for (entity, _) in aim::near(cx, at, self.mark_radius) {
                             strike::land(cx, entity, at, blow, None);
                         }
                         look::puff(cx.host, cx.level, &Look::of(Pt::ElectricSpark).spread(0.4, 0.6, 0.4).count(14), shape::up(at, 0.8), Tier::Show);

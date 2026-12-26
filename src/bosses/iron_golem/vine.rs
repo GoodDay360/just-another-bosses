@@ -24,13 +24,13 @@ pub const CONFIG: &str = "\
 [vine_grasp]
 # Vine Grasp: a vine lane that catches (physical, blockable), pulls the caught toward him and
 # slows them with Slowness.
-damage = 10.0
+damage = 13.0
 pull = 1.2
 slowness_seconds = 3.0
-length = 4.5
-half_width = 0.6
-wind_up_ticks = 20
-wind_up_jitter = 6
+length = 5.6
+half_width = 0.75
+wind_up_ticks = 15
+wind_up_jitter = 4
 ";
 
 struct Settings {
@@ -47,13 +47,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("vine_grasp.damage", 10.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("vine_grasp.damage", 13.0, 0.0, 1000.0) as f32,
             pull: v.ranged("vine_grasp.pull", 1.2, 0.0, 10.0),
             slowness: (v.ranged("vine_grasp.slowness_seconds", 3.0, 0.0, 30.0) * 20.0).round() as i32,
-            length: v.ranged("vine_grasp.length", 4.5, 1.0, 12.0),
-            half: v.ranged("vine_grasp.half_width", 0.6, 0.15, 4.0),
-            wind: v.ranged("vine_grasp.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("vine_grasp.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            length: v.ranged("vine_grasp.length", 5.6, 1.0, 12.0),
+            half: v.ranged("vine_grasp.half_width", 0.75, 0.15, 4.0),
+            wind: v.ranged("vine_grasp.wind_up_ticks", 15.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("vine_grasp.wind_up_jitter", 4.0, 0.0, 100.0) as i32,
         }
     }
 }
@@ -201,7 +201,7 @@ impl Attack for VineGrasp {
                         Tier::Show,
                     );
                     self.sound.push((shape::up(me, 1.2 * k), Playing::new(SNAP)));
-                    self.step = Step::Leave { left: 10 };
+                    self.step = Step::Leave { left: 8 };
                 } else {
                     self.step = Step::Wind { left: left - 1, dir };
                 }

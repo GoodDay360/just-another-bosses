@@ -23,10 +23,10 @@ use super::venom;
 pub const CONFIG: &str = "\
 [venom_bite]
 # A quick arc of fangs in front of the Stalker; bites with venom. Below half health: two bites.
-range = 4.6
-damage = 11.0
+range = 5.75
+damage = 15.0
 # Total angle of the bite, in degrees.
-angle = 105.0
+angle = 120.0
 weight = 1.0
 ";
 
@@ -67,11 +67,11 @@ pub struct VenomBite {
 
 impl VenomBite {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let range = aim::value("venom_bite.range", 4.6, 2.0, 9.0);
+        let range = aim::value("venom_bite.range", 5.75, 2.0, 9.0);
         let target = cx.aim_at(focus, range * 3.0)?;
         let apex = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(apex, target);
-        let left = aim::windup(rng, 14, 6, 0.3) + PALETTE.lock;
+        let left = aim::windup(rng, 11, 5, 0.3) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -81,8 +81,8 @@ impl VenomBite {
             apex,
             dir,
             range,
-            half: aim::value("venom_bite.angle", 105.0, 30.0, 180.0).to_radians() * 0.5,
-            damage: aim::value("venom_bite.damage", 11.0, 0.0, 1000.0) as f32,
+            half: aim::value("venom_bite.angle", 120.0, 30.0, 180.0).to_radians() * 0.5,
+            damage: aim::value("venom_bite.damage", 15.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,
@@ -138,7 +138,7 @@ impl Attack for VenomBite {
                 if self.bites_left > 1 {
                     self.bites_left -= 1;
                     self.struck.clear();
-                    self.left = aim::windup(rng, 9, 4, 0.25) + PALETTE.lock;
+                    self.left = aim::windup(rng, 8, 3, 0.25) + PALETTE.lock;
                     self.total = self.left;
                     self.locked = false;
                     self.voices.play(self.apex, SNAP);

@@ -1,10 +1,11 @@
-//! Sovereign's Fall: the Hollow Lord's turn at half health.
+//! Sovereign's Fall: the Hollow Lord's turn at half health of each phase.
 //!
 //! He tears a piece of the Rift open over a player's head: a dark sun of crying obsidian gathers
 //! high above a marked ring (violet while it follows, soul-white once locked), then falls slowly
 //! and drives into the ground. Everything inside the ring takes **soul** damage, most at the
 //! centre: armor and shields will not save you; step out of the ring. After the impact he is
 //! left standing in the dust for a moment — the pause before his second wind begins in earnest.
+//! Every phase is a fresh entity, so it opens the Rift over the players' heads once in each.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -26,12 +27,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [sovereign_fall]
 # Sovereign's Fall (half-health transition): a marked ring where a falling sun of soul lands.
-# Soul damage, full at the centre and `edge_share` of it at the rim.
-damage = 20.0
-edge_share = 0.4
-radius = 3.2
-rise_ticks = 26
-fall_ticks = 46
+# Soul damage, full at the centre and `edge_share` of it at the rim. Radius in
+# vanilla-humanoid units (x bulk).
+damage = 15.0
+edge_share = 0.45
+radius = 4.0
+rise_ticks = 22
+fall_ticks = 38
 ";
 
 #[derive(Clone, Copy)]
@@ -47,16 +49,16 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("sovereign_fall.damage", 20.0, 0.0, 1000.0) as f32,
-            edge: v.ranged("sovereign_fall.edge_share", 0.4, 0.0, 1.0) as f32,
-            radius: v.ranged("sovereign_fall.radius", 3.2, 1.0, 10.0),
-            rise: v.ranged("sovereign_fall.rise_ticks", 26.0, 4.0, 120.0) as i32,
-            fall: v.ranged("sovereign_fall.fall_ticks", 46.0, 6.0, 200.0) as i32,
+            damage: v.ranged("sovereign_fall.damage", 15.0, 0.0, 1000.0) as f32,
+            edge: v.ranged("sovereign_fall.edge_share", 0.45, 0.0, 1.0) as f32,
+            radius: v.ranged("sovereign_fall.radius", 4.0, 1.0, 10.0),
+            rise: v.ranged("sovereign_fall.rise_ticks", 22.0, 4.0, 120.0) as i32,
+            fall: v.ranged("sovereign_fall.fall_ticks", 38.0, 6.0, 200.0) as i32,
         }
     }
 }
 
-const SETTLE: i32 = 22;
+const SETTLE: i32 = 16;
 /// Height the sun gathers at, in vanilla-humanoid units x bulk.
 const HIGH: f64 = 6.5;
 
@@ -79,7 +81,7 @@ const IMPACT: Score = &[
 ];
 
 const SUN_BLAST: Blast = Blast {
-    radius: 7.0,
+    radius: 8.0,
     centre: "minecraft:explosion_emitter",
     scatter: &[("minecraft:soul", 4), ("minecraft:large_smoke", 3), ("minecraft:squid_ink", 2)],
     sound: "minecraft:entity.generic.explode",

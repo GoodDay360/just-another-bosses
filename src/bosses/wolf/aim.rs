@@ -14,8 +14,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0x9FB8D8;
 /// A danger locked in: ember orange.
 pub const LOCKED: u32 = 0xFF8A3A;
-/// The Alpha's telegraph palette (moonlight aims, ember locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Alpha's telegraph palette (moonlight aims, ember locks in the last 7 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 7);
 
 /// One of the Alpha's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -66,20 +66,6 @@ pub fn lane_points(from: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
         d += 1.5;
     }
     pts
-}
-
-/// How far a lane from `from` along `dir` runs before solid cover stops it (at most `max`).
-pub fn lane_cover(cx: &Ctx<'_>, from: P, dir: [f64; 2], max: f64, height: f64) -> f64 {
-    let mut d = 0.5;
-    while d <= max {
-        let p = shape::ahead(from, dir, d);
-        let body = [p[0] - 0.15, p[1] + 0.25, p[2] - 0.15, p[0] + 0.15, p[1] + height, p[2] + 0.15];
-        if cx.level.has_collisions(&*cx.host, body).unwrap_or(false) {
-            return (d - 0.5).clamp(0.5, max);
-        }
-        d += 0.5;
-    }
-    max
 }
 
 /// Whether the whole line from `from` to `to` is clear of solid blocks (a wall between them).

@@ -1,16 +1,18 @@
-//! The Snow Guardian: the Snow Golem's boss version. A small guardian that still watches the
-//! door its builder left beneath the snow, changed by power from the Rift.
+//! The Snow Guardian: the Snow Golem's boss version, a two-phase boss. A small guardian that
+//! still watches the door its builder left beneath the snow, changed by power from the Rift.
 //!
 //! Its fight is **Whiteout**: a blizzard blinds everyone near, snow drifts across the arena,
 //! and it slips away in the white leaving two snowmen decoys and phantom throws, while its own
 //! volleys announce themselves by sound and circle. Around it: Snowball Volley (a spread of
-//! snowballs onto marks), Ice Lance (a cover-limited lane of ice spikes), Powder Roll (a lane
-//! it rolls down and smashes up at the end) and, below half health, Snowbound Sentinels
-//! (snowmen it builds on marked circles that burst).
+//! snowballs onto marks), Ice Lance (a cover-limited lane of ice spikes), Avalanche (a wide ring
+//! of packed snow bursts out from its body) and, below half health, Snowbound Sentinels
+//! (snowmen it builds on marked circles that burst). Phase 1 (The Snow Guardian) uses Snowball
+//! Volley and Ice Lance; when the Rift opens, The Ever-Winter Warden adds Whiteout and
+//! Avalanche, and Snowbound Sentinels join below half health.
 mod aim;
+mod avalanche;
 mod lance;
 mod presence;
-mod roll;
 mod sentinels;
 mod volley;
 mod whiteout;
@@ -25,7 +27,7 @@ use crate::common::phases::PhaseSpec;
 use crate::common::rng::Rng;
 
 use crate::common::passive::profile::{
-    Ability, ConeSpec, ConstructSpec, DeathFx, LineSpec, P, Pattern, Profile, RiteDef, RollSpec,
+    Ability, ConeSpec, ConstructSpec, DeathFx, LineSpec, NovaSpec, P, Pattern, Profile, RiteDef,
     VolleySpec,
 };
 
@@ -50,19 +52,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "I have guarded this door long enough. Now I can rest.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I was built to guard this door. My builder never came back.",
-    text_color: "aqua",
-    size: 1.58,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The snow... will not let me rest yet.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I was built to guard this door. My builder never came back.",
+        text_color: "aqua",
+        size: 1.58,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Ever-Winter Warden",
+        bar_color: "blue",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "I have guarded this door long enough. Now I can rest.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Ever-Winter Warden",
+        rise_line: "The Rift opens beneath the snow. My watch will not end while the cold remains.",
+        text_color: "aqua",
+        size: 1.58,
+    },
+];
 
 // The Guardian's voice: snow packing and breaking, its own hollow call, and the wind under it.
 const CUE_WHITEOUT: Cue = &[
@@ -81,10 +98,11 @@ const CUE_LANCE: Cue = &[
     cue::layer(0, "entity.snow_golem.ambient", 0.5, 3.0),
     cue::layer(10, "block.powder_snow.place", 0.6, 2.0),
 ];
-const CUE_ROLL: Cue = &[
-    cue::layer(0, "entity.snowball.throw", 0.6, 4.0),
-    cue::layer(0, "block.snow.break", 0.6, 3.0),
-    cue::layer(8, "entity.generic.explode", 0.5, 2.0),
+const CUE_AVALANCHE: Cue = &[
+    cue::layer(0, "block.snow.break", 0.65, 4.5),
+    cue::layer(0, "block.powder_snow.place", 0.65, 3.5),
+    cue::layer(8, "item.goat_horn.sound.6", 0.5, 4.0),
+    cue::layer(12, "entity.generic.explode", 0.6, 3.0),
 ];
 const CUE_SENTINELS: Cue = &[
     cue::layer(0, "entity.snow_golem.ambient", 0.8, 4.0),
@@ -94,17 +112,19 @@ const CUE_SENTINELS: Cue = &[
 ];
 
 /// Picker metadata (weights and pools for the shared passive brain); the moves live in the kit.
+/// The indices are the kit's: 0 Whiteout, 1 Snowball Volley, 2 Ice Lance, 3 Avalanche,
+/// 4 Snowbound Sentinels.
 const ABILITIES: [Ability; 5] = [
     Ability {
         name: "whiteout",
         cue: CUE_WHITEOUT,
         pattern: Pattern::Cone(ConeSpec {
-            damage: 5.0,
+            damage: 9.5,
             radius: 7.0,
             half_angle: 38.0,
-            windup: 28,
-            lock: 10,
-            kind: Kind::Soul,
+            windup: 14,
+            lock: 8,
+            kind: Kind::Physical,
             particle: P::Snowflake,
             blockable: false,
         }),
@@ -113,9 +133,9 @@ const ABILITIES: [Ability; 5] = [
         name: "snowball_volley",
         cue: CUE_VOLLEY,
         pattern: Pattern::Volley(VolleySpec {
-            damage: 4.0,
-            radius: 1.7,
-            count: 8,
+            damage: 7.5,
+            radius: 2.1,
+            count: 6,
             interval: 5,
             speed: 1.3,
             kind: Kind::Physical,
@@ -129,10 +149,10 @@ const ABILITIES: [Ability; 5] = [
         name: "ice_lance",
         cue: CUE_LANCE,
         pattern: Pattern::Line(LineSpec {
-            damage: 8.0,
-            length: 10.0,
+            damage: 12.5,
+            length: 15.0,
             width: 1.0,
-            windup: 26,
+            windup: 18,
             lock: 8,
             kind: Kind::Physical,
             particle: P::Snowflake,
@@ -147,35 +167,32 @@ const ABILITIES: [Ability; 5] = [
         }),
     },
     Ability {
-        name: "powder_roll",
-        cue: CUE_ROLL,
-        pattern: Pattern::Roll(RollSpec {
-            damage: 6.0,
-            crash_damage: 8.0,
-            radius: 3.0,
-            length: 10.0,
-            width: 1.2,
-            windup: 22,
-            lock: 8,
-            speed: 0.6,
+        name: "avalanche",
+        cue: CUE_AVALANCHE,
+        pattern: Pattern::Nova(NovaSpec {
+            damage: 13.0,
+            radius: 7.8,
+            windup: 38,
+            warn: 8,
+            pulses: 1,
+            pulse_every: 0,
             kind: Kind::Physical,
-            particle: P::Poof,
-            display: "block:minecraft:snow_block",
-            display_scale: 1.0,
+            particle: P::Snowflake,
+            display: Some("block:minecraft:snow_block"),
+            display_scale: 1.2,
             glow: 0xddeeff,
-            blockable: true,
         }),
     },
     Ability {
         name: "snowbound_sentinels",
         cue: CUE_SENTINELS,
         pattern: Pattern::Construct(ConstructSpec {
-            damage: 5.0,
-            radius: 2.5,
-            ring: 4.5,
+            damage: 9.5,
+            radius: 3.1,
+            ring: 5.0,
             count: 3,
-            windup: 30,
-            lock: 10,
+            windup: 20,
+            lock: 8,
             kind: Kind::Physical,
             particle: P::Snowflake,
             display: "block:minecraft:snow_block",
@@ -201,7 +218,7 @@ impl Kit for SnowKit {
             whiteout::CONFIG,
             volley::CONFIG,
             lance::CONFIG,
-            roll::CONFIG,
+            avalanche::CONFIG,
             sentinels::CONFIG,
         ]
         .join("\n")
@@ -212,7 +229,7 @@ impl Kit for SnowKit {
             0 => Some(Box::new(whiteout::Whiteout::start(cx, rng, focus, enraged)?)),
             1 => Some(Box::new(volley::Volley::start(cx, rng, focus, enraged)?)),
             2 => Some(Box::new(lance::IceLance::start(cx, rng, focus, enraged)?)),
-            3 => Some(Box::new(roll::PowderRoll::start(cx, rng, focus, enraged)?)),
+            3 => Some(Box::new(avalanche::Avalanche::start(cx, rng, enraged)?)),
             4 => Some(Box::new(sentinels::Sentinels::start(cx, rng, focus, enraged)?)),
             _ => None,
         }
@@ -228,9 +245,9 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 38.0,
-    first_cooldown: 70,
+    first_cooldown: 50,
     marker: "just_another_bosses.snowbound_sentinel",
     rite: RiteDef {
         altar: &ALTAR,
@@ -238,14 +255,14 @@ pub static PROFILE: Profile = Profile {
         particle: P::Snowflake,
         sound: "minecraft:entity.snow_golem.ambient",
     },
-    base_armor: 2.0,
-    base_toughness: 0.0,
-    melee_damage: 4.0,
+    base_armor: 3.0,
+    base_toughness: 2.0,
+    melee_damage: 8.5,
     knockback: 0.3,
     health_scale: 100.0,
     armor_below: 0.5,
-    armor_bonus: 4.0,
-    toughness_bonus: 0.0,
+    armor_bonus: 5.0,
+    toughness_bonus: 2.0,
     no_weathering: false,
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
@@ -255,8 +272,10 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &ABILITIES,
-    half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    // Phase 1 (The Snow Guardian): Snowball Volley, Ice Lance. The Ever-Winter Warden adds
+    // Whiteout and Avalanche above half; Snowbound Sentinels join below half health.
+    half_pool: &[0, 1, 2, 3],
+    phase1_pool: &[1, 2],
     gear: &[],
     offhand: None,
     offhand_name: None,

@@ -1,5 +1,5 @@
 //! The Wrathful Dead's own kit: **Wrath Meter** drawn in the world, its circling blades, its
-//! arrival, second wind and death.
+//! arrival, its turn below half health and its death.
 //!
 //! Every tick the presence notes the boss's health for the meter (`wrath::watch`); the meter is
 //! shown as a ring of embers around him (twelve segments, as many lit as rage allows) and on
@@ -21,7 +21,7 @@ use crate::common::rng::Rng;
 
 use super::hit::{GLOW, LOCKED};
 use super::wrath::{self, Settings as WrathSettings};
-use super::{REACH, arc, leap, miasma, unbound};
+use super::{REACH, arc, haunt, miasma, unbound};
 
 pub struct WrathKit;
 
@@ -36,7 +36,7 @@ impl Kit for WrathKit {
         [
             wrath::CONFIG,
             arc::CONFIG,
-            leap::CONFIG,
+            haunt::CONFIG,
             miasma::CONFIG,
             unbound::CONFIG,
         ]
@@ -64,7 +64,7 @@ impl Kit for WrathKit {
         match index {
             0 => arc::ReapingArc::start(cx, rng, focus, enraged)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
-            1 => leap::FrenzyLeap::start(cx, rng, focus, enraged)
+            1 => haunt::ButchersHaunt::start(cx, rng, focus, enraged)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             2 => miasma::GraveMiasma::start(cx, rng, focus)
                 .map(|m| Box::new(m) as Box<dyn Attack>),

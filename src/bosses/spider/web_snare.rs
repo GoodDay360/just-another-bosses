@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 [web_snare]
 # A web patch bursts, then tightens and roots whoever is still inside (no damage).
 range = 32.0
-damage = 6.0
-radius = 4.6
+damage = 10.0
+radius = 5.8
 # Ticks from the burst until the web snaps shut, and how long it roots (by config default
-# 0.9 s), in seconds.
-tighten_seconds = 0.9
+# 0.8 s), in seconds.
+tighten_seconds = 0.8
 root_seconds = 1.3
 weight = 1.0
 ";
@@ -79,7 +79,7 @@ pub struct WebSnare {
 impl WebSnare {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let range = aim::value("web_snare.range", 32.0, 4.0, 64.0);
-        let radius = aim::value("web_snare.radius", 4.6, 1.5, 10.0);
+        let radius = aim::value("web_snare.radius", 5.8, 1.5, 10.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots = vec![aim::ground(cx, first)];
         if enraged {
@@ -93,11 +93,11 @@ impl WebSnare {
                 });
             spots.push(aim::ground(cx, other));
         }
-        let tight = (aim::value("web_snare.tighten_seconds", 0.9, 0.2, 4.0) * 20.0).round() as i32;
+        let tight = (aim::value("web_snare.tighten_seconds", 0.8, 0.2, 4.0) * 20.0).round() as i32;
         let mut voices = Voices::default();
         let mut snares = Vec::new();
         for (i, at) in spots.into_iter().enumerate() {
-            let wind = aim::windup(rng, 24, 8, 0.2) + PALETTE.lock + i as i32 * 12;
+            let wind = aim::windup(rng, 16, 6, 0.2) + PALETTE.lock + i as i32 * 10;
             voices.play(at, SPIT);
             snares.push(Snare {
                 at,
@@ -112,7 +112,7 @@ impl WebSnare {
         }
         Some(Self {
             snares,
-            damage: aim::value("web_snare.damage", 6.0, 0.0, 1000.0) as f32,
+            damage: aim::value("web_snare.damage", 10.0, 0.0, 1000.0) as f32,
             root_ticks: (aim::value("web_snare.root_seconds", 1.3, 0.2, 5.0) * 20.0).round() as i32,
             voices,
             tick: 0,

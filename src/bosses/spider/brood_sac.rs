@@ -25,10 +25,10 @@ pub const CONFIG: &str = "\
 [brood_sac]
 # Below half health: glowing egg sacs land on marks and hatch into cave spiderlings.
 range = 30.0
-radius = 3.0
-count = 2
+radius = 3.8
+count = 3
 # Seconds a sac sits before hatching, and how long its spiderlings last.
-hatch_seconds = 0.8
+hatch_seconds = 0.7
 spider_seconds = 15.0
 max_adds = 6
 weight = 1.1
@@ -84,9 +84,9 @@ impl BroodSac {
         }
         let owner = cx.entity.id();
         let range = aim::value("brood_sac.range", 30.0, 4.0, 64.0);
-        let radius = aim::value("brood_sac.radius", 3.0, 1.0, 8.0);
-        let count = aim::value("brood_sac.count", 2.0, 1.0, 5.0) as usize;
-        let hatch = (aim::value("brood_sac.hatch_seconds", 0.8, 0.2, 4.0) * 20.0).round() as i32;
+        let radius = aim::value("brood_sac.radius", 3.8, 1.0, 8.0);
+        let count = aim::value("brood_sac.count", 3.0, 1.0, 5.0) as usize;
+        let hatch = (aim::value("brood_sac.hatch_seconds", 0.7, 0.2, 4.0) * 20.0).round() as i32;
         let first = cx.aim_at(focus, range)?;
         let start = cx.eyes()?;
         let mut spots = vec![aim::ground(cx, first)];

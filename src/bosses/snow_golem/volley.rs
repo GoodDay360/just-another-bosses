@@ -22,8 +22,8 @@ pub const CONFIG: &str = "\
 [snowball_volley]
 # Snowballs dropped on marks scattered around the mark (more below half health).
 range = 30.0
-damage = 4.0
-radius = 1.8
+damage = 7.5
+radius = 2.1
 count = 6
 count_low = 9
 weight = 1.0
@@ -54,26 +54,28 @@ impl Volley {
         let range = aim::value("snowball_volley.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let centre = aim::ground(cx, target);
-        let radius = aim::value("snowball_volley.radius", 1.8, 0.8, 5.0);
+        let radius = aim::value("snowball_volley.radius", 2.1, 0.8, 5.0);
         let count = if enraged {
             aim::value("snowball_volley.count_low", 9.0, 1.0, 16.0) as usize
         } else {
             aim::value("snowball_volley.count", 6.0, 1.0, 16.0) as usize
         };
-        let base = aim::windup(rng, 20, 6, 0.2) + PALETTE.lock;
+        let base = aim::windup(rng, 17, 5, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, CALL);
         let mut marks = Vec::new();
         for i in 0..count {
-            let a = i as f64 * 2.3 + rng.unit() * 0.5;
-            let r = if i == 0 { 0.0 } else { 1.6 + i as f64 * 0.55 };
+            // Golden-angle scatter: every mark sits clear of its neighbours, so one fighter is
+            // caught by at most one mark of the volley.
+            let a = i as f64 * 2.399963 + rng.unit() * 0.4;
+            let r = if i == 0 { 0.0 } else { radius * 1.35 * (i as f64).sqrt() };
             let at = aim::ground(cx, [centre[0] + r * a.cos(), centre[1], centre[2] + r * a.sin()]);
-            marks.push(Mark::new(at, radius, base + i as i32 * 4, 0));
+            marks.push(Mark::new(at, radius, base + i as i32 * 5, 0));
         }
         Some(Self {
             marks,
             radius,
-            damage: aim::value("snowball_volley.damage", 4.0, 0.0, 1000.0) as f32,
+            damage: aim::value("snowball_volley.damage", 7.5, 0.0, 1000.0) as f32,
             voices,
             tail: 4,
         })

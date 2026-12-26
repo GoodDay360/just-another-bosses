@@ -11,10 +11,15 @@
 //! that breaks says a line in chat. When the helmet breaks, the zombie head beneath it keeps the
 //! sun off; the fire ward keeps fire and lava from hurting it.
 //!
-//! Its fight is a court duel (`court`): **Court of Echoes** — his spectral courtiers mimic his
-//! next blows a beat later — told through `Court Charge` (`charge`), `Hollow Scepter`
-//! (`scepter`), `Soul Pull` (`pull`), `Audience` (`audience`) and, at half health,
-//! `Sovereign's Fall` (`fall`). Its moves, shapes and palette are its own (`hit`).
+//! Its fight is a court duel in two phases:
+//! - **The Hollow Lord** (35% of the fight): **Court of Echoes** — his spectral courtiers
+//!   (`court`) mimic his next blows a beat later — told through `Hollow Cleave` (`cleave`,
+//!   a wide blade arc in front of him), `Hollow Scepter` (`scepter`, an expanding ring of
+//!   force) and `Audience` (`audience`, the interruptible call that raises the court).
+//! - **The Lord of Echoes** (65%, rising out of a rift in the floor): the full court — `Soul
+//!   Pull` (`pull`) joins the moveset, his Audience calls one courtier more, and at half health
+//!   of each phase he tears the Rift open over a player's head with `Sovereign's Fall` (`fall`).
+//! Its moves, shapes and palette are its own (`hit`).
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -25,18 +30,18 @@ use mod_api::{
 
 use crate::common::advancements::{self, BossAdvancement};
 use crate::common::armor::{self, Armor};
-use crate::common::boss::{Attack, Boss, Ctx, Progress, distance, lift};
+use crate::common::boss::{Attack, Boss, Ctx, Progress, lift};
 use crate::common::cadence::{self, Cadence};
 use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
-use crate::common::phases::{self, Bar, Phase, PhaseSpec};
+use crate::common::phases::{self, Bar, Phase, PhaseSpec, Rise};
 use crate::common::rng::Rng;
 use crate::common::souls;
 use crate::common::speech;
 
 mod audience;
-mod charge;
+mod cleave;
 mod court;
 mod fall;
 mod hit;
@@ -49,10 +54,14 @@ pub const NAME: &str = "zombie";
 
 const OWN_NAME: &str = "The Hollow Lord";
 const REACH: f64 = 40.0;
-/// Ticks before its first sword throw.
+/// Ticks before its first move.
 const FIRST_COOLDOWN: i32 = 60;
+/// How close a player must be for him to start a move; further away the vanilla AI closes in.
+const ATTACK_RANGE: f64 = 8.0;
+/// The sound its rift arrival plays (the voice of the dead).
+const VOICE: &str = "minecraft:entity.zombie.ambient";
 /// The fight's health, in times vanilla's: 25 x a zombie's 20 HP = 500 effective HP for one
-/// player. It has a single phase (100% of that).
+/// player, split over two phases (35% / 65%).
 const FIGHT_SCALE: f64 = 25.0;
 /// A vanilla zombie's attack damage base, put back in `clean_up`.
 const VANILLA_MELEE: f64 = 3.0;
@@ -98,20 +107,35 @@ const GOLD_BLOCK: &str = "minecraft:gold_block";
 const ROTTEN_FLESH: &str = "minecraft:rotten_flesh";
 const OFFERING_COUNT: u32 = 64;
 
-/// A single phase, at the giant's size (the giant zombie is a zombie at 6x).
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "red",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The Rift is quiet|I can rest now. Let no one wake me again.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "",
-    text_color: "dark_red",
-    size: 2.31,
-}];
+/// Two phases, both at the giant's size (the giant zombie is a zombie at 6x).
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "red",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The Rift is quiet|I can rest now. Let no one wake me again.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "",
+        text_color: "dark_red",
+        size: 2.31,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Lord of Echoes",
+        bar_color: "purple",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The court falls silent|Then let the Rift keep what is left of me.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Lord of Echoes",
+        rise_line: "The Rift tears wider for its lord. Every voice he ever kept answers it now.",
+        text_color: "dark_red",
+        size: 2.31,
+    },
+];
 
 /// The altar, top-down (north first): soul sand at the corners, gold between, and the full
 /// stack of rotten flesh offered in the middle (dropped, never placed). Both the `/boss` page
@@ -155,7 +179,7 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     for section in [
-        charge::CONFIG,
+        cleave::CONFIG,
         scepter::CONFIG,
         pull::CONFIG,
         audience::CONFIG,
@@ -898,10 +922,6 @@ pub struct Tuning {
     pub base_armor: f64,
     pub base_toughness: f64,
     pub knockback: f64,
-    pub stuck_radius: f64,
-    pub stuck_ticks: i32,
-    pub chase_gap: f64,
-    pub chase_ticks: i32,
     pub enrage_below: f32,
     pub recovery_seconds: f64,
 }
@@ -912,13 +932,9 @@ melee_damage = 18
 base_armor = 10
 base_toughness = 4
 knockback_resistance = 1.0
-stuck_radius = 0.75
-stuck_ticks = 60
-chase_gap = 6
-chase_ticks = 80
 enrage_below_health = 0.5
 # Seconds he stands open after a move: the window to punish him.
-recovery_seconds = 1.4
+recovery_seconds = 1.2
 ";
 
     fn load(values: &config::Values) -> Self {
@@ -927,12 +943,8 @@ recovery_seconds = 1.4
             base_armor: values.ranged("boss.base_armor", 10.0, 0.0, 30.0),
             base_toughness: values.ranged("boss.base_toughness", 4.0, 0.0, 20.0),
             knockback: values.ranged("boss.knockback_resistance", 1.0, 0.0, 1.0),
-            stuck_radius: values.ranged("boss.stuck_radius", 0.75, 0.1, 5.0),
-            stuck_ticks: values.ranged("boss.stuck_ticks", 60.0, 1.0, 600.0) as i32,
-            chase_gap: values.ranged("boss.chase_gap", 6.0, 1.0, 40.0),
-            chase_ticks: values.ranged("boss.chase_ticks", 80.0, 1.0, 600.0) as i32,
             enrage_below: values.ranged("boss.enrage_below_health", 0.5, 0.1, 1.0) as f32,
-            recovery_seconds: values.ranged("boss.recovery_seconds", 1.4, 0.0, 30.0),
+            recovery_seconds: values.ranged("boss.recovery_seconds", 1.2, 0.0, 30.0),
         }
     }
 
@@ -948,6 +960,8 @@ enum State {
     Attacking(Box<dyn Attack>),
     /// The opening after a move: he stands open.
     Recovering { left: i32 },
+    /// Arriving into the second phase out of the rift: invulnerable, no attacks.
+    Rising { tick: i32 },
     Dead,
 }
 
@@ -957,10 +971,12 @@ pub struct Zombie {
     loaded: bool,
     /// It died; its bar and armor are gone, and no more ticking is needed.
     dead: bool,
+    /// Which phase the fight is in (0: The Hollow Lord, 1: The Lord of Echoes).
+    phase: usize,
     /// The arrival roar has played.
     roared: bool,
     /// Its phase, read from the config again every so often so edits apply.
-    cached: Option<Arc<Phase>>,
+    cached: Option<(usize, Arc<Phase>)>,
     cache_in: i32,
     bar: Bar,
     /// Its damage scale, from the phase and the players in the fight (`common::health`).
@@ -985,12 +1001,7 @@ pub struct Zombie {
     last_target: Option<u32>,
     /// The last signature move's index, less likely to repeat.
     last_ability: Option<usize>,
-    /// Where it last stood and for how many ticks, to notice being stuck.
-    anchor: Option<[f64; 3]>,
-    still: i32,
-    /// How long its target has stayed out of reach while it tried to close.
-    chase: i32,
-    /// Sovereign's Fall (the half-health transition) has happened.
+    /// Sovereign's Fall (the half-health transition) has happened in this phase.
     fallen: bool,
     /// Below half health: extra armor, an aura, and no projectiles.
     armor: Armor,
@@ -1007,6 +1018,7 @@ impl Zombie {
             id,
             loaded: false,
             dead: false,
+            phase: 0,
             roared: false,
             cached: None,
             cache_in: 0,
@@ -1026,9 +1038,6 @@ impl Zombie {
             paused: false,
             last_target: None,
             last_ability: None,
-            anchor: None,
-            still: 0,
-            chase: 0,
             fallen: false,
             armor: Armor::default(),
             immune: false,
@@ -1041,22 +1050,33 @@ impl Zombie {
     fn current_phase(&mut self) -> Arc<Phase> {
         self.cache_in -= 1;
         match &self.cached {
-            Some(phase) if self.cache_in > 0 => phase.clone(),
+            Some((index, phase)) if *index == self.phase && self.cache_in > 0 => phase.clone(),
             _ => {
-                let phase = Arc::new(phases::load_all(&PHASES, NAME).swap_remove(0));
-                self.cached = Some(phase.clone());
+                let index = self.phase.min(PHASES.len() - 1);
+                let phase = Arc::new(phases::load_all(&PHASES, NAME).swap_remove(index));
+                self.cached = Some((self.phase, phase.clone()));
                 self.cache_in = 20;
                 phase
             }
         }
     }
 
-    /// The first tick: persistence, the phase tag a reload resumes, the gear, and the ward.
+    /// The first tick: persistence, the saved phase a reload resumes (or phase 0 and its
+    /// arrival), fresh gear for a phase that rose out of the rift, and the ward.
     fn load(&mut self, cx: &mut Ctx<'_>) {
         self.loaded = true;
+        let rising = phases::take_rising(cx.host, cx.entity);
         cx.entity.merge_nbt(cx.host, fx::persistent());
-        if phases::saved_phase(&*cx.host, cx.entity).is_none() {
-            phases::mark_phase(cx.host, cx.entity, 0);
+        let saved = phases::saved_phase(&*cx.host, cx.entity);
+        match saved {
+            Some(index) => self.phase = index.min(PHASES.len() - 1),
+            None => {
+                self.phase = 0;
+                phases::mark_phase(cx.host, cx.entity, 0);
+            }
+        }
+        // A phase entity summoned by the false end is fresh: its gear must go on again.
+        if rising || saved.is_none() {
             self.dress(cx);
         } else {
             self.adopt_gear(cx);
@@ -1070,6 +1090,21 @@ impl Zombie {
         // A helm that broke before the reload leaves the face bare; keep the sun off it.
         if !self.worn[0] {
             self.show_face(cx);
+        }
+        let phase = self.current_phase();
+        phases::apply_name(cx.host, cx.entity, &phase);
+        phases::apply_size(cx.host, cx.living, &phase);
+        if rising {
+            // No greeting: the rift's arrival plays instead.
+            self.roared = true;
+            self.state = State::Rising { tick: 0 };
+            self.set_paused(cx.host, true);
+        } else if saved.is_none() {
+            // Just summoned: its arrival roar plays on the first tick.
+            self.roared = false;
+        } else {
+            // A reload mid-fight: no greeting again.
+            self.roared = true;
         }
         self.last_health = cx.living.health(&*cx.host).unwrap_or(0.0);
     }
@@ -1308,7 +1343,9 @@ impl Zombie {
 
     fn next_cooldown(&mut self, fraction: f32) -> i32 {
         let rate = if fraction <= self.settings.tuning.enrage_below {
-            1.25
+            1.3
+        } else if self.phase > 0 {
+            1.12
         } else {
             1.0
         };
@@ -1316,14 +1353,22 @@ impl Zombie {
             .next(&mut self.rng, &self.settings.cadence, rate)
     }
 
-    /// Picks the next signature move: Court Charge, Hollow Scepter, Soul Pull, and Audience
-    /// when no court is up (weighted, never the same move twice in a row if it can help it).
+    /// Picks the next signature move. Phase 1 (The Hollow Lord): Hollow Cleave, Hollow Scepter
+    /// and Audience while no court is up; phase 2 (The Lord of Echoes): the full court, with
+    /// Soul Pull joining in. Weighted, never the same move twice in a row if it can help it.
+    /// With nobody close he holds back and lets his vanilla AI close in.
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
+        if cx.victims(ATTACK_RANGE).is_empty() {
+            return None;
+        }
         let target = cx.pick_target(&mut self.rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
         let low = cx.health_fraction() <= self.settings.tuning.enrage_below;
         let court_live = court::active(cx);
-        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0), (2, 0.85)];
+        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0)];
+        if self.phase > 0 {
+            options.push((2, 0.85));
+        }
         if !court_live {
             options.push((3, 1.0));
         }
@@ -1352,14 +1397,19 @@ impl Zombie {
             }
         }
         let attack: Option<Box<dyn Attack>> = match pick {
-            0 => charge::CourtCharge::start(cx, &mut self.rng, Some(target.id()))
+            0 => cleave::HollowCleave::start(cx, &mut self.rng, Some(target.id()), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             1 => scepter::HollowScepter::start(cx, &mut self.rng, Some(target.id()), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             2 => pull::SoulPull::start(cx, &mut self.rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
-            3 => audience::Audience::start(cx, &mut self.rng, self.taken_hit.clone())
-                .map(|m| Box::new(m) as Box<dyn Attack>),
+            3 => audience::Audience::start(
+                cx,
+                &mut self.rng,
+                self.taken_hit.clone(),
+                self.phase,
+            )
+            .map(|m| Box::new(m) as Box<dyn Attack>),
             _ => None,
         };
         if attack.is_some() {
@@ -1368,9 +1418,42 @@ impl Zombie {
         attack
     }
 
-    /// It died: its last words, its bar and armor, its court, and its advancement when the kill
-    /// was fair.
-    fn die(&mut self, cx: &mut Ctx<'_>) {
+    /// Schedules the next phase's rise out of a rift at the spot he fell.
+    fn schedule_next(&mut self, cx: &mut Ctx<'_>) {
+        let Some(at) = cx.position() else { return };
+        let next = self.phase + 1;
+        let all = phases::load_all(&PHASES, NAME);
+        let Some(next_phase) = all.get(next) else {
+            return;
+        };
+        // The silence is never the same length twice: 80% to 120% of its configured delay.
+        let jitter = (next_phase.delay as f64 * self.rng.range(0.8, 1.2)).round() as i32;
+        phases::schedule(Rise {
+            dimension: cx.dimension.to_owned(),
+            kind: KIND,
+            at,
+            phase: next,
+            delay: jitter.max(40),
+            title: next_phase.rise_title.clone(),
+            subtitle: next_phase.rise_subtitle.clone(),
+            color: next_phase.text_color.clone(),
+            reach: REACH,
+            titled: false,
+            speaker: next_phase.speaker(OWN_NAME).to_owned(),
+            line: next_phase.rise_line.clone(),
+            spoke: false,
+            prelude: Some(Box::new(crate::common::rise::RiftRise::new(
+                "minecraft:zombie_head",
+                hit::GLOW,
+                VOICE,
+            ))),
+        });
+    }
+
+    /// It died: its last words, its bar and armor, its court. In phase 1 the false end spends
+    /// the fair death and summons the next phase after the rift's silence; in the last phase
+    /// it grants its advancement when the kill was fair.
+    fn die(&mut self, cx: &mut Ctx<'_>, rises: bool) {
         self.dead = true;
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(cx.host);
@@ -1392,7 +1475,13 @@ impl Zombie {
             &phase.death_line,
             &phase.text_color,
         );
-        if phases::take_fair(self.id) {
+        let next = self.phase + 1 < PHASES.len() && rises;
+        let fair = phases::take_fair(self.id);
+        if next {
+            // A false end: the fair death is spent here; the Rift opens and its lord rises.
+            let _ = fair;
+            self.schedule_next(cx);
+        } else if fair {
             let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
             crate::common::souls_power::granted(cx.host, &earned, crate::bosses::ADVANCEMENTS);
             crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
@@ -1407,14 +1496,37 @@ impl Boss for Zombie {
         if !self.loaded {
             self.load(cx);
         }
+        let rises = phases::take_died(self.id);
         let dead = cx
             .living
             .health(&*cx.host)
             .is_some_and(|health| health <= 0.0);
-        if dead && !self.dead {
-            self.die(cx);
+        if (rises || dead) && !self.dead {
+            self.die(cx, rises);
         }
         if self.dead {
+            return;
+        }
+        // While a next phase is left, its death brings it.
+        phases::guard(self.id, self.phase + 1 < PHASES.len());
+        let phase = self.current_phase();
+        // Arriving out of the rift as the Lord of Echoes: invulnerable, no attacks, no wear.
+        if let State::Rising { tick } = self.state {
+            self.set_paused(cx.host, true);
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+            crate::common::rise::play_rise(cx, tick, &phase, VOICE);
+            if tick + 1 >= crate::common::rise::RISE_TICKS {
+                self.set_paused(cx.host, false);
+                self.state = State::Idle {
+                    cooldown: FIRST_COOLDOWN / 2,
+                };
+                self.scaling.refresh();
+                phases::apply_size(cx.host, cx.living, &phase);
+            } else {
+                self.state = State::Rising { tick: tick + 1 };
+            }
+            self.bar.tick(cx, &phase);
             return;
         }
         // A hit landed: the old armor takes its share of the wear, and the Audience hears it.
@@ -1424,7 +1536,6 @@ impl Boss for Zombie {
             self.taken_hit.store(true, Ordering::Relaxed);
         }
         self.last_health = health;
-        let phase = self.current_phase();
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
         // The court's echoes and courtiers.
@@ -1459,38 +1570,6 @@ impl Boss for Zombie {
         }
         if worn {
             self.aura(cx);
-        }
-        // Notice being stuck: idle in one spot for too long (a hole, a wall) means a charge.
-        if matches!(self.state, State::Idle { .. }) {
-            if let Some(at) = cx.position() {
-                match self.anchor {
-                    Some(anchor) if distance(at, anchor) < self.settings.tuning.stuck_radius => {
-                        self.still += 1;
-                    }
-                    _ => {
-                        self.anchor = Some(at);
-                        self.still = 0;
-                    }
-                }
-            }
-        } else {
-            self.anchor = None;
-            self.still = 0;
-        }
-        // A target that keeps running out of reach: after a while, a charge closes the gap.
-        if matches!(self.state, State::Idle { .. }) {
-            let far = cx
-                .target()
-                .and_then(|target| target.entity().position(&*cx.host))
-                .zip(cx.position())
-                .is_some_and(|(target, at)| distance(target, at) > self.settings.tuning.chase_gap);
-            if far {
-                self.chase += 1;
-            } else {
-                self.chase = 0;
-            }
-        } else {
-            self.chase = 0;
         }
         let state = std::mem::replace(&mut self.state, State::Dead);
         self.state = match state {
@@ -1527,19 +1606,6 @@ impl Boss for Zombie {
                 {
                     self.fallen = true;
                     self.set_paused(cx.host, true);
-                    self.still = 0;
-                    self.chase = 0;
-                    self.anchor = None;
-                    State::Attacking(attack)
-                } else if (self.still >= self.settings.tuning.stuck_ticks
-                    || self.chase >= self.settings.tuning.chase_ticks)
-                    && let Some(attack) = charge::CourtCharge::start(cx, &mut self.rng, None)
-                        .map(|m| Box::new(m) as Box<dyn Attack>)
-                {
-                    self.set_paused(cx.host, true);
-                    self.still = 0;
-                    self.chase = 0;
-                    self.anchor = None;
                     State::Attacking(attack)
                 } else if cooldown > 1 {
                     State::Idle {
@@ -1549,10 +1615,11 @@ impl Boss for Zombie {
                     self.set_paused(cx.host, true);
                     State::Attacking(attack)
                 } else {
+                    // Nobody close: he lets his vanilla AI carry the fight and close in.
                     State::Idle { cooldown: 20 }
                 }
             }
-            State::Dead => State::Dead,
+            State::Rising { .. } | State::Dead => State::Dead,
         };
     }
 

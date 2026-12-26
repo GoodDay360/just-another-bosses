@@ -14,8 +14,13 @@
 //! keeps shooting, and its armor (5–15% durability per piece, Protection V, Unbreaking I) wears
 //! down as it is hit; the hide beneath is 10 armor / 4 toughness.
 //!
-//! Its rite: bone blocks at the corners, diamond blocks at the edges, and 64 arrows offered in
-//! the middle. A command can also summon one directly:
+//! Two phases:
+//! - **The Bonewright** (35% of the fight): Stuck Arrow Volley, Bone Shot and Knockback Shot.
+//! - **The Bonewright Ascendant** (65%, rising out of a rift in the floor): Wheel joins the
+//!   moveset, the quiver refires faster and holds more arrows, and its rhythm quickens.
+//!
+//! Its rite: bone blocks at the corners, diamond blocks at the edges, and 16 spectral arrows
+//! offered in the middle. A command can also summon one directly:
 //! `/summon minecraft:skeleton ~ ~ ~ {Tags:["just_another_bosses.bonewright"]}`
 use crate::common::altar::{Altar, Trigger};
 use std::sync::Arc;
@@ -28,7 +33,7 @@ use crate::common::cadence::{self, Cadence};
 use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
-use crate::common::phases::{self, Bar, Phase, PhaseSpec};
+use crate::common::phases::{self, Bar, Phase, PhaseSpec, Rise};
 use crate::common::rite::RiteSpec;
 use crate::common::rng::Rng;
 use crate::common::speech;
@@ -77,8 +82,10 @@ const OWN_NAME: &str = "The Bonewright";
 const REACH: f64 = 40.0;
 /// Ticks before its first move.
 const FIRST_COOLDOWN: i32 = 50;
+/// The sound its rift arrival plays (the voice of the dead archer).
+const VOICE: &str = "minecraft:entity.skeleton.ambient";
 /// The fight's health, in times vanilla's: 25 x a skeleton's 20 HP = 500 effective HP for one
-/// player, the Hollow's. It has a single phase (100% of that).
+/// player, split over two phases (35% / 65%).
 const FIGHT_SCALE: f64 = 25.0;
 /// A vanilla skeleton's attributes, put back in `clean_up`.
 const VANILLA_ARMOR: f64 = 2.0;
@@ -115,20 +122,35 @@ const BOW_ENCHANTMENTS: [(&str, i32); 5] = [
     ("minecraft:unbreaking", 3),
 ];
 
-/// A single phase (the whole fight).
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The Watch Ends|The bow is still. I can put it down at last.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "Still on Watch|The Rift will not let me rest, so I keep my watch. You will not pass it either.",
-    text_color: "gray",
-    size: 2.11,
-}];
+/// Two phases: the Bonewright, then the Bonewright Ascendant out of the rift.
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The Watch Ends|The bow is still. I can put it down at last.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "Still on Watch|The Rift will not let me rest, so I keep my watch. You will not pass it either.",
+        text_color: "gray",
+        size: 2.11,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Bonewright Ascendant",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The Watch Is Kept|Then let the quiver empty. I have held the line long enough.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Bonewright Ascendant",
+        rise_line: "The Rift splits wide, and every arrow of every watch it ever kept answers the call.",
+        text_color: "gray",
+        size: 2.11,
+    },
+];
 
 /// Its config file's default text.
 pub fn config_text() -> String {
@@ -200,7 +222,7 @@ base_armor = 10
 base_toughness = 4
 knockback_resistance = 1.0
 # Seconds it stands open after a move: the window to close in and punish it.
-recovery_seconds = 1.6
+recovery_seconds = 1.25
 ";
 
     fn load(values: &config::Values) -> Self {
@@ -208,7 +230,7 @@ recovery_seconds = 1.6
             base_armor: values.ranged("boss.base_armor", 10.0, 0.0, 30.0),
             base_toughness: values.ranged("boss.base_toughness", 4.0, 0.0, 20.0),
             knockback: values.ranged("boss.knockback_resistance", 1.0, 0.0, 1.0),
-            recovery_seconds: values.ranged("boss.recovery_seconds", 1.6, 0.0, 30.0),
+            recovery_seconds: values.ranged("boss.recovery_seconds", 1.25, 0.0, 30.0),
         }
     }
 
@@ -228,6 +250,10 @@ enum State {
     Recovering {
         left: i32,
     },
+    /// Arriving into the second phase out of the rift: invulnerable, no moves.
+    Rising {
+        tick: i32,
+    },
     Dead,
 }
 
@@ -237,8 +263,10 @@ pub struct Skeleton {
     loaded: bool,
     /// It died; its bar is gone, and no more ticking is needed.
     dead: bool,
+    /// Which phase the fight is in (0: The Bonewright, 1: The Bonewright Ascendant).
+    phase: usize,
     /// Its phase, read from the config again every so often so edits apply.
-    cached: Option<Arc<Phase>>,
+    cached: Option<(usize, Arc<Phase>)>,
     cache_in: i32,
     bar: Bar,
     /// Its damage scale, from the phase and the players in the fight (`common::health`).
@@ -270,6 +298,7 @@ impl Skeleton {
             id,
             loaded: false,
             dead: false,
+            phase: 0,
             cached: None,
             cache_in: 0,
             bar: Bar::default(),
@@ -291,7 +320,13 @@ impl Skeleton {
     }
 
     fn next_cooldown(&mut self, fraction: f32) -> i32 {
-        let rate = if fraction <= 0.5 { 1.3 } else { 1.0 };
+        let rate = if fraction <= 0.5 {
+            1.35
+        } else if self.phase > 0 {
+            1.15
+        } else {
+            1.0
+        };
         self.cadence
             .next(&mut self.rng, &self.settings.cadence, rate)
     }
@@ -307,11 +342,17 @@ impl Skeleton {
         self.paused = paused;
     }
 
+    /// Picks the next move. Phase 1: Stuck Arrow Volley, Bone Shot, Knockback Shot; phase 2
+    /// (the Bonewright Ascendant): Wheel joins them. Weighted, never the same move twice in a
+    /// row if it can help it.
     fn start_attack(&mut self, cx: &mut Ctx<'_>) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(&mut self.rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
         let low = cx.health_fraction() <= 0.5;
-        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0), (2, 0.9), (3, 0.9)];
+        let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.0), (2, 0.9)];
+        if self.phase > 0 {
+            options.push((3, 1.0));
+        }
         if self.quiver.count() == 0 {
             // Seed the quiver: a volley that misses leaves arrows in the ground.
             options[0].1 *= 1.3;
@@ -354,29 +395,50 @@ impl Skeleton {
     fn current_phase(&mut self) -> Arc<Phase> {
         self.cache_in -= 1;
         match &self.cached {
-            Some(phase) if self.cache_in > 0 => phase.clone(),
+            Some((index, phase)) if *index == self.phase && self.cache_in > 0 => phase.clone(),
             _ => {
-                let phase = Arc::new(phases::load_all(&PHASES, NAME).swap_remove(0));
-                self.cached = Some(phase.clone());
+                let index = self.phase.min(PHASES.len() - 1);
+                let phase = Arc::new(phases::load_all(&PHASES, NAME).swap_remove(index));
+                self.cached = Some((self.phase, phase.clone()));
                 self.cache_in = 20;
                 phase
             }
         }
     }
 
-    /// The first tick: persistence, the phase tag a reload resumes, the gear, and the ward.
+    /// The first tick: persistence, the saved phase a reload resumes (or phase 0 and its
+    /// greeting), fresh gear for a phase that rose out of the rift, and the ward.
     fn load(&mut self, cx: &mut Ctx<'_>) {
         self.loaded = true;
+        let rising = phases::take_rising(cx.host, cx.entity);
         cx.entity.merge_nbt(cx.host, fx::persistent());
-        if phases::saved_phase(&*cx.host, cx.entity).is_none() {
-            phases::mark_phase(cx.host, cx.entity, 0);
+        let saved = phases::saved_phase(&*cx.host, cx.entity);
+        match saved {
+            Some(index) => self.phase = index.min(PHASES.len() - 1),
+            None => {
+                self.phase = 0;
+                phases::mark_phase(cx.host, cx.entity, 0);
+            }
+        }
+        // A phase entity summoned by the false end is fresh: its gear must go on again.
+        if rising || saved.is_none() {
             self.dress(cx);
-            // Just summoned: its greeting, once (the phase tag keeps a reload from greeting again).
-            self.greet(cx);
+            if saved.is_none() {
+                // Just summoned: its greeting, once (the phase tag keeps a reload from greeting
+                // again).
+                self.greet(cx);
+            }
         } else {
             self.adopt_gear(cx);
         }
         self.resistance(cx);
+        let phase = self.current_phase();
+        phases::apply_name(cx.host, cx.entity, &phase);
+        phases::apply_size(cx.host, cx.living, &phase);
+        if rising {
+            self.state = State::Rising { tick: 0 };
+            self.set_paused(cx.host, true);
+        }
         self.last_health = cx.living.health(&*cx.host).unwrap_or(0.0);
     }
 
@@ -521,8 +583,42 @@ impl Skeleton {
         }
     }
 
-    /// It died: its last words, its bar, and its stuck arrows.
-    fn die(&mut self, cx: &mut Ctx<'_>) {
+    /// Schedules the next phase's rise out of a rift at the spot it fell.
+    fn schedule_next(&mut self, cx: &mut Ctx<'_>) {
+        let Some(at) = cx.position() else { return };
+        let next = self.phase + 1;
+        let all = phases::load_all(&PHASES, NAME);
+        let Some(next_phase) = all.get(next) else {
+            return;
+        };
+        // The silence is never the same length twice: 80% to 120% of its configured delay.
+        let delay = (next_phase.delay as f64 * self.rng.range(0.8, 1.2)).round() as i32;
+        phases::schedule(Rise {
+            dimension: cx.dimension.to_owned(),
+            kind: KIND,
+            at,
+            phase: next,
+            delay: delay.max(40),
+            title: next_phase.rise_title.clone(),
+            subtitle: next_phase.rise_subtitle.clone(),
+            color: next_phase.text_color.clone(),
+            reach: REACH,
+            titled: false,
+            speaker: next_phase.speaker(OWN_NAME).to_owned(),
+            line: next_phase.rise_line.clone(),
+            spoke: false,
+            prelude: Some(Box::new(crate::common::rise::RiftRise::new(
+                "minecraft:bow",
+                hit::GLOW,
+                VOICE,
+            ))),
+        });
+    }
+
+    /// It died: its last words, its bar, and its stuck arrows. In phase 1 the false end spends
+    /// the fair death and summons the next phase after the rift's silence; in the last phase it
+    /// grants its advancement when the kill was fair.
+    fn die(&mut self, cx: &mut Ctx<'_>, rises: bool) {
         self.dead = true;
         if let State::Attacking(mut attack) = std::mem::replace(&mut self.state, State::Dead) {
             attack.clean_up(cx.host);
@@ -540,7 +636,13 @@ impl Skeleton {
             &phase.death_line,
             &phase.text_color,
         );
-        if phases::take_fair(self.id) {
+        let next = self.phase + 1 < PHASES.len() && rises;
+        let fair = phases::take_fair(self.id);
+        if next {
+            // A false end: the fair death is spent here; the Rift opens and it rises again.
+            let _ = fair;
+            self.schedule_next(cx);
+        } else if fair {
             let earned = advancements::grant(cx.host, cx.entity, REACH, &ADVANCEMENT);
             crate::common::souls_power::granted(cx.host, &earned, crate::bosses::ADVANCEMENTS);
             crate::common::souls_power::announce(cx.host, &earned, &ADVANCEMENT);
@@ -555,14 +657,37 @@ impl Boss for Skeleton {
         if !self.loaded {
             self.load(cx);
         }
+        let rises = phases::take_died(self.id);
         let dead = cx
             .living
             .health(&*cx.host)
             .is_some_and(|health| health <= 0.0);
-        if dead && !self.dead {
-            self.die(cx);
+        if (rises || dead) && !self.dead {
+            self.die(cx, rises);
         }
         if self.dead {
+            return;
+        }
+        // While a next phase is left, its death brings it.
+        phases::guard(self.id, self.phase + 1 < PHASES.len());
+        let phase = self.current_phase();
+        // Arriving out of the rift as the Bonewright Ascendant: invulnerable, no moves, no wear.
+        if let State::Rising { tick } = self.state {
+            self.set_paused(cx.host, true);
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+            crate::common::rise::play_rise(cx, tick, &phase, VOICE);
+            if tick + 1 >= crate::common::rise::RISE_TICKS {
+                self.set_paused(cx.host, false);
+                self.state = State::Idle {
+                    cooldown: FIRST_COOLDOWN / 2,
+                };
+                self.scaling.refresh();
+                phases::apply_size(cx.host, cx.living, &phase);
+            } else {
+                self.state = State::Rising { tick: tick + 1 };
+            }
+            self.bar.tick(cx, &phase);
             return;
         }
         // A hit landed: the old armor takes its share of the wear.
@@ -571,7 +696,6 @@ impl Boss for Skeleton {
             self.wear_armor(cx);
         }
         self.last_health = health;
-        let phase = self.current_phase();
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
         self.refresh_in -= 1;
@@ -581,12 +705,14 @@ impl Boss for Skeleton {
             self.settings = Settings::load();
             self.resistance(cx);
             phases::apply_name(cx.host, cx.entity, &phase);
+            phases::apply_size(cx.host, cx.living, &phase);
         }
         self.check_breaks(cx);
         // The sun never burns through a helm, and the ward keeps what is left of it from fire.
         cx.entity.extinguish_fire(cx.host);
-        // The Endless Quiver lies in wait whether the Bonewright is attacking or not.
-        self.quiver.tick(cx, &mut self.rng);
+        // The Endless Quiver lies in wait whether the Bonewright is attacking or not; as the
+        // Ascendant it waits shorter and holds more arrows.
+        self.quiver.tick(cx, &mut self.rng, self.phase > 0);
         // The vanilla bow between moves, still while a move of its own runs.
         let state = std::mem::replace(&mut self.state, State::Dead);
         self.state = match state {
@@ -626,7 +752,7 @@ impl Boss for Skeleton {
                     State::Idle { cooldown: 20 }
                 }
             }
-            State::Dead => State::Dead,
+            State::Rising { .. } | State::Dead => State::Dead,
         };
     }
 
@@ -639,6 +765,7 @@ impl Boss for Skeleton {
         self.bar.remove(host);
         health::clear(self.id);
         phases::forget(self.id);
+        phases::clear_size(host, self.id);
         // The armor and bow stay with it: they are its, and what is left of them is part of the
         // fight across a reload. Only the transient fire resistance is undone.
         if let Some(living) = host.entity(self.id).and_then(|entity| host.living(entity)) {

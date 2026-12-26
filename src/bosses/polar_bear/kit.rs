@@ -30,7 +30,7 @@ pub const LOCKED: Look = Look::dust(FREEZE, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays deep blue before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// A frost blast of the winter.
 pub const SNOW_BLAST: Blast = Blast {
@@ -58,7 +58,6 @@ impl Kit for WinterKit {
         text.push_str(cold::CONFIG);
         text.push_str(quake::CONFIG);
         text.push_str(charge::CONFIG);
-        text.push_str(frost::CONFIG);
         text.push_str(frost::CONFIG);
         text.push_str(hibernate::CONFIG);
         text

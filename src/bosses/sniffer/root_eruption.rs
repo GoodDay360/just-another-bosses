@@ -22,8 +22,8 @@ pub const CONFIG: &str = "\
 [root_eruption]
 # Roots tear out of the ground in a cluster of marks around the mark (more below half health).
 range = 30.0
-damage = 8.0
-radius = 2.4
+damage = 12.5
+radius = 3.0
 count = 3
 count_low = 4
 weight = 1.0
@@ -42,7 +42,7 @@ const BURST: Score = &[
 ];
 
 const ROOT_BLAST: Blast = Blast {
-    radius: 2.8,
+    radius: 3.3,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:mycelium", 4), ("minecraft:poof", 3)],
     sound: "minecraft:block.mangrove_roots.break",
@@ -61,28 +61,34 @@ impl RootEruption {
         let range = aim::value("root_eruption.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let centre = aim::ground(cx, target);
-        let radius = aim::value("root_eruption.radius", 2.4, 1.0, 6.0);
+        let radius = aim::value("root_eruption.radius", 3.0, 1.0, 6.0);
         let count = if enraged {
             aim::value("root_eruption.count_low", 4.0, 1.0, 6.0) as usize
         } else {
             aim::value("root_eruption.count", 3.0, 1.0, 6.0) as usize
         };
-        let base = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
+        let base = aim::windup(rng, 17, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
         let mut marks = Vec::new();
+        let spin = rng.unit() * std::f64::consts::TAU;
         for i in 0..count {
-            let a = i as f64 * 2.2 + rng.unit() * 0.5;
-            let r = if i == 0 { 0.0 } else { 2.6 + i as f64 * 0.6 };
+            // Rings of marks spaced clear of each other, landing one after another.
+            let a = spin + i as f64 * 2.399963;
+            let r = if i == 0 {
+                0.0
+            } else {
+                radius * (1.2 + 0.45 * (i - 1) as f64)
+            };
             let at = aim::ground(cx, [centre[0] + r * a.cos(), centre[1], centre[2] + r * a.sin()]);
             marks.push(Mark::new(at, radius, base + i as i32 * 7, 0));
         }
         Some(Self {
             marks,
             radius,
-            damage: aim::value("root_eruption.damage", 8.0, 0.0, 1000.0) as f32,
+            damage: aim::value("root_eruption.damage", 12.5, 0.0, 1000.0) as f32,
             voices,
             tail: 5,
         })
@@ -94,7 +100,7 @@ impl Attack for RootEruption {
         for mark in tick_marks(cx, &PALETTE, &mut self.marks) {
             let at = mark.at;
             let radius = self.radius;
-            let blow = Blow::new(self.damage, Kind::Physical).push(0.6, 0.35);
+            let blow = Blow::new(self.damage, Kind::Physical).push(0.9, 0.45);
             // A shield facing the Rootkeeper holds.
             let source = aim::ground(cx, cx.position().unwrap_or(at));
             for (entity, _) in aim::near(cx, at, radius) {

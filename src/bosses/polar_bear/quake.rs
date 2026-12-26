@@ -1,7 +1,7 @@
-//! Snow Quake: the Glacier Bear rears and slams the ground. A 7-block circle around it fills with
-//! frost (pale, locking deep blue for the last ticks); when it closes the ground bursts in snow:
-//! physical damage (40% at the rim; a raised shield facing the bear blocks it), a launch upward,
-//! and **Cold** on everyone in the circle. Step out of the circle.
+//! Snow Quake: the Glacier Bear rears and slams the ground. An 8.5-block circle around it fills
+//! with frost (pale, locking deep blue for the last ticks); when it closes the ground bursts in
+//! snow: physical damage (40% at the rim; a raised shield facing the bear blocks it), a launch
+//! upward, and **Cold** on everyone in the circle. Step out of the circle.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -23,11 +23,11 @@ pub const CONFIG: &str = "\
 [snow_quake]
 # A circle around the bear bursts in snow: physical damage (falloff to edge_share; a raised
 # shield facing the bear blocks it), a launch, and Cold on everyone inside.
-radius = 7.0
-damage = 10.0
+radius = 8.5
+damage = 13.5
 edge_share = 0.4
-windup_seconds = 1.2
-push = 0.6
+windup_seconds = 1.05
+push = 0.8
 lift = 0.7
 cold = 25.0
 ";
@@ -58,17 +58,17 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("snow_quake.windup_seconds", 1.2, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("snow_quake.windup_seconds", 1.05, 0.2, 10.0) * 20.0).round() as i32;
         Self {
-            radius: v.ranged("snow_quake.radius", 7.0, 2.0, 14.0),
-            damage: v.ranged("snow_quake.damage", 10.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("snow_quake.radius", 8.5, 2.0, 14.0),
+            damage: v.ranged("snow_quake.damage", 13.5, 0.0, 1000.0) as f32,
             edge: v.ranged("snow_quake.edge_share", 0.4, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
                 windup
             },
-            push: v.ranged("snow_quake.push", 0.6, 0.0, 5.0),
+            push: v.ranged("snow_quake.push", 0.8, 0.0, 5.0),
             lift: v.ranged("snow_quake.lift", 0.7, 0.0, 3.0),
             cold: v.ranged("snow_quake.cold", 25.0, 0.0, 100.0) as f32,
         }
@@ -99,7 +99,7 @@ impl SnowQuake {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         let center = ground_at(cx, cx.position()?);
-        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.2).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);

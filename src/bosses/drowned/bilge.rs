@@ -24,10 +24,10 @@ pub const CONFIG: &str = "\
 # A circle around the Captain bursts in soul brine: soul damage (falloff to edge_share) and an
 # outward shove. Unblockable — step out of the circle.
 range = 44.0
-radius = 4.5
-damage = 8.0
+radius = 5.6
+damage = 12.0
 edge_share = 0.5
-windup_seconds = 1.0
+windup_seconds = 0.8
 push = 0.8
 lift = 0.3
 ";
@@ -56,10 +56,10 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("bilge_burst.windup_seconds", 1.0, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("bilge_burst.windup_seconds", 0.8, 0.2, 10.0) * 20.0).round() as i32;
         Self {
-            radius: v.ranged("bilge_burst.radius", 4.5, 1.5, 10.0),
-            damage: v.ranged("bilge_burst.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("bilge_burst.radius", 5.6, 1.5, 10.0),
+            damage: v.ranged("bilge_burst.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("bilge_burst.edge_share", 0.5, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
@@ -96,7 +96,7 @@ impl BilgeBurst {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         let center = ground_at(cx, cx.position()?);
-        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -168,7 +168,7 @@ impl Attack for BilgeBurst {
                         Tier::Show,
                     );
                     score(&mut self.sound, shape::up(self.center, 0.7), BURST);
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

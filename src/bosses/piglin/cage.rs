@@ -26,15 +26,15 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [gilded_cage]
 # Gilded Cage: a ring of gold bars erupts around him; the band shoves melee away and drops coins.
-damage = 10.0
-radius = 2.3
-band = 0.55
-push = 1.4
-lift = 0.4
-coins = 3
-wind_up_ticks = 26
-wind_up_jitter = 6
-hold_ticks = 20
+damage = 13.0
+radius = 2.9
+band = 0.7
+push = 1.7
+lift = 0.5
+coins = 4
+wind_up_ticks = 21
+wind_up_jitter = 5
+hold_ticks = 22
 ";
 
 struct Settings {
@@ -53,15 +53,15 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("gilded_cage.damage", 10.0, 0.0, 500.0) as f32,
-            radius: v.ranged("gilded_cage.radius", 2.3, 0.8, 8.0),
-            band: v.ranged("gilded_cage.band", 0.55, 0.1, 3.0),
-            push: v.ranged("gilded_cage.push", 1.4, 0.0, 10.0),
-            lift: v.ranged("gilded_cage.lift", 0.4, 0.0, 4.0),
-            coins: v.ranged("gilded_cage.coins", 3.0, 0.0, 8.0) as usize,
-            wind: v.ranged("gilded_cage.wind_up_ticks", 26.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("gilded_cage.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            hold: v.ranged("gilded_cage.hold_ticks", 20.0, 4.0, 100.0) as i32,
+            damage: v.ranged("gilded_cage.damage", 13.0, 0.0, 500.0) as f32,
+            radius: v.ranged("gilded_cage.radius", 2.9, 0.8, 8.0),
+            band: v.ranged("gilded_cage.band", 0.7, 0.1, 3.0),
+            push: v.ranged("gilded_cage.push", 1.7, 0.0, 10.0),
+            lift: v.ranged("gilded_cage.lift", 0.5, 0.0, 4.0),
+            coins: v.ranged("gilded_cage.coins", 4.0, 0.0, 8.0) as usize,
+            wind: v.ranged("gilded_cage.wind_up_ticks", 21.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("gilded_cage.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            hold: v.ranged("gilded_cage.hold_ticks", 22.0, 4.0, 100.0) as i32,
         }
     }
 }

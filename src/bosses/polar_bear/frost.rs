@@ -1,11 +1,11 @@
 //! Blizzard Aura and Ice Armor.
 //!
-//! **Blizzard Aura**: the bear roars and a 9-block blizzard field rises around it (a ring drawn
+//! **Blizzard Aura**: the bear roars and an 11-block blizzard field rises around it (a ring drawn
 //! pale, locking deep blue; then its locked boundary stands for ~6 s). Inside the ring Cold builds
 //! three times as fast (see `cold.rs`) and the blizzard pulses soul damage every second (80% at
 //! the rim). Leave the ring.
 //!
-//! **Ice Armor**: the bear coats itself in blue ice for ~6 s: +8 armor and +4 toughness (vanilla
+//! **Ice Armor**: the bear coats itself in blue ice for ~6 s: +10 armor and +5 toughness (vanilla
 //! attribute modifiers, removed at the end or on clean-up) while the cold builds faster and the
 //! aura tightens. **Fire melts it**: while the bear is burning the armor runs down twice as fast.
 use mod_api::{AttributeModifier, AttributeOperation, Identifier, ModifierLifetime, ServerHost};
@@ -28,20 +28,20 @@ pub const CONFIG: &str = "\
 [blizzard_aura]
 # A blizzard field around the bear: inside its ring Cold builds three times as fast and it pulses
 # soul damage every pulse_seconds. Leave the ring.
-radius = 9.0
-windup_seconds = 1.0
+radius = 11.0
+windup_seconds = 0.9
 duration_seconds = 6.0
 pulse_seconds = 1.0
-pulse_damage = 2.5
-cold = 12.0
+pulse_damage = 7.5
+cold = 15.0
 
 [ice_armor]
 # The bear coats itself in blue ice: +armor and toughness for duration_seconds while the cold
 # builds faster and its aura tightens. While the bear burns, the armor runs down faster.
 duration_seconds = 6.0
 windup_seconds = 0.5
-armor_bonus = 8.0
-toughness_bonus = 4.0
+armor_bonus = 10.0
+toughness_bonus = 5.0
 fire_melt_multiplier = 2.0
 ";
 
@@ -77,9 +77,9 @@ impl BlizzardSettings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 30.0) * 20.0).round() as i32
         };
-        let windup = ticks("blizzard_aura.windup_seconds", 1.0);
+        let windup = ticks("blizzard_aura.windup_seconds", 0.9);
         Self {
-            radius: v.ranged("blizzard_aura.radius", 9.0, 3.0, 16.0),
+            radius: v.ranged("blizzard_aura.radius", 11.0, 3.0, 16.0),
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
@@ -87,8 +87,8 @@ impl BlizzardSettings {
             },
             duration: ticks("blizzard_aura.duration_seconds", 6.0).max(10),
             pulse_every: ticks("blizzard_aura.pulse_seconds", 1.0).max(6),
-            pulse_damage: v.ranged("blizzard_aura.pulse_damage", 2.5, 0.0, 1000.0) as f32,
-            cold: v.ranged("blizzard_aura.cold", 12.0, 0.0, 100.0) as f32,
+            pulse_damage: v.ranged("blizzard_aura.pulse_damage", 7.5, 0.0, 1000.0) as f32,
+            cold: v.ranged("blizzard_aura.cold", 15.0, 0.0, 100.0) as f32,
         }
     }
 }
@@ -119,7 +119,7 @@ impl BlizzardAura {
     ) -> Option<Self> {
         let settings = BlizzardSettings::load(enraged);
         let center = ground_at(cx, cx.position()?);
-        let total = tell::windup(rng, (settings.windup - 4).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 4).max(LOCK + 4), 5, 0.2).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, CALL);
@@ -272,8 +272,8 @@ impl ArmorSettings {
         Self {
             duration: ticks("ice_armor.duration_seconds", 6.0).max(10),
             windup: if enraged { (windup as f64 * 0.8).round() as i32 } else { windup },
-            armor_bonus: v.ranged("ice_armor.armor_bonus", 8.0, 0.0, 30.0),
-            toughness_bonus: v.ranged("ice_armor.toughness_bonus", 4.0, 0.0, 20.0),
+            armor_bonus: v.ranged("ice_armor.armor_bonus", 10.0, 0.0, 30.0),
+            toughness_bonus: v.ranged("ice_armor.toughness_bonus", 5.0, 0.0, 20.0),
             fire_mult: v.ranged("ice_armor.fire_melt_multiplier", 2.0, 1.0, 10.0),
         }
     }

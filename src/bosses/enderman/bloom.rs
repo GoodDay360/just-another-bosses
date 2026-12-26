@@ -27,10 +27,10 @@ pub const CONFIG: &str = "\
 petals = 6
 petals_enraged = 8
 ring_radius = 4.2
-petal_radius = 1.6
-damage = 9.0
+petal_radius = 2.0
+damage = 12.0
 edge_share = 0.6
-windup_seconds = 1.6
+windup_seconds = 1.3
 ";
 
 const OPEN: Score = &[
@@ -58,12 +58,12 @@ impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
         let key = if enraged { "rift_bloom.petals_enraged" } else { "rift_bloom.petals" };
-        let windup = (v.ranged("rift_bloom.windup_seconds", 1.6, 0.3, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("rift_bloom.windup_seconds", 1.3, 0.3, 10.0) * 20.0).round() as i32;
         Self {
             petals: v.ranged(key, if enraged { 8.0 } else { 6.0 }, 3.0, 16.0) as usize,
             ring: v.ranged("rift_bloom.ring_radius", 4.2, 2.0, 10.0),
-            petal_radius: v.ranged("rift_bloom.petal_radius", 1.6, 0.6, 4.0),
-            damage: v.ranged("rift_bloom.damage", 9.0, 0.0, 1000.0) as f32,
+            petal_radius: v.ranged("rift_bloom.petal_radius", 2.0, 0.6, 4.0),
+            damage: v.ranged("rift_bloom.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("rift_bloom.edge_share", 0.6, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.82).round() as i32
@@ -115,7 +115,7 @@ impl RiftBloom {
                 .unwrap_or(raw);
             petals.push(at);
         }
-        let total = tell::windup(rng, (settings.windup - 8).max(LOCK + 4), 8, 0.3).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 8).max(LOCK + 4), 6, 0.3).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -192,7 +192,7 @@ impl Attack for RiftBloom {
                         .trail(Look::of(Pt::Portal)),
                     );
                     score(&mut self.sound, shape::up(center, 0.8), ERUPT);
-                    Phase::Settle { left: 14 }
+                    Phase::Settle { left: 10 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

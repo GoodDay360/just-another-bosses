@@ -27,11 +27,11 @@ pub const CONFIG: &str = "\
 # the return). Below half health he throws twice.
 range = 44.0
 length = 16.0
-half_width = 0.65
-out_damage = 7.0
-return_damage = 11.0
-out_windup_seconds = 1.0
-return_windup_seconds = 0.8
+half_width = 0.81
+out_damage = 11.0
+return_damage = 15.0
+out_windup_seconds = 0.8
+return_windup_seconds = 0.7
 flight_ticks = 8
 throws = 1
 throws_enraged = 2
@@ -71,20 +71,20 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 20.0) * 20.0).round() as i32
         };
-        let out_windup = ticks("trident_return.out_windup_seconds", 1.0);
+        let out_windup = ticks("trident_return.out_windup_seconds", 0.8);
         let key = if enraged { "trident_return.throws_enraged" } else { "trident_return.throws" };
         Self {
             range: v.ranged("trident_return.range", 44.0, 8.0, 64.0),
             length: v.ranged("trident_return.length", 16.0, 4.0, 32.0),
-            half: v.ranged("trident_return.half_width", 0.65, 0.3, 4.0),
-            out_damage: v.ranged("trident_return.out_damage", 7.0, 0.0, 1000.0) as f32,
-            return_damage: v.ranged("trident_return.return_damage", 11.0, 0.0, 1000.0) as f32,
+            half: v.ranged("trident_return.half_width", 0.81, 0.3, 4.0),
+            out_damage: v.ranged("trident_return.out_damage", 11.0, 0.0, 1000.0) as f32,
+            return_damage: v.ranged("trident_return.return_damage", 15.0, 0.0, 1000.0) as f32,
             out_windup: if enraged {
                 (out_windup as f64 * 0.85).round() as i32
             } else {
                 out_windup
             },
-            return_windup: ticks("trident_return.return_windup_seconds", 0.8),
+            return_windup: ticks("trident_return.return_windup_seconds", 0.7),
             flight: v.ranged("trident_return.flight_ticks", 8.0, 3.0, 30.0) as i32,
             throws: v.ranged(key, if enraged { 2.0 } else { 1.0 }, 1.0, 4.0) as i32,
         }
@@ -134,7 +134,7 @@ impl TridentReturn {
         let from = cx.position()?;
         let start = ground_at(cx, from);
         let dir = shape::flat_dir(start, target);
-        let total = tell::windup(rng, (settings.out_windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.out_windup - 6).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -336,7 +336,7 @@ impl Attack for TridentReturn {
                         };
                         let start = ground_at(cx, cx.position().unwrap_or(start));
                         let dir = shape::flat_dir(start, landing(cx, target));
-                        let total = tell::windup(rng, 12, 8, 0.25).max(LOCK + 4);
+                        let total = tell::windup(rng, 10, 6, 0.25).max(LOCK + 4);
                         self.phase = Phase::Aim {
                             left: total,
                             total,
@@ -347,7 +347,7 @@ impl Attack for TridentReturn {
                         self.sound.retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
                         return Progress::Running;
                     }
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Back {
                         left: left - 1,

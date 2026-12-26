@@ -30,12 +30,12 @@ pub const WALL_CONFIG: &str = "\
 [shield_wall]
 # Shield Wall: an arms' ring burst (physical), then a held wall that swallows hits from the
 # front (he cannot turn while it holds) and lets flank hits through. Shorter while exposed.
-damage = 8.0
+damage = 11.0
 push = 1.6
 lift = 0.3
-radius = 2.2
-band = 0.6
-wind_up_ticks = 18
+radius = 2.75
+band = 0.75
+wind_up_ticks = 14
 guard_ticks = 50
 ";
 
@@ -53,12 +53,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("shield_wall.damage", 8.0, 0.0, 500.0) as f32,
+            damage: v.ranged("shield_wall.damage", 11.0, 0.0, 500.0) as f32,
             push: v.ranged("shield_wall.push", 1.6, 0.0, 10.0),
             lift: v.ranged("shield_wall.lift", 0.3, 0.0, 4.0),
-            radius: v.ranged("shield_wall.radius", 2.2, 0.5, 8.0),
-            band: v.ranged("shield_wall.band", 0.6, 0.1, 3.0),
-            wind: v.ranged("shield_wall.wind_up_ticks", 18.0, 4.0, 100.0) as i32,
+            radius: v.ranged("shield_wall.radius", 2.75, 0.5, 8.0),
+            band: v.ranged("shield_wall.band", 0.75, 0.1, 3.0),
+            wind: v.ranged("shield_wall.wind_up_ticks", 14.0, 4.0, 100.0) as i32,
             guard: v.ranged("shield_wall.guard_ticks", 50.0, 10.0, 200.0) as i32,
         }
     }
@@ -109,7 +109,7 @@ impl ShieldWall {
         cx.aim_at(None, REACH)?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
-        let wind = tell::windup(rng, settings.wind, 4, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, settings.wind, 3, 0.2).max(LOCK + 2);
         let boss = cx.entity.id();
         let mut wall = Self {
             settings,
@@ -229,7 +229,7 @@ impl Attack for ShieldWall {
                     ironhide::lower_shield(self.boss);
                     self.sound
                         .push((shape::up(self.me, 1.4 * k), Playing::new(DROP)));
-                    self.step = Step::Leave { left: 10 };
+                    self.step = Step::Leave { left: 8 };
                 } else {
                     self.step = Step::Hold { left: left - 1, yaw };
                 }

@@ -3,7 +3,7 @@
 //! When his Audience completes, spectral courtiers (teal-armoured shapes of old diamond gear)
 //! rise at his flanks. For the next few blows he lands, they **mimic** him — a beat later each
 //! courtier repeats the shape of his blow from where it stands, drawn in pale teal (its own
-//! wind-up, its own lock, and its own real hitbox: whatever the teal ring or lane covers hurts).
+//! wind-up, its own lock, and its own real hitbox: whatever the teal arc or ring covers hurts).
 //! The Lord's own tells are violet to soul-white; the echoes' are teal, so you can read which
 //! strike is his and which is the mimic's. When the mimics are used up the courtiers bow out.
 //!
@@ -32,16 +32,19 @@ use super::{NAME, REACH};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum EchoKind {
-    Charge,
+    /// An echo of Hollow Cleave: the courtier's own arc toward its target.
+    Cleave,
+    /// An echo of Hollow Scepter: a disc at the courtier's feet.
     Scepter,
 }
 
 struct Settings {
     delay: i32,
     wind: i32,
-    charge_damage: f32,
+    cleave_damage: f32,
     scepter_damage: f32,
-    charge_len: f64,
+    cleave_radius: f64,
+    cleave_half: f64,
     scepter_radius: f64,
 }
 
@@ -49,12 +52,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            delay: v.ranged("audience.echo_delay_ticks", 12.0, 2.0, 60.0) as i32,
-            wind: v.ranged("audience.echo_wind_ticks", 14.0, 4.0, 60.0) as i32,
-            charge_damage: v.ranged("audience.echo_charge_damage", 8.0, 0.0, 500.0) as f32,
-            scepter_damage: v.ranged("audience.echo_scepter_damage", 8.0, 0.0, 500.0) as f32,
-            charge_len: v.ranged("audience.echo_charge_length", 3.2, 1.0, 10.0),
-            scepter_radius: v.ranged("audience.echo_scepter_radius", 2.0, 0.5, 8.0),
+            delay: v.ranged("audience.echo_delay_ticks", 10.0, 2.0, 60.0) as i32,
+            wind: v.ranged("audience.echo_wind_ticks", 12.0, 4.0, 60.0) as i32,
+            cleave_damage: v.ranged("audience.echo_cleave_damage", 10.5, 0.0, 500.0) as f32,
+            scepter_damage: v.ranged("audience.echo_scepter_damage", 10.5, 0.0, 500.0) as f32,
+            cleave_radius: v.ranged("audience.echo_cleave_radius", 2.2, 0.5, 8.0),
+            cleave_half: v.ranged("audience.echo_cleave_half_angle", 1.25, 0.3, 3.14),
+            scepter_radius: v.ranged("audience.echo_scepter_radius", 2.4, 0.5, 8.0),
         }
     }
 }
@@ -333,14 +337,10 @@ fn advance(cx: &mut Ctx<'_>, courtiers: &[Courtier], echo: &mut Echo, k: f64) ->
     }
     let locked = echo.left <= LOCK;
     match echo.kind {
-        EchoKind::Charge => {
-            let dist = cx
-                .aim_at(echo.target, REACH * 1.5)
-                .map(|a| shape::flat_distance(origin, a))
-                .unwrap_or(settings.charge_len * k);
-            let len = (dist + 1.5 * k).clamp(2.2 * k, settings.charge_len * k + 1.5 * k);
-            let half = 0.55 * k;
-            let pts = hit::lane_points(origin, echo.dir, len, half);
+        EchoKind::Cleave => {
+            let radius = settings.cleave_radius * k;
+            let half = settings.cleave_half;
+            let pts = hit::arc_points(origin, echo.dir, radius, half);
             hit::echo_danger(cx, &pts, locked);
             if echo.left == LOCK {
                 sound::play(
@@ -354,11 +354,15 @@ fn advance(cx: &mut Ctx<'_>, courtiers: &[Courtier], echo: &mut Echo, k: f64) ->
                 );
             }
             if echo.left <= 1 {
-                let blow = Blow::new(settings.charge_damage, Kind::Physical).push(0.6, 0.25);
-                hit::lane_hit(cx, origin, echo.dir, len, half, 2.6 * k, blow);
-                let start = shape::ahead(origin, echo.dir, 0.4);
-                let end = shape::ahead(origin, echo.dir, len);
-                let trail = shape::line(shape::up(start, 0.9 * k), shape::up(end, 0.9 * k), 12);
+                let blow = Blow::new(settings.cleave_damage, Kind::Physical).push(0.8, 0.3);
+                let _ = hit::arc_hit(cx, origin, echo.dir, radius, half, 2.6 * k, blow);
+                let trail = shape::arc(
+                    shape::up(origin, 0.9 * k),
+                    radius * 0.9,
+                    echo.dir,
+                    half * 2.0,
+                    18,
+                );
                 look::draw(
                     cx.host,
                     cx.level,

@@ -30,7 +30,7 @@ pub const LOCKED: Look = Look::dust(BRASS, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays brass before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 7;
 
 /// A brine blast of the Captain's magic.
 pub const BRINE_BLAST: Blast = Blast {

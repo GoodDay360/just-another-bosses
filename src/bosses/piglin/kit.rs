@@ -1,5 +1,5 @@
 //! The Hoardkeeper's own kit: **The Toll** (`toll`) laid out and watched here, its orbiting gold,
-//! its arrival, second wind and death.
+//! its arrival, its turn below half health and its death.
 //!
 //! The presence owns everything on the ground: it lays out the coins attacks drop, watches them
 //! drift to the Hoardkeeper or get snatched by a player, stacks the golden armor he gains from

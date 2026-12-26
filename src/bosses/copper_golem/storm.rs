@@ -63,15 +63,15 @@ fn storms() -> std::sync::MutexGuard<'static, Vec<StormState>> {
 }
 
 fn beat_ticks() -> i32 {
-    (aim::value("storm.beat_seconds", 2.0, 0.5, 8.0) * 20.0).round().max(12.0) as i32
+    (aim::value("storm.beat_seconds", 1.75, 0.5, 8.0) * 20.0).round().max(12.0) as i32
 }
 
 pub fn beat_radius() -> f64 {
-    aim::value("storm.beat_radius", 2.2, 1.0, 5.0)
+    aim::value("storm.beat_radius", 2.75, 1.0, 5.0)
 }
 
 pub fn beat_damage() -> f32 {
-    aim::value("storm.beat_damage", 5.0, 0.0, 1000.0) as f32
+    aim::value("storm.beat_damage", 8.5, 0.0, 1000.0) as f32
 }
 
 fn rod_ticks() -> i32 {
@@ -79,7 +79,7 @@ fn rod_ticks() -> i32 {
 }
 
 fn rod_radius() -> f64 {
-    aim::value("storm.rod_radius", 2.4, 1.0, 5.0)
+    aim::value("storm.rod_radius", 2.95, 1.0, 5.0)
 }
 
 /// Registers the fight if it is not registered yet.

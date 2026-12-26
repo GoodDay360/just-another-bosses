@@ -26,12 +26,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [bone_shot]
 # Bone Shot: a long, narrow shot down a lane that stops at solid cover. A miss sticks.
-damage = 14.0
-wind_up_ticks = 22
-wind_up_jitter = 8
-length = 5.0
-half_width = 0.32
-flight_ticks = 4
+# Length and width in vanilla-humanoid units (x bulk).
+damage = 18.0
+wind_up_ticks = 18
+wind_up_jitter = 6
+length = 6.25
+half_width = 0.40
+flight_ticks = 3
 ";
 
 struct Settings {
@@ -47,12 +48,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("bone_shot.damage", 14.0, 0.0, 1000.0) as f32,
-            wind: v.ranged("bone_shot.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("bone_shot.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
-            length: v.ranged("bone_shot.length", 5.0, 1.0, 12.0),
-            half: v.ranged("bone_shot.half_width", 0.32, 0.1, 3.0),
-            flight: v.ranged("bone_shot.flight_ticks", 4.0, 1.0, 30.0) as i32,
+            damage: v.ranged("bone_shot.damage", 18.0, 0.0, 1000.0) as f32,
+            wind: v.ranged("bone_shot.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("bone_shot.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            length: v.ranged("bone_shot.length", 6.25, 1.0, 12.0),
+            half: v.ranged("bone_shot.half_width", 0.40, 0.1, 3.0),
+            flight: v.ranged("bone_shot.flight_ticks", 3.0, 1.0, 30.0) as i32,
         }
     }
 }

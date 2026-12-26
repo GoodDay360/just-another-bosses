@@ -30,7 +30,7 @@ pub const PALETTE: crate::common::cine::tell::Palette =
     crate::common::cine::tell::Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays pale before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 7;
 
 /// A rift burst of soul magic.
 pub const RIFT_BLAST: Blast = Blast {

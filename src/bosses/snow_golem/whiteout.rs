@@ -29,8 +29,8 @@ pub const CONFIG: &str = "\
 # decoys and throwing snowball volleys you must read by sound and circle.
 seconds = 6.0
 blind_radius = 20.0
-radius = 2.2
-damage = 5.0
+radius = 2.75
+damage = 9.5
 volleys = 2
 volleys_low = 3
 weight = 1.2
@@ -100,7 +100,7 @@ pub struct Whiteout {
 impl Whiteout {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 16, 5, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 14, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -109,8 +109,8 @@ impl Whiteout {
         Some(Self {
             center,
             blind_radius: aim::value("whiteout.blind_radius", 20.0, 8.0, 40.0),
-            radius: aim::value("whiteout.radius", 2.2, 1.2, 5.0),
-            damage: aim::value("whiteout.damage", 5.0, 0.0, 1000.0) as f32,
+            radius: aim::value("whiteout.radius", 2.75, 1.2, 5.0),
+            damage: aim::value("whiteout.damage", 9.5, 0.0, 1000.0) as f32,
             range: 40.0,
             focus,
             left,
@@ -263,10 +263,12 @@ impl Attack for Whiteout {
                     }
                     let target = cx.aim_at(self.focus, self.range).unwrap_or(shape::up(self.center, 0.0));
                     for i in 0..3 {
+                        // One mark on the target, two spaced well clear of it and of each other,
+                        // so one fighter cannot be caught by two circles at once.
                         let a = i as f64 / 3.0 * std::f64::consts::TAU + rng.unit() * 0.7;
-                        let r = if i == 0 { 0.0 } else { 1.6 + rng.unit() * 1.2 };
+                        let r = if i == 0 { 0.0 } else { self.radius * 1.7 };
                         let at = aim::ground(cx, [target[0] + r * a.cos(), target[1], target[2] + r * a.sin()]);
-                        let wind = aim::windup(rng, 13, 5, 0.2) + PALETTE.lock;
+                        let wind = aim::windup(rng, 11, 4, 0.2) + PALETTE.lock + i as i32 * 4;
                         self.marks.push(Mark::new(at, self.radius, wind, 0));
                     }
                 }

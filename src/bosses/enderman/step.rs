@@ -26,10 +26,10 @@ pub const CONFIG: &str = "\
 # damage at the end (falloff from the centre to edge_share at the rim). Below half health it
 # opens a second rift afterwards.
 range = 40.0
-radius = 2.4
-damage = 8.0
+radius = 3.0
+damage = 11.0
 edge_share = 0.5
-fuse_seconds = 1.3
+fuse_seconds = 1.1
 ";
 
 const OPEN: Score = &[
@@ -61,11 +61,11 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let fuse = (v.ranged("rift_step.fuse_seconds", 1.3, 0.4, 5.0) * 20.0).round() as i32;
+        let fuse = (v.ranged("rift_step.fuse_seconds", 1.1, 0.4, 5.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("rift_step.range", 40.0, 8.0, 64.0),
-            radius: v.ranged("rift_step.radius", 2.4, 0.8, 8.0),
-            damage: v.ranged("rift_step.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("rift_step.radius", 3.0, 0.8, 8.0),
+            damage: v.ranged("rift_step.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("rift_step.edge_share", 0.5, 0.0, 1.0) as f32,
             fuse: fuse.max(LOCK + 6),
             exits: if enraged { 2 } else { 1 },
@@ -108,7 +108,7 @@ impl RiftStep {
         let settings = Settings::load(enraged);
         let target = cx.aim_at(focus, settings.range * 1.5)?;
         let at = landing(cx, target);
-        let total = tell::windup(rng, (settings.fuse - 6).max(LOCK + 4), 8, 0.3).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.fuse - 6).max(LOCK + 4), 6, 0.3).max(LOCK + 4);
         let mut me = Self {
             settings,
             focus,
@@ -235,9 +235,9 @@ impl Attack for RiftStep {
                     score(&mut self.sound, shape::up(at, 0.8), BURST);
                     self.exits_done += 1;
                     if self.exits_done < self.settings.exits {
-                        Phase::Between { left: 10 }
+                        Phase::Between { left: 8 }
                     } else {
-                        Phase::Settle { left: 12 }
+                        Phase::Settle { left: 9 }
                     }
                 }
             }
@@ -245,7 +245,7 @@ impl Attack for RiftStep {
                 if left <= 1 {
                     if let Some(target) = cx.aim_at(self.focus, self.settings.range * 1.5) {
                         let at = landing(cx, target);
-                        self.open_exit(cx, at, 20, false);
+                        self.open_exit(cx, at, 16, false);
                         self.phase
                     } else {
                         Phase::Done

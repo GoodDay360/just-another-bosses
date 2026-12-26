@@ -25,9 +25,9 @@ pub const CONFIG: &str = "\
 # A leap over the mark to a landing circle beyond it; the flight lane and the landing both hurt.
 range = 30.0
 over = 5.0
-lane_damage = 10.0
-land_damage = 13.0
-radius = 2.9
+lane_damage = 12.0
+land_damage = 16.0
+radius = 3.6
 weight = 1.1
 ";
 
@@ -55,7 +55,7 @@ const LAND_BLAST: Blast = Blast {
     sound: "minecraft:item.mace.smash_ground",
 };
 
-const LANE_HALF: f64 = 1.2;
+const LANE_HALF: f64 = 1.5;
 const LEAP: i32 = 10;
 
 enum Phase {
@@ -95,7 +95,7 @@ impl Pounce {
         let over = aim::value("pounce.over", 5.0, 2.0, 9.0);
         let landing = landing(cx, from, dir, target, over);
         let length = shape::flat_distance(from, landing);
-        let left = aim::windup(rng, 20, 7, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 16, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -107,9 +107,9 @@ impl Pounce {
             landing,
             over,
             range,
-            radius: aim::value("pounce.radius", 2.9, 1.2, 6.0),
-            lane_damage: aim::value("pounce.lane_damage", 10.0, 0.0, 1000.0) as f32,
-            land_damage: aim::value("pounce.land_damage", 13.0, 0.0, 1000.0) as f32,
+            radius: aim::value("pounce.radius", 3.6, 1.2, 6.0),
+            lane_damage: aim::value("pounce.lane_damage", 12.0, 0.0, 1000.0) as f32,
+            land_damage: aim::value("pounce.land_damage", 16.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,

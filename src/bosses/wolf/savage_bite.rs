@@ -20,10 +20,10 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [savage_bite]
 # A quick fang arc in front of the Alpha; two bites in a row, three below half health.
-range = 4.2
-damage = 10.0
+range = 5.25
+damage = 14.0
 # Total angle of a bite, in degrees.
-angle = 100.0
+angle = 115.0
 weight = 1.0
 ";
 
@@ -59,11 +59,11 @@ pub struct SavageBite {
 
 impl SavageBite {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let range = aim::value("savage_bite.range", 4.2, 2.0, 9.0);
+        let range = aim::value("savage_bite.range", 5.25, 2.0, 9.0);
         let target = cx.aim_at(focus, range * 3.0)?;
         let apex = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(apex, target);
-        let left = aim::windup(rng, 13, 6, 0.3) + PALETTE.lock;
+        let left = aim::windup(rng, 10, 5, 0.3) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -72,8 +72,8 @@ impl SavageBite {
             apex,
             dir,
             range,
-            half: aim::value("savage_bite.angle", 100.0, 30.0, 180.0).to_radians() * 0.5,
-            damage: aim::value("savage_bite.damage", 10.0, 0.0, 1000.0) as f32,
+            half: aim::value("savage_bite.angle", 115.0, 30.0, 180.0).to_radians() * 0.5,
+            damage: aim::value("savage_bite.damage", 14.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,
@@ -126,7 +126,7 @@ impl Attack for SavageBite {
                 if self.bites_left > 1 {
                     self.bites_left -= 1;
                     self.struck.clear();
-                    self.left = aim::windup(rng, 8, 4, 0.25) + PALETTE.lock;
+                    self.left = aim::windup(rng, 7, 3, 0.25) + PALETTE.lock;
                     self.total = self.left;
                     self.locked = false;
                     self.voices.play(shape::up(self.apex, 0.8), SNAP);

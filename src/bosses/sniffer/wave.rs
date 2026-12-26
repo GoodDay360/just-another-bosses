@@ -19,8 +19,8 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [primordial_wave]
 # Below half health: a ring of old magic rolls out from its feet to the marked edge.
-radius = 8.0
-damage = 6.0
+radius = 10.0
+damage = 9.5
 weight = 1.0
 ";
 
@@ -53,13 +53,13 @@ impl PrimordialWave {
             return None;
         }
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 22, 6, 0.15) + PALETTE.lock;
+        let left = aim::windup(rng, 19, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.8), CALL);
         Some(Self {
             center,
-            radius: aim::value("primordial_wave.radius", 8.0, 3.0, 12.0),
-            damage: aim::value("primordial_wave.damage", 6.0, 0.0, 1000.0) as f32,
+            radius: aim::value("primordial_wave.radius", 10.0, 3.0, 12.0),
+            damage: aim::value("primordial_wave.damage", 9.5, 0.0, 1000.0) as f32,
             left,
             total: left,
             wave_t: 0,
@@ -96,7 +96,7 @@ impl Attack for PrimordialWave {
             look::draw(cx.host, cx.level, &Look::dust(aim::LOCKED, 1.7), &ring, Tier::Danger);
             let back = shape::ring(shape::up(self.center, 0.2), (r - 1.1).max(0.3), 22, 0.0);
             look::draw(cx.host, cx.level, &Look::of(Pt::Mycelium), &back, Tier::Show);
-            let blow = Blow::new(self.damage, Kind::Soul).push(0.6, 0.3);
+            let blow = Blow::new(self.damage, Kind::Soul).push(0.8, 0.4);
             for (entity, at) in aim::near(cx, self.center, r) {
                 if self.struck.contains(&entity.id()) {
                     continue;

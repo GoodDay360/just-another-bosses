@@ -24,9 +24,9 @@ pub const CONFIG: &str = "\
 [toxic_veil]
 # Below half health: a venom mist bursts on the mark, then lingers and bites whoever stays in it.
 range = 28.0
-damage = 6.0
-radius = 4.2
-seconds = 3.2
+damage = 9.0
+radius = 5.25
+seconds = 2.8
 weight = 1.0
 ";
 
@@ -73,8 +73,8 @@ impl ToxicVeil {
         let range = aim::value("toxic_veil.range", 28.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let at = aim::ground(cx, target);
-        let radius = aim::value("toxic_veil.radius", 4.2, 1.5, 10.0);
-        let wind = aim::windup(rng, 26, 8, 0.2) + PALETTE.lock;
+        let radius = aim::value("toxic_veil.radius", 5.25, 1.5, 10.0);
+        let wind = aim::windup(rng, 21, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(at, SPIT);
         Some(Self {
@@ -82,9 +82,9 @@ impl ToxicVeil {
             at,
             radius,
             mark: Mark::new(at, radius, wind, 0),
-            damage: aim::value("toxic_veil.damage", 6.0, 0.0, 1000.0) as f32,
+            damage: aim::value("toxic_veil.damage", 9.0, 0.0, 1000.0) as f32,
             burst: false,
-            linger: (aim::value("toxic_veil.seconds", 3.2, 0.5, 12.0) * 20.0).round() as i32,
+            linger: (aim::value("toxic_veil.seconds", 2.8, 0.5, 12.0) * 20.0).round() as i32,
             bite_in: 0,
             voices,
             tick: 0,

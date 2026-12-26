@@ -27,13 +27,13 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [plate_break]
 # Plate Break: a slab of iron crashes onto a marked circle at the target. Soul (unblockable).
-damage = 18.0
+damage = 14.0
 push = 1.0
 lift = 0.5
-radius = 2.0
-wind_up_ticks = 30
-wind_up_jitter = 8
-settle_ticks = 16
+radius = 2.5
+wind_up_ticks = 22
+wind_up_jitter = 6
+settle_ticks = 11
 ";
 
 struct Settings {
@@ -50,13 +50,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("plate_break.damage", 18.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("plate_break.damage", 14.0, 0.0, 1000.0) as f32,
             push: v.ranged("plate_break.push", 1.0, 0.0, 10.0),
             lift: v.ranged("plate_break.lift", 0.5, 0.0, 4.0),
-            radius: v.ranged("plate_break.radius", 2.0, 0.5, 8.0),
-            wind: v.ranged("plate_break.wind_up_ticks", 30.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("plate_break.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
-            settle: v.ranged("plate_break.settle_ticks", 16.0, 2.0, 80.0) as i32,
+            radius: v.ranged("plate_break.radius", 2.5, 0.5, 8.0),
+            wind: v.ranged("plate_break.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("plate_break.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            settle: v.ranged("plate_break.settle_ticks", 11.0, 2.0, 80.0) as i32,
         }
     }
 }

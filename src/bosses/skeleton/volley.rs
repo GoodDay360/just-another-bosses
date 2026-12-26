@@ -26,13 +26,14 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [stuck_volley]
 # Stuck Arrow Volley: a fan of marked circles around the target; arrows that miss stick.
-damage = 7.0
+# Spread and radius in vanilla-humanoid units (x bulk).
+damage = 12.0
 marks = 5
-spread = 1.6
-mark_radius = 0.8
-wind_up_ticks = 22
-wind_up_jitter = 8
-fall_height = 14
+spread = 2.0
+mark_radius = 1.0
+wind_up_ticks = 18
+wind_up_jitter = 6
+fall_height = 12
 fall_ticks = 10
 ";
 
@@ -51,13 +52,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("stuck_volley.damage", 7.0, 0.0, 500.0) as f32,
+            damage: v.ranged("stuck_volley.damage", 12.0, 0.0, 500.0) as f32,
             marks: v.ranged("stuck_volley.marks", 5.0, 1.0, 9.0) as usize,
-            spread: v.ranged("stuck_volley.spread", 1.6, 0.4, 6.0),
-            radius: v.ranged("stuck_volley.mark_radius", 0.8, 0.3, 4.0),
-            wind: v.ranged("stuck_volley.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("stuck_volley.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
-            height: v.ranged("stuck_volley.fall_height", 14.0, 2.0, 100.0),
+            spread: v.ranged("stuck_volley.spread", 2.0, 0.4, 6.0),
+            radius: v.ranged("stuck_volley.mark_radius", 1.0, 0.3, 4.0),
+            wind: v.ranged("stuck_volley.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("stuck_volley.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            height: v.ranged("stuck_volley.fall_height", 12.0, 2.0, 100.0),
             fall: v.ranged("stuck_volley.fall_ticks", 10.0, 2.0, 60.0) as i32,
         }
     }

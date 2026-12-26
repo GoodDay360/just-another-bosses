@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0xCFE8DC;
 /// A danger locked in: soul-green (the venom in the silk).
 pub const LOCKED: u32 = 0x9CFF7A;
-/// The Widow's telegraph palette (silk aims, green locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Widow's telegraph palette (silk aims, green locks in the last 7 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 7);
 
 /// One of the Widow's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {

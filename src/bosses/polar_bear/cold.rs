@@ -2,7 +2,7 @@
 //!
 //! Every player near the bear (or inside an active blizzard field) builds Cold; away from it Cold
 //! fades. Cold is shown as vanilla **Slowness** (I at 15, II at 40, III at 65, IV at 90) and at
-//! full 100 the player is **frozen**: Slowness IV plus one point of vanilla freeze damage a
+//! full 100 the player is **frozen**: Slowness IV plus two points of vanilla freeze damage a
 //! second. **Milk** clears Cold at once (drinking it strips the Slowness we track; we notice and
 //! reset the meter). **Fire** warms: a burning player loses Cold quickly and gains none. Phase 2
 //! widens and speeds the aura, Ice Armor tightens it further, and a Blizzard Aura field triples
@@ -30,12 +30,12 @@ pub const CONFIG: &str = "\
 # The Long Winter: players near the bear (or in a blizzard field) build Cold; full Cold freezes
 # (Slowness IV + vanilla freeze damage). Milk clears it; being on fire melts it.
 aura_radius = 8.0
-aura_rate = 0.5
+aura_rate = 0.65
 phase2_multiplier = 1.5
 field_multiplier = 3.0
 decay_rate = 0.25
 fire_decay_multiplier = 4.0
-freeze_damage = 1.0
+freeze_damage = 2.0
 freeze_every_ticks = 20
 ";
 
@@ -107,14 +107,14 @@ pub fn tick(cx: &mut Ctx<'_>, phase: usize) {
     let scale = k();
     let base_radius = v.ranged("cold.aura_radius", 8.0, 2.0, 20.0) * scale;
     let aura_radius = base_radius * if phase >= 1 { 1.25 } else { 1.0 } * if ice_armor() { 1.15 } else { 1.0 };
-    let base_rate = v.ranged("cold.aura_rate", 0.5, 0.01, 10.0) as f32;
+    let base_rate = v.ranged("cold.aura_rate", 0.65, 0.01, 10.0) as f32;
     let rate = base_rate
         * if phase >= 1 { v.ranged("cold.phase2_multiplier", 1.5, 1.0, 5.0) as f32 } else { 1.0 }
         * if ice_armor() { 1.5 } else { 1.0 };
     let field_mult = v.ranged("cold.field_multiplier", 3.0, 1.0, 10.0) as f32;
     let decay = v.ranged("cold.decay_rate", 0.25, 0.01, 5.0) as f32;
     let fire_mult = v.ranged("cold.fire_decay_multiplier", 4.0, 1.0, 20.0) as f32;
-    let freeze_damage = v.ranged("cold.freeze_damage", 1.0, 0.0, 100.0) as f32;
+    let freeze_damage = v.ranged("cold.freeze_damage", 2.0, 0.0, 100.0) as f32;
     let freeze_every = v.ranged("cold.freeze_every_ticks", 20.0, 4.0, 200.0) as i32;
     let Some(players) = cx.level.online_players(&*cx.host) else {
         return;

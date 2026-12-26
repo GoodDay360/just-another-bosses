@@ -1,10 +1,11 @@
 //! Audience: the Hollow Lord calls his court back from the Rift.
 //!
-//! He plants the scepter and raises a hand; over the channel two pale-teal marks open at his
+//! He plants the scepter and raises a hand; over the channel pale-teal marks open at his
 //! flanks and a ring of souls turns around him. **If he is struck before the channel completes
 //! the audience shatters** — the marks burst and no courtier rises (that is the counter). If it
 //! completes, the marks flare and his spectral courtiers take their places (`court`): they
-//! mimic his next few blows a beat later, in teal. No damage of its own.
+//! mimic his next few blows a beat later, in teal. As the Lord of Echoes (phase 2) he calls one
+//! courtier more and the court owes him one echo more. No damage of its own.
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -27,16 +28,18 @@ pub const CONFIG: &str = "\
 [audience]
 # Audience: channels `channel_ticks` ticks; struck before it completes, the court shatters.
 # On completion `courtiers` spectral courtiers rise and mimic his next `mimics` blows, a beat
-# later each, for the echo damage and shapes below (sizes in vanilla-humanoid units x bulk).
-channel_ticks = 46
+# later each, for the echo damage and shapes below (sizes in vanilla-humanoid units x bulk;
+# the cleave echo's half-angle is in radians). In phase 2 he calls one courtier and one echo more.
+channel_ticks = 40
 courtiers = 2
 mimics = 3
-echo_delay_ticks = 12
-echo_wind_ticks = 14
-echo_charge_damage = 8.0
-echo_scepter_damage = 8.0
-echo_charge_length = 3.2
-echo_scepter_radius = 2.0
+echo_delay_ticks = 10
+echo_wind_ticks = 12
+echo_cleave_damage = 10.5
+echo_scepter_damage = 10.5
+echo_cleave_radius = 2.2
+echo_cleave_half_angle = 1.25
+echo_scepter_radius = 2.4
 ";
 
 struct Settings {
@@ -49,7 +52,7 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            channel: v.ranged("audience.channel_ticks", 46.0, 10.0, 200.0) as i32,
+            channel: v.ranged("audience.channel_ticks", 40.0, 10.0, 200.0) as i32,
             courtiers: v.ranged("audience.courtiers", 2.0, 1.0, 4.0) as usize,
             mimics: v.ranged("audience.mimics", 3.0, 1.0, 6.0) as i32,
         }
@@ -84,8 +87,10 @@ enum Step {
 }
 
 pub struct Audience {
-    settings: Settings,
     k: f64,
+    /// What this call raises: the configured court, plus one of each as the Lord of Echoes.
+    courtiers: usize,
+    mimics: i32,
     taken_hit: Arc<AtomicBool>,
     step: Step,
     sound: Vec<(P, Playing)>,
@@ -93,17 +98,26 @@ pub struct Audience {
 }
 
 impl Audience {
-    pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, taken_hit: Arc<AtomicBool>) -> Option<Self> {
+    pub fn start(
+        cx: &mut Ctx<'_>,
+        rng: &mut Rng,
+        taken_hit: Arc<AtomicBool>,
+        phase: usize,
+    ) -> Option<Self> {
         let me = cx.position()?;
         cx.aim_at(None, REACH)?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
+        let boost = usize::from(phase > 0);
+        let courtiers = (settings.courtiers + boost).min(4);
+        let mimics = settings.mimics + boost as i32;
         let jitter = (rng.unit() * 8.0) as i32;
         let total = settings.channel + jitter;
         taken_hit.store(false, Ordering::Relaxed);
         let mut audience = Self {
-            settings,
             k,
+            courtiers,
+            mimics,
             taken_hit,
             step: Step::Channel { left: total, total },
             sound: Vec::new(),
@@ -113,13 +127,13 @@ impl Audience {
         Some(audience)
     }
 
-    /// The two (or more) spots at his flanks where the courtiers will stand.
+    /// The spots at his flanks where the courtiers will stand.
     fn flank_spots(&self, cx: &Ctx<'_>, me: P) -> Vec<P> {
         let aim = cx.aim_at(None, REACH).unwrap_or([me[0], me[1], me[2] + 1.0]);
         let dir = shape::flat_dir(me, aim);
         let side = [-dir[1], dir[0]];
         let mut spots = Vec::new();
-        for i in 0..self.settings.courtiers.max(1) {
+        for i in 0..self.courtiers.max(1) {
             let sign = if i % 2 == 0 { 1.0 } else { -1.0 };
             let offset = (2.4 + 0.6 * (i / 2) as f64) * self.k * sign;
             let fx = me[0] + dir[0] * 1.6 * self.k + side[0] * offset;
@@ -199,12 +213,7 @@ impl Attack for Audience {
                     }
                 }
                 if left <= 1 {
-                    let settings = Settings {
-                        channel: self.settings.channel,
-                        courtiers: self.settings.courtiers,
-                        mimics: self.settings.mimics,
-                    };
-                    court::call(cx, settings.courtiers, settings.mimics);
+                    court::call(cx, self.courtiers, self.mimics);
                     self.sound.push((shape::up(me, 1.5 * k), Playing::new(CALL)));
                     impact::flash(cx.host, cx.level, shape::up(me, 1.4 * k), 0x3FD6C8, Tier::Show);
                     for spot in &spots {
