@@ -18,6 +18,8 @@ mod magnet_pull;
 mod presence;
 mod rod_grid;
 mod storm;
+mod rite;
+mod rise;
 
 use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -208,6 +210,14 @@ pub struct CopperKit;
 static KIT: CopperKit = CopperKit;
 
 impl Kit for CopperKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::FinalHour::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::clock_wakes(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

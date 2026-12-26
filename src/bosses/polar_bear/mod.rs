@@ -18,6 +18,7 @@ mod frost;
 mod hibernate;
 mod kit;
 mod quake;
+mod rite;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

@@ -16,6 +16,8 @@ mod presence;
 mod sentinels;
 mod volley;
 mod whiteout;
+mod rite;
+mod rise;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::altar::{Altar, Trigger};
@@ -209,6 +211,14 @@ pub struct SnowKit;
 static KIT: SnowKit = SnowKit;
 
 impl Kit for SnowKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::EverWinterWarden::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::ever_winter(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

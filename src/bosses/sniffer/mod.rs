@@ -17,6 +17,8 @@ mod root_eruption;
 mod seed_pods;
 mod stomp;
 mod wave;
+mod rite;
+mod rise;
 
 use crate::common::altar::{Altar, Trigger};
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -205,6 +207,14 @@ pub struct SnifferKit;
 static KIT: SnifferKit = SnifferKit;
 
 impl Kit for SnifferKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::FirstRoot::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::roots_wake(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

@@ -49,6 +49,10 @@ pub struct WinterKit;
 pub static KIT: WinterKit = WinterKit;
 
 impl Kit for WinterKit {
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::long_winter(at))
+    }
+
     fn count(&self) -> usize {
         5
     }
