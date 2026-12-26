@@ -9,8 +9,8 @@ Numbers are the defaults. Server owners can change all of them in
 ## How to read this page
 
 - **Two phases.** Every boss fights in two phases. The first is a smaller, slower opening
-  moveset; when it falls, the Rift tears open where it fell and the second phase rises with
-  the rest of its kit, a faster rhythm and a new name. **Major bosses** (Wither, Warden,
+  moveset; when it falls, the boss's own second-wind rise plays where it fell and the second
+  phase rises with the rest of its kit, a faster rhythm and a new name. **Major bosses** (Wither, Warden,
   Hollow Lord, Bonewright, Ancient Guardian) and the **final boss** (Ender Dragon) have their
   own rules, described in their sections; the Wither and the Warden keep their original
   numbers.
@@ -21,8 +21,8 @@ Numbers are the defaults. Server owners can change all of them in
 - **Sizes.** Every boss's size comes from one shared table (`sizes.toml`): entries give the
   tier, the final height in blocks (a player is 1.8) and the scale over vanilla; flat or wide
   mobs are sized by bulk, noted per boss. Reach, radii, particles and displays scale with it.
-- **Bespoke fights.** Every boss has its own moves, look, sound and rite; no move or
-  animation is shared between bosses.
+- **Bespoke fights.** Every boss has its own moves, look, sound, rite and second-wind rise;
+  no move or animation is shared between bosses.
 - **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
   follow-up. Phase 1 keeps to a smaller, slower kit; phase 2 uses the full kit, and below half
   of phase 2 it uses everything faster (often with a short enrage) and, where noted, puts on
@@ -42,8 +42,8 @@ Numbers are the defaults. Server owners can change all of them in
 - **Rites.** An altar laid flat on the ground, up to 5×5, in any of its four turns: the
   pattern is shown row by row, north first, `@` the middle, `.` any block. It wakes one of two
   ways: an **offering** dropped into the middle, or a **keystone** block placed in the middle
-  last. The altar, the offering and the keystone are consumed as the boss rises. `/boss`
-  draws the exact pattern and what wakes it. Every rite needs something found in the world
+  last. Every rite plays the boss's own summoning cinematic. The altar, the offering and the
+  keystone are consumed as the boss rises. `/boss` draws the exact pattern and what wakes it. Every rite needs something found in the world
   (a structure, a biome, a drop, a craft with a rare part), and nothing from the End.
 - **Gear** is for look and armor only: it never drops, and it is counted inside the boss's
   armor stat, never on top of it. A bracketed armor value is the one it has below half health.
@@ -366,7 +366,8 @@ Numbers are the defaults. Server owners can change all of them in
 - **Cleave (Physical, shield blocks):** a 2.9×bulk, 132° arc (14 damage); a quick or held second arc (30% held), and an overhead lane branch 30% of the time (15).
 - **Axe Throw (Physical, shield blocks):** traces the whole ricochet path off solid walls first, then the axe flies it (9-block legs, bounces twice) for 15 (0.75×bulk path); walls and corners are part of the attack.
 - **Executioner's Stance (phase 2):** guards for 40 ticks with a ring; hitting him triggers a 3.0×bulk counter disc (16 Physical). If you don't hit him, the guard becomes a held lane cut (15) and a long stumble.
-- **Weakness & prep:** read crimson vs gold; block the Verdict for the longest stagger, dodge it for the next longest; fight in the open for Axe Throw; don't swing into the stance.
+- **The Sentence (once in each phase, at 62% health):** he halts and three crimson **writs** hover around him; while any stands he can't be hurt. Strike each writ down (a 1-block hitbox at sword height, its circle drawn on the ground) to break the sentence: all three down leaves him reeling wide open for ~3.2 s. Left standing, the writs burn out after 16 s (a shorter reel).
+- **Weakness & prep:** read crimson vs gold; break the Sentence's writs; block the Verdict for the longest stagger, dodge it for the next longest; fight in the open for Axe Throw; don't swing into the stance.
 - Phase 1: Cleave, Named Mark, Axe Throw. Phase 2 adds Executioner's Stance.
 
 ### Witch: The Coven Matriarch
@@ -407,7 +408,8 @@ Numbers are the defaults. Server owners can change all of them in
 - **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Zombie Villager. **Armor:** 6, toughness 2. **Gear:** emerald talisman in the off hand.
 - **Rite:** `P.P / C@C / PCP` (P oak planks, C cobblestone); place an emerald block in the middle last (keystone).
 - **Tells:** rot green while aiming, pale sick-white once locked; emerald rings glow living green (good) or dull moss-green (bad).
-- **Signature — The Bad Trade:** **Emerald Toss** throws 3 (4 below half) emeralds onto marked spots (half good, fewer good below half). Each lies 4.0 s (1.35-block pickup). **Step on a good one** (living green) for instant health, Regeneration 3 s and a cure of hexes; **step on a bad one** (dull moss-green) for Poison + Slowness 5 s and the rot heals him. Read the colour and refuse the bad ones.
+- **Signature — Lava Chicken:** its stall plays the **Lava Chicken** disc to the players around it (restarted each phase, cut when the fight ends). At its 157 BPM the boss keeps Speed II, every move starts on a beat and the beats pulse ember rings; its recoveries are short (~0.4 s) and its rhythm is quick.
+- **The Bad Trade:** **Emerald Toss** throws 3 (4 below half) emeralds onto marked spots (half good, fewer good below half). Each lies 4.0 s (1.35-block pickup). **Step on a good one** (living green) for instant health, Regeneration 3 s and a cure of hexes; **step on a bad one** (dull moss-green) for Poison + Slowness 5 s and the rot heals him. Read the colour and refuse the bad ones.
 - **Rot Bargain (Soul):** a tracked 2.6×bulk disc with a rotten emerald above it; 9 Soul + Poison and Slowness 4 s. Dodge out.
 - **Rot Feast (Soul, phase 2):** a 3.6×bulk ring closes around it; everyone inside takes 9 Soul and the rot **heals him 3 per victim caught** (capped at 8). Step out before it locks.
 - **Plague Cloud (Soul):** a locked 2.8-block disc that blooms into a 2.6 s cloud pulsing 6 Soul every 12 ticks to whoever stays in it; it is drawn the whole time.

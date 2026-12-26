@@ -158,3 +158,23 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
 - GitHub workflow run 50837547258 (Build mod) completed **success**; draft release `v0.3.0` created with the `.hmod`, `.sha256` and graph tarball. Draft is NOT published.
 - Wither and Warden untouched. All 42 other bosses redesigned.
 - Playtesting notes are in `docs/REDESIGN_S1.md`, `docs/REDESIGN_S2.md`, `docs/REDESIGN_S3.md`.
+
+## Done — 2026-12-27 (0.5.0)
+
+- **Phase-2 plain-mob bug fixed:** the false end raised the next phase with only its phase tag;
+  `is_marked` for variants, mobs, zombie and skeleton now accept a phase tag (`phases::is_marked`),
+  so the risen phase is tracked as the boss (scaled, geared, named), never a one-shot vanilla mob.
+- **Undead sun-shield:** carved pumpkins for all undead bosses except the zombie (zombie head).
+- **Every boss has its own rite show and second-wind rise:** 42 bosses (Wither and Warden
+  untouched) now bring bespoke `RiteShow` and `Prelude` (variants via `RiteSpec::show` +
+  `Brain::transition`; neutral/passive via `Kit::rite`/`Kit::prelude` now wired into their rites;
+  zombie/skeleton bespoke). Test `bosses::bespoke_tests::every_boss_has_its_own_rite_and_rise`
+  fails if any boss falls back to the shared ring ritual or `RiftRise`.
+- **Shared:** every shared brain honours `Attack::shields()` (invulnerability + held scaling);
+  `Brain::hold()`; `common::rite::advance_show` shared by all RiteShow callers.
+- **Rotting Villager:** plays the Lava Chicken disc to nearby players (restarts each phase, cut on
+  end), 157 BPM beat clock (157.0 default, configurable), Speed II, every move starts on a beat,
+  `.4 s` recovery and faster cadence; own Stall Rises / Stall Reopens shows.
+- **Vindicator:** new set-piece **The Sentence** — once per phase at 62% health, three strikeable
+  crimson writs hover around him while he is untouchable; break all three to reel him (64 ticks).
+- Version 0.5.0; `docs/BOSSES.md` and `CLAUDE.md` updated; graph refreshed; pushed `main` + `build`.

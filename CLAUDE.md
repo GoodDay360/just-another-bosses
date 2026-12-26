@@ -158,7 +158,15 @@ entity at full vanilla health, so its hits are divided by `health_scale × share
 
 ## The cinematic toolkit and boss kits (the bar is the Wither and the Warden)
 Every boss's look, sound and moves are its own: **never share an ability, a prop animation, a
-death, a rite show or a sound signature between bosses**. Bosses on a shared brain (`common::mob`'s
+death, a rite show or a sound signature between bosses**. Every boss brings its **own rite show
+and its own second-wind rise**: `Kit::rite`/`Kit::prelude` for kit bosses, `RiteSpec::show` +
+`Brain::transition` for variants, bespoke code for the zombie/skeleton. Never leave a boss on the
+shared ring ritual or `common::rise::RiftRise` (a test in `bosses::bespoke_tests` fails if any
+does). **Holding invulnerability:** every shared brain honours `Attack::shields()` (the Wither's
+pattern): while it returns true the boss can't be hurt and its scaling is held, so a set-piece
+gimmick (writs to break, adds, objectives) is an `Attack` whose `shields()` reports its state.
+`Brain::hold()` lets a beat-timed brain (the Rotting Villager's Lava Chicken dance) wait for its
+next beat. Bosses on a shared brain (`common::mob`'s
 `MobBoss`) plug in a `common::kit::Kit`: its abilities (`Kit::start`), its `Presence` (props,
 ambience, its turn below half health, its death) and its `RiteShow` (the summoning cinematic).
 Build them from `common::cine`, ingredients only:
