@@ -15,7 +15,7 @@ use crate::common::rng::Rng;
 use super::art;
 use super::effects;
 
-const HALF_WIDTH: f64 = 1.5;
+const HALF_WIDTH: f64 = 1.9;
 const RADIUS: f64 = 55.0;
 const AFTER: i32 = 12;
 const KIND: damage::Kind = damage::Kind::Soul;
@@ -32,11 +32,11 @@ pub const CONFIG: &str = "\
 # How likely it is picked against its other attacks (their weights add up; 0 turns it off).
 weight = 1.0
 # Seconds the beam's starting line is telegraphed.
-charge_seconds = 2.0
+charge_seconds = 1.7
 # Seconds the beam takes to sweep (one full turn).
-sweep_seconds = 3.0
+sweep_seconds = 2.7
 # Damage to anything the beam passes through.
-damage = 12.0
+damage = 13.0
 ";
 
 struct Settings {
@@ -50,9 +50,9 @@ impl Settings {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("turning_eye.{name}");
         Self {
-            charge: (values.ranged(&key("charge_seconds"), 2.0, 0.0, 30.0) * 20.0) as i32,
-            sweep: (values.ranged(&key("sweep_seconds"), 3.0, 0.5, 30.0) * 20.0) as i32,
-            damage: values.ranged(&key("damage"), 12.0, 0.0, 1000.0) as f32,
+            charge: (values.ranged(&key("charge_seconds"), 1.7, 0.0, 30.0) * 20.0) as i32,
+            sweep: (values.ranged(&key("sweep_seconds"), 2.7, 0.5, 30.0) * 20.0) as i32,
+            damage: values.ranged(&key("damage"), 13.0, 0.0, 1000.0) as f32,
         }
     }
 }

@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 range = 30.0
 distance = 8.0
 # Seconds the smoke is still before she steps out.
-seconds = 0.5
+seconds = 0.45
 # The flask she leaves at the spot her prey stood on: ring radius, soul damage, seconds to impact.
-flask_radius = 2.4
-flask_damage = 6.0
-delay_seconds = 1.2
+flask_radius = 3.0
+flask_damage = 8.0
+delay_seconds = 1.0
 ";
 
 const VANISH: Score = &[
@@ -76,10 +76,10 @@ impl Settings {
         Self {
             range: v.ranged("vanish.range", 30.0, 6.0, 64.0),
             distance: v.ranged("vanish.distance", 8.0, 2.0, 30.0),
-            poof: seconds("vanish.seconds", 0.5).max(2),
-            radius: v.ranged("vanish.flask_radius", 2.4, 1.0, 8.0),
-            damage: v.ranged("vanish.flask_damage", 6.0, 0.0, 1000.0) as f32,
-            delay: seconds("vanish.delay_seconds", 1.2).max(LOCK + 4),
+            poof: seconds("vanish.seconds", 0.45).max(2),
+            radius: v.ranged("vanish.flask_radius", 3.0, 1.0, 8.0),
+            damage: v.ranged("vanish.flask_damage", 8.0, 0.0, 1000.0) as f32,
+            delay: seconds("vanish.delay_seconds", 1.0).max(LOCK + 4),
         }
     }
 }

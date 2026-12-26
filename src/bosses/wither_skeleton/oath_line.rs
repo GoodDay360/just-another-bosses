@@ -77,7 +77,7 @@ impl OathLine {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
-        let wind = tell::windup(rng, 22, 8, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, 18, 6, 0.2).max(LOCK + 2);
         let line = line_from(me, aim, &settings, k);
         let pose = Pose::sized(1.15 * k as f32).turned(shape::quat([0.0, 0.0, 1.0], -0.3));
         let prop = Prop::spawn(

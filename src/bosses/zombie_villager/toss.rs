@@ -30,15 +30,15 @@ emeralds_enraged = 4
 good_share = 0.5
 good_share_enraged = 0.35
 # How long a trade lies open before it closes, in seconds.
-trade_seconds = 4.5
+trade_seconds = 4.0
 # How far the other spots fan out around the target, in vanilla-humanoid units x bulk.
-spread = 1.6
+spread = 2.0
 ";
 
 /// Ticks the thrown emeralds spend in the air.
 const FLIGHT: i32 = 10;
 /// Where a trade can be picked up (flat radius from its emerald).
-pub const PICK_RADIUS: f64 = 1.15;
+pub const PICK_RADIUS: f64 = 1.35;
 
 struct Settings {
     emeralds: usize,
@@ -57,8 +57,8 @@ impl Settings {
             emeralds_enraged: v.ranged("emerald_toss.emeralds_enraged", 4.0, 1.0, 10.0) as usize,
             good_share: v.ranged("emerald_toss.good_share", 0.5, 0.0, 1.0),
             good_share_enraged: v.ranged("emerald_toss.good_share_enraged", 0.35, 0.0, 1.0),
-            seconds: v.ranged("emerald_toss.trade_seconds", 4.5, 1.0, 20.0),
-            spread: v.ranged("emerald_toss.spread", 1.6, 0.4, 6.0),
+            seconds: v.ranged("emerald_toss.trade_seconds", 4.0, 1.0, 20.0),
+            spread: v.ranged("emerald_toss.spread", 2.0, 0.4, 6.0),
         }
     }
 }
@@ -120,7 +120,7 @@ impl EmeraldToss {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let hand = shape::up(me, 1.5 * k);
-        let wind = tell::windup(rng, 16, 6, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, 13, 5, 0.2).max(LOCK + 2);
         let settings = Settings::load();
         let mut toss = Self {
             settings,

@@ -25,8 +25,8 @@ pub const CONFIG: &str = "\
 [rime]
 # A rime circle blooms under the mark, bursts once, then lingers and feeds the rime meter.
 range = 28.0
-damage = 7.0
-radius = 4.5
+damage = 9.0
+radius = 5.5
 # Seconds the frozen ground lingers after the burst.
 seconds = 4.5
 ";
@@ -71,7 +71,7 @@ pub struct RimeField {
 impl RimeField {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool, queue: Queue) -> Option<Self> {
         let range = aim::value("rime.range", 28.0, 4.0, 64.0);
-        let radius = aim::value("rime.radius", 4.5, 1.5, 10.0);
+        let radius = aim::value("rime.radius", 5.5, 1.5, 10.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots = vec![aim::ground(cx, first)];
         if enraged {
@@ -88,7 +88,7 @@ impl RimeField {
         let mut voices = Voices::default();
         let mut fields = Vec::new();
         for (i, at) in spots.into_iter().enumerate() {
-            let wind = aim::windup(rng, 26, 8, 0.15) + PALETTE.lock + i as i32 * 10;
+            let wind = aim::windup(rng, 22, 6, 0.15) + PALETTE.lock + i as i32 * 10;
             voices.play(at, CALL);
             fields.push(Field {
                 at,
@@ -102,7 +102,7 @@ impl RimeField {
         let duration = (aim::value("rime.seconds", 4.5, 0.5, 15.0) * 20.0).round() as i32;
         Some(Self {
             fields,
-            damage: aim::value("rime.damage", 7.0, 0.0, 1000.0) as f32,
+            damage: aim::value("rime.damage", 9.0, 0.0, 1000.0) as f32,
             duration,
             voices,
             queue,

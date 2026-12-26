@@ -366,7 +366,7 @@ impl Brain for Pillager {
         let max_adds = config::current(NAME).count("horn_call.max_adds", 4, 0, 12);
         let horn_ready = self.horn_in <= 0 && self.alive_adds(cx) < max_adds;
         if choice == 5 && !horn_ready {
-            choice = if low { 3 } else { 2 };
+            choice = if low { 3 } else if phase == 0 { 1 } else { 2 };
         }
         if choice == 3 && !low {
             choice = 2;

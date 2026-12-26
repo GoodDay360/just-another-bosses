@@ -106,7 +106,7 @@ impl StoneHide {
             phase: Phase::Merge,
             left,
             total: left,
-            hide_left: (aim::value("stone_hide.hide_seconds", 5.0, 1.0, 20.0) * 20.0).round() as i32,
+            hide_left: (aim::value("stone_hide.hide_seconds", 4.5, 1.0, 20.0) * 20.0).round() as i32,
             hits_left: aim::value("stone_hide.hits", 3.0, 1.0, 10.0) as i32,
             stagger_left: 0,
             prop: None,
@@ -192,7 +192,7 @@ impl StoneHide {
             sound::play(cx.host, cx.level, "block.stone.break", at, 3.4, 0.6, Tier::Danger);
             sound::play(cx.host, cx.level, "item.mace.smash_ground", shape::up(self.at, 0.2), 2.6, 0.6, Tier::Danger);
             self.voices.play(at, FLUSH);
-            self.stagger_left = (aim::value("stone_hide.stagger_seconds", 2.5, 0.5, 8.0) * 20.0).round() as i32;
+            self.stagger_left = (aim::value("stone_hide.stagger_seconds", 2.8, 0.5, 8.0) * 20.0).round() as i32;
             self.phase = Phase::Stagger;
         } else {
             sound::play(cx.host, cx.level, "block.stone.hit", at, 2.2, 0.8, Tier::Danger);

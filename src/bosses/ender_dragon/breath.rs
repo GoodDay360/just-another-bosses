@@ -26,15 +26,15 @@ weight = 1.0
 # In phase 2 it is only used below this share of the phase's health (0 to 1); in phase 3 always.
 below_health = 0.5
 # Seconds of wind-up, and how long the breath lasts.
-charge_seconds = 1.6
+charge_seconds = 1.4
 seconds = 3.0
 # How far the cone reaches, and its half-angle in degrees.
-range = 22.0
-half_angle_degrees = 26
+range = 26.0
+half_angle_degrees = 32
 # How fast the breath turns to follow its target once it is breathing (degrees per second).
-turn_degrees_per_second = 32
+turn_degrees_per_second = 40
 # Damage each second to whoever stays inside it.
-damage = 6.0
+damage = 8.0
 ";
 
 struct Settings {
@@ -50,14 +50,14 @@ impl Settings {
     fn load() -> Self {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("breath_of_the_end.{name}");
-        let turn_degrees = values.ranged(&key("turn_degrees_per_second"), 32.0, 0.0, 720.0);
+        let turn_degrees = values.ranged(&key("turn_degrees_per_second"), 40.0, 0.0, 720.0);
         Self {
-            charge: (values.ranged(&key("charge_seconds"), 1.6, 0.0, 30.0) * 20.0) as i32,
+            charge: (values.ranged(&key("charge_seconds"), 1.4, 0.0, 30.0) * 20.0) as i32,
             duration: (values.ranged(&key("seconds"), 3.0, 0.2, 30.0) * 20.0) as i32,
-            range: values.ranged(&key("range"), 22.0, 4.0, 60.0),
-            half_angle: values.ranged(&key("half_angle_degrees"), 26.0, 5.0, 80.0),
+            range: values.ranged(&key("range"), 26.0, 4.0, 60.0),
+            half_angle: values.ranged(&key("half_angle_degrees"), 32.0, 5.0, 80.0),
             turn: turn_degrees.to_radians() / 20.0,
-            damage: values.ranged(&key("damage"), 6.0, 0.0, 1000.0) as f32,
+            damage: values.ranged(&key("damage"), 8.0, 0.0, 1000.0) as f32,
         }
     }
 

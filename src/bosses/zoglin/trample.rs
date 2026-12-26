@@ -26,14 +26,14 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [trample]
 # Trample: a forward-walking string of ground slams, each stepping toward the target. Physical.
-damage = 10.0
+damage = 13.0
 edge_share = 0.5
 push = 0.8
 lift = 0.3
-radius = 1.7
+radius = 2.1
 pulses = 3
-wind_up_ticks = 14
-gap_ticks = 9
+wind_up_ticks = 12
+gap_ticks = 8
 step = 1.2
 ";
 
@@ -53,14 +53,14 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("trample.damage", 10.0, 0.0, 500.0) as f32,
+            damage: v.ranged("trample.damage", 13.0, 0.0, 500.0) as f32,
             edge: v.ranged("trample.edge_share", 0.5, 0.0, 1.0) as f32,
             push: v.ranged("trample.push", 0.8, 0.0, 10.0),
             lift: v.ranged("trample.lift", 0.3, 0.0, 4.0),
-            radius: v.ranged("trample.radius", 1.7, 0.4, 8.0),
+            radius: v.ranged("trample.radius", 2.1, 0.4, 8.0),
             pulses: v.ranged("trample.pulses", 3.0, 1.0, 6.0) as usize,
-            wind: v.ranged("trample.wind_up_ticks", 14.0, 4.0, 100.0) as i32,
-            gap: v.ranged("trample.gap_ticks", 9.0, 3.0, 60.0) as i32,
+            wind: v.ranged("trample.wind_up_ticks", 12.0, 4.0, 100.0) as i32,
+            gap: v.ranged("trample.gap_ticks", 8.0, 3.0, 60.0) as i32,
             step: v.ranged("trample.step", 1.2, 0.2, 4.0),
         }
     }

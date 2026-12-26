@@ -32,12 +32,12 @@ pub const CONFIG: &str = "\
 range = 32.0
 blades = 3
 blades_enraged = 4
-radius = 2.0
-damage = 7.0
+radius = 2.5
+damage = 10.0
 edge_share = 0.6
-cast_ticks = 12
-gap_ticks = 4
-flight_ticks = 14
+cast_ticks = 10
+gap_ticks = 3
+flight_ticks = 12
 ";
 
 const CAST: Score = &[
@@ -73,12 +73,12 @@ impl Settings {
         Self {
             range: v.ranged("grudge_blades.range", 32.0, 6.0, 48.0),
             blades: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 8.0) as i32,
-            radius: v.ranged("grudge_blades.radius", 2.0, 0.8, 6.0),
-            damage: v.ranged("grudge_blades.damage", 7.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("grudge_blades.radius", 2.5, 0.8, 6.0),
+            damage: v.ranged("grudge_blades.damage", 10.0, 0.0, 1000.0) as f32,
             edge: v.ranged("grudge_blades.edge_share", 0.6, 0.0, 1.0) as f32,
-            cast: v.ranged("grudge_blades.cast_ticks", 12.0, LOCK as f64 + 2.0, 60.0) as i32,
-            gap: v.ranged("grudge_blades.gap_ticks", 4.0, 1.0, 20.0) as i32,
-            flight: v.ranged("grudge_blades.flight_ticks", 14.0, LOCK as f64 + 2.0, 60.0) as i32,
+            cast: v.ranged("grudge_blades.cast_ticks", 10.0, LOCK as f64 + 2.0, 60.0) as i32,
+            gap: v.ranged("grudge_blades.gap_ticks", 3.0, 1.0, 20.0) as i32,
+            flight: v.ranged("grudge_blades.flight_ticks", 12.0, LOCK as f64 + 2.0, 60.0) as i32,
         }
     }
 }

@@ -35,13 +35,13 @@ weight = 1.0
 # Only picked once the phase is below this share of its health.
 below_health = 0.5
 # Seconds the safe ring is drawn before the island answers.
-charge_seconds = 3.5
+charge_seconds = 3.0
 # The radius that stays safe (the fountain's island-top circle).
-safe_radius = 13.0
+safe_radius = 11.5
 # Everything outside the safe radius and inside this one takes the hit.
 radius = 70.0
 # Damage. A shield does not stop it.
-damage = 14.0
+damage = 15.0
 # How hard the wave pushes.
 knockback = 1.4
 ";
@@ -59,10 +59,10 @@ impl Settings {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("skyfall.{name}");
         Self {
-            charge: (values.ranged(&key("charge_seconds"), 3.5, 0.5, 30.0) * 20.0) as i32,
-            safe_radius: values.ranged(&key("safe_radius"), 13.0, 1.0, 100.0),
+            charge: (values.ranged(&key("charge_seconds"), 3.0, 0.5, 30.0) * 20.0) as i32,
+            safe_radius: values.ranged(&key("safe_radius"), 11.5, 1.0, 100.0),
             radius: values.ranged(&key("radius"), 70.0, 5.0, 200.0),
-            damage: values.ranged(&key("damage"), 14.0, 0.0, 1000.0) as f32,
+            damage: values.ranged(&key("damage"), 15.0, 0.0, 1000.0) as f32,
             knockback: values.ranged(&key("knockback"), 1.4, 0.0, 10.0) as f32,
         }
     }

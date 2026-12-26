@@ -17,7 +17,7 @@ pub const GOOD: u32 = 0x35E06A;
 /// A bad trade's emerald: dull, rotting moss-green.
 pub const BAD: u32 = 0x3A5F1F;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.
@@ -38,14 +38,6 @@ pub fn disc_points(center: P, radius: f64) -> Vec<P> {
     pts
 }
 
-pub fn lane_points(center: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
-    let from = shape::up(center, 0.12);
-    let mut pts = shape::strip(from, dir, length, half, 10, 3);
-    let mid = shape::ahead(from, dir, length * 0.5);
-    let side = [-dir[1] * half, 0.0, dir[0] * half];
-    pts.extend(shape::line(shape::add(mid, side), shape::sub(mid, side), 5));
-    pts
-}
 
 /// What a hit did: whether any blow landed, whether a shield turned one, and who was struck.
 #[derive(Default)]
@@ -100,7 +92,3 @@ pub fn disc_hit(cx: &mut Ctx<'_>, center: P, radius: f64, height: f64, blow: Blo
     hit
 }
 
-/// Everyone the boss may hit within `radius` of `at`.
-pub fn around(cx: &Ctx<'_>, at: P, radius: f64, height: f64) -> Vec<(EntityRef, P)> {
-    strike::within(cx, at, radius, height)
-}

@@ -13,7 +13,7 @@ pub const AIM: Look = Look::dust(0xC2410C, 1.4);
 /// A danger locked in: pale ember.
 pub const LOCKED: Look = Look::dust(0xFFE2C4, 1.7);
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.

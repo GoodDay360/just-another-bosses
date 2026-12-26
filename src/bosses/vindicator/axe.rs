@@ -26,7 +26,7 @@ use super::{AXE, NAME, REACH};
 pub const CONFIG: &str = "\
 [axe_throw]
 # The phantom axe: physical, it ricochets off solid walls along the path drawn as he winds up.
-damage = 13.0
+damage = 15.0
 # How many times it may bounce before flying its last leg and returning.
 bounces = 2
 ";
@@ -61,7 +61,7 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("axe_throw.damage", 13.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("axe_throw.damage", 15.0, 0.0, 1000.0) as f32,
             bounces: v.ranged("axe_throw.bounces", 2.0, 0.0, 5.0).round() as i32,
         }
     }
@@ -111,7 +111,7 @@ impl AxeThrow {
         if segs.is_empty() {
             return None;
         }
-        let wind = tell::windup(rng, 14, 6, 0.25);
+        let wind = tell::windup(rng, 12, 5, 0.25);
         let pose = Pose::sized(1.0 * k as f32).turned(shape::quat([0.0, 0.0, 1.0], -0.7));
         let prop = Prop::spawn(
             cx.host,
@@ -146,7 +146,7 @@ impl AxeThrow {
 
     /// The danger outline of the whole planned path, on the ground.
     fn path_points(&self, me: P, segs: &[Seg]) -> Vec<P> {
-        let half = 0.55 * self.k;
+        let half = 0.75 * self.k;
         let mut pts = Vec::new();
         for (i, seg) in segs.iter().enumerate() {
             let ground = [seg.from[0], me[1], seg.from[2]];
@@ -161,7 +161,7 @@ impl AxeThrow {
     /// Tests the slice `a`..`b` of `seg` for anyone to cut, once each.
     fn cut_through(&mut self, cx: &mut Ctx<'_>, seg: &Seg, a: P, b: P) {
         let k = self.k;
-        let radius = 0.55 * k;
+        let radius = 0.75 * k;
         let height = 3.0 * k;
         let len = shape::flat_distance(a, b);
         let steps = ((len / (0.35 * k).max(0.2)).ceil() as usize).max(1);
@@ -288,7 +288,7 @@ impl Attack for AxeThrow {
             Phase::Fly { seg, along } => {
                 self.phase = Phase::Fly { seg, along };
                 // Draw what is still ahead of the axe.
-                let half = 0.55 * k;
+                let half = 0.75 * k;
                 let mut pts = Vec::new();
                 for (i, s) in self.segs.iter().enumerate() {
                     if i < seg {

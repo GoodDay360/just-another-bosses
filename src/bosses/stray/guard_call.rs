@@ -47,7 +47,7 @@ pub struct LongWatch {
 impl LongWatch {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, count: usize, adds: AddList, queue: Queue) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 20, 6, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 17, 5, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);

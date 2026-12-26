@@ -32,16 +32,16 @@ pub const CONFIG: &str = "\
 range = 32.0
 latch_seconds = 4.0
 pulse_seconds = 0.8
-pulse_radius = 1.8
-pulse_damage = 2.5
+pulse_radius = 2.2
+pulse_damage = 3.0
 slow_seconds = 2.0
-final_radius = 2.8
-final_damage = 9.0
+final_radius = 3.4
+final_damage = 11.0
 windows = 2
 windows_enraged = 3
 window_ticks = 14
-window_every_ticks = 26
-first_window_ticks = 22
+window_every_ticks = 22
+first_window_ticks = 18
 ";
 
 const OPEN: Score = &[
@@ -95,15 +95,15 @@ impl Settings {
             range: v.ranged("latched_grudge.range", 32.0, 6.0, 48.0),
             latch: ticks("latched_grudge.latch_seconds", 4.0).max(20),
             pulse_every: ticks("latched_grudge.pulse_seconds", 0.8).max(6),
-            pulse_radius: v.ranged("latched_grudge.pulse_radius", 1.8, 0.6, 6.0),
-            pulse_damage: v.ranged("latched_grudge.pulse_damage", 2.5, 0.0, 1000.0) as f32,
+            pulse_radius: v.ranged("latched_grudge.pulse_radius", 2.2, 0.6, 6.0),
+            pulse_damage: v.ranged("latched_grudge.pulse_damage", 3.0, 0.0, 1000.0) as f32,
             slow: ticks("latched_grudge.slow_seconds", 2.0),
-            final_radius: v.ranged("latched_grudge.final_radius", 2.8, 1.0, 8.0),
-            final_damage: v.ranged("latched_grudge.final_damage", 9.0, 0.0, 1000.0) as f32,
+            final_radius: v.ranged("latched_grudge.final_radius", 3.4, 1.0, 8.0),
+            final_damage: v.ranged("latched_grudge.final_damage", 11.0, 0.0, 1000.0) as f32,
             windows: v.ranged(key, if enraged { 3.0 } else { 2.0 }, 0.0, 6.0) as i32,
             window_ticks: v.ranged("latched_grudge.window_ticks", 14.0, LOCK as f64 + 2.0, 60.0) as i32,
-            window_every: v.ranged("latched_grudge.window_every_ticks", 26.0, 10.0, 80.0) as i32,
-            first_window: v.ranged("latched_grudge.first_window_ticks", 22.0, 4.0, 80.0) as i32,
+            window_every: v.ranged("latched_grudge.window_every_ticks", 22.0, 10.0, 80.0) as i32,
+            first_window: v.ranged("latched_grudge.first_window_ticks", 18.0, 4.0, 80.0) as i32,
         }
     }
 }

@@ -1,10 +1,11 @@
-//! The Unbidden Vex: a vex that was called once and never sent back. One phase.
+//! The Unbidden Vex: a vex that was called once and never sent back. Two phases.
 //!
 //! Its fight is a rhythm puzzle: **Untouchable**. Between its moves the Vex is a ghost — hits
 //! pass straight through it. It only turns solid in short **swing windows** (a golden glint rings
 //! its feet) just before its cut lands; that is the only time it can be hurt. Its five moves each
 //! open such windows: **Phase Slash** (it phases in beside you and cuts in a small circle),
-//! **Cross Step** (it blinks to the end of a marked arm and dashes across the cross through you),
+//! **Spectral Echoes** (phantom copies of it sweep lanes crossing at you while the real Vex hangs
+//! solid and can be struck to shatter them),
 //! **Latched Grudge** (a grudge clings to its prey and pulses until you hit the Vex during one of
 //! its wrenches), **Wail** (three widening rings of soul-scream; hit it in the wind-up to break
 //! the scream) and **Grudge Blades** (spectral swords thrown at marked rings).
@@ -30,7 +31,7 @@ use crate::common::variant::{self, Brain, Variant, VariantSpec};
 use crate::common::rite::RiteSpec;
 
 mod blades;
-mod cross;
+mod phantom;
 mod grudge;
 mod slash;
 mod wail;
@@ -53,20 +54,35 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Offering("minecraft:iron_sword", 1),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The summons is broken, and the vex is finally gone.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "An evoker summoned me and never dismissed me. I will not be sent back now.",
-    text_color: "gray",
-    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
-    size: 3.0,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The summons frays, and the vex slips out of reach.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "An evoker summoned me and never dismissed me. I will not be sent back now.",
+        text_color: "gray",
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 3.0,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Grudge Unbound",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The summons is broken, and the vex is finally gone.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Grudge Unbound",
+        rise_line: "The Rift answers the summons, and I am called back whole.",
+        text_color: "gray",
+        size: 3.0,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "vex",
@@ -99,7 +115,7 @@ pub const GHOST: u32 = 0x4C6BAA;
 /// The golden glint of a swing window: the Vex is solid.
 pub const SOLID: u32 = 0xFFD75A;
 /// Ticks a danger stays amber before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 7;
 
 pub const AIM: Look = Look::dust(BLUE, 1.5);
 pub const LOCKED: Look = Look::dust(AMBER, 1.8);
@@ -131,11 +147,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 36,
-    recovery_seconds: 1.3,
-    base_armor: 4.0,
-    base_toughness: 1.0,
-    melee_damage: 10.0,
+    first_cooldown: 30,
+    recovery_seconds: 1.0,
+    base_armor: 5.0,
+    base_toughness: 2.0,
+    melee_damage: 12.0,
     knockback: 0.1,
     fire_resistance: false,
     icon: SWORD,
@@ -165,7 +181,7 @@ pub fn config_text() -> String {
         text.push_str(&phase.config());
     }
     text.push_str(slash::CONFIG);
-    text.push_str(cross::CONFIG);
+    text.push_str(phantom::CONFIG);
     text.push_str(grudge::CONFIG);
     text.push_str(wail::CONFIG);
     text.push_str(blades::CONFIG);
@@ -330,14 +346,23 @@ impl Hex {
         }
     }
 
-    fn choose(&self, rng: &mut Rng, low: bool) -> u8 {
-        let mut options: Vec<(u8, f64)> = vec![
-            (0, 1.2),                            // Phase Slash
-            (1, 1.0),                            // Cross Step
-            (2, 0.9),                            // Latched Grudge
-            (3, if low { 1.15 } else { 0.7 }),   // Wail
-            (4, 1.0),                            // Grudge Blades
-        ];
+    fn choose(&self, rng: &mut Rng, low: bool, phase: usize) -> u8 {
+        let mut options: Vec<(u8, f64)> = if phase == 0 {
+            // Phase 1: Phase Slash, Wail and Grudge Blades only.
+            vec![
+                (0, 1.2),  // Phase Slash
+                (3, 0.8),  // Wail
+                (4, 1.0),  // Grudge Blades
+            ]
+        } else {
+            vec![
+                (0, 1.2),                            // Phase Slash
+                (1, 1.0),                            // Spectral Echoes
+                (2, 0.9),                            // Latched Grudge
+                (3, if low { 1.15 } else { 0.7 }),   // Wail
+                (4, 1.0),                            // Grudge Blades
+            ]
+        };
         if let Some(last) = self.last_move {
             for (move_, weight) in options.iter_mut() {
                 if *move_ == last {
@@ -364,18 +389,18 @@ impl Brain for Hex {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         self.tangible.store(false, Ordering::Relaxed);
-        let low = cx.health_fraction() <= 0.5;
-        let move_ = self.choose(rng, low);
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        let move_ = self.choose(rng, low, phase);
         let k = scaled(1.0);
         let flag = &self.tangible;
         let attack: Option<Box<dyn Attack>> = match move_ {
             0 => slash::PhaseSlash::start(cx, rng, target.id(), low, k, flag)
                 .map(|a| Box::new(a) as Box<dyn Attack>),
-            1 => cross::CrossStep::start(cx, rng, target.id(), low, k, flag)
+            1 => phantom::SpectralEchoes::start(cx, rng, target.id(), low, k, flag)
                 .map(|a| Box::new(a) as Box<dyn Attack>),
             2 => grudge::LatchedGrudge::start(cx, rng, target.id(), low, k, flag)
                 .map(|a| Box::new(a) as Box<dyn Attack>),
@@ -464,8 +489,14 @@ impl Brain for Hex {
         );
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.45 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.45
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

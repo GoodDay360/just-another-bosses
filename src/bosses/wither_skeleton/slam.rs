@@ -28,11 +28,11 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [gate_slam]
 # Gate Slam: a slam on the disc around him; physical, hardest at the centre, throws you back.
-damage = 15.0
+damage = 16.0
 edge_share = 0.5
-radius = 2.5
-wind_up_ticks = 24
-wind_up_jitter = 8
+radius = 3.1
+wind_up_ticks = 20
+wind_up_jitter = 6
 ";
 
 struct Settings {
@@ -47,11 +47,11 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("gate_slam.damage", 15.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("gate_slam.damage", 16.0, 0.0, 1000.0) as f32,
             edge: v.ranged("gate_slam.edge_share", 0.5, 0.0, 1.0) as f32,
-            radius: v.ranged("gate_slam.radius", 2.5, 0.5, 10.0),
-            wind: v.ranged("gate_slam.wind_up_ticks", 24.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("gate_slam.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
+            radius: v.ranged("gate_slam.radius", 3.1, 0.5, 10.0),
+            wind: v.ranged("gate_slam.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("gate_slam.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
         }
     }
 }

@@ -1,9 +1,11 @@
-//! Ice Lance: a wave of ice spikes tears along the ground from the archer's feet through its
-//! mark, following the terrain it crosses.
+//! Ice Bloom: the archer looses a heavy frozen bolt into a marked circle at its target, and
+//! when it lands lances of ice burst outward in a star of spokes.
 //!
-//! The lane is traced along the ground while aimed: a rise of more than a block and a half (a
-//! wall, a cliff, a built barricade) stops the wave there and the telegraph shows exactly where
-//! it will stop. Below half health three fanned lances peel out one after another.
+//! The circle tracks the target until it locks; the spokes are drawn with it, each cut short
+//! by walls and high ground (the telegraph shows the exact reach). On impact everything in the
+//! centre circle or on a spoke takes physical damage (a shield facing the archer holds) and
+//! takes a rime charge. Below half health the star opens to eight spokes. Stand between the
+//! spokes, or out of the star.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -11,8 +13,8 @@ use crate::common::cine::budget::Tier;
 use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::shape::{self, P};
 use crate::common::cine::sound::{self, Score, hit, roll};
-use crate::common::cine::stage::Spikes;
-use crate::common::cine::tell::Voices;
+use crate::common::cine::stage::{self, Shockwave, Spikes};
+use crate::common::cine::tell::{Mark, Voices};
 use crate::common::damage::Kind;
 use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
@@ -21,280 +23,182 @@ use super::aim::{self, PALETTE};
 use super::cold::{self, Queue};
 
 pub const CONFIG: &str = "\
-[icicle_fall]
-# A wave of ice spikes rushes along the ground from the archer through its mark. Cover stops it.
-range = 32.0
-damage = 9.0
-# Half-width of the lane.
-width = 1.1
-# Blocks the wave moves each tick.
-speed = 1.3
-# How tall the spikes rise.
-spike_height = 2.2
+[ice_bloom]
+# Ice Bloom: a frozen bolt lands on the marked circle; lances of ice burst out from it in a
+# star of spokes, each stopped by walls. Physical, blockable; below half health eight spokes.
+range = 30.0
+damage = 12.0
+core_radius = 2.0
+spoke_length = 7.5
+# Full width of each ice spoke.
+spoke_width = 2.2
+wind_up_ticks = 20
+wind_up_jitter = 6
 ";
 
 const CALL: Score = &[
-    hit(0, "block.glass.place", 0.5, 4.0),
-    roll(0, "entity.stray.ambient", 0.55, 3.0, 2, 10, 0.05),
+    hit(0, "entity.stray.ambient", 0.55, 4.2),
+    hit(0, "item.crossbow.loading_start", 0.5, 3.5),
     roll(4, "block.snow.place", 0.5, 3.0, 5, 5, 0.1),
     hit(14, "item.goat_horn.sound.0", 0.55, 3.0),
 ];
 const ERUPT: Score = &[
-    hit(0, "block.glass.break", 0.5, 5.0),
+    hit(0, "block.glass.break", 0.55, 5.0),
+    hit(1, "entity.player.attack.sweep", 0.55, 4.5),
     roll(0, "block.snow.break", 0.5, 4.0, 8, 2, 0.06),
     roll(2, "entity.stray.ambient", 0.6, 3.0, 2, 8, 0.08),
 ];
 
-/// Distance between traced ground points.
-const STEP: f64 = 0.75;
+const TAIL: i32 = 8;
 
-struct Lane {
-    fan: f64,
-    dir: [f64; 2],
-    path: Vec<P>,
-    delay: i32,
-    head: f64,
-    spawned: usize,
-    tail: i32,
-}
-
-impl Lane {
-    fn length(&self) -> f64 {
-        (self.path.len().saturating_sub(1)) as f64 * STEP
-    }
-}
-
-/// Trace a lane along the ground under `dir`, stopping at walls, drops, or `max` blocks out.
-fn trace(cx: &Ctx<'_>, from: P, dir: [f64; 2], max: f64) -> Vec<P> {
-    let mut path = vec![from];
-    let mut y = from[1];
-    let mut d = STEP;
-    while d <= max {
-        let flat = shape::ahead(from, dir, d);
-        let Some(g) = cx.ground_below([flat[0], y + 1.9, flat[2]], 3.4, 4.5) else { break };
-        if (g[1] - y).abs() > 1.6 {
-            break;
-        }
-        path.push(g);
-        y = g[1];
-        d += STEP;
-    }
-    path
-}
-
-pub struct IceLance {
-    from: P,
-    lanes: Vec<Lane>,
-    left: i32,
+pub struct IceBloom {
+    at: P,
     range: f64,
+    focus: Option<u32>,
+    core_radius: f64,
+    spoke_length: f64,
     half: f64,
     damage: f32,
-    speed: f64,
-    spike_height: f32,
-    focus: Option<u32>,
-    struck: Vec<u32>,
+    spokes: usize,
+    left: i32,
+    locked: bool,
+    erupted: bool,
+    tail: i32,
     voices: Voices,
     queue: Queue,
-    erupting: bool,
-    tick: i32,
 }
 
-impl IceLance {
+impl IceBloom {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool, queue: Queue) -> Option<Self> {
-        let range = aim::value("icicle_fall.range", 32.0, 4.0, 64.0);
+        let range = aim::value("ice_bloom.range", 30.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
-        let from = aim::ground(cx, cx.position()?);
-        let base = shape::flat_dir(from, target);
-        let fans: &[f64] = if enraged { &[-0.36, 0.0, 0.36] } else { &[0.0] };
-        let mut lanes: Vec<Lane> = fans
-            .iter()
-            .enumerate()
-            .map(|(i, fan)| {
-                let dir = shape::turn(base, *fan);
-                Lane {
-                    fan: *fan,
-                    dir,
-                    path: trace(cx, from, dir, range),
-                    delay: i as i32 * 5,
-                    head: 0.0,
-                    spawned: 0,
-                    tail: 0,
-                }
-            })
-            .collect();
-        // A fan that hits a wall right at the start is a dud lane; keep the others.
-        lanes.retain(|l| l.path.len() >= 3);
-        if lanes.is_empty() {
-            return None;
-        }
+        let at = aim::ground(cx, target);
+        let left = aim::windup(rng, 20, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
-        voices.play(from, CALL);
+        voices.play(shape::up(at, 0.5), CALL);
         Some(Self {
-            from,
-            lanes,
-            left: aim::windup(rng, 24, 9, 0.3) + PALETTE.lock,
+            at,
             range,
-            half: aim::value("icicle_fall.width", 1.1, 0.4, 4.0) * 0.5,
-            damage: aim::value("icicle_fall.damage", 9.0, 0.0, 1000.0) as f32,
-            speed: aim::value("icicle_fall.speed", 1.3, 0.4, 4.0),
-            spike_height: aim::value("icicle_fall.spike_height", 2.2, 0.5, 5.0) as f32,
             focus,
-            struck: Vec::new(),
+            core_radius: aim::value("ice_bloom.core_radius", 2.0, 0.8, 5.0),
+            spoke_length: aim::value("ice_bloom.spoke_length", 7.5, 3.0, 14.0),
+            half: aim::value("ice_bloom.spoke_width", 2.2, 0.6, 5.0) * 0.5,
+            damage: aim::value("ice_bloom.damage", 12.0, 0.0, 1000.0) as f32,
+            spokes: if enraged { 8 } else { 4 },
+            left,
+            locked: false,
+            erupted: false,
+            tail: TAIL,
             voices,
             queue,
-            erupting: false,
-            tick: 0,
         })
     }
 
-    fn aim(&mut self, cx: &Ctx<'_>, target: P) {
-        let from = self.from;
-        let base = shape::flat_dir(from, target);
-        for lane in &mut self.lanes {
-            lane.dir = shape::turn(base, lane.fan);
-            lane.path = trace(cx, from, lane.dir, self.range);
-        }
-        self.lanes.retain(|l| l.path.len() >= 3);
+    fn dirs(&self) -> Vec<[f64; 2]> {
+        let n = self.spokes.max(4);
+        (0..n)
+            .map(|i| {
+                let a = i as f64 / n as f64 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_4;
+                [a.cos(), a.sin()]
+            })
+            .collect()
     }
 
-    fn hit_segment(&mut self, cx: &mut Ctx<'_>, index: usize, a: f64, b: f64) {
-        let mut hits: Vec<u32> = Vec::new();
-        {
-            let lane = &self.lanes[index];
-            let from = self.from;
-            let dir = lane.dir;
-            let half = self.half;
-            let mid = shape::ahead(from, dir, (a + b) / 2.0);
-            let reach = (b - a) / 2.0 + half + 1.2;
-            let min = [mid[0] - reach, from[1] - 2.0, mid[2] - reach];
-            let max = [mid[0] + reach, from[1] + 4.5, mid[2] + reach];
-            for entity in cx.level.entities_in(&*cx.host, min, max).unwrap_or_default() {
-                if !cx.hits(entity) || self.struck.contains(&entity.id()) {
-                    continue;
+    fn spoke_reach(&self, cx: &Ctx<'_>, dir: [f64; 2]) -> f64 {
+        aim::lane_cover(cx, self.at, dir, self.spoke_length, 2.0).max(1.5)
+    }
+
+    fn telegraph(&mut self, cx: &mut Ctx<'_>) {
+        let mark = Mark::new(self.at, self.core_radius, self.left.max(1), 0);
+        let mut pts = mark.points();
+        for dir in self.dirs() {
+            let len = self.spoke_reach(cx, dir);
+            pts.extend(aim::lane_points(self.at, dir, len, self.half));
+        }
+        PALETTE.draw(cx, &pts, self.left);
+    }
+
+    fn erupt(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) {
+        let dirs = self.dirs();
+        let reaches: Vec<f64> = dirs.iter().map(|d| self.spoke_reach(cx, *d)).collect();
+        let blow = Blow::new(self.damage, Kind::Physical).push(0.45, 0.55);
+        let core = self.core_radius;
+        let half = self.half;
+        let mut victims = Vec::new();
+        for (entity, at) in strike::within(cx, self.at, self.spoke_length, 3.2) {
+            let d = shape::flat_distance(at, self.at);
+            let mut inside = d <= core;
+            if !inside {
+                for (dir, len) in dirs.iter().zip(&reaches) {
+                    let dx = at[0] - self.at[0];
+                    let dz = at[2] - self.at[2];
+                    let along = dx * dir[0] + dz * dir[1];
+                    let across = (dz * dir[0] - dx * dir[1]).abs();
+                    if along >= 0.0 && along <= *len && across <= half {
+                        inside = true;
+                        break;
+                    }
                 }
-                let Some(p) = entity.position(&*cx.host) else { continue };
-                let dx = p[0] - from[0];
-                let dz = p[2] - from[2];
-                let along = dx * dir[0] + dz * dir[1];
-                let across = (dz * dir[0] - dx * dir[1]).abs();
-                if along < a - 0.2 || along > b + 0.2 || across > half {
-                    continue;
-                }
-                let gi = ((along.max(0.0) / STEP).round() as usize).min(lane.path.len().saturating_sub(1));
-                let gy = lane.path.get(gi).map_or(from[1], |q| q[1]);
-                if p[1] < gy - 1.5 || p[1] > gy + 3.0 {
-                    continue;
-                }
-                hits.push(entity.id());
+            }
+            if inside && !victims.contains(&entity.id()) {
+                victims.push(entity.id());
+                strike::land(cx, entity, self.at, blow, None);
+                cold::chill(&self.queue, entity.id(), 1);
             }
         }
-        let blow = Blow::new(self.damage, Kind::Physical).push(0.35, 0.55);
-        for id in hits {
-            if self.struck.contains(&id) {
-                continue;
+        for (dir, len) in dirs.iter().zip(&reaches) {
+            let mut points = Vec::new();
+            let mut d = 1.2;
+            while d <= *len {
+                points.push(shape::ahead(self.at, *dir, d));
+                d += 1.1;
             }
-            self.struck.push(id);
-            if let Some(entity) = cx.host.entity(id) {
-                strike::land(cx, entity, self.from, blow, None);
-                cold::chill(&self.queue, id, 1);
+            if !points.is_empty() {
+                Spikes::erupt(cx.host, cx.dimension, "minecraft:packed_ice", &points, 2.2, 0.7, 2, 16, 8, rng);
             }
         }
+        stage::play(cx.host, cx.dimension, Shockwave::new(self.at, core + 2.5, 10, Look::of(Pt::Snowflake).count(3)).trail(Look::dust(aim::AIM, 1.2)));
+        look::puff(
+            cx.host,
+            cx.level,
+            &Look::of(Pt::Snowflake).spread(core * 0.8, 0.6, core * 0.8).speed(0.12).count(24),
+            shape::up(self.at, 0.6),
+            Tier::Show,
+        );
+        sound::play(cx.host, cx.level, "block.glass.break", shape::up(self.at, 0.6), 3.0, 0.8, Tier::Danger);
+        self.voices.play(self.at, ERUPT);
     }
 }
 
-impl Attack for IceLance {
+impl Attack for IceBloom {
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) -> Progress {
-        self.tick += 1;
+        if self.erupted {
+            self.tail -= 1;
+            self.voices.tick(cx.host, cx.level);
+            if self.tail <= 0 {
+                return Progress::Done;
+            }
+            return Progress::Running;
+        }
         if self.left > 0 {
             if self.left > PALETTE.lock
                 && let Some(target) = cx.aim_at(self.focus, self.range)
             {
-                self.aim(cx, target);
+                self.at = aim::ground(cx, target);
             }
-            for lane in &self.lanes {
-                let pts = aim::path_points(&lane.path, lane.dir, self.half);
-                PALETTE.draw(cx, &pts, self.left);
-            }
-            if self.left == PALETTE.lock {
-                sound::play(cx.host, cx.level, "block.glass.place", shape::up(self.from, 1.0), 2.6, 1.5, Tier::Danger);
+            self.telegraph(cx);
+            if self.left == PALETTE.lock && !self.locked {
+                self.locked = true;
+                sound::play(cx.host, cx.level, "block.glass.place", shape::up(self.at, 1.0), 2.6, 1.5, Tier::Danger);
             }
             self.left -= 1;
             if self.left == 0 {
-                self.erupting = true;
-                self.voices.play(self.from, ERUPT);
-            }
-        } else if self.erupting {
-            let mut busy = false;
-            for index in 0..self.lanes.len() {
-                if self.lanes[index].delay > 0 {
-                    self.lanes[index].delay -= 1;
-                    busy = true;
-                    continue;
-                }
-                let total = self.lanes[index].length();
-                if self.lanes[index].head < total {
-                    busy = true;
-                    let prev = self.lanes[index].head;
-                    let next = (prev + self.speed).min(total);
-                    self.lanes[index].head = next;
-                    // Spikes rise as the wave passes each traced point.
-                    let from = self.from;
-                    let dir = self.lanes[index].dir;
-                    let upto = ((next / STEP).floor() as usize).min(self.lanes[index].path.len() - 1);
-                    while self.lanes[index].spawned < upto {
-                        self.lanes[index].spawned += 1;
-                        if self.lanes[index].spawned % 2 == 0 {
-                            let pt = self.lanes[index].path[self.lanes[index].spawned];
-                            let side = [-dir[1], dir[0]];
-                            let off = rng.range(-0.35, 0.35);
-                            let at = [pt[0] + side[0] * off, pt[1], pt[2] + side[1] * off];
-                            Spikes::erupt(
-                                cx.host,
-                                cx.dimension,
-                                "minecraft:packed_ice",
-                                &[at],
-                                self.spike_height,
-                                0.7,
-                                2,
-                                18,
-                                9,
-                                rng,
-                            );
-                            if self.tick % 3 == 0 {
-                                look::puff(
-                                    cx.host,
-                                    cx.level,
-                                    &Look::of(Pt::Snowflake).spread(0.3, 0.4, 0.3).count(4),
-                                    shape::up(at, 0.6),
-                                    Tier::Ambient,
-                                );
-                            }
-                        }
-                    }
-                    let head_pos = shape::ahead(from, dir, next);
-                    if self.tick % 2 == 0 {
-                        look::puff(
-                            cx.host,
-                            cx.level,
-                            &Look::dust(aim::LOCKED, 1.3).spread(0.4, 0.3, 0.4).count(4),
-                            shape::up(self.lanes[index].path.get(self.lanes[index].spawned).copied().unwrap_or(head_pos), 0.4),
-                            Tier::Show,
-                        );
-                    }
-                    self.hit_segment(cx, index, prev, next);
-                } else if self.lanes[index].tail < 8 {
-                    self.lanes[index].tail += 1;
-                    busy = true;
-                }
-            }
-            if !busy {
-                self.erupting = false;
+                self.erupt(cx, rng);
+                self.erupted = true;
+                self.tail = TAIL;
             }
         }
         self.voices.tick(cx.host, cx.level);
-        if !self.erupting && self.left <= 0 {
-            return Progress::Done;
-        }
         Progress::Running
     }
 

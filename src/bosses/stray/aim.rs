@@ -15,7 +15,7 @@ pub const AIM: u32 = 0x7FC8F8;
 /// A danger locked in: frost-white.
 pub const LOCKED: u32 = 0xEAF8FF;
 /// The archer's telegraph palette (blue aims, white locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.4), Look::dust(LOCKED, 1.8), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.4), Look::dust(LOCKED, 1.8), 7);
 
 /// The summoned watch, shared between the brain (which prunes and cleans it) and the call.
 pub type AddList = Arc<Mutex<Vec<u32>>>;
@@ -82,20 +82,6 @@ pub fn lane_points(from: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
     pts
 }
 
-/// The edges and centre of a lane that follows the ground (`path`), drawn at `y + 0.12`.
-pub fn path_points(path: &[P], dir: [f64; 2], half: f64) -> Vec<P> {
-    let side = [-dir[1], dir[0]];
-    let mut pts = Vec::new();
-    for (i, p) in path.iter().enumerate() {
-        let q = shape::up(*p, 0.12);
-        pts.push([q[0] + side[0] * half, q[1], q[2] + side[1] * half]);
-        pts.push([q[0] - side[0] * half, q[1], q[2] - side[1] * half]);
-        if i % 2 == 0 {
-            pts.push(q);
-        }
-    }
-    pts
-}
 
 /// Whether a fire, torch, lava or the like burns within two blocks of `at` (heat melts rime).
 pub fn near_heat(cx: &Ctx<'_>, at: P) -> bool {

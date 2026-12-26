@@ -31,10 +31,10 @@ pub const CONFIG: &str = "\
 # How likely it is picked against its other attacks (their weights add up; 0 turns it off).
 weight = 1.0
 # Seconds of wind-up: the ring under it and the gusts gathering.
-charge_seconds = 1.4
+charge_seconds = 1.2
 # The radius of the beat (the whole disc hurts), its damage, and its push.
-radius = 10.0
-damage = 12.0
+radius = 12.0
+damage = 14.0
 knockback = 1.5
 ";
 
@@ -50,9 +50,9 @@ impl Settings {
         let values = config::current(super::NAME);
         let key = |name: &str| format!("wing_gale.{name}");
         Self {
-            charge: (values.ranged(&key("charge_seconds"), 1.4, 0.0, 30.0) * 20.0) as i32,
-            radius: values.ranged(&key("radius"), 10.0, 2.0, 40.0),
-            damage: values.ranged(&key("damage"), 12.0, 0.0, 1000.0) as f32,
+            charge: (values.ranged(&key("charge_seconds"), 1.2, 0.0, 30.0) * 20.0) as i32,
+            radius: values.ranged(&key("radius"), 12.0, 2.0, 40.0),
+            damage: values.ranged(&key("damage"), 14.0, 0.0, 1000.0) as f32,
             knockback: values.ranged(&key("knockback"), 1.5, 0.0, 8.0) as f32,
         }
     }

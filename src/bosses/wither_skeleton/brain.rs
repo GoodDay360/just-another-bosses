@@ -65,11 +65,11 @@ impl Knight {
         }
     }
 
-    fn pick_weighted(&mut self, rng: &mut Rng, has_oath: bool, low: bool) -> usize {
+    fn pick_weighted(&mut self, rng: &mut Rng, has_oath: bool, low: bool, phase: usize) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if has_oath { 0.0 } else { 1.3 }), // Oath Line
             (1, 1.0),                              // Cinder Wave
-            (2, if low { 1.1 } else { 0.9 }),      // Black Flame
+            (2, if phase == 0 { 0.0 } else if low { 1.1 } else { 0.9 }), // Black Flame
             (3, 1.0),                              // Gate Slam
         ];
         if let Some(last) = self.last_move {
@@ -118,7 +118,7 @@ impl Brain for Knight {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         // Reeling from his own blight: the opening.
         if self.stagger > 0 {
             let ticks = std::mem::take(&mut self.stagger);
@@ -126,9 +126,9 @@ impl Brain for Knight {
         }
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let low = cx.health_fraction() <= 0.5;
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
         let has_oath = self.active.is_some();
-        let choice = self.pick_weighted(rng, has_oath, low);
+        let choice = self.pick_weighted(rng, has_oath, low, phase);
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => oath_line::OathLine::start(cx, rng, Some(target.id()), self.oath.clone())
                 .map(|m| Box::new(m) as Box<dyn Attack>),
@@ -145,7 +145,7 @@ impl Brain for Knight {
         attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.frame = self.frame.wrapping_add(1);
         // A line planted this tick.
         if let Some(line) = oath::lock(&self.oath).take() {
@@ -166,7 +166,7 @@ impl Brain for Knight {
                 Tier::Ambient,
             );
         }
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             if let Some(at) = cx.position() {
                 let k = hit::bulk(cx);
@@ -205,8 +205,14 @@ impl Brain for Knight {
         );
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.35 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.35
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

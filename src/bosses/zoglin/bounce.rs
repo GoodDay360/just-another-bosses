@@ -28,14 +28,14 @@ pub const CONFIG: &str = "\
 [wall_bounce]
 # Wall Bounce: a charge that caroms off the first wall it meets and runs the reflected leg.
 # The whole bent path is drawn before it moves. Physical, blockable.
-damage = 12.0
+damage = 14.0
 push = 1.0
 lift = 0.35
-wind_up_ticks = 22
-wind_up_jitter = 6
-speed = 1.4
+wind_up_ticks = 18
+wind_up_jitter = 5
+speed = 1.5
 length = 6.0
-half_width = 1.0
+half_width = 1.3
 stumble_ticks = 26
 ";
 
@@ -55,14 +55,14 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("wall_bounce.damage", 12.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("wall_bounce.damage", 14.0, 0.0, 1000.0) as f32,
             push: v.ranged("wall_bounce.push", 1.0, 0.0, 10.0),
             lift: v.ranged("wall_bounce.lift", 0.35, 0.0, 4.0),
-            wind: v.ranged("wall_bounce.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("wall_bounce.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            speed: v.ranged("wall_bounce.speed", 1.4, 0.2, 8.0),
+            wind: v.ranged("wall_bounce.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("wall_bounce.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            speed: v.ranged("wall_bounce.speed", 1.5, 0.2, 8.0),
             length: v.ranged("wall_bounce.length", 6.0, 1.0, 20.0),
-            half: v.ranged("wall_bounce.half_width", 1.0, 0.2, 6.0),
+            half: v.ranged("wall_bounce.half_width", 1.3, 0.2, 6.0),
             stumble: v.ranged("wall_bounce.stumble_ticks", 26.0, 5.0, 200.0) as i32,
         }
     }

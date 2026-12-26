@@ -25,9 +25,9 @@ pub const CONFIG: &str = "\
 [glacial_shot]
 # A frozen arrow loosed down a marked lane. Cover stops the lane short.
 range = 40.0
-damage = 12.0
+damage = 14.0
 # Half-width of the lane.
-width = 1.2
+width = 1.5
 # Below half health: chance a second shot follows the first.
 follow_chance = 0.55
 ";
@@ -85,7 +85,7 @@ impl FrostShot {
         let target = cx.aim_at(focus, range)?;
         let from = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(from, target);
-        let half = aim::value("glacial_shot.width", 1.2, 0.4, 4.0) * 0.5;
+        let half = aim::value("glacial_shot.width", 1.5, 0.4, 4.0) * 0.5;
         let length = aim::lane_cover(cx, from, dir, range, 2.4);
         if length < 2.0 {
             return None;
@@ -101,8 +101,8 @@ impl FrostShot {
             length,
             half,
             range,
-            damage: aim::value("glacial_shot.damage", 12.0, 0.0, 1000.0) as f32,
-            left: aim::windup(rng, 22, 8, 0.25) + PALETTE.lock,
+            damage: aim::value("glacial_shot.damage", 14.0, 0.0, 1000.0) as f32,
+            left: aim::windup(rng, 18, 6, 0.25) + PALETTE.lock,
             delay: 0,
             shots_left: if follow { 2 } else { 1 },
             focus,
@@ -238,7 +238,7 @@ impl Attack for FrostShot {
                 if let Some(target) = cx.aim_at(self.focus, self.range) {
                     self.aim(cx, target);
                 }
-                self.left = aim::windup(rng, 14, 6, 0.3) + PALETTE.lock;
+                self.left = aim::windup(rng, 11, 4, 0.3) + PALETTE.lock;
                 self.locked_clicked = false;
             }
         }

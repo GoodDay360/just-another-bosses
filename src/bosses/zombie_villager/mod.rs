@@ -1,9 +1,9 @@
-//! The Rotting Villager: a villager the rot never finished taking. One phase.
+//! The Rotting Villager: a villager the rot never finished taking. Two phases.
 //!
 //! It still keeps its stall: it tosses emeralds onto the ground — some **good** trades (healing
 //! and a cure), some **bad** ones (a hex, and the rot feeds him) — and watches you decide which
-//! to take before they close. Its own moves (`bargain`, `lurch`, `plague`) are rot-green and
-//! soul-flavoured: a hexing bargain, a lurching dash, and a lingering plague cloud.
+//! to take before they close. Its own moves (`bargain`, `drain`, `plague`) are rot-green and
+//! soul-flavoured: a hexing bargain, a draining feast of rot, and a lingering plague cloud.
 use crate::common::altar::{Altar, Trigger};
 use mod_api::Host;
 
@@ -16,7 +16,7 @@ use crate::common::variant::{self, Variant, VariantSpec};
 mod bargain;
 mod brain;
 mod hit;
-mod lurch;
+mod drain;
 mod plague;
 mod toss;
 mod trade;
@@ -39,19 +39,34 @@ pub const ALTAR: Altar = Altar {
     trigger: Trigger::Keystone("minecraft:emerald_block"),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: OWN_NAME,
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The rot is gone, and the villager finally rests.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I kept my emerald, and I am still waiting for a customer.",
-    text_color: "dark_green",
-    size: 1.44,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: OWN_NAME,
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The rot loosens its grip, and the stall goes quiet.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I kept my emerald, and I am still waiting for a customer.",
+        text_color: "dark_green",
+        size: 1.44,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Rot Unbound",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The rot is gone, and the villager finally rests.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Rot Unbound",
+        rise_line: "The Rift keeps the stall open, and the rot comes back to trade.",
+        text_color: "dark_green",
+        size: 1.44,
+    },
+];
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombie_villager",
@@ -85,11 +100,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 2.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 35,
-    recovery_seconds: 1.4,
-    base_armor: 4.0,
-    base_toughness: 1.0,
-    melee_damage: 8.0,
+    first_cooldown: 30,
+    recovery_seconds: 1.1,
+    base_armor: 6.0,
+    base_toughness: 2.0,
+    melee_damage: 11.0,
     knockback: 0.2,
     fire_resistance: false,
     icon: EMERALD,
@@ -122,7 +137,7 @@ pub fn config_text() -> String {
         brain::CONFIG,
         toss::CONFIG,
         bargain::CONFIG,
-        lurch::CONFIG,
+        drain::CONFIG,
         plague::CONFIG,
     ] {
         text.push('\n');

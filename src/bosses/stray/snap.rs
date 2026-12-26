@@ -23,8 +23,8 @@ use super::cold::{self, Queue};
 pub const CONFIG: &str = "\
 [snap]
 # Below half health: a ring of ice bursts out around the archer, shoving away what stands there.
-radius = 6.5
-damage = 7.0
+radius = 8.0
+damage = 10.0
 ";
 
 const CALL: Score = &[
@@ -62,17 +62,17 @@ pub struct GlacialSnap {
 impl GlacialSnap {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, queue: Queue) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let radius = aim::value("snap.radius", 6.5, 2.0, 12.0);
+        let radius = aim::value("snap.radius", 8.0, 2.0, 12.0);
         let mut voices = Voices::default();
         voices.play(center, CALL);
-        let left = aim::windup(rng, 16, 6, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 13, 5, 0.25) + PALETTE.lock;
         Some(Self {
             center,
             left,
             total: left,
             locked: false,
             radius,
-            damage: aim::value("snap.damage", 7.0, 0.0, 1000.0) as f32,
+            damage: aim::value("snap.damage", 10.0, 0.0, 1000.0) as f32,
             voices,
             queue,
             done: false,

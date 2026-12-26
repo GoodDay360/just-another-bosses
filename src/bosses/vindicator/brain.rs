@@ -134,9 +134,9 @@ impl Vindicator {
         }
     }
 
-    fn pick_weighted(&mut self, rng: &mut Rng, low: bool) -> usize {
+    fn pick_weighted(&mut self, rng: &mut Rng, low: bool, phase: usize) -> usize {
         let mut options: Vec<(usize, f64)> = vec![(0, 1.0), (1, 1.35), (2, 0.9)];
-        if low {
+        if phase > 0 && low {
             options.push((3, 1.15));
         }
         if let Some(last) = self.last_move {
@@ -174,7 +174,7 @@ impl Brain for Vindicator {
         }
     }
 
-    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) -> Option<Box<dyn Attack>> {
+    fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         // A living name on the List, in reach, calls for the execution.
@@ -197,8 +197,8 @@ impl Brain for Vindicator {
             return cleave::VerdictCleave::start(cx, rng, Some(named), true, self.list.clone())
                 .map(|move_| Box::new(move_) as Box<dyn Attack>);
         }
-        let low = cx.health_fraction() <= 0.5;
-        let mut choice = self.pick_weighted(rng, low);
+        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        let mut choice = self.pick_weighted(rng, low, phase);
         let mut attack: Option<Box<dyn Attack>> = match choice {
             1 => mark::NamedMark::start(cx, rng, target.id(), self.list.clone())
                 .map(|move_| Box::new(move_) as Box<dyn Attack>),
@@ -220,7 +220,7 @@ impl Brain for Vindicator {
         attack
     }
 
-    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, _phase: usize) {
+    fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.frame = self.frame.wrapping_add(1);
         if let Some(health) = cx.living.health(&*cx.host) {
             if self.last_health > 0.0 && health < self.last_health - 1e-3 {
@@ -228,7 +228,7 @@ impl Brain for Vindicator {
             }
             self.last_health = health;
         }
-        if !self.enraged && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
             self.enraged = true;
             self.turn(cx);
         }
@@ -291,8 +291,14 @@ impl Brain for Vindicator {
         );
     }
 
-    fn rate(&self, _phase: usize, health: f32) -> f64 {
-        if health > 0.5 { 1.0 } else { 1.35 }
+    fn rate(&self, phase: usize, health: f32) -> f64 {
+        if phase == 0 {
+            0.75
+        } else if health > 0.5 {
+            1.0
+        } else {
+            1.35
+        }
     }
 
     fn death(&mut self, cx: &mut Ctx<'_>) {

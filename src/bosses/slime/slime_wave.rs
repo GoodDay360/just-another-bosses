@@ -25,6 +25,7 @@ pub const CONFIG: &str = "\
 [slime_wave]
 # A broad wave bursts forward in an arc in front of it (physical, blockable): stand behind it
 # or out of the wedge. Radius is in blocks, half-angle either side of the line it faces.
+range = 28.0
 radius = 5.5
 half_angle_degrees = 75
 damage = 12.0
