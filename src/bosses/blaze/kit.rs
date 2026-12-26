@@ -44,6 +44,10 @@ pub struct BlazeKit;
 pub static KIT: BlazeKit = BlazeKit;
 
 impl Kit for BlazeKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::Unquenched::new()))
+    }
+
     fn count(&self) -> usize {
         4
     }

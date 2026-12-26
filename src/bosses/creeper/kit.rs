@@ -44,6 +44,10 @@ pub struct CreeperKit;
 pub static KIT: CreeperKit = CreeperKit;
 
 impl Kit for CreeperKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::FuseRelit::new()))
+    }
+
     fn count(&self) -> usize {
         4
     }

@@ -7,6 +7,7 @@ mod lattice;
 mod rods;
 mod step;
 mod sunfall;
+mod rise;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;

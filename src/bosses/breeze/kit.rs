@@ -34,6 +34,10 @@ pub struct BreezeKit;
 pub static KIT: BreezeKit = BreezeKit;
 
 impl Kit for BreezeKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::EndlessGale::new()))
+    }
+
     fn count(&self) -> usize {
         4
     }

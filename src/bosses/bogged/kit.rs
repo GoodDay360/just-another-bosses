@@ -35,6 +35,10 @@ pub struct BoggedKit;
 pub static KIT: BoggedKit = BoggedKit;
 
 impl Kit for BoggedKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::SunkenOath::new()))
+    }
+
     fn count(&self) -> usize {
         4
     }

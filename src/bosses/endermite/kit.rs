@@ -51,6 +51,10 @@ pub struct PearlKit;
 pub static KIT: PearlKit = PearlKit;
 
 impl Kit for PearlKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::OpenedDoor::new()))
+    }
+
     fn count(&self) -> usize {
         5
     }

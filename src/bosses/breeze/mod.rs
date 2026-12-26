@@ -4,6 +4,7 @@
 //! Its kit (`kit`): Cyclone Lanes, Downburst, Gale Crescents and, in its second wind, the Eye of the Storm.
 mod kit;
 mod moves;
+mod rise;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;
 

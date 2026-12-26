@@ -4,6 +4,7 @@
 //! Its kit (`kit`): Fen Rain, Rootsnare, Spore Bloom and, in its second wind, the Drowning Shot.
 mod kit;
 mod moves;
+mod rise;
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};

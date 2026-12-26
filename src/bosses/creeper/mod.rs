@@ -6,6 +6,7 @@
 mod fuse;
 mod kit;
 mod moves;
+mod rise;
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;
 
