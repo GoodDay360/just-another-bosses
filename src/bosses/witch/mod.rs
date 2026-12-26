@@ -26,6 +26,7 @@ mod brew;
 mod circle;
 mod toss;
 mod vanish;
+mod rite;
 
 pub const KIND: &str = "minecraft:witch";
 pub const NAME: &str = "witch";
@@ -94,7 +95,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: STAND,
     glow: 0xA050B0,
     sound: "minecraft:entity.witch.ambient",
-    show: None,
+    show: Some(rite::coven_stirs),
 };
 
 // --- The palette: cauldron violet while a danger is still choosing, acid green once it locks ---
@@ -293,6 +294,13 @@ impl Hex {
 }
 
 impl Brain for Hex {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::UnendingBrew::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             (POTION, EquipmentSlot::MainHand, "The Unbound Brew"),
