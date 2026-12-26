@@ -32,11 +32,11 @@ pub const CONFIG: &str = "\
 range = 40.0
 pillars = 3
 pillars_enraged = 4
-radius = 1.9
+radius = 2.4
 pillar_width = 1.5
 pillar_height = 4.5
-damage = 10.0
-fuse_seconds = 1.4
+damage = 13.0
+fuse_seconds = 1.2
 stand_seconds = 4.0
 # How far the flanking footprints sit from the prey.
 offset = 3.6
@@ -77,11 +77,11 @@ impl Settings {
         Self {
             range: v.ranged("pillar_take.range", 40.0, 8.0, 64.0),
             pillars: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 6.0) as usize,
-            radius: v.ranged("pillar_take.radius", 1.9, 0.8, 5.0),
+            radius: v.ranged("pillar_take.radius", 2.4, 0.8, 5.0),
             width: v.ranged("pillar_take.pillar_width", 1.5, 0.6, 3.0),
             height: v.ranged("pillar_take.pillar_height", 4.5, 1.5, 8.0),
-            damage: v.ranged("pillar_take.damage", 10.0, 0.0, 1000.0) as f32,
-            fuse: ticks("pillar_take.fuse_seconds", 1.4).max(LOCK + 6),
+            damage: v.ranged("pillar_take.damage", 13.0, 0.0, 1000.0) as f32,
+            fuse: ticks("pillar_take.fuse_seconds", 1.2).max(LOCK + 6),
             stand: ticks("pillar_take.stand_seconds", 4.0).max(24),
             offset: v.ranged("pillar_take.offset", 3.6, 1.5, 8.0),
         }
@@ -144,7 +144,7 @@ impl PillarTake {
             .into_iter()
             .map(|(at, tracks)| Mark { at, tracks })
             .collect();
-        let total = tell::windup(rng, (settings.fuse - 6).max(LOCK + 4), 8, 0.3).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.fuse - 6).max(LOCK + 4), 6, 0.3).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -234,7 +234,7 @@ impl Attack for PillarTake {
                 }
                 if left <= 1 {
                     self.erupt(cx, rng);
-                    Phase::Settle { left: 8 }
+                    Phase::Settle { left: 6 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

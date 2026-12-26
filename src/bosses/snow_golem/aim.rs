@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0xE8F4FF;
 /// A danger locked in: glacier blue.
 pub const LOCKED: u32 = 0x5CC8FF;
-/// The Guardian's telegraph palette (snow aims, glacier locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Guardian's telegraph palette (snow aims, glacier locks in the last 8 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 8);
 
 /// One of the Guardian's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {

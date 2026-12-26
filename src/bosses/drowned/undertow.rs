@@ -25,11 +25,11 @@ pub const CONFIG: &str = "\
 # A wide cone (length, half-angle degrees) surging back toward the Captain: soul damage (falloff
 # to edge_share) and a drag toward him.
 range = 44.0
-length = 9.0
-half_angle_degrees = 50.0
-damage = 6.0
+length = 11.0
+half_angle_degrees = 57.5
+damage = 10.0
 edge_share = 0.7
-windup_seconds = 1.1
+windup_seconds = 0.9
 pull = 1.1
 lift = 0.25
 ";
@@ -60,12 +60,12 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("undertow_pull.windup_seconds", 1.1, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("undertow_pull.windup_seconds", 0.9, 0.2, 10.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("undertow_pull.range", 44.0, 8.0, 64.0),
-            length: v.ranged("undertow_pull.length", 9.0, 2.0, 20.0),
-            half: v.ranged("undertow_pull.half_angle_degrees", 50.0, 10.0, 120.0).to_radians(),
-            damage: v.ranged("undertow_pull.damage", 6.0, 0.0, 1000.0) as f32,
+            length: v.ranged("undertow_pull.length", 11.0, 2.0, 20.0),
+            half: v.ranged("undertow_pull.half_angle_degrees", 57.5, 10.0, 120.0).to_radians(),
+            damage: v.ranged("undertow_pull.damage", 10.0, 0.0, 1000.0) as f32,
             edge: v.ranged("undertow_pull.edge_share", 0.7, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
@@ -106,7 +106,7 @@ impl UndertowPull {
         let from = cx.position()?;
         let center = ground_at(cx, from);
         let dir = shape::flat_dir(center, target);
-        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -227,7 +227,7 @@ impl Attack for UndertowPull {
                         .trail(Look::of(Pt::Bubble)),
                     );
                     score(&mut self.sound, shape::up(self.center, 0.9), SURGE);
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

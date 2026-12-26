@@ -23,13 +23,13 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [fist_slam]
 # Fist Slam: a physical front slam (sometimes twice; always twice when exposed). Blockable.
-damage = 13.0
+damage = 17.0
 push = 0.8
 lift = 0.3
-length = 2.0
-half_width = 1.1
-wind_up_ticks = 14
-wind_up_jitter = 4
+length = 2.5
+half_width = 1.35
+wind_up_ticks = 11
+wind_up_jitter = 3
 ";
 
 struct Settings {
@@ -46,13 +46,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("fist_slam.damage", 13.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("fist_slam.damage", 17.0, 0.0, 1000.0) as f32,
             push: v.ranged("fist_slam.push", 0.8, 0.0, 10.0),
             lift: v.ranged("fist_slam.lift", 0.3, 0.0, 4.0),
-            length: v.ranged("fist_slam.length", 2.0, 0.5, 8.0),
-            half: v.ranged("fist_slam.half_width", 1.1, 0.2, 6.0),
-            wind: v.ranged("fist_slam.wind_up_ticks", 14.0, 4.0, 100.0) as i32,
-            jitter: v.ranged("fist_slam.wind_up_jitter", 4.0, 0.0, 50.0) as i32,
+            length: v.ranged("fist_slam.length", 2.5, 0.5, 8.0),
+            half: v.ranged("fist_slam.half_width", 1.35, 0.2, 6.0),
+            wind: v.ranged("fist_slam.wind_up_ticks", 11.0, 4.0, 100.0) as i32,
+            jitter: v.ranged("fist_slam.wind_up_jitter", 3.0, 0.0, 50.0) as i32,
         }
     }
 }
@@ -196,7 +196,7 @@ impl Attack for FistSlam {
                             dir,
                         };
                     } else {
-                        self.step = Step::Leave { left: 8 };
+                        self.step = Step::Leave { left: 6 };
                     }
                 } else {
                     self.step = Step::Wind { left: left - 1, dir };

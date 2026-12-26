@@ -1,9 +1,9 @@
 //! Knockback Shot: the Bonewright looses a heavy, wide arrow meant to throw you off your feet.
 //!
 //! The lane is drawn from the bow toward the target (steel-grey tracking, moonlit white locked)
-//! and stops at solid cover. It does little damage, but whoever it catches is hurled back hard
-//! — out of cover, toward the stuck arrows, or off a ledge. A facing shield turns it and holds
-//! the shove to a fraction. An arrow that misses sticks and joins the Endless Quiver (`quiver`).
+//! and stops at solid cover. It hits hard and whoever it catches is hurled far back — out of
+//! cover, toward the stuck arrows, or off a ledge. A facing shield turns it and holds the shove
+//! to a fraction. An arrow that misses sticks and joins the Endless Quiver (`quiver`).
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -25,13 +25,14 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [knockback_shot]
 # Knockback Shot: a wide, heavy shot that shoves whoever it catches far back; a shield holds.
-damage = 5.0
-push = 2.6
-lift = 0.5
-wind_up_ticks = 16
-wind_up_jitter = 6
-length = 9.0
-half_width = 0.55
+# Length and width in vanilla-humanoid units (x bulk).
+damage = 10.0
+push = 3.4
+lift = 0.8
+wind_up_ticks = 14
+wind_up_jitter = 5
+length = 11.25
+half_width = 0.70
 flight_ticks = 3
 ";
 
@@ -50,13 +51,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("knockback_shot.damage", 5.0, 0.0, 500.0) as f32,
-            push: v.ranged("knockback_shot.push", 2.6, 0.0, 12.0),
-            lift: v.ranged("knockback_shot.lift", 0.5, 0.0, 4.0),
-            wind: v.ranged("knockback_shot.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("knockback_shot.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            length: v.ranged("knockback_shot.length", 9.0, 1.0, 20.0),
-            half: v.ranged("knockback_shot.half_width", 0.55, 0.1, 4.0),
+            damage: v.ranged("knockback_shot.damage", 10.0, 0.0, 500.0) as f32,
+            push: v.ranged("knockback_shot.push", 3.4, 0.0, 12.0),
+            lift: v.ranged("knockback_shot.lift", 0.8, 0.0, 4.0),
+            wind: v.ranged("knockback_shot.wind_up_ticks", 14.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("knockback_shot.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            length: v.ranged("knockback_shot.length", 11.25, 1.0, 20.0),
+            half: v.ranged("knockback_shot.half_width", 0.70, 0.1, 4.0),
             flight: v.ranged("knockback_shot.flight_ticks", 3.0, 1.0, 30.0) as i32,
         }
     }

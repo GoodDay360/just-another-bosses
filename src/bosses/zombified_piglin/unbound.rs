@@ -26,12 +26,12 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [wrath_unbound]
 # Wrath Unbound: the meter's eruption. A wide soul blast around him, then Speed and Strength.
-damage = 14.0
-push = 1.5
-lift = 0.5
-radius = 2.6
-wind_up_ticks = 18
-fervor_seconds = 6.0
+damage = 14.5
+push = 2.0
+lift = 0.6
+radius = 3.0
+wind_up_ticks = 16
+fervor_seconds = 7.0
 ";
 
 struct Settings {
@@ -47,12 +47,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("wrath_unbound.damage", 14.0, 0.0, 1000.0) as f32,
-            push: v.ranged("wrath_unbound.push", 1.5, 0.0, 10.0),
-            lift: v.ranged("wrath_unbound.lift", 0.5, 0.0, 4.0),
-            radius: v.ranged("wrath_unbound.radius", 2.6, 0.5, 10.0),
-            wind: v.ranged("wrath_unbound.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
-            fervor: (v.ranged("wrath_unbound.fervor_seconds", 6.0, 0.0, 30.0) * 20.0).round() as i32,
+            damage: v.ranged("wrath_unbound.damage", 14.5, 0.0, 1000.0) as f32,
+            push: v.ranged("wrath_unbound.push", 2.0, 0.0, 10.0),
+            lift: v.ranged("wrath_unbound.lift", 0.6, 0.0, 4.0),
+            radius: v.ranged("wrath_unbound.radius", 3.0, 0.5, 10.0),
+            wind: v.ranged("wrath_unbound.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
+            fervor: (v.ranged("wrath_unbound.fervor_seconds", 7.0, 0.0, 30.0) * 20.0).round() as i32,
         }
     }
 }
@@ -161,7 +161,8 @@ impl WrathUnbound {
                 cx.living.add_effect(cx.host, &ActiveEffect::new(key, ticks, 0, true, false, true));
             }
             if let Some(key) = cx.host.effect_key("minecraft:strength") {
-                cx.living.add_effect(cx.host, &ActiveEffect::new(key, ticks, 0, true, false, true));
+                let amp = if self.enraged { 1 } else { 0 };
+                cx.living.add_effect(cx.host, &ActiveEffect::new(key, ticks, amp, true, false, true));
             }
         }
     }

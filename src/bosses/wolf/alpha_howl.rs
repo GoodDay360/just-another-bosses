@@ -23,8 +23,8 @@ pub const CONFIG: &str = "\
 [alpha_howl]
 # A howl calls the pack (two wolves; three below half health) and rolls a shockwave ring out
 # to the marked edge, then she runs white-hot for a few seconds.
-radius = 7.0
-damage = 8.0
+radius = 8.8
+damage = 12.0
 wolves = 2
 wolves_low = 3
 speed_seconds = 6.0
@@ -76,7 +76,7 @@ pub struct AlphaHowl {
 impl AlphaHowl {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, _enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 24, 7, 0.1) + PALETTE.lock;
+        let left = aim::windup(rng, 19, 6, 0.1) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -84,8 +84,8 @@ impl AlphaHowl {
         Some(Self {
             owner: cx.entity.id(),
             center,
-            radius: aim::value("alpha_howl.radius", 7.0, 3.0, 12.0),
-            damage: aim::value("alpha_howl.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: aim::value("alpha_howl.radius", 8.8, 3.0, 12.0),
+            damage: aim::value("alpha_howl.damage", 12.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,

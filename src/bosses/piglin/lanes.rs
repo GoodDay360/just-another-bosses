@@ -23,13 +23,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [golden_lanes]
 # Golden Lanes: three parallel lanes toward the target; all flood together. Physical, blockable.
-damage = 10.0
+damage = 14.0
 lanes = 3
-spacing = 1.4
-length = 5.0
-half_width = 0.45
-wind_up_ticks = 24
-wind_up_jitter = 6
+spacing = 1.6
+length = 6.0
+half_width = 0.6
+wind_up_ticks = 20
+wind_up_jitter = 5
 ";
 
 struct Settings {
@@ -46,13 +46,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("golden_lanes.damage", 10.0, 0.0, 500.0) as f32,
+            damage: v.ranged("golden_lanes.damage", 14.0, 0.0, 500.0) as f32,
             lanes: v.ranged("golden_lanes.lanes", 3.0, 1.0, 7.0) as usize,
-            spacing: v.ranged("golden_lanes.spacing", 1.4, 0.4, 5.0),
-            length: v.ranged("golden_lanes.length", 5.0, 1.0, 12.0),
-            half: v.ranged("golden_lanes.half_width", 0.45, 0.15, 3.0),
-            wind: v.ranged("golden_lanes.wind_up_ticks", 24.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("golden_lanes.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            spacing: v.ranged("golden_lanes.spacing", 1.6, 0.4, 5.0),
+            length: v.ranged("golden_lanes.length", 6.0, 1.0, 12.0),
+            half: v.ranged("golden_lanes.half_width", 0.6, 0.15, 3.0),
+            wind: v.ranged("golden_lanes.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("golden_lanes.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }
@@ -167,7 +167,7 @@ impl Attack for GoldenLanes {
                     );
                 }
                 if left <= 1 {
-                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.5, 0.2);
+                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.7, 0.25);
                     for i in 0..n {
                         let from = lane_from(me, dir, i, n, spacing);
                         hit::lane_hit(cx, from, dir, len, half, 2.6 * k, blow);

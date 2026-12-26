@@ -30,10 +30,10 @@ pub const CONFIG: &str = "\
 # Below half health: egg sacs hang over the fight; break them before they hatch, or their
 # venom drops on the circle below and spawns cave spiderlings.
 range = 28.0
-radius = 3.0
+radius = 3.75
 count = 3
-hatch_seconds = 2.6
-damage = 5.0
+hatch_seconds = 2.2
+damage = 8.0
 spider_seconds = 12.0
 spiders = 2
 weight = 1.1
@@ -98,9 +98,9 @@ impl EggSacs {
             return None;
         }
         let range = aim::value("egg_sacs.range", 28.0, 4.0, 64.0);
-        let radius = aim::value("egg_sacs.radius", 3.0, 1.2, 8.0);
+        let radius = aim::value("egg_sacs.radius", 3.75, 1.2, 8.0);
         let count = aim::value("egg_sacs.count", 3.0, 1.0, 5.0) as usize;
-        let hatch = (aim::value("egg_sacs.hatch_seconds", 2.6, 0.8, 6.0) * 20.0).round() as i32;
+        let hatch = (aim::value("egg_sacs.hatch_seconds", 2.2, 0.8, 6.0) * 20.0).round() as i32;
         let first = cx.aim_at(focus, range)?;
         let fighters = cx.fighters(range);
         let mut bases = vec![first];
@@ -162,7 +162,7 @@ impl EggSacs {
         Some(Self {
             owner: cx.entity.id(),
             sacs,
-            damage: aim::value("egg_sacs.damage", 5.0, 0.0, 1000.0) as f32,
+            damage: aim::value("egg_sacs.damage", 8.0, 0.0, 1000.0) as f32,
             spiders: aim::value("egg_sacs.spiders", 2.0, 0.0, 4.0) as usize,
             spider_ticks: (aim::value("egg_sacs.spider_seconds", 12.0, 2.0, 60.0) * 20.0).round() as i32,
             tail: 8,

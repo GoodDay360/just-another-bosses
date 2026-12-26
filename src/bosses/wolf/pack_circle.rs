@@ -28,11 +28,11 @@ pub const CONFIG: &str = "\
 # Wolf-shadows circle the mark; a shadow lunges only when your back is to it and no wall
 # stands between you. Below half health the ring lunges twice.
 range = 34.0
-radius = 5.2
-damage = 9.0
-width = 1.2
+radius = 6.5
+damage = 12.0
+width = 1.5
 # Seconds the pack circles before the first lunge.
-circle_seconds = 2.2
+circle_seconds = 1.8
 weight = 1.3
 ";
 
@@ -105,16 +105,16 @@ impl PackCircle {
         let range = aim::value("pack_circle.range", 34.0, 4.0, 64.0);
         let target = cx.pick_target(rng, range, focus)?;
         let center = aim::ground(cx, target.position(&*cx.host)?);
-        let left = (aim::value("pack_circle.circle_seconds", 2.2, 0.5, 6.0) * 20.0).round() as i32;
+        let left = (aim::value("pack_circle.circle_seconds", 1.8, 0.5, 6.0) * 20.0).round() as i32;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
         Some(Self {
             center,
-            radius: aim::value("pack_circle.radius", 5.2, 2.5, 10.0),
-            half: aim::value("pack_circle.width", 1.2, 0.4, 3.0) * 0.5,
-            damage: aim::value("pack_circle.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: aim::value("pack_circle.radius", 6.5, 2.5, 10.0),
+            half: aim::value("pack_circle.width", 1.5, 0.4, 3.0) * 0.5,
+            damage: aim::value("pack_circle.damage", 12.0, 0.0, 1000.0) as f32,
             range,
             focus: Some(target.id()),
             angle: rng.unit() * std::f64::consts::TAU,

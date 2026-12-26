@@ -19,15 +19,15 @@ pub const CONFIG: &str = "\
 # The Toll: scattered gold. He reabsorbs coins near him (or left too long) to stack armor;
 # a player who steps on one first denies it and gains a burst of Speed.
 coin_seconds = 6.0
-magnet_delay_ticks = 30
+magnet_delay_ticks = 20
 # Blocks per tick a released coin drifts toward him.
-magnet_speed = 0.14
-absorb_radius = 1.6
-pickup_radius = 1.15
-armor_per_coin = 2.0
+magnet_speed = 0.15
+absorb_radius = 1.8
+pickup_radius = 1.25
+armor_per_coin = 2.5
 max_stacks = 6
 armor_seconds = 10.0
-player_speed_seconds = 4.0
+player_speed_seconds = 5.0
 ";
 
 pub struct Settings {
@@ -50,14 +50,14 @@ impl Settings {
         };
         Self {
             coin_ticks: ticks("the_toll.coin_seconds", 6.0).max(20),
-            magnet_delay: ticks("the_toll.magnet_delay_ticks", 1.5),
-            magnet_speed: v.ranged("the_toll.magnet_speed", 0.14, 0.0, 2.0),
-            absorb_radius: v.ranged("the_toll.absorb_radius", 1.6, 0.2, 10.0),
-            pickup_radius: v.ranged("the_toll.pickup_radius", 1.15, 0.2, 5.0),
-            armor_per_coin: v.ranged("the_toll.armor_per_coin", 2.0, 0.0, 20.0),
+            magnet_delay: ticks("the_toll.magnet_delay_ticks", 1.0),
+            magnet_speed: v.ranged("the_toll.magnet_speed", 0.15, 0.0, 2.0),
+            absorb_radius: v.ranged("the_toll.absorb_radius", 1.8, 0.2, 10.0),
+            pickup_radius: v.ranged("the_toll.pickup_radius", 1.25, 0.2, 5.0),
+            armor_per_coin: v.ranged("the_toll.armor_per_coin", 2.5, 0.0, 20.0),
             max_stacks: v.ranged("the_toll.max_stacks", 6.0, 1.0, 20.0) as usize,
             armor_ticks: ticks("the_toll.armor_seconds", 10.0),
-            speed_ticks: ticks("the_toll.player_speed_seconds", 4.0),
+            speed_ticks: ticks("the_toll.player_speed_seconds", 5.0),
         }
     }
 }

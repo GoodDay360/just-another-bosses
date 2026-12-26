@@ -22,13 +22,15 @@ use super::{NAME, REACH};
 
 pub const CONFIG: &str = "\
 [reaping_arc]
-# Reaping Arc: a wide physical cleave, sometimes followed by a quick back-swing.
-damage = 12.0
-push = 0.6
-lift = 0.25
-radius = 2.4
-wind_up_ticks = 18
-wind_up_jitter = 6
+# Reaping Arc: a wide physical cleave (half_angle_degrees either side of the aim), sometimes
+# followed by a quick back-swing.
+damage = 15.5
+push = 0.8
+lift = 0.35
+radius = 2.9
+half_angle_degrees = 58.0
+wind_up_ticks = 16
+wind_up_jitter = 5
 ";
 
 struct Settings {
@@ -36,6 +38,7 @@ struct Settings {
     push: f64,
     lift: f64,
     radius: f64,
+    half_angle: f64,
     wind: i32,
     jitter: i32,
 }
@@ -44,12 +47,15 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("reaping_arc.damage", 12.0, 0.0, 1000.0) as f32,
-            push: v.ranged("reaping_arc.push", 0.6, 0.0, 10.0),
-            lift: v.ranged("reaping_arc.lift", 0.25, 0.0, 4.0),
-            radius: v.ranged("reaping_arc.radius", 2.4, 0.5, 8.0),
-            wind: v.ranged("reaping_arc.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("reaping_arc.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            damage: v.ranged("reaping_arc.damage", 15.5, 0.0, 1000.0) as f32,
+            push: v.ranged("reaping_arc.push", 0.8, 0.0, 10.0),
+            lift: v.ranged("reaping_arc.lift", 0.35, 0.0, 4.0),
+            radius: v.ranged("reaping_arc.radius", 2.9, 0.5, 8.0),
+            half_angle: v
+                .ranged("reaping_arc.half_angle_degrees", 58.0, 20.0, 120.0)
+                .to_radians(),
+            wind: v.ranged("reaping_arc.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("reaping_arc.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }
@@ -123,9 +129,10 @@ impl ReapingArc {
     fn cut(&mut self, cx: &mut Ctx<'_>, me: P, dir: [f64; 2], sweep: f64) {
         let k = self.k;
         let radius = self.settings.radius * k;
+        let half_angle = self.settings.half_angle;
         let blow = Blow::new(self.settings.damage, Kind::Physical)
             .push(self.settings.push, self.settings.lift);
-        hit::arc_hit(cx, me, dir, radius, 1.05, 2.6 * k, blow);
+        hit::arc_hit(cx, me, dir, radius, half_angle, 2.6 * k, blow);
         stage::play(
             cx.host,
             cx.dimension,
@@ -133,7 +140,7 @@ impl ReapingArc {
                 center: shape::up(me, 1.0 * k),
                 radius: radius * 0.93,
                 from: dir,
-                sweep: sweep * 2.1,
+                sweep: sweep * 2.0 * half_angle,
                 ticks: 6,
                 look: hit::AIM,
                 depth: 2,
@@ -177,7 +184,7 @@ impl Attack for ReapingArc {
                 {
                     dir = shape::flat_dir(me, aim);
                 }
-                let pts = hit::arc_points(me, dir, radius, 1.05);
+                let pts = hit::arc_points(me, dir, radius, self.settings.half_angle);
                 hit::danger(cx, &pts, locked);
                 if left == LOCK {
                     sound::play(
@@ -193,7 +200,7 @@ impl Attack for ReapingArc {
                 if left <= 1 {
                     self.cut(cx, me, dir, sweep);
                     self.beat += 1;
-                    let chance = if self.enraged { 0.45 } else { 0.3 };
+                    let chance = if self.enraged { 0.5 } else { 0.35 };
                     if self.beat == 1 && rng.unit() < chance {
                         let wind = 7 + (rng.unit() * 3.0) as i32;
                         self.step = Step::Wind {

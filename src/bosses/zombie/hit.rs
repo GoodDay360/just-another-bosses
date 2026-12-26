@@ -20,7 +20,7 @@ pub const GLOW: i32 = 0x8E5CE6;
 /// The courtiers' glow.
 pub const ECHO_GLOW: i32 = 0x3FD6C8;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The lord's size against a vanilla humanoid (1.95 blocks tall): every reach and radius below
 /// is a vanilla-sized number times this, so the shared size table retunes the moveset.
@@ -39,19 +39,19 @@ pub fn echo_danger(cx: &mut Ctx<'_>, points: &[P], locked: bool) {
     look::draw(cx.host, cx.level, look, points, Tier::Danger);
 }
 
-pub fn lane_points(center: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
-    let from = shape::up(center, 0.12);
-    let mut pts = shape::strip(from, dir, length, half, 10, 3);
-    let mid = shape::ahead(from, dir, length * 0.5);
-    let side = [-dir[1] * half, 0.0, dir[0] * half];
-    pts.extend(shape::line(shape::add(mid, side), shape::sub(mid, side), 5));
-    pts
-}
-
 pub fn disc_points(center: P, radius: f64) -> Vec<P> {
     let ground = shape::up(center, 0.12);
     let mut pts = shape::ring(ground, radius, 28, 0.0);
     pts.extend(shape::ring(ground, radius * 0.55, 14, 0.0));
+    pts
+}
+
+/// The outline of a flat arc (a cleave's sector): two edges around `dir` and the far arc, plus
+/// an inner arc to read the sweep.
+pub fn arc_points(center: P, dir: [f64; 2], radius: f64, half_angle: f64) -> Vec<P> {
+    let ground = shape::up(center, 0.12);
+    let mut pts = shape::wedge(ground, dir, radius, half_angle * 2.0, 34);
+    pts.extend(shape::arc(ground, radius * 0.55, dir, half_angle * 2.0, 14));
     pts
 }
 
@@ -108,25 +108,32 @@ pub fn disc_hit(cx: &mut Ctx<'_>, center: P, radius: f64, height: f64, blow: Blo
     hit
 }
 
-pub fn lane_hit(
+/// Hits everyone inside the flat arc of `radius` around `dir` from `center`, `half_angle` to
+/// either side: the same sector `arc_points` draws. Blows come from the centre, so a shield
+/// facing him turns a physical cleave.
+pub fn arc_hit(
     cx: &mut Ctx<'_>,
-    from: P,
+    center: P,
     dir: [f64; 2],
-    length: f64,
-    half: f64,
+    radius: f64,
+    half_angle: f64,
     height: f64,
     blow: Blow,
 ) -> Hit {
-    let mid = shape::ahead(from, dir, length / 2.0);
+    let cos = half_angle.cos();
     let mut hit = Hit::default();
-    for (entity, at) in strike::within(cx, mid, length / 2.0 + half, height) {
-        if !strike::on_lane(from, dir, length, half, at)
-            || at[1] < from[1] - 1.0
-            || at[1] > from[1] + height
-        {
+    for (entity, at) in strike::within(cx, center, radius, height) {
+        let dx = at[0] - center[0];
+        let dz = at[2] - center[2];
+        let d = (dx * dx + dz * dz).sqrt();
+        if d > radius {
             continue;
         }
-        strike_one(cx, entity, from, blow, &mut hit);
+        // Right on top of him there is no bearing to test; anywhere else it must be in the arc.
+        if d > 0.35 && (dx * dir[0] + dz * dir[1]) / d < cos {
+            continue;
+        }
+        strike_one(cx, entity, center, blow, &mut hit);
     }
     hit
 }

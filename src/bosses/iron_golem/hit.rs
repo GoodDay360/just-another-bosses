@@ -15,7 +15,7 @@ pub const LOCKED: Look = Look::dust(0xEEF2F7, 1.8);
 /// The plates' glow.
 pub const GLOW: i32 = 0xBFD0E0;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.

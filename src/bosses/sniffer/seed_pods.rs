@@ -22,8 +22,8 @@ pub const CONFIG: &str = "\
 [seed_pods]
 # Seed pods thrown onto marks around the mark burst when they land (more below half health).
 range = 28.0
-damage = 6.0
-radius = 2.6
+damage = 9.5
+radius = 3.25
 count = 4
 count_low = 6
 weight = 1.0
@@ -42,7 +42,7 @@ const POP: Score = &[
 ];
 
 const POD_BLAST: Blast = Blast {
-    radius: 2.8,
+    radius: 3.4,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:spore_blossom_air", 4), ("minecraft:poof", 3)],
     sound: "minecraft:block.mangrove_roots.break",
@@ -61,26 +61,28 @@ impl SeedPods {
         let range = aim::value("seed_pods.range", 28.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let centre = aim::ground(cx, target);
-        let radius = aim::value("seed_pods.radius", 2.6, 1.2, 6.0);
+        let radius = aim::value("seed_pods.radius", 3.25, 1.2, 6.0);
         let count = if enraged {
             aim::value("seed_pods.count_low", 6.0, 1.0, 10.0) as usize
         } else {
             aim::value("seed_pods.count", 4.0, 1.0, 10.0) as usize
         };
-        let base = aim::windup(rng, 22, 6, 0.15) + PALETTE.lock;
+        let base = aim::windup(rng, 19, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, CALL);
         let mut marks = Vec::new();
+        let spin = rng.unit() * std::f64::consts::TAU;
         for i in 0..count {
-            let a = i as f64 * 2.1 + rng.unit() * 0.5;
-            let r = if i == 0 { 0.0 } else { 1.8 + i as f64 * 0.6 };
+            // Golden-angle scatter: pods sit clear of one another and land in turn.
+            let a = spin + i as f64 * 2.399963;
+            let r = if i == 0 { 0.0 } else { radius * 1.35 * (i as f64).sqrt() };
             let at = aim::ground(cx, [centre[0] + r * a.cos(), centre[1], centre[2] + r * a.sin()]);
-            marks.push(Mark::new(at, radius, base + i as i32 * 5, 0));
+            marks.push(Mark::new(at, radius, base + i as i32 * 6, 0));
         }
         Some(Self {
             marks,
             radius,
-            damage: aim::value("seed_pods.damage", 6.0, 0.0, 1000.0) as f32,
+            damage: aim::value("seed_pods.damage", 9.5, 0.0, 1000.0) as f32,
             voices,
             tail: 5,
         })

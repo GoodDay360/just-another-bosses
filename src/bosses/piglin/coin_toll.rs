@@ -24,12 +24,12 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [coin_toll]
 # Coin Toll: a gold burst on a marked disc at the target; it scatters coins in a ring.
-damage = 9.0
-radius = 2.0
-coins = 5
-spread = 2.2
-wind_up_ticks = 22
-wind_up_jitter = 6
+damage = 13.0
+radius = 2.6
+coins = 6
+spread = 2.8
+wind_up_ticks = 18
+wind_up_jitter = 5
 ";
 
 struct Settings {
@@ -45,12 +45,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("coin_toll.damage", 9.0, 0.0, 500.0) as f32,
-            radius: v.ranged("coin_toll.radius", 2.0, 0.5, 8.0),
-            coins: v.ranged("coin_toll.coins", 5.0, 1.0, 12.0) as usize,
-            spread: v.ranged("coin_toll.spread", 2.2, 0.4, 8.0),
-            wind: v.ranged("coin_toll.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("coin_toll.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            damage: v.ranged("coin_toll.damage", 13.0, 0.0, 500.0) as f32,
+            radius: v.ranged("coin_toll.radius", 2.6, 0.5, 8.0),
+            coins: v.ranged("coin_toll.coins", 6.0, 1.0, 12.0) as usize,
+            spread: v.ranged("coin_toll.spread", 2.8, 0.4, 8.0),
+            wind: v.ranged("coin_toll.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("coin_toll.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }
@@ -148,7 +148,7 @@ impl Attack for CoinToll {
                     );
                 }
                 if left <= 1 {
-                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.5, 0.2);
+                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.6, 0.25);
                     hit::disc_hit(cx, spot, radius, 2.6 * k, blow);
                     let center = shape::up(spot, 0.6);
                     impact::flash(cx.host, cx.level, center, 0xFFF4C2, Tier::Show);

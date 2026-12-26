@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0x3FA7A0;
 /// A danger locked in: acid green.
 pub const LOCKED: u32 = 0xC8F25A;
-/// The Stalker's telegraph palette (teal aims, acid locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Stalker's telegraph palette (teal aims, acid locks in the last 7 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 7);
 
 /// One of the Stalker's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {

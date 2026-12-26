@@ -21,9 +21,9 @@ pub const CONFIG: &str = "\
 [ice_lance]
 # A cover-limited lane of ice spikes from the Guardian through the mark; two below half health.
 range = 28.0
-damage = 8.0
-length = 14.0
-width = 1.6
+damage = 12.5
+length = 15.0
+width = 2.0
 weight = 1.0
 ";
 
@@ -62,9 +62,9 @@ impl IceLance {
         let target = cx.aim_at(focus, range)?;
         let from = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(from, target);
-        let max_len = aim::value("ice_lance.length", 14.0, 4.0, 26.0);
+        let max_len = aim::value("ice_lance.length", 15.0, 4.0, 26.0);
         let length = aim::lane_cover(cx, from, dir, max_len, 2.2).max(3.0);
-        let left = aim::windup(rng, 22, 7, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
@@ -73,13 +73,13 @@ impl IceLance {
             from,
             dir,
             length,
-            half: aim::value("ice_lance.width", 1.6, 0.6, 4.0) * 0.5,
-            damage: aim::value("ice_lance.damage", 8.0, 0.0, 1000.0) as f32,
+            half: aim::value("ice_lance.width", 2.0, 0.6, 4.0) * 0.5,
+            damage: aim::value("ice_lance.damage", 12.5, 0.0, 1000.0) as f32,
             max_len,
             range,
             focus,
             left,
-            offsets: if enraged { vec![-1.7, 1.7] } else { vec![0.0] },
+            offsets: if enraged { vec![-1.9, 1.9] } else { vec![0.0] },
             locked: false,
             voices,
             tail: 6,
@@ -128,7 +128,7 @@ impl Attack for IceLance {
             if self.left <= 0 {
                 self.done = true;
                 self.tail = 6;
-                let blow = Blow::new(self.damage, Kind::Physical).push(0.5, 0.3);
+                let blow = Blow::new(self.damage, Kind::Physical).push(0.8, 0.4);
                 for start in self.lane_starts() {
                     strike::lane(cx, start, self.dir, self.length, self.half, 2.6, blow, None);
                     let mut d = 0.8;

@@ -1,14 +1,17 @@
-//! The Silk Widow, a spider grown huge on souls caught in her web.
+//! The Silk Widow, a spider grown huge on souls caught in her web. A mini-boss in two phases:
+//! its first shell (35% of the fight) is **The Silk Widow**, its second (65%) is **The
+//! Soul-Weaver**.
 //!
 //! Her fight is the web: three silk anchors spun around her, strands between their tops, and
 //! the bridges she climbs onto. **Web Bridges**: while she perches on the bridge between two
 //! anchors, cut either supporting anchor (strike its hitbox at the base) and the bridge gives
 //! way — she falls and is left stunned; leave it standing and she drops onto a marked circle.
 //!
-//! Around her web: Web Snare (a web patch that bursts, then tightens and roots), Pounce (a
-//! leap onto a marked circle, a second hop below half health), Brood Sac (egg sacs that hatch
-//! cave spiderlings below half health) and Web Burst (a close ring of silk that shoves away
-//! whoever hugs her, below half health).
+//! Around her web: Web Snare (a web patch that bursts, then tightens and roots), Silk Reel (a
+//! wide silk lash in front of her that hooks and drags in whoever it catches; a shield facing
+//! her turns it, and below half health she reels twice), Brood Sac (egg sacs that hatch cave
+//! spiderlings below half health) and Web Burst (a close ring of silk that shoves away whoever
+//! hugs her, below half health).
 //!
 //! Runs on the shared `common::neutral` brain (`Profile` + its own `common::kit::Kit`).
 use mod_api::ServerHost;
@@ -62,19 +65,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: "The Silk Widow",
-    bar_color: "red",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The dead can finally leave my web.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The dead cannot pass on here, so I keep them in my web.",
-    text_color: "dark_red",
-    size: 3.44,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: "The Silk Widow",
+        bar_color: "red",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "You cut one thread; the web holds.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The dead cannot pass on here, so I keep them in my web.",
+        text_color: "dark_red",
+        size: 3.44,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Soul-Weaver",
+        bar_color: "purple",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The dead can finally leave my web.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Soul-Weaver",
+        rise_line: "The Rift opens, and every soul in my web answers me.",
+        text_color: "dark_purple",
+        size: 3.44,
+    },
+];
 
 
 // The Widow's own voice: silk pulled, thread snapped, chitin scraping, the hiss under it.
@@ -90,7 +108,7 @@ const SNARE_CUE: Cue = &[
     cue::layer(8, "block.tripwire.click_on", 0.7, 2.0),
     cue::layer(14, "entity.spider.ambient", 0.65, 2.2),
 ];
-const POUNCE_CUE: Cue = &[
+const REEL_CUE: Cue = &[
     cue::layer(0, "entity.spider.step", 0.5, 2.6),
     cue::layer(2, "entity.spider.ambient", 0.55, 2.2),
     cue::layer(8, "entity.spider.hiss", 0.75, 2.2),
@@ -118,14 +136,14 @@ const ABILITIES: [Ability; 5] = [
         cue: WEB_LINE_CUE,
         item: "minecraft:string",
         color: [0.81, 0.91, 0.86],
-        damage: 15.0,
+        damage: 18.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 4.5,
+        radius: 5.4,
         count: 1,
-        windup: 30,
+        windup: 26,
         weight: 1.1,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:block.cobweb.place",
         summon: None,
@@ -137,35 +155,35 @@ const ABILITIES: [Ability; 5] = [
         cue: SNARE_CUE,
         item: "minecraft:cobweb",
         color: [0.81, 0.91, 0.86],
-        damage: 6.0,
+        damage: 10.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 4.6,
+        radius: 5.8,
         count: 1,
-        windup: 28,
+        windup: 23,
         weight: 1.0,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:block.cobweb.place",
         summon: None,
         effect: Some("minecraft:slowness"),
     },
     Ability {
-        section: "pounce",
-        shape: Shape::Leap,
-        cue: POUNCE_CUE,
-        item: "minecraft:spider_eye",
-        color: [0.61, 1.0, 0.48],
-        damage: 14.0,
+        section: "silk_reel",
+        shape: Shape::Cross,
+        cue: REEL_CUE,
+        item: "minecraft:string",
+        color: [0.81, 0.91, 0.86],
+        damage: 16.0,
         kind: Kind::Physical,
-        blockable: false,
-        radius: 4.2,
+        blockable: true,
+        radius: 5.4,
         count: 1,
-        windup: 26,
+        windup: 22,
         weight: 1.0,
-        tease: false,
+        tease: true,
         early: true,
-        sound: "minecraft:entity.spider.ambient",
+        sound: "minecraft:block.cobweb.place",
         summon: None,
         effect: None,
     },
@@ -178,8 +196,8 @@ const ABILITIES: [Ability; 5] = [
         damage: 0.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 3.0,
-        count: 2,
+        radius: 3.8,
+        count: 3,
         windup: 26,
         weight: 1.1,
         tease: false,
@@ -194,12 +212,12 @@ const ABILITIES: [Ability; 5] = [
         cue: BURST_CUE,
         item: "minecraft:string",
         color: [0.61, 1.0, 0.48],
-        damage: 9.0,
+        damage: 13.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 7.5,
+        radius: 9.4,
         count: 1,
-        windup: 24,
+        windup: 20,
         weight: 1.1,
         tease: false,
         early: false,
@@ -239,7 +257,7 @@ impl Kit for WidowKit {
         match index {
             0 => Some(Box::new(web_line::WebLine::start(cx, rng, focus, enraged)?)),
             1 => Some(Box::new(web_snare::WebSnare::start(cx, rng, focus, enraged)?)),
-            2 => Some(Box::new(pounce::Pounce::start(cx, rng, focus, enraged)?)),
+            2 => Some(Box::new(pounce::SilkReel::start(cx, rng, focus, enraged)?)),
             3 => Some(Box::new(brood_sac::BroodSac::start(cx, rng, focus, enraged)?)),
             4 => Some(Box::new(web_burst::WebBurst::start(cx, rng, enraged)?)),
             _ => None,
@@ -257,7 +275,7 @@ pub static PROFILE: Profile = Profile {
     own_name: "The Silk Widow",
     marker: MARKER,
     reach: 42.0,
-    first_cooldown: 60,
+    first_cooldown: 46,
     fight_scale: 30.0,
     phases: &PHASES,
     abilities: &ABILITIES,
@@ -271,8 +289,8 @@ pub static PROFILE: Profile = Profile {
     death_color: [0.81, 0.91, 0.86],
     death_item: "minecraft:string",
     voice: "minecraft:entity.spider.ambient",
-    cadence_rate_above: 0.9,
-    cadence_rate_below: 1.3,
+    cadence_rate_above: 0.95,
+    cadence_rate_below: 1.35,
     kit: Some(&KIT),
 };
 

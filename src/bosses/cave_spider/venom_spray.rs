@@ -21,10 +21,10 @@ use super::venom;
 pub const CONFIG: &str = "\
 [venom_spray]
 # A cone of venom in front of the Stalker, through armour; bites with venom.
-range = 8.0
-damage = 7.0
+range = 10.0
+damage = 10.0
 # Total angle of the cone, in degrees.
-angle = 48.0
+angle = 58.0
 weight = 1.1
 ";
 
@@ -59,11 +59,11 @@ pub struct VenomSpray {
 
 impl VenomSpray {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let range = aim::value("venom_spray.range", 8.0, 3.0, 16.0);
+        let range = aim::value("venom_spray.range", 10.0, 3.0, 16.0);
         let target = cx.aim_at(focus, range * 1.9)?;
         let apex = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(apex, target);
-        let left = aim::windup(rng, 24, 8, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 19, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, SPIT);
@@ -73,8 +73,8 @@ impl VenomSpray {
             apex,
             dir,
             range,
-            half: aim::value("venom_spray.angle", 48.0, 10.0, 140.0).to_radians() * 0.5,
-            damage: aim::value("venom_spray.damage", 7.0, 0.0, 1000.0) as f32,
+            half: aim::value("venom_spray.angle", 58.0, 10.0, 140.0).to_radians() * 0.5,
+            damage: aim::value("venom_spray.damage", 10.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,
@@ -138,7 +138,7 @@ impl Attack for VenomSpray {
                 self.spray(cx);
                 if self.sweeps_left > 1 {
                     self.sweeps_left -= 1;
-                    self.left = aim::windup(rng, 10, 4, 0.2) + PALETTE.lock;
+                    self.left = aim::windup(rng, 8, 3, 0.2) + PALETTE.lock;
                     self.total = self.left;
                     self.locked = false;
                     if let Some(target) = cx.aim_at(self.focus, self.range * 2.4) {

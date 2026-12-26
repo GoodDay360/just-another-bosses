@@ -4,7 +4,7 @@
 //! by an orbiting green halo and a Weakness icon in the HUD (a readable meter, one level per
 //! charge); it fades charge by charge on its own, and **milk** clears it at once (the icon
 //! vanishing before we take it off). At the third charge a green ring tightens around the
-//! player as a last warning; the fourth bursts: a small Soul hit and the venom is spent.
+//! player as a last warning; the fourth bursts: a Soul hit and the venom is spent.
 //!
 //! Attacks only report which entity they bit; the Stalker's presence drains the queue and
 //! runs the meters, so all venom state cleans up with the fight.
@@ -33,7 +33,7 @@ static QUEUE: Mutex<Vec<(u32, u32, u8)>> = Mutex::new(Vec::new());
 pub const MAX_CHARGES: u8 = 4;
 const DECAY_TICKS: i32 = 90;
 const WEAK_TICKS: i32 = 120;
-const BURST_DAMAGE: f32 = 4.0;
+const BURST_DAMAGE: f32 = 9.0;
 
 struct Venom {
     owner: u32,

@@ -1,7 +1,7 @@
 //! Hour Hand: the Timekeeper's arm becomes the clock's hand. A half-disc of clock face lights
-//! up facing its mark; then the hand swings across it from one edge to the other, and whatever
-//! the hand passes is cut (Physical, blockable facing the Timekeeper). Stand behind it or at
-//! the far edge of the face.
+//! up facing its mark; then the hand (a blade `half_width` either side of the arm) swings across
+//! it from one edge to the other, and whatever it passes is cut (Physical, blockable facing the
+//! Timekeeper). Stand behind it or at the far edge of the face.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -20,10 +20,12 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [hour_hand]
 # A half-disc of clock face facing the mark; the hand swings across it, cutting what it passes.
+# The blade is half_width either side of the arm; the drawn corridor is exactly what cuts.
 range = 26.0
-radius = 7.0
-damage = 8.0
-sweep_seconds = 1.3
+radius = 8.0
+half_width = 0.9
+damage = 12.5
+sweep_seconds = 1.15
 weight = 1.0
 ";
 
@@ -49,6 +51,7 @@ pub struct HourHand {
     center: P,
     dir: [f64; 2],
     radius: f64,
+    half_width: f64,
     damage: f32,
     range: f64,
     focus: Option<u32>,
@@ -69,17 +72,18 @@ impl HourHand {
         let target = cx.aim_at(focus, range)?;
         let center = aim::ground(cx, cx.position()?);
         let dir = shape::flat_dir(center, target);
-        let left = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);
         }
-        let sweep = (aim::value("hour_hand.sweep_seconds", 1.3, 0.4, 4.0) * 20.0).round() as i32;
+        let sweep = (aim::value("hour_hand.sweep_seconds", 1.15, 0.4, 4.0) * 20.0).round() as i32;
         Some(Self {
             center,
             dir,
-            radius: aim::value("hour_hand.radius", 7.0, 3.0, 12.0),
-            damage: aim::value("hour_hand.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: aim::value("hour_hand.radius", 8.0, 3.0, 12.0),
+            half_width: aim::value("hour_hand.half_width", 0.9, 0.2, 4.0),
+            damage: aim::value("hour_hand.damage", 12.5, 0.0, 1000.0) as f32,
             range,
             focus,
             left,
@@ -136,8 +140,24 @@ impl Attack for HourHand {
                 look::draw(cx.host, cx.level, &Look::dust(aim::AIM, 1.0), &face, Tier::Ambient);
                 look::draw(cx.host, cx.level, &Look::dust(aim::AIM, 1.1), &face2, Tier::Ambient);
                 let hand_dir = [next.cos(), next.sin()];
-                let tip = shape::ahead(shape::up(self.center, 0.7), hand_dir, self.radius);
-                look::draw(cx.host, cx.level, &Look::dust(aim::LOCKED, 1.7), &shape::line(shape::up(self.center, 0.7), tip, 12), Tier::Danger);
+                let perp = [-hand_dir[1], hand_dir[0]];
+                let base_at = shape::up(self.center, 0.7);
+                let tip = shape::ahead(base_at, hand_dir, self.radius);
+                let hw = self.half_width;
+                let edge_a = shape::line(
+                    shape::ahead(base_at, perp, hw),
+                    shape::ahead(tip, perp, hw),
+                    12,
+                );
+                let edge_b = shape::line(
+                    shape::ahead(base_at, [-perp[0], -perp[1]], hw),
+                    shape::ahead(tip, [-perp[0], -perp[1]], hw),
+                    12,
+                );
+                let blade = Look::dust(aim::LOCKED, 1.7);
+                look::draw(cx.host, cx.level, &blade, &shape::line(base_at, tip, 12), Tier::Danger);
+                look::draw(cx.host, cx.level, &blade, &edge_a, Tier::Danger);
+                look::draw(cx.host, cx.level, &blade, &edge_b, Tier::Danger);
                 stage::play(
                     cx.host,
                     cx.dimension,
@@ -152,7 +172,7 @@ impl Attack for HourHand {
                         t: 0,
                     },
                 );
-                let blow = Blow::new(self.damage, Kind::Physical).push(0.9, 0.3);
+                let blow = Blow::new(self.damage, Kind::Physical).push(1.1, 0.4);
                 for (entity, at) in aim::near(cx, self.center, self.radius) {
                     if self.struck.contains(&entity.id()) {
                         continue;
@@ -163,6 +183,10 @@ impl Attack for HourHand {
                     if d > self.radius || at[1] < self.center[1] - 1.0 || at[1] > self.center[1] + 3.0 {
                         continue;
                     }
+                    // The corridor drawn either side of the hand is exactly what cuts.
+                    let along = dx * hand_dir[0] + dz * hand_dir[1];
+                    let across = (dx * perp[0] + dz * perp[1]).abs();
+                    let in_corridor = along >= 0.0 && along <= self.radius && across <= hw;
                     let mut a = dz.atan2(dx);
                     while a < -std::f64::consts::PI {
                         a += std::f64::consts::TAU;
@@ -179,7 +203,7 @@ impl Attack for HourHand {
                             in_slice = true;
                         }
                     }
-                    if in_slice {
+                    if in_corridor || in_slice {
                         self.struck.push(entity.id());
                         strike::land(cx, entity, self.center, blow, None);
                     }

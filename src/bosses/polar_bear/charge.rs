@@ -1,9 +1,9 @@
-//! Ice Charge: the Glacier Bear lowers its head and marks a broad lane (2.6 wide, 15 long) from
+//! Ice Charge: the Glacier Bear lowers its head and marks a broad lane (3.4 wide, 15 long) from
 //! itself through its prey — the bearing follows the prey until it locks deep blue. Then it
 //! charges down the lane in a snow-plough rush: physical damage and a heavy shove to everyone on
 //! the strip (a raised shield facing the lane's start — the bear — blocks it) and **Cold**; at
-//! the far end it slews to a halt with a small crash burst (physical, 40% at the rim) and Cold
-//! again. Step off the lane.
+//! the far end it slews to a halt with a crash burst (physical, 40% at the rim) and Cold again.
+//! Step off the lane.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -28,12 +28,12 @@ pub const CONFIG: &str = "\
 # at the far end.
 range = 40.0
 length = 15.0
-half_width = 1.3
-damage = 12.0
-windup_seconds = 1.2
+half_width = 1.7
+damage = 16.0
+windup_seconds = 1.0
 dash_ticks = 9
-crash_radius = 3.4
-crash_damage = 8.0
+crash_radius = 4.2
+crash_damage = 11.5
 edge_share = 0.4
 cold = 25.0
 crash_cold = 15.0
@@ -73,20 +73,20 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("ice_charge.windup_seconds", 1.2, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("ice_charge.windup_seconds", 1.0, 0.2, 10.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("ice_charge.range", 40.0, 8.0, 64.0),
             length: v.ranged("ice_charge.length", 15.0, 4.0, 30.0),
-            half: v.ranged("ice_charge.half_width", 1.3, 0.4, 5.0),
-            damage: v.ranged("ice_charge.damage", 12.0, 0.0, 1000.0) as f32,
+            half: v.ranged("ice_charge.half_width", 1.7, 0.4, 5.0),
+            damage: v.ranged("ice_charge.damage", 16.0, 0.0, 1000.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
                 windup
             },
             dash: v.ranged("ice_charge.dash_ticks", 9.0, 2.0, 30.0) as i32,
-            crash_radius: v.ranged("ice_charge.crash_radius", 3.4, 1.0, 8.0),
-            crash_damage: v.ranged("ice_charge.crash_damage", 8.0, 0.0, 1000.0) as f32,
+            crash_radius: v.ranged("ice_charge.crash_radius", 4.2, 1.0, 8.0),
+            crash_damage: v.ranged("ice_charge.crash_damage", 11.5, 0.0, 1000.0) as f32,
             edge: v.ranged("ice_charge.edge_share", 0.4, 0.0, 1.0) as f32,
             cold: v.ranged("ice_charge.cold", 25.0, 0.0, 100.0) as f32,
             crash_cold: v.ranged("ice_charge.crash_cold", 15.0, 0.0, 100.0) as f32,
@@ -122,7 +122,7 @@ impl IceCharge {
         let target = landing(cx, cx.aim_at(focus, settings.range * 1.5)?);
         let start = ground_at(cx, cx.position()?);
         let dir = shape::flat_dir(start, target);
-        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.2).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -177,7 +177,7 @@ impl Attack for IceCharge {
                 if left <= 1 {
                     let len = self.settings.length * self.k;
                     let half = self.settings.half * self.k;
-                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.9, 0.5);
+                    let blow = Blow::new(self.settings.damage, Kind::Physical).push(1.1, 0.6);
                     let _ = strike::lane(cx, self.start, dir, len, half, 3.6 * self.k, blow, None);
                     for (entity, at) in strike::within(cx, shape::ahead(self.start, dir, len * 0.5), len * 0.5 + half + 1.0, 3.6 * self.k) {
                         if strike::on_lane(self.start, dir, len, half, at) {
@@ -223,7 +223,7 @@ impl Attack for IceCharge {
                     // Slew to a halt: a crash burst at the far end.
                     let end = shape::ahead(self.start, dir, len);
                     let radius = self.settings.crash_radius * self.k;
-                    let blow = Blow::new(self.settings.crash_damage, Kind::Physical).push(0.7, 0.4);
+                    let blow = Blow::new(self.settings.crash_damage, Kind::Physical).push(0.9, 0.5);
                     let _ = hit_disc(cx, end, radius, 3.5 * self.k, end, blow, self.settings.edge);
                     for (entity, _) in strike::within(cx, end, radius, 3.5 * self.k) {
                         cold::add(cx, entity, self.settings.crash_cold);

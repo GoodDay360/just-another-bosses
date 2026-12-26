@@ -1,4 +1,6 @@
-//! The Grey Alpha, a wolf who found the Rift's leak and brought its pack with it.
+//! The Grey Alpha, a wolf who found the Rift's leak and brought its pack with it. A mini-boss
+//! in two phases: its first shell (35% of the fight) is **The Grey Alpha**, its second (65%)
+//! is **The Unending Hunt**.
 //!
 //! Its fight is the hunt: **Pack Circle**. The Alpha circles her prey with wolf-shadows and a
 //! shadow lunges only from behind — if the prey's back is to it and no wall stands between
@@ -6,7 +8,8 @@
 //! lunging shadow's lane or face it to block. Around the circle: Savage Bite (a quick run of
 //! fang arcs), Alpha Howl (a rolling shockwave ring that calls pack wolves and fires her up),
 //! Pounce (a leap over the mark onto a landing circle beyond it) and, below half health,
-//! Frenzy Run (she tears down a locked lane).
+//! Frenzy (a howling shockwave that sends her and the pack into a fast, hard-hitting frenzy
+//! for a few seconds — kite or shield up until it lapses).
 //!
 //! Runs on the shared `common::neutral` brain (`Profile` + its own `common::kit::Kit`).
 use mod_api::ServerHost;
@@ -58,19 +61,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: "The Grey Alpha",
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The pack can rest now, and the hunt is over.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "We found the Rift's power in the snow, and now we never tire.",
-    text_color: "gray",
-    size: 2.6,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: "The Grey Alpha",
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The hunt is not over...",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "We found the Rift's power in the snow, and now we never tire.",
+        text_color: "gray",
+        size: 2.6,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Unending Hunt",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The pack can rest now, and the hunt is over.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Unending Hunt",
+        rise_line: "The Rift opens, and the pack pours through it.",
+        text_color: "gray",
+        size: 2.6,
+    },
+];
 
 // The Alpha's voice: growl, pant, the howl under everything, and the snap of jaws.
 const CIRCLE_CUE: Cue = &[
@@ -109,18 +127,18 @@ const FRENZY_CUE: Cue = &[
 const ABILITIES: [Ability; 5] = [
     Ability {
         section: "pack_circle",
-        shape: Shape::Howl,
+        shape: Shape::Gaze,
         cue: CIRCLE_CUE,
         item: "minecraft:bone",
         color: [0.62, 0.72, 0.85],
-        damage: 9.0,
+        damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 5.2,
+        radius: 6.5,
         count: 3,
-        windup: 44,
+        windup: 38,
         weight: 1.3,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.wolf.growl",
         summon: None,
@@ -132,14 +150,14 @@ const ABILITIES: [Ability; 5] = [
         cue: BITE_CUE,
         item: "minecraft:bone",
         color: [0.99, 0.54, 0.23],
-        damage: 10.0,
+        damage: 14.0,
         kind: Kind::Physical,
         blockable: true,
-        radius: 4.2,
+        radius: 5.25,
         count: 2,
-        windup: 20,
+        windup: 16,
         weight: 1.0,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.wolf.attack",
         summon: None,
@@ -151,14 +169,14 @@ const ABILITIES: [Ability; 5] = [
         cue: HOWL_CUE,
         item: "minecraft:bone",
         color: [0.99, 0.54, 0.23],
-        damage: 8.0,
+        damage: 12.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 7.0,
+        radius: 8.8,
         count: 2,
-        windup: 30,
+        windup: 24,
         weight: 0.9,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.wolf.howl",
         summon: Some("minecraft:wolf"),
@@ -170,12 +188,12 @@ const ABILITIES: [Ability; 5] = [
         cue: POUNCE_CUE,
         item: "minecraft:bone",
         color: [0.62, 0.72, 0.85],
-        damage: 13.0,
+        damage: 16.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 2.9,
+        radius: 3.6,
         count: 1,
-        windup: 26,
+        windup: 22,
         weight: 1.1,
         tease: false,
         early: true,
@@ -185,20 +203,20 @@ const ABILITIES: [Ability; 5] = [
     },
     Ability {
         section: "frenzy",
-        shape: Shape::Pursuit,
+        shape: Shape::Howl,
         cue: FRENZY_CUE,
         item: "minecraft:bone",
         color: [0.99, 0.54, 0.23],
         damage: 11.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 1.8,
+        radius: 8.0,
         count: 1,
-        windup: 24,
+        windup: 25,
         weight: 1.0,
         tease: false,
         early: false,
-        sound: "minecraft:entity.wolf.growl",
+        sound: "minecraft:entity.wolf.howl",
         summon: None,
         effect: None,
     },
@@ -236,7 +254,7 @@ impl Kit for WolfKit {
             1 => Some(Box::new(savage_bite::SavageBite::start(cx, rng, focus, enraged)?)),
             2 => Some(Box::new(alpha_howl::AlphaHowl::start(cx, rng, focus, enraged)?)),
             3 => Some(Box::new(pounce::Pounce::start(cx, rng, focus)?)),
-            4 => Some(Box::new(frenzy::FrenzyRun::start(cx, rng, focus, enraged)?)),
+            4 => Some(Box::new(frenzy::Frenzy::start(cx, rng, focus, enraged)?)),
             _ => None,
         }
     }
@@ -252,7 +270,7 @@ pub static PROFILE: Profile = Profile {
     own_name: "The Grey Alpha",
     marker: MARKER,
     reach: 40.0,
-    first_cooldown: 60,
+    first_cooldown: 46,
     fight_scale: 60.0,
     phases: &PHASES,
     abilities: &ABILITIES,
@@ -266,8 +284,8 @@ pub static PROFILE: Profile = Profile {
     death_color: [0.78, 0.75, 0.66],
     death_item: "minecraft:bone",
     voice: "minecraft:entity.wolf.howl",
-    cadence_rate_above: 0.9,
-    cadence_rate_below: 1.3,
+    cadence_rate_above: 1.0,
+    cadence_rate_below: 1.35,
     kit: Some(&KIT),
 };
 

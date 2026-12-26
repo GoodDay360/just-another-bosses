@@ -1,4 +1,5 @@
-//! Debt Chain (second wind only): the Hoardkeeper hurls a chain of gold along a marked lane.
+//! Debt Chain (below half health in the Gilded Sovereign phase): the Hoardkeeper hurls a chain
+//! of gold along a marked lane.
 //!
 //! The lane is drawn from him to his target (gold, then pale gold-white locked). On the hit the
 //! chain hooks whoever stands on it: physical damage, Slowness for `slowness_seconds`, and a
@@ -23,15 +24,15 @@ use super::{NAME, REACH};
 
 pub const CONFIG: &str = "\
 [debt_chain]
-# Debt Chain (second wind): a chain down a lane; physical damage, Slowness, and a pull to him.
-damage = 9.0
-pull = 1.8
-lift = 0.2
-slowness_seconds = 3.0
-wind_up_ticks = 18
-wind_up_jitter = 6
-length = 5.0
-half_width = 0.65
+# Debt Chain (below half health): a chain down a lane; physical damage, Slowness, and a pull to him.
+damage = 13.0
+pull = 2.4
+lift = 0.3
+slowness_seconds = 4.0
+wind_up_ticks = 16
+wind_up_jitter = 5
+length = 6.0
+half_width = 0.85
 ";
 
 struct Settings {
@@ -49,14 +50,14 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("debt_chain.damage", 9.0, 0.0, 500.0) as f32,
-            pull: v.ranged("debt_chain.pull", 1.8, 0.0, 10.0),
-            lift: v.ranged("debt_chain.lift", 0.2, 0.0, 4.0),
-            slowness: (v.ranged("debt_chain.slowness_seconds", 3.0, 0.0, 30.0) * 20.0).round() as i32,
-            wind: v.ranged("debt_chain.wind_up_ticks", 18.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("debt_chain.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            length: v.ranged("debt_chain.length", 5.0, 1.0, 12.0),
-            half: v.ranged("debt_chain.half_width", 0.65, 0.15, 4.0),
+            damage: v.ranged("debt_chain.damage", 13.0, 0.0, 500.0) as f32,
+            pull: v.ranged("debt_chain.pull", 2.4, 0.0, 10.0),
+            lift: v.ranged("debt_chain.lift", 0.3, 0.0, 4.0),
+            slowness: (v.ranged("debt_chain.slowness_seconds", 4.0, 0.0, 30.0) * 20.0).round() as i32,
+            wind: v.ranged("debt_chain.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("debt_chain.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            length: v.ranged("debt_chain.length", 6.0, 1.0, 12.0),
+            half: v.ranged("debt_chain.half_width", 0.85, 0.15, 4.0),
         }
     }
 }

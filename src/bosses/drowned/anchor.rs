@@ -38,15 +38,15 @@ pub const CONFIG: &str = "\
 # himself (slam_radius, slam_damage; shield facing the Captain blocks it). Strike the anchor's
 # hitbox to sever the chain: the haul ends and the Captain stumbles (stumble_seconds).
 range = 44.0
-radius = 2.4
-impact_damage = 6.0
-slam_radius = 2.8
-slam_damage = 11.0
-haul_seconds = 3.2
+radius = 3.0
+impact_damage = 10.0
+slam_radius = 3.5
+slam_damage = 15.0
+haul_seconds = 2.8
 pull = 0.26
 pull_stop = 1.9
 stumble_seconds = 1.6
-flight_ticks = 10
+flight_ticks = 8
 ";
 
 /// Ticks before the slam that its circle is drawn (the slam itself locks in the last `LOCK`).
@@ -94,20 +94,20 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 30.0) * 20.0).round() as i32
         };
-        let haul = ticks("anchor_toss.haul_seconds", 3.2);
+        let haul = ticks("anchor_toss.haul_seconds", 2.8);
         let stumble = ticks("anchor_toss.stumble_seconds", 1.6);
         let pull = v.ranged("anchor_toss.pull", 0.26, 0.0, 1.0);
         Self {
             range: v.ranged("anchor_toss.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("anchor_toss.radius", 2.4, 1.0, 8.0),
-            impact_damage: v.ranged("anchor_toss.impact_damage", 6.0, 0.0, 1000.0) as f32,
-            slam_radius: v.ranged("anchor_toss.slam_radius", 2.8, 1.0, 8.0),
-            slam_damage: v.ranged("anchor_toss.slam_damage", 11.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("anchor_toss.radius", 3.0, 1.0, 8.0),
+            impact_damage: v.ranged("anchor_toss.impact_damage", 10.0, 0.0, 1000.0) as f32,
+            slam_radius: v.ranged("anchor_toss.slam_radius", 3.5, 1.0, 8.0),
+            slam_damage: v.ranged("anchor_toss.slam_damage", 15.0, 0.0, 1000.0) as f32,
             haul: if enraged { (haul as f64 * 0.85).round() as i32 } else { haul },
             pull: if enraged { pull * 1.25 } else { pull },
             pull_stop: v.ranged("anchor_toss.pull_stop", 1.9, 0.5, 6.0),
             stumble,
-            flight: v.ranged("anchor_toss.flight_ticks", 10.0, 4.0, 30.0) as i32,
+            flight: v.ranged("anchor_toss.flight_ticks", 8.0, 4.0, 30.0) as i32,
         }
     }
 }
@@ -159,7 +159,7 @@ impl AnchorToss {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         let at = landing(cx, cx.aim_at(focus, settings.range * 1.5)?);
-        let total = tell::windup(rng, 22, 10, 0.3).max(LOCK + 4);
+        let total = tell::windup(rng, 18, 8, 0.3).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -303,7 +303,7 @@ impl Attack for AnchorToss {
                         if let Some(anchor) = prop.take() {
                             anchor.remove(cx.host);
                         }
-                        Phase::Settle { left: 8 }
+                        Phase::Settle { left: 6 }
                     }
                 } else {
                     Phase::Flight {
@@ -370,7 +370,7 @@ impl Attack for AnchorToss {
                     if let Some(anchor) = prop.take() {
                         anchor.remove(cx.host);
                     }
-                    self.phase = Phase::Settle { left: 8 };
+                    self.phase = Phase::Settle { left: 6 };
                     self.sound
                         .retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
                     return Progress::Running;
@@ -433,7 +433,7 @@ impl Attack for AnchorToss {
                                 .trail(Look::of(Pt::Splash)),
                         );
                         score(&mut self.sound, shape::up(ground, 0.7), SLAM);
-                        Phase::Settle { left: 12 }
+                        Phase::Settle { left: 9 }
                     } else {
                         Phase::Haul {
                             left: left - 1,

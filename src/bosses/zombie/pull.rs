@@ -26,11 +26,12 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [soul_pull]
 # Soul Pull: yanks everyone in the drawn disc that he can see (cover blocks it), then bursts.
-burst_damage = 11.0
-pull_radius = 4.2
-burst_radius = 2.0
-yank = 1.6
-burst_wind_ticks = 12
+# Radii in vanilla-humanoid units (x bulk).
+burst_damage = 14.0
+pull_radius = 5.25
+burst_radius = 2.5
+yank = 1.9
+burst_wind_ticks = 11
 ";
 
 #[derive(Clone, Copy)]
@@ -46,11 +47,11 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            burst: v.ranged("soul_pull.burst_damage", 11.0, 0.0, 1000.0) as f32,
-            pull_radius: v.ranged("soul_pull.pull_radius", 4.2, 1.0, 12.0),
-            burst_radius: v.ranged("soul_pull.burst_radius", 2.0, 0.5, 10.0),
-            yank: v.ranged("soul_pull.yank", 1.6, 0.0, 8.0),
-            burst_wind: v.ranged("soul_pull.burst_wind_ticks", 12.0, 2.0, 60.0) as i32,
+            burst: v.ranged("soul_pull.burst_damage", 14.0, 0.0, 1000.0) as f32,
+            pull_radius: v.ranged("soul_pull.pull_radius", 5.25, 1.0, 12.0),
+            burst_radius: v.ranged("soul_pull.burst_radius", 2.5, 0.5, 10.0),
+            yank: v.ranged("soul_pull.yank", 1.9, 0.0, 8.0),
+            burst_wind: v.ranged("soul_pull.burst_wind_ticks", 11.0, 2.0, 60.0) as i32,
         }
     }
 }
@@ -102,7 +103,7 @@ impl SoulPull {
         let me = cx.position()?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
-        let wind = tell::windup(rng, 22, 6, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, 18, 6, 0.25).max(LOCK + 2);
         let mut pull = Self {
             settings,
             k,
@@ -230,7 +231,7 @@ impl Attack for SoulPull {
                         Tier::Show,
                     );
                     self.sound.push((center, Playing::new(BURST)));
-                    self.step = Step::Leave { left: 12 };
+                    self.step = Step::Leave { left: 10 };
                 } else {
                     self.step = Step::BurstWind { left: left - 1 };
                 }

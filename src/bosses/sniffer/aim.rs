@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0xC9A24A;
 /// A danger locked in: sprout green.
 pub const LOCKED: u32 = 0x9BE04A;
-/// The Rootkeeper's telegraph palette (earth aims, sprout green locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Rootkeeper's telegraph palette (earth aims, sprout green locks in the last 8 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 8);
 
 /// One of the Rootkeeper's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -54,31 +54,6 @@ pub fn circle_points(at: P, radius: f64, left: i32, total: i32) -> Vec<P> {
     let inner = (radius * grow).max(0.25);
     pts.extend(shape::ring(ground, inner, ((n as f64) * grow) as usize + 4, left as f64 * 0.12));
     pts
-}
-
-/// The outline of a flat lane (both sides, far end and a dashed centre).
-pub fn lane_points(from: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
-    let mut pts = shape::strip(shape::up(from, 0.12), dir, length, half, 18, 3);
-    let mut d = 0.9;
-    while d < length {
-        pts.push(shape::up(shape::ahead(from, dir, d), 0.12));
-        d += 1.5;
-    }
-    pts
-}
-
-/// How far a lane from `from` along `dir` runs before solid cover stops it (at most `max`).
-pub fn lane_cover(cx: &Ctx<'_>, from: P, dir: [f64; 2], max: f64, height: f64) -> f64 {
-    let mut d = 0.5;
-    while d <= max {
-        let p = shape::ahead(from, dir, d);
-        let body = [p[0] - 0.15, p[1] + 0.25, p[2] - 0.15, p[0] + 0.15, p[1] + height, p[2] + 0.15];
-        if cx.level.has_collisions(&*cx.host, body).unwrap_or(false) {
-            return (d - 0.5).clamp(0.5, max);
-        }
-        d += 0.5;
-    }
-    max
 }
 
 /// Applies vanilla `effect` at `amp` for `ticks` to `entity`.

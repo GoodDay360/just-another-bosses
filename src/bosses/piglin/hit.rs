@@ -17,7 +17,7 @@ pub const GOLD: Look = Look::of(Pt::Glow).spread(0.25, 0.25, 0.25).speed(0.03).c
 /// The worn gold of the bastion's vault.
 pub const GLOW: i32 = 0xF2C230;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.

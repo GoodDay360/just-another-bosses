@@ -22,8 +22,8 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [ancient_stomp]
 # A heavy stomp in a ring around its body (Physical, blockable facing it), then a slow turn.
-radius = 5.5
-damage = 10.0
+radius = 6.8
+damage = 13.5
 weight = 1.0
 ";
 
@@ -40,11 +40,14 @@ const STOMP: Score = &[
 ];
 
 const STOMP_BLAST: Blast = Blast {
-    radius: 4.0,
+    radius: 5.0,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:mycelium", 5), ("minecraft:large_smoke", 2)],
     sound: "minecraft:item.mace.smash_ground",
 };
+
+/// Ticks it is slow to turn after the slam: the opening.
+const OPENING: i32 = 10;
 
 pub struct AncientStomp {
     center: P,
@@ -62,18 +65,18 @@ pub struct AncientStomp {
 impl AncientStomp {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 24, 8, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 20, 6, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.8), CALL);
         Some(Self {
             center,
-            radius: aim::value("ancient_stomp.radius", 5.5, 2.5, 10.0) + if enraged { 0.7 } else { 0.0 },
-            damage: aim::value("ancient_stomp.damage", 10.0, 0.0, 1000.0) as f32,
+            radius: aim::value("ancient_stomp.radius", 6.8, 2.5, 10.0) + if enraged { 0.7 } else { 0.0 },
+            damage: aim::value("ancient_stomp.damage", 13.5, 0.0, 1000.0) as f32,
             left,
             total: left,
             locked: false,
             voices,
-            tail: 8,
+            tail: OPENING,
             done: false,
             tick: 0,
         })
@@ -106,8 +109,8 @@ impl Attack for AncientStomp {
         self.left -= 1;
         if self.left <= 0 {
             self.done = true;
-            self.tail = 8;
-            let blow = Blow::new(self.damage, Kind::Physical).push(1.5, 0.6);
+            self.tail = OPENING;
+            let blow = Blow::new(self.damage, Kind::Physical).push(1.8, 0.7);
             strike::disc(cx, self.center, self.radius, 3.0, blow, 0.65, None);
             impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.center, 0.6), &STOMP_BLAST, Tier::Show);
             stage::play(cx.host, cx.dimension, Shockwave::new(self.center, self.radius + 2.5, 10, Look::of(Pt::Mycelium).count(2)).trail(Look::of(Pt::Poof)));

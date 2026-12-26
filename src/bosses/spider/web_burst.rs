@@ -21,8 +21,8 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [web_burst]
 # Below half health: a ring of silk snaps out around her, shoving away what stands there.
-radius = 7.5
-damage = 9.0
+radius = 9.4
+damage = 13.0
 weight = 1.1
 ";
 
@@ -62,18 +62,18 @@ impl WebBurst {
             return None;
         }
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 18, 7, 0.25) + PALETTE.lock;
+        let left = aim::windup(rng, 15, 6, 0.25) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
         Some(Self {
             center,
             left,
             total: left,
-            radius: aim::value("web_burst.radius", 7.5, 2.0, 14.0),
-            damage: aim::value("web_burst.damage", 9.0, 0.0, 1000.0) as f32,
+            radius: aim::value("web_burst.radius", 9.4, 2.0, 14.0),
+            damage: aim::value("web_burst.damage", 13.0, 0.0, 1000.0) as f32,
             locked: false,
             voices,
-            tail: 6,
+            tail: 5,
             done: false,
         })
     }
@@ -104,7 +104,7 @@ impl Attack for WebBurst {
                 self.left -= 1;
                 if self.left == 0 {
                     self.done = true;
-                    self.tail = 6;
+                    self.tail = 5;
                     let blow = Blow::new(self.damage, Kind::Physical).push(1.2, 0.4);
                     strike::disc(cx, self.center, self.radius, 3.5, blow, 0.65, None);
                     let ring = shape::ring(shape::up(self.center, 0.0), self.radius * 0.7, 10, 0.0);

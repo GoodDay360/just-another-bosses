@@ -1,9 +1,11 @@
-//! The Deep Stalker, a cave spider of an old mineshaft grown strong on the Rift's leak.
+//! The Deep Stalker, a cave spider of an old mineshaft grown strong on the Rift's leak. A
+//! mini-boss in two phases: its first shell (35% of the fight) is **The Deep Stalker**, its
+//! second (65%) is **The Brood-Mother Below**.
 //!
 //! Its fight is venom: **Venom Brood**. Venom Bite (a quick fang arc), Venom Spray (a cone of
 //! venom) and Ceiling Drop (a drop from a silk thread overhead) all bite venom into the player.
-//! Venom charges show as a green halo and Weakness icon; at full charge they burst for a small
-//! Soul hit. Milk clears venom, and the charges fade with time. Below half health it hangs
+//! Venom charges show as a green halo and Weakness icon; at full charge they burst for a Soul
+//! hit. Milk clears venom, and the charges fade with time. Below half health it hangs
 //! **Egg Sacs** overhead on threads — break them before they hatch, or their venom falls on the
 //! circle below and cave spiderlings crawl out — and lays a **Toxic Veil**, a lingering mist
 //! that keeps biting whoever stands in it.
@@ -59,19 +61,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASES: [PhaseSpec; 1] = [PhaseSpec {
-    key: "phase_1",
-    name: "The Deep Stalker",
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The mine is quiet again.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The miners died down here, and my venom carries what they left behind.",
-    text_color: "dark_green",
-    size: 2.25,
-}];
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: "The Deep Stalker",
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "One stalker falls; the nest stirs.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The miners died down here, and my venom carries what they left behind.",
+        text_color: "dark_green",
+        size: 2.25,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "The Brood-Mother Below",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The mine is quiet again.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Brood-Mother Below",
+        rise_line: "The Rift opens, and every egg in the shaft answers.",
+        text_color: "dark_green",
+        size: 2.25,
+    },
+];
 
 // The Stalker's own voice: chitin on stone, the hiss under it, the wet click of fangs.
 const BITE_CUE: Cue = &[
@@ -114,14 +131,14 @@ const ABILITIES: [Ability; 5] = [
         cue: BITE_CUE,
         item: "minecraft:spider_eye",
         color: [0.25, 0.65, 0.63],
-        damage: 11.0,
+        damage: 15.0,
         kind: Kind::Physical,
         blockable: true,
-        radius: 4.6,
+        radius: 5.75,
         count: 1,
-        windup: 20,
+        windup: 16,
         weight: 1.0,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.cave_spider.ambient",
         summon: None,
@@ -133,14 +150,14 @@ const ABILITIES: [Ability; 5] = [
         cue: SPRAY_CUE,
         item: "minecraft:spider_eye",
         color: [0.25, 0.65, 0.63],
-        damage: 7.0,
+        damage: 10.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 8.0,
+        radius: 10.0,
         count: 1,
-        windup: 28,
+        windup: 23,
         weight: 1.1,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.spider.hiss",
         summon: None,
@@ -152,14 +169,14 @@ const ABILITIES: [Ability; 5] = [
         cue: DROP_CUE,
         item: "minecraft:cobweb",
         color: [0.25, 0.65, 0.63],
-        damage: 12.0,
+        damage: 16.0,
         kind: Kind::Physical,
         blockable: false,
-        radius: 3.4,
+        radius: 4.25,
         count: 1,
-        windup: 30,
+        windup: 24,
         weight: 1.0,
-        tease: false,
+        tease: true,
         early: true,
         sound: "minecraft:entity.cave_spider.ambient",
         summon: None,
@@ -171,12 +188,12 @@ const ABILITIES: [Ability; 5] = [
         cue: SACS_CUE,
         item: "minecraft:spider_eye",
         color: [0.78, 0.95, 0.35],
-        damage: 5.0,
+        damage: 8.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 3.0,
+        radius: 3.75,
         count: 3,
-        windup: 52,
+        windup: 50,
         weight: 1.1,
         tease: false,
         early: false,
@@ -190,12 +207,12 @@ const ABILITIES: [Ability; 5] = [
         cue: VEIL_CUE,
         item: "minecraft:fermented_spider_eye",
         color: [0.25, 0.65, 0.63],
-        damage: 6.0,
+        damage: 9.0,
         kind: Kind::Soul,
         blockable: false,
-        radius: 4.2,
+        radius: 5.25,
         count: 1,
-        windup: 32,
+        windup: 27,
         weight: 1.0,
         tease: false,
         early: false,
@@ -253,7 +270,7 @@ pub static PROFILE: Profile = Profile {
     own_name: "The Deep Stalker",
     marker: MARKER,
     reach: 40.0,
-    first_cooldown: 60,
+    first_cooldown: 46,
     fight_scale: 40.0,
     phases: &PHASES,
     abilities: &ABILITIES,
@@ -267,8 +284,8 @@ pub static PROFILE: Profile = Profile {
     death_color: [0.25, 0.65, 0.63],
     death_item: "minecraft:spider_eye",
     voice: "minecraft:entity.cave_spider.ambient",
-    cadence_rate_above: 0.95,
-    cadence_rate_below: 1.35,
+    cadence_rate_above: 1.0,
+    cadence_rate_below: 1.4,
     kit: Some(&KIT),
 };
 

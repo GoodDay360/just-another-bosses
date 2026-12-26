@@ -32,12 +32,13 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [endless_quiver]
 # Endless Quiver: an arrow that missed sticks where it landed; break it or it looses itself
-# again along a lane drawn toward the nearest player.
-refire_seconds = 3.2
-refire_wind_ticks = 14
-refire_damage = 8.0
+# again along a lane drawn toward the nearest player. As the Bonewright Ascendant (phase 2) the
+# wait is a quarter shorter and 4 more arrows may lie at once.
+refire_seconds = 2.8
+refire_wind_ticks = 12
+refire_damage = 12.0
 # How far a stuck arrow reaches for a target, in blocks.
-refire_range = 8.0
+refire_range = 10.0
 # How many stuck arrows may lie at once.
 max_arrows = 10
 ";
@@ -54,10 +55,10 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            refire: (v.ranged("endless_quiver.refire_seconds", 3.2, 0.5, 20.0) * 20.0).round() as i32,
-            wind: v.ranged("endless_quiver.refire_wind_ticks", 14.0, 4.0, 80.0) as i32,
-            damage: v.ranged("endless_quiver.refire_damage", 8.0, 0.0, 500.0) as f32,
-            range: v.ranged("endless_quiver.refire_range", 8.0, 2.0, 40.0),
+            refire: (v.ranged("endless_quiver.refire_seconds", 2.8, 0.5, 20.0) * 20.0).round() as i32,
+            wind: v.ranged("endless_quiver.refire_wind_ticks", 12.0, 4.0, 80.0) as i32,
+            damage: v.ranged("endless_quiver.refire_damage", 12.0, 0.0, 500.0) as f32,
+            range: v.ranged("endless_quiver.refire_range", 10.0, 2.0, 40.0),
             max: v.ranged("endless_quiver.max_arrows", 10.0, 1.0, 40.0) as usize,
         }
     }
@@ -123,19 +124,26 @@ impl Quiver {
     }
 
     /// One tick: plant new arrows, break struck ones, count down, wind up and loose the rest.
-    pub fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng) {
+    /// As the Ascendant (`ascendant`), the wait shrinks by a quarter and four more arrows fit.
+    pub fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, ascendant: bool) {
         self.frame = self.frame.wrapping_add(1);
         let settings = Settings::load();
         let k = hit::bulk(cx);
+        let refire = if ascendant {
+            (settings.refire as f64 * 0.75).round() as i32
+        } else {
+            settings.refire
+        };
+        let max = settings.max + if ascendant { 4 } else { 0 };
         let incoming = {
             let mut pending = lock(&self.board);
             std::mem::take(&mut *pending)
         };
         for request in incoming {
-            if self.arrows.len() >= settings.max.max(1) {
+            if self.arrows.len() >= max.max(1) {
                 break;
             }
-            let arrow = self.plant(cx, request.at, settings.refire, k);
+            let arrow = self.plant(cx, request.at, refire, k);
             self.arrows.push(arrow);
         }
         let mut i = 0;

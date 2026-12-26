@@ -32,10 +32,10 @@ pub const CONFIG: &str = "\
 # pillar or stepping into water breaks it — the Seer reels harmlessly. If it holds to the end,
 # the circle under the prey (radius, soul damage, share kept at the rim) bursts and blinds.
 range = 44.0
-radius = 3.0
-damage = 10.0
+radius = 3.8
+damage = 12.0
 edge_share = 0.4
-channel_seconds = 2.4
+channel_seconds = 2.1
 blind_seconds = 5.0
 ";
 
@@ -71,11 +71,11 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 30.0) * 20.0).round() as i32
         };
-        let channel = ticks("staring_tether.channel_seconds", 2.4);
+        let channel = ticks("staring_tether.channel_seconds", 2.1);
         Self {
             range: v.ranged("staring_tether.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("staring_tether.radius", 3.0, 1.0, 10.0),
-            damage: v.ranged("staring_tether.damage", 10.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("staring_tether.radius", 3.8, 1.0, 10.0),
+            damage: v.ranged("staring_tether.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("staring_tether.edge_share", 0.4, 0.0, 1.0) as f32,
             channel: if enraged {
                 (channel as f64 * 0.8).round() as i32
@@ -114,7 +114,7 @@ impl StaringTether {
     ) -> Option<Self> {
         let settings = Settings::load(enraged);
         cx.aim_at(focus, settings.range * 1.5)?;
-        let total = tell::windup(rng, (settings.channel - 8).max(LOCK + 8), 10, 0.25).max(LOCK + 6);
+        let total = tell::windup(rng, (settings.channel - 8).max(LOCK + 8), 8, 0.25).max(LOCK + 6);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -223,7 +223,7 @@ impl Attack for StaringTether {
                                 ),
                             );
                             score(&mut self.sound, torso, SNAP);
-                            Phase::Settle { left: 14 }
+                            Phase::Settle { left: 11 }
                         } else {
                             Phase::Gaze {
                                 left: left - 1,
@@ -251,7 +251,7 @@ impl Attack for StaringTether {
                             Tier::Show,
                         );
                         score(&mut self.sound, torso, BROKEN);
-                        Phase::Broken { left: 18 }
+                        Phase::Broken { left: 15 }
                     }
                 }
             }

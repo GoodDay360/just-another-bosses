@@ -17,8 +17,10 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [magnet_pull]
 # A marked ring drags everything inside toward the Timekeeper's body (no damage).
-radius = 8.0
-pull_seconds = 0.7
+radius = 9.5
+pull_seconds = 0.85
+# How hard the drag pulls each tick (added to motion).
+pull_strength = 0.32
 weight = 1.0
 ";
 
@@ -34,9 +36,6 @@ const PULL: Score = &[
     hit(1, "block.copper_bulb.turn_off", 0.65, 3.5),
 ];
 
-/// How hard the pull drags each tick (added to motion).
-const PULL_STRENGTH: f64 = 0.24;
-
 enum Phase {
     Charge,
     Pull,
@@ -46,6 +45,7 @@ enum Phase {
 pub struct MagnetPull {
     center: P,
     radius: f64,
+    strength: f64,
     left: i32,
     total: i32,
     phase: Phase,
@@ -60,13 +60,14 @@ pub struct MagnetPull {
 impl MagnetPull {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 1.0), CALL);
-        let pull = (aim::value("magnet_pull.pull_seconds", 0.7, 0.2, 3.0) * 20.0).round() as i32;
+        let pull = (aim::value("magnet_pull.pull_seconds", 0.85, 0.2, 3.0) * 20.0).round() as i32;
         Some(Self {
             center,
-            radius: aim::value("magnet_pull.radius", 8.0, 3.0, 14.0),
+            radius: aim::value("magnet_pull.radius", 9.5, 3.0, 14.0),
+            strength: aim::value("magnet_pull.pull_strength", 0.32, 0.0, 2.0),
             left,
             total: left,
             phase: Phase::Charge,
@@ -135,7 +136,7 @@ impl Attack for MagnetPull {
                         continue;
                     }
                     let dir = shape::flat_dir(at, center);
-                    let k = PULL_STRENGTH * (0.55 + 0.45 * (1.0 - d / radius).clamp(0.0, 1.0));
+                    let k = self.strength * (0.55 + 0.45 * (1.0 - d / radius).clamp(0.0, 1.0));
                     entity.push(cx.host, [dir[0] * k, 0.015, dir[1] * k]);
                     if self.tick % 2 == 0 {
                         let trail = shape::line(shape::up(at, 0.7), shape::up(shape::ahead(at, dir, 1.6), 0.7), 5);

@@ -25,17 +25,17 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [wheel]
 # Wheel: a spinning wheel of arrow lanes around the archer; stand in the gaps. Second wind turns
-# it a second time, rotated half a gap.
-damage = 9.0
-second_damage = 8.0
+# it a second time, rotated half a gap. Radius and width in vanilla-humanoid units (x bulk).
+damage = 13.0
+second_damage = 11.0
 spokes = 8
 spokes_enraged = 10
-radius = 3.4
-half_width = 0.34
-wind_up_ticks = 28
-wind_up_jitter = 8
+radius = 4.25
+half_width = 0.43
+wind_up_ticks = 22
+wind_up_jitter = 6
 spin_degrees_per_tick = 2.0
-second_beat_ticks = 14
+second_beat_ticks = 12
 ";
 
 struct Settings {
@@ -55,16 +55,16 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("wheel.damage", 9.0, 0.0, 500.0) as f32,
-            second_damage: v.ranged("wheel.second_damage", 8.0, 0.0, 500.0) as f32,
+            damage: v.ranged("wheel.damage", 13.0, 0.0, 500.0) as f32,
+            second_damage: v.ranged("wheel.second_damage", 11.0, 0.0, 500.0) as f32,
             spokes: v.ranged("wheel.spokes", 8.0, 4.0, 16.0) as usize,
             spokes_enraged: v.ranged("wheel.spokes_enraged", 10.0, 4.0, 18.0) as usize,
-            radius: v.ranged("wheel.radius", 3.4, 1.0, 8.0),
-            half: v.ranged("wheel.half_width", 0.34, 0.1, 3.0),
-            wind: v.ranged("wheel.wind_up_ticks", 28.0, 6.0, 200.0) as i32,
-            jitter: v.ranged("wheel.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
+            radius: v.ranged("wheel.radius", 4.25, 1.0, 8.0),
+            half: v.ranged("wheel.half_width", 0.43, 0.1, 3.0),
+            wind: v.ranged("wheel.wind_up_ticks", 22.0, 6.0, 200.0) as i32,
+            jitter: v.ranged("wheel.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
             spin: v.ranged("wheel.spin_degrees_per_tick", 2.0, 0.0, 30.0),
-            second_beat: v.ranged("wheel.second_beat_ticks", 14.0, 2.0, 60.0) as i32,
+            second_beat: v.ranged("wheel.second_beat_ticks", 12.0, 2.0, 60.0) as i32,
         }
     }
 }

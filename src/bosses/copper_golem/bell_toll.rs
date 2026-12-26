@@ -21,8 +21,8 @@ use super::storm;
 pub const CONFIG: &str = "\
 [bell_toll]
 # Three ring strokes rolling out from the body; sets the storm's tempo faster for a few beats.
-radius = 6.5
-damage = 8.0
+radius = 7.8
+damage = 12.5
 strokes = 3
 weight = 1.0
 ";
@@ -39,7 +39,7 @@ const STROKE: Score = &[
     hit(1, "entity.lightning_bolt.impact", 0.75, 3.0),
 ];
 
-const RING_TICKS: i32 = 7;
+const RING_TICKS: i32 = 9;
 
 enum Phase {
     Windup,
@@ -64,13 +64,13 @@ pub struct BellToll {
 impl BellToll {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
+        let left = aim::windup(rng, 18, 5, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 1.0), CALL);
         Some(Self {
             center,
-            radius: aim::value("bell_toll.radius", 6.5, 3.0, 12.0),
-            damage: aim::value("bell_toll.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: aim::value("bell_toll.radius", 7.8, 3.0, 12.0),
+            damage: aim::value("bell_toll.damage", 12.5, 0.0, 1000.0) as f32,
             strokes: aim::value("bell_toll.strokes", 3.0, 1.0, 5.0) as u8,
             left,
             total: left,

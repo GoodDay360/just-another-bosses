@@ -20,8 +20,8 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [arc_discharge]
 # A ring around the Timekeeper discharges twice, a beat apart (Soul, unblockable).
-radius = 5.0
-damage = 7.0
+radius = 6.2
+damage = 10.5
 pulses = 2
 weight = 1.0
 ";
@@ -70,14 +70,14 @@ pub struct ArcDischarge {
 impl ArcDischarge {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 18, 6, 0.2) + PALETTE.lock;
+        let left = aim::windup(rng, 16, 5, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 1.0), CALL);
         let _ = enraged;
         Some(Self {
             center,
-            radius: aim::value("arc_discharge.radius", 5.0, 2.0, 10.0),
-            damage: aim::value("arc_discharge.damage", 7.0, 0.0, 1000.0) as f32,
+            radius: aim::value("arc_discharge.radius", 6.2, 2.0, 10.0),
+            damage: aim::value("arc_discharge.damage", 10.5, 0.0, 1000.0) as f32,
             pulses_left: aim::value("arc_discharge.pulses", 2.0, 1.0, 4.0) as u8,
             left,
             total: left,
@@ -92,7 +92,7 @@ impl ArcDischarge {
     fn pulse(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng) {
         let center = self.center;
         let radius = self.radius;
-        let blow = Blow::new(self.damage, Kind::Soul).push(0.7, 0.3);
+        let blow = Blow::new(self.damage, Kind::Soul).push(0.8, 0.35);
         strike::disc(cx, center, radius, 3.2, blow, 0.65, None);
         impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(center, 0.8), &ARC_BLAST, Tier::Show);
         stage::play(cx.host, cx.dimension, Shockwave::new(center, radius + 1.5, 9, Look::of(Pt::ElectricSpark).count(2)).trail(Look::of(Pt::LargeSmoke)));

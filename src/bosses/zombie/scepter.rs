@@ -3,9 +3,11 @@
 //! The slam sends a **ring** of force rolling outward from his feet from `ring_start` to
 //! `ring_end` over a few ticks, the band itself the only hurtful part and drawn as it moves:
 //! hug him inside the inner edge or stand beyond the outer edge — being in the middle distance
-//! is standing in the wave. Physical, blockable. In his second wind the scepter bites twice: a
-//! second, wider ring follows after a short held beat (drawn before it rolls). After the slam
-//! he leans on the planted mace: the opening. When a court is up, the courtiers echo the slam.
+//! is standing in the wave. The drawn annulus is exactly what can hurt: the wave never reaches
+//! past its inner or outer edge. Physical, blockable. In his second wind the scepter bites
+//! twice: a second, wider ring follows after a short held beat (drawn before it rolls). After
+//! the slam he leans on the planted mace: the opening. When a court is up, the courtiers echo
+//! the slam.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -29,14 +31,15 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [hollow_scepter]
 # Hollow Scepter: a ring of force rolls out from him; in the second wind a second ring follows.
-damage = 15.0
-second_damage = 12.0
-ring_start = 0.5
-ring_end = 2.6
-ring_band = 0.4
-ring_ticks = 18
-second_start = 1.3
-second_end = 3.1
+# Radii in vanilla-humanoid units (x bulk).
+damage = 18.0
+second_damage = 14.0
+ring_start = 0.6
+ring_end = 3.25
+ring_band = 0.5
+ring_ticks = 16
+second_start = 1.6
+second_end = 3.9
 ";
 
 #[derive(Clone, Copy)]
@@ -55,20 +58,20 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("hollow_scepter.damage", 15.0, 0.0, 1000.0) as f32,
-            second_damage: v.ranged("hollow_scepter.second_damage", 12.0, 0.0, 1000.0) as f32,
-            start: v.ranged("hollow_scepter.ring_start", 0.5, 0.0, 10.0),
-            end: v.ranged("hollow_scepter.ring_end", 2.6, 0.2, 12.0),
-            band: v.ranged("hollow_scepter.ring_band", 0.4, 0.1, 4.0),
-            ticks: v.ranged("hollow_scepter.ring_ticks", 18.0, 4.0, 80.0) as i32,
-            second_start: v.ranged("hollow_scepter.second_start", 1.3, 0.0, 12.0),
-            second_end: v.ranged("hollow_scepter.second_end", 3.1, 0.2, 14.0),
+            damage: v.ranged("hollow_scepter.damage", 18.0, 0.0, 1000.0) as f32,
+            second_damage: v.ranged("hollow_scepter.second_damage", 14.0, 0.0, 1000.0) as f32,
+            start: v.ranged("hollow_scepter.ring_start", 0.6, 0.0, 10.0),
+            end: v.ranged("hollow_scepter.ring_end", 3.25, 0.2, 12.0),
+            band: v.ranged("hollow_scepter.ring_band", 0.5, 0.1, 4.0),
+            ticks: v.ranged("hollow_scepter.ring_ticks", 16.0, 4.0, 80.0) as i32,
+            second_start: v.ranged("hollow_scepter.second_start", 1.6, 0.0, 12.0),
+            second_end: v.ranged("hollow_scepter.second_end", 3.9, 0.2, 14.0),
         }
     }
 }
 
-const SETTLE: i32 = 18;
-const SECOND_BEAT: i32 = 12;
+const SETTLE: i32 = 13;
+const SECOND_BEAT: i32 = 10;
 
 const CUE: Score = &[
     hit(0, "entity.zombie.ambient", 0.45, 4.0),
@@ -134,7 +137,7 @@ impl HollowScepter {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
-        let wind = tell::windup(rng, 24, 8, 0.2).max(LOCK + 2);
+        let wind = tell::windup(rng, 19, 6, 0.2).max(LOCK + 2);
         let dir = shape::flat_dir(me, aim);
         let pose = Pose::sized(1.2 * k as f32).turned(shape::quat([0.0, 0.0, 1.0], -0.35));
         let prop = Prop::spawn(
@@ -205,12 +208,15 @@ impl HollowScepter {
             self.settings.second_damage
         };
         let blow = Blow::new(damage, Kind::Physical).push(0.8, 0.3);
-        for (entity, at) in hit::around(cx, me, outer + band, height) {
+        for (entity, at) in hit::around(cx, me, outer, height) {
             if self.hit_ids.contains(&entity.id()) {
                 continue;
             }
             let d = shape::flat_distance(at, me);
-            if (d - r).abs() <= band {
+            // The wave's edge never spills past the annulus that was drawn: [inner, outer].
+            let low = (r - band).max(inner);
+            let high = (r + band).min(outer);
+            if d >= low && d <= high {
                 self.hit_ids.push(entity.id());
                 strike::land(cx, entity, me, blow, None);
                 hit::hit_sparks(cx, at);

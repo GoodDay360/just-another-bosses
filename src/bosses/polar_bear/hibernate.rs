@@ -1,6 +1,6 @@
 //! Hibernate: the Glacier Bear curls up and sleeps to heal — `heal_per_second` of its health
 //! every second for about 4.5 s, its breathing slow and snowy. **Interrupt it:** any damage wakes
-//! it at once — the healing stops and it lurches awake dazed for 1.5 s (the opening). Left to
+//! it at once — the healing stops and it lurches awake dazed for 2 s (the opening). Left to
 //! sleep its fill, it wakes on its own (a short settle, no daze).
 use mod_api::ServerHost;
 
@@ -19,8 +19,8 @@ pub const CONFIG: &str = "\
 # The bear sleeps to heal (heal_per_second of its health). Any damage wakes it at once: healing
 # stops and it wakes dazed for wake_seconds (the opening).
 hibernate_seconds = 4.5
-wake_seconds = 1.5
-heal_per_second = 1.5
+wake_seconds = 2.0
+heal_per_second = 2.5
 heal_every_ticks = 10
 ";
 
@@ -52,8 +52,8 @@ impl Settings {
         let hibernate = ticks("hibernate.hibernate_seconds", 4.5);
         Self {
             hibernate: if enraged { (hibernate as f64 * 0.9).round() as i32 } else { hibernate },
-            wake: ticks("hibernate.wake_seconds", 1.5),
-            heal_per_sec: v.ranged("hibernate.heal_per_second", 1.5, 0.0, 100.0) as f32,
+            wake: ticks("hibernate.wake_seconds", 2.0),
+            heal_per_sec: v.ranged("hibernate.heal_per_second", 2.5, 0.0, 100.0) as f32,
             heal_every: v.ranged("hibernate.heal_every_ticks", 10.0, 2.0, 40.0) as i32,
         }
     }
