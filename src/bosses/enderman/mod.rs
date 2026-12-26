@@ -22,6 +22,8 @@ mod pillars;
 mod step;
 mod take;
 mod tether;
+mod rite;
+mod rise;
 
 // The moves reach the kit's shared palette and helpers through the boss module.
 pub use kit::{

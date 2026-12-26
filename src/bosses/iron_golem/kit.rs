@@ -32,6 +32,14 @@ pub struct IronKit;
 pub static KIT: IronKit = IronKit;
 
 impl Kit for IronKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::ForgedAnew::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::warden_forged(at))
+    }
+
     fn count(&self) -> usize {
         4
     }

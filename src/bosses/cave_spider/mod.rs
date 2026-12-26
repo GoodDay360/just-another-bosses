@@ -37,6 +37,8 @@ mod toxic_veil;
 mod venom;
 mod venom_bite;
 mod venom_spray;
+mod rite;
+mod rise;
 
 use aim::{AIM, LOCKED};
 
@@ -226,6 +228,14 @@ pub struct StalkerKit;
 pub static KIT: StalkerKit = StalkerKit;
 
 impl Kit for StalkerKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::BroodMother::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::nest_wakes(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

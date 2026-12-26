@@ -23,6 +23,8 @@ mod kit;
 mod plate_break;
 mod shield_wall;
 mod vine;
+mod rite;
+mod rise;
 
 pub const KIND: &str = "minecraft:iron_golem";
 pub const NAME: &str = "iron_golem";

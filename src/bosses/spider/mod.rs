@@ -41,6 +41,8 @@ mod web;
 mod web_burst;
 mod web_line;
 mod web_snare;
+mod rite;
+mod rise;
 
 use aim::{AIM, LOCKED};
 
@@ -231,6 +233,14 @@ pub struct WidowKit;
 pub static KIT: WidowKit = WidowKit;
 
 impl Kit for WidowKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rise::SoulWeaver::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(rite::web_spins(at))
+    }
+
     fn count(&self) -> usize {
         5
     }

@@ -49,6 +49,14 @@ pub struct SeerKit;
 pub static KIT: SeerKit = SeerKit;
 
 impl Kit for SeerKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::UnblinkingEye::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::seer_looks(at))
+    }
+
     fn count(&self) -> usize {
         5
     }
