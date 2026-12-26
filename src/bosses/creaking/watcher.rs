@@ -1,15 +1,11 @@
-//! **The Watcher**: the Pale Creaking only moves when it is not being looked at.
+//! **The Watcher**: the Pale Creaking never slows or freezes — it fights and moves at all times.
 //!
 //! [`stared`] checks whether any player in the fight has the Creaking inside their view cone
 //! (within `glare_cone_degrees` of their look direction, `glare_range` blocks away, with a clear
-//! line of sight). While stared at:
-//! - in its **heart phase** (phase 0) it freezes outright: the kit refuses to start a move and
-//!   any move already running holds still (`stalled`); its heart is **exposed** — hits land in
-//!   full; while unobserved its bark hides the heart and it soaks `unobserved_soak` of every
-//!   hit;
-//! - once the **heart is gone** (phase 1) it cannot be frozen any more: under a stare a move
-//!   still advances, only at half speed (`stalled` is true on every other tick), and there is no
-//!   soak left.
+//! line of sight). While stared at, its heart is **exposed** and hits land in full; while
+//! unobserved its bark hides the heart and it soaks `unobserved_soak` of every hit. Once the
+//! heart is gone (phase 1) there is no soak left. `stalled` is kept as a no-op for the moves:
+//! looking at it never holds it still.
 //!
 //! The tuned numbers live in the `[watcher]` section of `moves::CONFIG`.
 use crate::common::boss::Ctx;
@@ -54,24 +50,9 @@ pub fn stared(cx: &Ctx<'_>) -> bool {
     false
 }
 
-/// A frame counter that advances on every stalled check, so the heartless phase's half-speed
-/// gate alternates on real server ticks (the move's own timers do not advance while stalled).
-static STALL_FRAME: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
-
-/// Whether a move should hold still this tick: outright in the heart phase, and every other
-/// tick in the heartless phase.
-pub fn stalled(cx: &Ctx<'_>, _tick: i32, phase: usize) -> bool {
-    if !stared(cx) {
-        return false;
-    }
-    if phase == 0 {
-        true
-    } else {
-        STALL_FRAME
-            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            % 2
-            == 0
-    }
+/// Looking at it no longer holds its moves still: the Creaking always advances its attacks.
+pub fn stalled(_cx: &Ctx<'_>, _tick: i32, _phase: usize) -> bool {
+    false
 }
 
 /// How much of a hit is soaked while the heart is hidden (heart phase, unobserved).

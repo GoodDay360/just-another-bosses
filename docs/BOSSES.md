@@ -443,14 +443,14 @@ Numbers are the defaults. Server owners can change all of them in
 ### Creaking: Pale Creaking (mini-boss)
 - **Tier & size:** Giant, 7.0 blocks (2.59×). **Two phases** (25% / 75%). **Health:** 30× a Creaking. **Armor:** 7, toughness 4. Natural: 50% of spawned Creakings can be the boss; rite: `L...L / .PPP. / .P@P. / .PPP. / L...L` (L pale oak log, P pale moss block); place a creaking heart in the middle last (keystone).
 - **Tells:** bark-pale while aiming, heart orange once locked; its heart prop opens when it watches you.
-- **Signature — The Watcher:** it only moves while **not looked at**. A player within 24 blocks looking at it (within 50°, clear line of sight) freezes it.
-- **Heart phase:** while watched it never starts or advances a move and takes full damage (its heart opens); unobserved it heals back half of every hit (the bark hides its heart). Hold your gaze to open it, then strike.
-- **Heartless phase (phase 2):** after the heart shatters it can no longer be frozen — a stare only halves its speed, and the soak is gone.
-- **Stillness Advance (Physical, shield facing it blocks):** a marked lane (12.5 blocks, 1.65 wide); it is suddenly at the far end, 14 damage; twice below half. Holds under a stare.
-- **Root Snare (Physical):** 3 (5 below half) 4-block squares of ground around the target; roots burst out (10) and snare caught players (Slowness III 2 s). Countdowns pause when stared at.
+- **Signature — The Watcher:** it is never frozen or slowed by a stare; it moves and attacks at all times. A player within 24 blocks looking at it (within 50°, clear line of sight) opens its heart.
+- **Heart phase:** while its heart is open (looked at) hits land in full; unobserved its bark hides the heart and it heals back half of every hit. Hold your gaze while dodging to keep the damage in.
+- **Heartless phase (phase 2):** after the heart shatters the soak is gone and it fights on the full kit.
+- **Stillness Advance (Physical, shield facing it blocks):** a marked lane (12.5 blocks, 1.65 wide); it is suddenly at the far end, 14 damage; twice below half.
+- **Root Snare (Physical):** 3 (5 below half) 4-block squares of ground around the target; roots burst out (10) and snare caught players (Slowness III 2 s).
 - **Trunk Slam (Physical, shield facing it blocks; phase 2):** a bough comes down along a 3.5×bulk lane (1.5 wide), 16 damage; roots erupt along it.
 - **Pale Grove (Physical, below half only):** 12 trunks tear up out of marked squares around the fight, 12 each.
-- **Weakness & prep:** look at it to stop it (and open its heart in phase 1); a shield turns the lane attacks; step off squares; cover breaks the stare.
+- **Weakness & prep:** look at it to keep its heart open (phase 1); a shield turns the lane attacks; step off squares; cover hides its heart.
 
 ### Evoker: Rift Evoker (mini-boss)
 - **Tier & size:** Humanoid duelist, 3.4 blocks (1.74×). **Two phases** (25% / 75%). **Health:** 22× an Evoker. **Armor:** 9, toughness 5. Natural: 40% of spawned Evokers can be the boss; rite: `D.D.D / .WWW. / DW@WD / .WWW. / D.D.D` (D dark oak log, W dark oak planks); drop a totem of undying.

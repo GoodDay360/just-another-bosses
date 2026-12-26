@@ -1,11 +1,11 @@
 //! Pale Creaking: the Creaking's boss version, a two-phase mini-boss.
 //!
-//! **The Watcher** (`watcher`, `kit`, `moves`): it only moves when it is not looked at. In its
-//! first phase it is the heart-bound shell: a creaking heart beats in its chest; while a
-//! player stares at it (view cone + line of sight) it freezes and the heart opens (hits land in
-//! full), while unobserved its bark hides the heart and soaks half of every hit. At 25% the
-//! heart shatters; a knot of roots closes in and the heartless thing rises, bigger and
-//! faster — from then on a stare only slows it (half speed), and the full kit is its own.
+//! **The Watcher** (`watcher`, `kit`, `moves`): it never freezes or slows; it moves and attacks
+//! whichever way a player looks. In its first phase it is the heart-bound shell: a creaking
+//! heart beats in its chest; while a player stares at it (view cone + line of sight) the heart
+//! is open and hits land in full, while unobserved its bark hides the heart and soaks half of
+//! every hit. At 25% the heart shatters; a knot of roots closes in and the heartless thing
+//! rises, bigger and faster — from then on the soak is gone, and the full kit is its own.
 //! Its moves: Stillness Advance, Root Snare, Trunk Slam and, in its second wind, the Pale
 //! Grove. The boss is summoned without a creaking-heart link, so it can be hurt; the heart is
 //! a display, not a block.

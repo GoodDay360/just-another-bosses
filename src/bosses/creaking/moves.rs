@@ -35,9 +35,9 @@ use super::watcher;
 pub const CONFIG: &str = "\
 [watcher]
 # The Watcher: while a player looks straight at it (within glare_cone_degrees of their look, up
-# to glare_range blocks, with line of sight) it freezes in its heart phase — it does not start
-# or advance moves and its heart is open; unobserved, its bark soaks unobserved_soak of each
-# hit. Once the heart is gone a stare only halves its speed and nothing is soaked.
+# to glare_range blocks, with line of sight) its heart is open and hits land in full; unobserved,
+# its bark soaks unobserved_soak of each hit. It is never frozen or slowed by a stare. Once the
+# heart is gone nothing is soaked.
 glare_cone_degrees = 50
 glare_range = 24
 unobserved_soak = 0.5

@@ -49,12 +49,8 @@ impl Kit for CreakingKit {
     }
 
     fn start(&self, index: usize, cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Box<dyn Attack>> {
-        // The Watcher: while it still holds its heart and someone is looking at it, it does
-        // not even begin a move.
-        let phase = crate::common::phases::saved_phase(&*cx.host, cx.entity).unwrap_or(0);
-        if phase == 0 && watcher::stared(cx) {
-            return None;
-        }
+        // The Watcher never freezes: it starts and finishes its moves whether or not anyone
+        // is looking at it (a stare only opens its heart to full damage in phase 1).
         match index {
             0 => Some(Box::new(moves::StillnessAdvance::start(cx, rng, focus, enraged)?)),
             1 => Some(Box::new(moves::RootSnare::start(cx, rng, focus, enraged)?)),

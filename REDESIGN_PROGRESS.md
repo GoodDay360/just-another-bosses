@@ -223,3 +223,5 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   Creaking's stare freeze is its intended Watcher gimmick. Added a global watchdog:
   `common::boss::ATTACK_WATCHDOG` (1200 ticks) force-ends and cleans up any attack that overruns
   in variant, mob, neutral, passive, zombie and skeleton brains, so no ability can lock a fight.
+- **Creaking:** the stare freeze is gone — it moves and attacks at all times; looking at it only
+  opens its heart to full damage in phase 1 (unobserved still soaks half).
