@@ -16,6 +16,7 @@ mod mark;
 mod second_wind;
 mod smoke;
 mod volley;
+mod rite;
 
 use mod_api::{EquipmentSlot, Host, ItemStack, Identifier, ServerHost};
 
@@ -104,7 +105,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: CROSSBOW,
     glow: 0x9B2D2D,
     sound: "minecraft:event.raid.horn",
-    show: None,
+    show: Some(rite::raid_answers),
 };
 
 static SPEC: VariantSpec = VariantSpec {
@@ -296,6 +297,13 @@ impl Pillager {
 }
 
 impl Brain for Pillager {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::RaidUnending::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             ("minecraft:leather_helmet", EquipmentSlot::Head, "Red Hood"),
