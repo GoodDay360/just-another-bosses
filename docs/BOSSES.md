@@ -507,8 +507,9 @@ Numbers are the defaults. Server owners can change all of them in
 - **Horn Sweep (Physical, shield blocks):** a wide 160° arc in front (2.8×bulk) that tracks until locked, 16 damage + shove, and **shatters every floor tile inside into a pit**. Get behind it or out of the wedge.
 - **Gore (Physical, shield blocks):** steps into a 2.4×bulk lane (1.1×bulk half-width) and drives its tusks down it, 16 damage.
 - **Roar (Physical, shield blocks):** an expanding ring (to 5.0×bulk), the moving band hits for 11 + shove; hug it or stand past the rim.
-- **Weakness & prep:** keep to intact tiles; punish the kneel after a stomp; shields block everything; mobility to leave marks and pits.
-- Phase 1: Gore, Rampage Stomp. Phase 2 adds Horn Sweep and Roar.
+- **Unstoppable Charge (Physical, shield facing it blocks; phase 2 only):** it bellows and locks a 20-block lane ahead; then charges down it, smashing every breakable block in its path to rubble (no drops) and knocking whoever stands in the lane once for 20 + shove. It stops at the end of the lane — or in front of an unbreakable block (bedrock, barrier, containers; those are never broken) — and reels **stunned** for 2.8 s (dizzy motes, the ravager's stunned snort), wide open.
+- **Weakness & prep:** keep to intact tiles; punish the kneel after a stomp and the stun after a charge (step out of the marked lane, then hit it); shields block everything; mobility to leave marks and pits.
+- Phase 1: Gore, Rampage Stomp. Phase 2 brings Horn Sweep, Roar and Unstoppable Charge out at once.
 
 ### Zoglin: The Fearless Zoglin (mini-boss)
 - **Tier & size:** Large brute, 4.5 blocks (3.21×). **Two phases** (25% / 75%; the Rift opens before phase 2). **Health:** 22× a Zoglin. **Armor:** 11, toughness 5. Fireproof. Rite: `.C.C. / C...C / ..@.. / C...C / .C.C.` (C crimson stem); drop 4 warped fungus.

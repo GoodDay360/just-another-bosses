@@ -26,7 +26,7 @@ use crate::common::strike::Blow;
 use crate::common::variant::Brain;
 
 use super::hit::{self, PIT};
-use super::{REACH, gore, roar, stomp, sweep};
+use super::{REACH, charge, gore, roar, stomp, sweep};
 
 pub const CONFIG: &str = "\
 [shatterfloor]
@@ -270,6 +270,7 @@ impl Unyoked {
             (1, 1.0),                           // Gore
             (2, 0.9),                           // Roar
             (3, if low { 1.1 } else { 1.0 }),   // Horn Sweep
+            (4, 1.35),                          // Unstoppable Charge (phase 2 only)
         ];
         if let Some(last) = self.last_move {
             for (index, weight) in options.iter_mut() {
@@ -302,10 +303,7 @@ impl Brain for Unyoked {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         if phase == 0 {
-            // Phase 1: the beast, with the odd gore or stomp.
-            if rng.unit() < 0.45 {
-                return None;
-            }
+            // Phase 1: the beast, with gore and stomp (no sitting idle).
             let attack = if rng.unit() < 0.55 {
                 gore::Gore::start(cx, rng, Some(target.id()))
                     .map(|m| Box::new(m) as Box<dyn Attack>)
@@ -318,7 +316,9 @@ impl Brain for Unyoked {
             }
             return attack;
         }
-        let low = cx.health_fraction() <= 0.5;
+        // Phase 2 fights with everything turned up from the start (the extra tiles, wider
+        // arcs, and the Unstoppable Charge).
+        let low = phase > 0 || cx.health_fraction() <= 0.5;
         let choice = self.pick_weighted(rng, low);
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => stomp::RampageStomp::start(cx, rng, self.pending.clone(), low)
@@ -327,6 +327,8 @@ impl Brain for Unyoked {
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             2 => roar::Roar::start(cx, rng, low).map(|m| Box::new(m) as Box<dyn Attack>),
             3 => sweep::HornSweep::start(cx, rng, Some(target.id()), self.pending.clone(), low)
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            4 => charge::Charge::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             _ => None,
         };

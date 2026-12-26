@@ -16,6 +16,7 @@ use crate::common::rite::RiteSpec;
 use crate::common::variant::{self, Variant, VariantSpec};
 
 mod brain;
+mod charge;
 mod gore;
 mod hit;
 mod sweep;
@@ -139,6 +140,7 @@ pub fn config_text() -> String {
         gore::CONFIG,
         roar::CONFIG,
         sweep::CONFIG,
+        charge::CONFIG,
     ] {
         text.push('\n');
         text.push_str(section);
