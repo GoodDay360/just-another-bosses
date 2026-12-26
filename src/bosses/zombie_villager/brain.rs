@@ -238,6 +238,9 @@ impl Rotting {
         let total: f64 = options.iter().map(|(_, w)| *w).sum();
         let mut roll = rng.unit() * total;
         for (index, weight) in &options {
+            if *weight <= 0.0 {
+                continue;
+            }
             roll -= *weight;
             if roll < 0.0 {
                 return *index;

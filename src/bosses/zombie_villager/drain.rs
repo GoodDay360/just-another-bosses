@@ -89,7 +89,7 @@ pub struct RotFeast {
 impl RotFeast {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, _focus: Option<u32>) -> Option<Self> {
         let me = cx.position()?;
-        cx.aim_at(None, 24.0)?;
+        cx.aim_at(None, 48.0)?;
         let k = hit::bulk(cx);
         let settings = Settings::load();
         let center = cx.ground_below(shape::up(me, 0.6), 2.0, 8.0).unwrap_or(me);
