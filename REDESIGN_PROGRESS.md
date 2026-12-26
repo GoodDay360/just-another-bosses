@@ -217,3 +217,9 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   charges unstoppably smashing breakable blocks (no drops), stops at 20 blocks or in front of an
   unbreakable/container block, stuns 2.8 s with `entity.ravager.stunned` and dizzy motes. Phase 1
   no longer skips 45% of its turns.
+
+- **Ability audit (all bosses except Wither/Warden):** static pass over every `Attack::tick`
+  (state machines, early returns, loops, strike waits, shields). No other permanent lock found;
+  Creaking's stare freeze is its intended Watcher gimmick. Added a global watchdog:
+  `common::boss::ATTACK_WATCHDOG` (1200 ticks) force-ends and cleans up any attack that overruns
+  in variant, mob, neutral, passive, zombie and skeleton brains, so no ability can lock a fight.

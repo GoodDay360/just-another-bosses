@@ -37,6 +37,10 @@ pub trait Boss: Send {
     fn clean_up(&mut self, host: &mut dyn ServerHost);
 }
 
+/// No single ability may run longer than this (60 s): shared brains force-end a stuck attack
+/// and clean it up, so no boss can ever lock its own fight.
+pub const ATTACK_WATCHDOG: i32 = 1200;
+
 /// Whether an attack keeps going.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Progress {

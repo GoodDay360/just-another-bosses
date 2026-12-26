@@ -85,6 +85,8 @@ pub struct MobBoss {
     cadence: Cadence,
     rng: Rng,
     state: State,
+    /// Ticks the current ability has run (watchdog).
+    attack_ticks: i32,
     last_target: Option<u32>,
     paused: bool,
     ticks: i32,
@@ -109,6 +111,7 @@ impl MobBoss {
             worn: armor::Armor::default(),
             cadence: Cadence::default(),
             rng: Rng::new(u64::from(id)),
+            attack_ticks: 0,
             state: State::Idle {
                 cooldown: profile.first_cooldown,
             },
@@ -579,7 +582,13 @@ impl Boss for MobBoss {
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
-                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                self.attack_ticks = self.attack_ticks.saturating_add(1);
+                let stuck = self.attack_ticks > crate::common::boss::ATTACK_WATCHDOG;
+                if stuck || attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.attack_ticks = 0;
+                    if stuck {
+                        attack.clean_up(cx.host);
+                    }
                     self.set_paused(cx.host, false);
                     State::Idle {
                         cooldown: self.next_cooldown(rate),

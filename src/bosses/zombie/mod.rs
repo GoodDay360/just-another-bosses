@@ -992,6 +992,8 @@ pub struct Zombie {
     /// The gear's own randomness (the initial wear and Unbreaking).
     rng: Rng,
     state: State,
+    /// Ticks the current ability has run (watchdog).
+    attack_ticks: i32,
     settings: Settings,
     cadence: Cadence,
     /// Whether we paused its AI (the signature moves).
@@ -1029,6 +1031,7 @@ impl Zombie {
             worn: [false; 4],
             last_health: 0.0,
             rng: Rng::new(u64::from(id)),
+            attack_ticks: 0,
             state: State::Idle {
                 cooldown: FIRST_COOLDOWN,
             },
@@ -1581,7 +1584,13 @@ impl Boss for Zombie {
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
-                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                self.attack_ticks = self.attack_ticks.saturating_add(1);
+                let stuck = self.attack_ticks > crate::common::boss::ATTACK_WATCHDOG;
+                if stuck || attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.attack_ticks = 0;
+                    if stuck {
+                        attack.clean_up(cx.host);
+                    }
                     attack.clean_up(cx.host);
                     self.set_paused(cx.host, false);
                     State::Recovering {

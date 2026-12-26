@@ -173,7 +173,10 @@ does). **Holding invulnerability:** every shared brain honours `Attack::shields(
 pattern): while it returns true the boss can't be hurt and its scaling is held, so a set-piece
 gimmick (writs to break, adds, objectives) is an `Attack` whose `shields()` reports its state.
 `Brain::hold()` lets a beat-timed brain (the Rotting Villager's Lava Chicken dance) wait for its
-next beat. **Magic circles** live in `common::magic`: every boss has its own `CircleStyle`
+next beat. **Watchdog:** no single ability may hold a boss longer than `common::boss::ATTACK_WATCHDOG`
+(1200 ticks); every shared brain (variant, mob, neutral, passive) and the zombie/skeleton own
+brains force-end and clean up an attack that overruns it, so a stuck state machine can never lock
+a fight. **Magic circles** live in `common::magic`: every boss has its own `CircleStyle`
 (palette, `{sides/step}` star polygon, rune band, spokes, spin, glyphs and mote item); `draw` /
 `MagicCircle` is the dust circle, `Sigil` the flat rune `text_display` with orbiting item motes,
 `OPEN`/`CAST`/`FADE` its arcane scores. Every rite and phase rise stages the boss's own circle

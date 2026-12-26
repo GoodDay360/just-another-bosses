@@ -281,6 +281,8 @@ pub struct Skeleton {
     /// Ticks to reloading the config and setting its name again.
     refresh_in: i32,
     state: State,
+    /// Ticks the current ability has run (watchdog).
+    attack_ticks: i32,
     cadence: Cadence,
     /// The last player the moves went for, less likely next time.
     last_target: Option<u32>,
@@ -308,6 +310,7 @@ impl Skeleton {
             rng: Rng::new(u64::from(id)),
             settings: Settings::load(),
             refresh_in: 0,
+            attack_ticks: 0,
             state: State::Idle {
                 cooldown: FIRST_COOLDOWN,
             },
@@ -725,7 +728,13 @@ impl Boss for Skeleton {
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
-                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                self.attack_ticks = self.attack_ticks.saturating_add(1);
+                let stuck = self.attack_ticks > crate::common::boss::ATTACK_WATCHDOG;
+                if stuck || attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.attack_ticks = 0;
+                    if stuck {
+                        attack.clean_up(cx.host);
+                    }
                     attack.clean_up(cx.host);
                     self.set_paused(cx.host, false);
                     State::Recovering {

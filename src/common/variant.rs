@@ -204,6 +204,8 @@ pub struct Variant {
     paused: bool,
     phase: usize,
     state: State,
+    /// Ticks the current ability has run (watchdog).
+    attack_ticks: i32,
 }
 
 impl Variant {
@@ -227,6 +229,7 @@ impl Variant {
             dead: false,
             paused: false,
             phase: 0,
+            attack_ticks: 0,
             state: State::Idle {
                 cooldown: spec.first_cooldown,
             },
@@ -535,7 +538,13 @@ impl Boss for Variant {
         self.state = match state {
             State::Attacking(mut attack) => {
                 self.set_paused(cx.host, true);
-                if attack.tick(cx, &mut self.rng) == Progress::Done {
+                self.attack_ticks = self.attack_ticks.saturating_add(1);
+                let stuck = self.attack_ticks > crate::common::boss::ATTACK_WATCHDOG;
+                if stuck || attack.tick(cx, &mut self.rng) == Progress::Done {
+                    self.attack_ticks = 0;
+                    if stuck {
+                        attack.clean_up(cx.host);
+                    }
                     attack.clean_up(cx.host);
                     State::Recovering {
                         left: self.settings.recovery.max(1),
