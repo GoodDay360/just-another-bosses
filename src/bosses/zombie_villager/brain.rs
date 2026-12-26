@@ -11,7 +11,7 @@
 //! - bad: Poison and Slowness, and the rot feeds him (he heals a little).
 //! Let it close and it puffs out. The colours and the ring are the whole tell: decide fast, and
 //! refuse the bad trades.
-use mod_api::{ActiveEffect, EntityRef, EquipmentSlot, ServerHost};
+use mod_api::{ActiveEffect, EntityRef, EquipmentSlot, PermissionLevel, ServerHost, SoundSource};
 
 use crate::common::boss::{Attack, Ctx};
 use crate::common::cine::budget::Tier;
@@ -36,7 +36,21 @@ pub const CONFIG: &str = "\
 good_regen_seconds = 3.0
 bad_hex_seconds = 5.0
 bad_heal = 0.5
+
+[lava_chicken]
+# Whether the stall plays the Lava Chicken disc to the players around it. Its moves start on
+# the disc's beats.
+enabled = true
+# How far the disc carries: a jukebox-like volume (heard at about volume x 16 blocks).
+volume = 5.0
+# The disc's tempo. Every move begins on a beat of it.
+bpm = 157.0
 ";
+
+/// The disc's sound event (Lava Chicken, as the jukebox plays it).
+const MUSIC: &str = "minecraft:music_disc.lava_chicken";
+/// The disc's length in ticks (134.5 s), after which it starts again.
+const SONG_TICKS: f64 = 134.5 * 20.0;
 
 struct TradeSettings {
     regen: i32,
@@ -89,6 +103,21 @@ pub struct Rotting {
     last_move: Option<usize>,
     frame: i32,
     enraged: bool,
+    /// The disc is playing (it starts as the fight begins and restarts each phase).
+    song_on: bool,
+    /// Ticks since the disc started (it never resets while playing: the beat rides on it).
+    song_ticks: f64,
+    /// When the next beat falls (in `song_ticks`).
+    next_beat: f64,
+    /// A beat lands on this tick: every move starts on one.
+    beat_now: bool,
+    /// Beats since the disc started.
+    beats: u64,
+    /// Players near enough to hear the disc (told to stop it when the fight ends).
+    listeners: Vec<u32>,
+    listen_in: i32,
+    volume: f32,
+    bpm: f64,
 }
 
 impl Rotting {
@@ -100,6 +129,15 @@ impl Rotting {
             last_move: None,
             frame: 0,
             enraged: false,
+            song_on: false,
+            song_ticks: 0.0,
+            next_beat: 0.0,
+            beat_now: false,
+            beats: 0,
+            listeners: Vec::new(),
+            listen_in: 0,
+            volume: 5.0,
+            bpm: 157.0,
         }
     }
 
@@ -221,6 +259,144 @@ impl Rotting {
         }
     }
 
+    /// Plays the disc at the boss, so only players around it hear it.
+    fn play_disc(&self, cx: &mut Ctx<'_>) {
+        if let Some(at) = cx.position() {
+            let _ = cx.level.play_sound(
+                cx.host,
+                MUSIC,
+                at,
+                SoundSource::Records,
+                self.volume,
+                1.0,
+            );
+        }
+    }
+
+    /// The players around the boss, near enough to hear the disc (told to cut it when the
+    /// fight ends).
+    fn near_players(&self, cx: &mut Ctx<'_>) -> Vec<u32> {
+        let Some(at) = cx.position() else { return Vec::new() };
+        let range = (self.volume * 16.0 + 8.0) as f64;
+        cx.level
+            .online_players(&*cx.host)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|player| {
+                player.entity().position(&*cx.host).is_some_and(|pos| {
+                    let (dx, dy, dz) = (pos[0] - at[0], pos[1] - at[1], pos[2] - at[2]);
+                    (dx * dx + dy * dy + dz * dz).sqrt() <= range
+                })
+            })
+            .map(|player| player.entity().id())
+            .collect()
+    }
+
+    /// Starts the disc at the top (its first beat lands a beat later).
+    fn start_song(&mut self, cx: &mut Ctx<'_>) {
+        self.song_on = true;
+        self.song_ticks = 0.0;
+        self.beats = 0;
+        self.next_beat = self.beat_ticks();
+        self.listeners = self.near_players(cx);
+        self.play_disc(cx);
+    }
+
+    fn beat_ticks(&self) -> f64 {
+        20.0 * 60.0 / self.bpm.clamp(30.0, 400.0)
+    }
+
+    /// Tells the nearby players to cut the disc (it would otherwise play out to its end).
+    fn stop_song(&mut self, host: &mut dyn ServerHost) {
+        self.song_on = false;
+        for id in self.listeners.drain(..) {
+            if let Some(player) = host.entity(id) {
+                let _ = player.run_command(
+                    host,
+                    "stopsound @s record minecraft:music_disc.lava_chicken",
+                    PermissionLevel::Gamemasters,
+                );
+            }
+        }
+    }
+
+    /// One beat of the disc: an ember ring at its feet and a soft beat-mark, stronger on the
+    /// bar. Purely the music's pulse; the damage stays in the telegraphed moves.
+    fn on_beat(&mut self, cx: &mut Ctx<'_>) {
+        let Some(at) = cx.position() else { return };
+        let bar = self.beats % 4 == 0;
+        let k = hit::bulk(cx);
+        let ring = shape::ring(
+            shape::up(at, 0.12),
+            if bar { 2.0 } else { 1.25 } * k,
+            if bar { 20 } else { 10 },
+            self.beats as f64 * 0.45,
+        );
+        look::draw(cx.host, cx.level, &hit::AIM, &ring, Tier::Ambient);
+        let embers = Look::of(Pt::Lava)
+            .spread(0.45, 0.2, 0.45)
+            .speed(0.02)
+            .count(if bar { 6 } else { 2 });
+        look::puff(cx.host, cx.level, &embers, shape::up(at, 0.2), Tier::Ambient);
+        sound::play(
+            cx.host,
+            cx.level,
+            "block.lava.pop",
+            at,
+            if bar { 1.0 } else { 0.55 },
+            if bar { 0.72 } else { 1.15 },
+            Tier::Ambient,
+        );
+    }
+
+    /// Advances the disc's clock, its beat and the boss's fast feet (Speed II while it plays).
+    fn tick_song(&mut self, cx: &mut Ctx<'_>) {
+        self.listen_in -= 1;
+        if self.listen_in <= 0 {
+            self.listen_in = 20;
+            let v = config::current(NAME);
+            let enabled = v.flag("lava_chicken.enabled", true);
+            self.volume = v.ranged("lava_chicken.volume", 5.0, 0.0, 16.0) as f32;
+            self.bpm = v.ranged("lava_chicken.bpm", 157.0, 30.0, 400.0);
+            self.listeners = self.near_players(cx);
+            if !enabled {
+                if self.song_on {
+                    self.song_ticks = 0.0;
+                    self.next_beat = 0.0;
+                }
+                self.song_on = false;
+            } else if !self.song_on && !self.listeners.is_empty() {
+                self.start_song(cx);
+            }
+        }
+        if !self.song_on {
+            return;
+        }
+        self.song_ticks += 1.0;
+        if self.song_ticks >= SONG_TICKS {
+            self.song_ticks -= SONG_TICKS;
+            self.play_disc(cx);
+        }
+        let step = self.beat_ticks();
+        // If the tempo changed, keep the next beat at most one beat away.
+        if self.next_beat > self.song_ticks + step {
+            self.next_beat = self.song_ticks + step;
+        }
+        while self.song_ticks >= self.next_beat {
+            self.next_beat += step;
+            self.beats = self.beats.wrapping_add(1);
+            self.beat_now = true;
+            self.on_beat(cx);
+        }
+        // Quick on its feet: Speed II, refreshed while the disc plays.
+        if self.frame % 10 == 0
+            && let Some(key) = cx.host.effect_key("minecraft:speed")
+        {
+            cx.living
+                .add_effect(cx.host, &ActiveEffect::new(key, 30, 1, true, false, false));
+        }
+    }
+
     fn pick_weighted(&mut self, rng: &mut Rng, has_live: bool, phase: usize) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if has_live { 0.6 } else { 1.6 }), // Emerald Toss
@@ -261,6 +437,10 @@ impl Brain for Rotting {
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
+        // Every move starts on a beat of the disc (hold waits for the next one).
+        if !self.beat_now {
+            return None;
+        }
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         let low = phase > 0 && cx.health_fraction() <= 0.5;
@@ -284,6 +464,8 @@ impl Brain for Rotting {
 
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.frame = self.frame.wrapping_add(1);
+        self.beat_now = false;
+        self.tick_song(cx);
         let k = hit::bulk(cx);
         self.lay_out(cx, k);
         if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
@@ -358,6 +540,7 @@ impl Brain for Rotting {
     }
 
     fn enter(&mut self, cx: &mut Ctx<'_>, _phase: usize) {
+        self.start_song(cx);
         if let Some(at) = cx.position() {
             let k = hit::bulk(cx);
             let center = shape::up(at, 1.2 * k);
@@ -371,15 +554,24 @@ impl Brain for Rotting {
 
     fn rate(&self, phase: usize, health: f32) -> f64 {
         if phase == 0 {
-            0.75
+            1.8
         } else if health > 0.5 {
-            1.0
+            2.1
         } else {
-            1.4
+            2.8
         }
     }
 
+    fn hold(&self) -> i32 {
+        if !self.song_on {
+            return 2;
+        }
+        (self.next_beat - self.song_ticks).ceil().clamp(1.0, 12.0) as i32
+    }
+
     fn death(&mut self, cx: &mut Ctx<'_>) {
+        self.listeners = self.near_players(cx);
+        self.stop_song(cx.host);
         if let Some(at) = cx.position() {
             let center = shape::up(at, 1.0);
             stage_sound(cx, center, DEATH);
@@ -392,6 +584,7 @@ impl Brain for Rotting {
     }
 
     fn clean(&mut self, host: &mut dyn ServerHost) {
+        self.stop_song(host);
         self.remove_live(host);
         trade::lock(&self.board).clear();
     }

@@ -91,6 +91,12 @@ pub trait Brain: Send {
         1.0
     }
 
+    /// Ticks to wait when `pick` holds back (chooses no move this tick). 20 by default; a
+    /// brain that attacks on a beat waits until its next beat.
+    fn hold(&self) -> i32 {
+        20
+    }
+
     /// A custom phase-transition animation; None uses the generic one.
     fn transition(&mut self, _from: usize) -> Option<Box<dyn Prelude>> {
         None
@@ -560,7 +566,9 @@ impl Boss for Variant {
                     State::Attacking(attack)
                 } else {
                     // It holds back: let the vanilla AI carry the fight for a moment.
-                    State::Idle { cooldown: 20 }
+                    State::Idle {
+                        cooldown: self.brain.hold().max(1),
+                    }
                 }
             }
             other => other,
@@ -580,8 +588,10 @@ impl Boss for Variant {
         phases::clear_size(host, self.id);
         souls::forget(self.id);
         if let Some(living) = host.entity(self.id).and_then(|entity| host.living(entity)) {
-            if let Some(effect) = host.effect_key("minecraft:fire_resistance") {
-                living.remove_effect(host, effect);
+            for effect in ["minecraft:fire_resistance", "minecraft:speed"] {
+                if let Some(effect) = host.effect_key(effect) {
+                    living.remove_effect(host, effect);
+                }
             }
             living.set_attribute_base(host, "minecraft:attack_damage", self.spec.vanilla_melee);
             living.set_attribute_base(host, "minecraft:armor", self.spec.vanilla_armor);
