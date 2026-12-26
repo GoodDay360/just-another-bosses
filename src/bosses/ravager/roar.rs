@@ -25,15 +25,15 @@ pub const CONFIG: &str = "\
 [roar]
 # Roar: a ring of force rolls out from its feet between ring_start and ring_end; only the band
 # hurts. Physical, blockable.
-damage = 8.0
+damage = 11.0
 push = 1.6
 lift = 0.3
 ring_start = 0.5
-ring_end = 4.2
-band = 0.5
+ring_end = 5.0
+band = 0.65
 ticks = 16
-wind_up_ticks = 20
-wind_up_jitter = 6
+wind_up_ticks = 16
+wind_up_jitter = 5
 ";
 
 struct Settings {
@@ -52,15 +52,15 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("roar.damage", 8.0, 0.0, 500.0) as f32,
+            damage: v.ranged("roar.damage", 11.0, 0.0, 500.0) as f32,
             push: v.ranged("roar.push", 1.6, 0.0, 10.0),
             lift: v.ranged("roar.lift", 0.3, 0.0, 4.0),
             start: v.ranged("roar.ring_start", 0.5, 0.0, 10.0),
-            end: v.ranged("roar.ring_end", 4.2, 0.5, 14.0),
-            band: v.ranged("roar.band", 0.5, 0.1, 4.0),
+            end: v.ranged("roar.ring_end", 5.0, 0.5, 14.0),
+            band: v.ranged("roar.band", 0.65, 0.1, 4.0),
             ticks: v.ranged("roar.ticks", 16.0, 4.0, 80.0) as i32,
-            wind: v.ranged("roar.wind_up_ticks", 20.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("roar.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            wind: v.ranged("roar.wind_up_ticks", 16.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("roar.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }

@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 # A rapid stream of single bolts, each down its own locked lane. The last one (two below
 # half health) is a heavy slug with a wider lane.
 range = 34.0
-damage = 5.0
-width = 0.9
-bolt_seconds = 0.35
-bolts = 5
-bolts_low = 7
+damage = 8.0
+width = 1.2
+bolt_seconds = 0.3
+bolts = 6
+bolts_low = 8
 ";
 
 /// The barrage's own quick palette: lanes lock only 5 ticks before the bolt.
@@ -89,11 +89,11 @@ impl Barrage {
         let range = aim::value("barrage.range", 34.0, 4.0, 64.0);
         cx.aim_at(focus, range)?;
         let bolts = if enraged {
-            aim::value("barrage.bolts_low", 7.0, 1.0, 14.0) as usize
+            aim::value("barrage.bolts_low", 8.0, 1.0, 14.0) as usize
         } else {
-            aim::value("barrage.bolts", 5.0, 1.0, 14.0) as usize
+            aim::value("barrage.bolts", 6.0, 1.0, 14.0) as usize
         };
-        let interval = (aim::value("barrage.bolt_seconds", 0.35, 0.1, 1.5) * 20.0).round() as i32;
+        let interval = (aim::value("barrage.bolt_seconds", 0.3, 0.1, 1.5) * 20.0).round() as i32;
         let heavies = if enraged { 2 } else { 1 };
         let mut pending = Vec::new();
         for i in 0..bolts {
@@ -111,8 +111,8 @@ impl Barrage {
             flying: Vec::new(),
             focus,
             range,
-            base_half: aim::value("barrage.width", 0.9, 0.4, 3.0) * 0.5,
-            damage: aim::value("barrage.damage", 5.0, 0.0, 1000.0) as f32,
+            base_half: aim::value("barrage.width", 1.2, 0.4, 3.0) * 0.5,
+            damage: aim::value("barrage.damage", 8.0, 0.0, 1000.0) as f32,
             voices,
             tick: 0,
         })
@@ -148,9 +148,9 @@ impl Attack for Barrage {
             let half = if p.heavy { self.base_half * 1.9 } else { self.base_half };
             let length = aim::lane_cover(cx, from, dir, self.range, 2.4);
             let wind = if p.heavy {
-                aim::windup(rng, 12, 4, 0.2) + FAST.lock
+                aim::windup(rng, 10, 3, 0.2) + FAST.lock
             } else {
-                aim::windup(rng, 6, 3, 0.15) + FAST.lock
+                aim::windup(rng, 5, 2, 0.15) + FAST.lock
             };
             self.active.push(Shot {
                 from,

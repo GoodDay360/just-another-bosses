@@ -15,7 +15,7 @@ pub const LOCKED: Look = Look::dust(0xFFF0C8, 1.7);
 /// The worn gold of the bastion's vault.
 pub const GLOW: i32 = 0xF2C230;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.
@@ -36,14 +36,6 @@ pub fn disc_points(center: P, radius: f64) -> Vec<P> {
     pts
 }
 
-pub fn lane_points(center: P, dir: [f64; 2], length: f64, half: f64) -> Vec<P> {
-    let from = shape::up(center, 0.12);
-    let mut pts = shape::strip(from, dir, length, half.max(0.25), 10, 3);
-    let mid = shape::ahead(from, dir, length * 0.5);
-    let side = [-dir[1] * half.max(0.25), 0.0, dir[0] * half.max(0.25)];
-    pts.extend(shape::line(shape::add(mid, side), shape::sub(mid, side), 5));
-    pts
-}
 
 pub fn ring_points(center: P, radius: f64, half: f64) -> Vec<P> {
     let ground = shape::up(center, 0.12);

@@ -21,7 +21,7 @@ pub const CONFIG: &str = "\
 [smoke_step]
 # How far behind its mark it reappears, and how long the smoke charge takes to go off.
 distance = 9.0
-seconds = 0.6
+seconds = 0.5
 ";
 
 const THROW: Score = &[
@@ -67,7 +67,7 @@ impl Smoke {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, target: u32, enraged: bool) -> Option<Self> {
         let values = config::current(super::NAME);
         let distance = values.ranged("smoke_step.distance", 9.0, 3.0, 30.0);
-        let left = ((values.ranged("smoke_step.seconds", 0.6, 0.1, 3.0) * 20.0).round() as i32).max(2);
+        let left = ((values.ranged("smoke_step.seconds", 0.5, 0.1, 3.0) * 20.0).round() as i32).max(2);
         let me = cx.position()?;
         let aim_at = cx.aim_at(Some(target), 44.0)?;
         let to = landing(cx, me, aim_at, distance)?;

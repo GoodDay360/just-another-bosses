@@ -62,7 +62,7 @@ pub struct Split {
 impl Split {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, count: usize, adds: AddList) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 14, 5, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 12, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
         Some(Self {

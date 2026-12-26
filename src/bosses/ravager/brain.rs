@@ -6,7 +6,7 @@
 //! standing on the tile takes `pulse_damage` **soul** damage (armor and shields don't help:
 //! stay on intact floor). When its time runs out the tile crumbles away.
 //!
-//! The brain also chooses between Rampage Stomp, Gore, Roar and Leap, and plays the arrival,
+//! The brain also chooses between Rampage Stomp, Gore, Roar and Horn Sweep, and plays the arrival,
 //! second-wind swell and death. All tiles are `Prop`s removed on expiry, death and `clean`.
 use std::sync::{Arc, Mutex};
 
@@ -26,7 +26,7 @@ use crate::common::strike::Blow;
 use crate::common::variant::Brain;
 
 use super::hit::{self, PIT};
-use super::{REACH, gore, leap, roar, stomp};
+use super::{REACH, gore, roar, stomp, sweep};
 
 pub const CONFIG: &str = "\
 [shatterfloor]
@@ -269,7 +269,7 @@ impl Unyoked {
             (0, if low { 1.35 } else { 1.15 }), // Rampage Stomp
             (1, 1.0),                           // Gore
             (2, 0.9),                           // Roar
-            (3, if low { 1.1 } else { 1.0 }),   // Leap
+            (3, if low { 1.1 } else { 1.0 }),   // Horn Sweep
         ];
         if let Some(last) = self.last_move {
             for (index, weight) in options.iter_mut() {
@@ -319,7 +319,7 @@ impl Brain for Unyoked {
             1 => gore::Gore::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             2 => roar::Roar::start(cx, rng, low).map(|m| Box::new(m) as Box<dyn Attack>),
-            3 => leap::RavagerLeap::start(cx, rng, Some(target.id()), self.pending.clone(), low)
+            3 => sweep::HornSweep::start(cx, rng, Some(target.id()), self.pending.clone(), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             _ => None,
         };

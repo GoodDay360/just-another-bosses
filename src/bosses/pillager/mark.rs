@@ -26,8 +26,8 @@ pub const CONFIG: &str = "\
 [raiders_mark]
 # A reticle tracks the target, locks, then a heavy javelin stabs down through it.
 range = 36.0
-damage = 12.0
-radius = 2.6
+damage = 15.0
+radius = 3.2
 # Chance the locked reticle is held 10 to 18 more ticks before the javelin falls.
 hold_chance = 0.45
 ";
@@ -50,7 +50,7 @@ const STAB: Score = &[
 ];
 
 const MARK_BLAST: Blast = Blast {
-    radius: 3.5,
+    radius: 4.2,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:poof", 3), ("minecraft:large_smoke", 2)],
     sound: "minecraft:entity.arrow.hit",
@@ -82,7 +82,7 @@ impl RaiderMark {
         let range = aim::value("raiders_mark.range", 36.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let at = aim::ground(cx, target);
-        let aim_ticks = aim::windup(rng, 26, 8, 0.0);
+        let aim_ticks = aim::windup(rng, 22, 6, 0.0);
         let hold = if rng.unit() < aim::value("raiders_mark.hold_chance", 0.45, 0.0, 1.0) {
             10 + (rng.unit() * 8.0) as i32
         } else {
@@ -95,9 +95,9 @@ impl RaiderMark {
         }
         Some(Self {
             at,
-            radius: aim::value("raiders_mark.radius", 2.6, 1.0, 6.0),
+            radius: aim::value("raiders_mark.radius", 3.2, 1.0, 6.0),
             range,
-            damage: aim::value("raiders_mark.damage", 12.0, 0.0, 1000.0) as f32,
+            damage: aim::value("raiders_mark.damage", 15.0, 0.0, 1000.0) as f32,
             focus,
             left,
             total: left,
@@ -199,7 +199,7 @@ impl Attack for RaiderMark {
                 self.stab(cx, rng);
                 if self.do_second && !self.second {
                     self.second = true;
-                    self.left = aim::windup(rng, 12, 5, 0.0) + PALETTE.lock;
+                    self.left = aim::windup(rng, 10, 4, 0.0) + PALETTE.lock;
                     self.total = self.left;
                     self.hold = 0;
                     self.stopped = false;

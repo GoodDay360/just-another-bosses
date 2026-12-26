@@ -25,13 +25,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [axe_cyclone]
 # Axe Cyclone: one full-circle turn per spin, each marked by its own disc. Physical, blockable.
-damage = 9.0
+damage = 12.0
 turns = 3
-radius = 2.2
-first_windup_ticks = 12
-first_jitter = 4
-gap_ticks = 9
-settle_ticks = 14
+radius = 2.8
+first_windup_ticks = 10
+first_jitter = 3
+gap_ticks = 8
+settle_ticks = 11
 ";
 
 struct Settings {
@@ -48,13 +48,13 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("axe_cyclone.damage", 9.0, 0.0, 500.0) as f32,
+            damage: v.ranged("axe_cyclone.damage", 12.0, 0.0, 500.0) as f32,
             turns: v.ranged("axe_cyclone.turns", 3.0, 1.0, 6.0) as usize,
-            radius: v.ranged("axe_cyclone.radius", 2.2, 0.5, 8.0),
-            first_wind: v.ranged("axe_cyclone.first_windup_ticks", 12.0, 4.0, 100.0) as i32,
-            first_jitter: v.ranged("axe_cyclone.first_jitter", 4.0, 0.0, 50.0) as i32,
-            gap: v.ranged("axe_cyclone.gap_ticks", 9.0, 3.0, 40.0) as i32,
-            settle: v.ranged("axe_cyclone.settle_ticks", 14.0, 2.0, 60.0) as i32,
+            radius: v.ranged("axe_cyclone.radius", 2.8, 0.5, 8.0),
+            first_wind: v.ranged("axe_cyclone.first_windup_ticks", 10.0, 4.0, 100.0) as i32,
+            first_jitter: v.ranged("axe_cyclone.first_jitter", 3.0, 0.0, 50.0) as i32,
+            gap: v.ranged("axe_cyclone.gap_ticks", 8.0, 3.0, 40.0) as i32,
+            settle: v.ranged("axe_cyclone.settle_ticks", 11.0, 2.0, 60.0) as i32,
         }
     }
 }

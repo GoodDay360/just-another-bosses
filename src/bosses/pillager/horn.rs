@@ -26,7 +26,7 @@ pub const CONFIG: &str = "\
 [horn_call]
 # The captain raises the great horn and blows; a horn bearer (two below half health) answers.
 # Kill every bearer before the channel ends to break the call.
-channel_seconds = 3.0
+channel_seconds = 2.6
 bearers_high = 1
 bearers_low = 2
 max_adds = 4
@@ -263,7 +263,7 @@ impl Attack for HornCall {
                     }
                     self.spawn_bearers(cx, rng);
                     let values = config::current(NAME);
-                    let base = (values.ranged("horn_call.channel_seconds", 3.0, 0.5, 10.0) * 20.0).round() as i32;
+                    let base = (values.ranged("horn_call.channel_seconds", 2.6, 0.5, 10.0) * 20.0).round() as i32;
                     let jittered = (base as f64 * rng.range(0.85, 1.15)).round() as i32;
                     self.left = jittered.max(20);
                     self.total = self.left;

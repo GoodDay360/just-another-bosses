@@ -25,10 +25,10 @@ pub const CONFIG: &str = "\
 [firebomb]
 # Below half health: a powder keg hurled onto a marked circle bursts (Soul), then burns.
 range = 30.0
-damage = 6.0
-radius = 4.0
-fuse_seconds = 1.2
-burn_damage = 2.0
+damage = 9.0
+radius = 5.0
+fuse_seconds = 1.0
+burn_damage = 3.0
 burn_seconds = 3.5
 ";
 
@@ -49,7 +49,7 @@ const BURN: Score = &[
 ];
 
 const KEG_BLAST: Blast = Blast {
-    radius: 4.5,
+    radius: 5.5,
     centre: "minecraft:explosion_emitter",
     scatter: &[("minecraft:flame", 4), ("minecraft:large_smoke", 3), ("minecraft:lava", 1)],
     sound: "minecraft:entity.generic.explode",
@@ -86,8 +86,8 @@ pub struct PowderKeg {
 impl PowderKeg {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let range = aim::value("firebomb.range", 30.0, 4.0, 64.0);
-        let radius = aim::value("firebomb.radius", 4.0, 1.5, 10.0);
-        let fuse = (aim::value("firebomb.fuse_seconds", 1.2, 0.3, 5.0) * 20.0).round() as i32;
+        let radius = aim::value("firebomb.radius", 5.0, 1.5, 10.0);
+        let fuse = (aim::value("firebomb.fuse_seconds", 1.0, 0.3, 5.0) * 20.0).round() as i32;
         let first = cx.aim_at(focus, range)?;
         let me = cx.eyes()?;
         let mut spots = vec![aim::ground(cx, first)];
@@ -125,8 +125,8 @@ impl PowderKeg {
         let _ = rng;
         Some(Self {
             bombs,
-            damage: aim::value("firebomb.damage", 6.0, 0.0, 1000.0) as f32,
-            burn_damage: aim::value("firebomb.burn_damage", 2.0, 0.0, 1000.0) as f32,
+            damage: aim::value("firebomb.damage", 9.0, 0.0, 1000.0) as f32,
+            burn_damage: aim::value("firebomb.burn_damage", 3.0, 0.0, 1000.0) as f32,
             burn_seconds: (aim::value("firebomb.burn_seconds", 3.5, 0.5, 12.0) * 20.0).round() as i32,
             tick: 0,
         })

@@ -1,10 +1,10 @@
 //! The Unyoked Ravager, a ravager that tore its own reins and kept the raid: a two-phase
 //! mini-boss.
 //!
-//! **Shatterfloor** (`brain`, `stomp`, `leap`): its stomps crack a cross of floor tiles into
+//! **Shatterfloor** (`brain`, `stomp`, `sweep`): its stomps crack a cross of floor tiles into
 //! hazard pits — dark tiles that pulse soul damage to anyone standing on them — so the arena
 //! itself wears away and you hold to intact floor. Around that: `Gore` (`gore`), `Roar` (`roar`)
-//! and `Leap` (`leap`). Phase 1 is the beast; phase 2 is the full rampage. Weakness: keep to
+//! and Horn Sweep (`sweep`), an arc that tears up the tiles it touches. Phase 1 is the beast; phase 2 is the full rampage. Weakness: keep to
 //! intact tiles, and punish the stomp's kneel.
 use crate::common::altar::{Altar, Trigger};
 use mod_api::Host;
@@ -18,7 +18,7 @@ use crate::common::variant::{self, Variant, VariantSpec};
 mod brain;
 mod gore;
 mod hit;
-mod leap;
+mod sweep;
 mod roar;
 mod stomp;
 
@@ -61,8 +61,8 @@ const PHASES: [PhaseSpec; 2] = [
         health_percent: 75.0,
         delay_seconds: Some(6.0),
         death_line: "The ravager is dead. The road is safe now.",
-        rise_title: "",
-        rise_subtitle: "",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The Unyoked Ravager",
         rise_line: "The road is mine|The riders are dead, and this road belongs to the ravager.",
         text_color: "dark_red",
         size: 2.18,
@@ -101,11 +101,11 @@ static SPEC: VariantSpec = VariantSpec {
     vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
-    first_cooldown: 55,
-    recovery_seconds: 1.8,
-    base_armor: 12.0,
-    base_toughness: 5.0,
-    melee_damage: 18.0,
+    first_cooldown: 40,
+    recovery_seconds: 1.3,
+    base_armor: 13.0,
+    base_toughness: 6.0,
+    melee_damage: 19.0,
     knockback: 1.0,
     fire_resistance: false,
     icon: SADDLE,
@@ -138,7 +138,7 @@ pub fn config_text() -> String {
         stomp::CONFIG,
         gore::CONFIG,
         roar::CONFIG,
-        leap::CONFIG,
+        sweep::CONFIG,
     ] {
         text.push('\n');
         text.push_str(section);

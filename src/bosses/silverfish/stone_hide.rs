@@ -28,8 +28,8 @@ pub const CONFIG: &str = "\
 # It merges into a wall block. Break the block (hits) to flush it out and stagger it; any
 # damage dealt while hidden flushes it early. If nobody finds it in time it slips out.
 hits = 3
-hide_seconds = 5.0
-stagger_seconds = 2.5
+hide_seconds = 4.5
+stagger_seconds = 2.8
 weight = 1.2
 ";
 
@@ -94,7 +94,7 @@ impl StoneHide {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
         let at = aim::ground(cx, cx.position()?);
         let block = aim::disguise_for(cx, at);
-        let left = aim::windup(rng, 12, 5, 0.0) + PALETTE.lock;
+        let left = aim::windup(rng, 10, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
         if let Some(eyes) = cx.eyes() {
             voices.play(eyes, CALL);

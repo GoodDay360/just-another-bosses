@@ -22,11 +22,11 @@ pub const CONFIG: &str = "\
 [volley]
 # A cascade of bolts loosed in a high arc onto marks around the target.
 range = 36.0
-damage = 7.0
-radius = 2.0
+damage = 10.0
+radius = 2.5
 # Marks per wave, above and below half health (a second wave falls below half health).
-marks = 3
-marks_low = 5
+marks = 4
+marks_low = 6
 ";
 
 const DRAW: Score = &[
@@ -74,17 +74,17 @@ impl Volley {
         let range = aim::value("volley.range", 36.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let size = if enraged {
-            aim::value("volley.marks_low", 5.0, 1.0, 12.0) as usize
+            aim::value("volley.marks_low", 6.0, 1.0, 12.0) as usize
         } else {
-            aim::value("volley.marks", 3.0, 1.0, 12.0) as usize
+            aim::value("volley.marks", 4.0, 1.0, 12.0) as usize
         };
         let mut me = Self {
             marks: Vec::new(),
             to_place: Vec::new(),
             place_in: 0,
             falling: Vec::new(),
-            damage: aim::value("volley.damage", 7.0, 0.0, 1000.0) as f32,
-            radius: aim::value("volley.radius", 2.0, 0.8, 6.0),
+            damage: aim::value("volley.damage", 10.0, 0.0, 1000.0) as f32,
+            radius: aim::value("volley.radius", 2.5, 0.8, 6.0),
             range,
             waves_left: if enraged { 2 } else { 1 },
             wave_size: size,
@@ -124,7 +124,7 @@ impl Attack for Volley {
             && let Some((at, delay)) = self.to_place.pop()
         {
             let ground = aim::ground(cx, at);
-            let wind = aim::windup(rng, 20, 6, 0.2) + PALETTE.lock + delay;
+            let wind = aim::windup(rng, 17, 5, 0.2) + PALETTE.lock + delay;
             self.marks.push(Mark::new(ground, self.radius, wind, 0));
             sound::play(cx.host, cx.level, "item.crossbow.loading_start", shape::up(ground, 0.4), 1.8, 0.5, Tier::Danger);
             let _ = &self.focus;

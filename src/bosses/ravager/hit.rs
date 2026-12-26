@@ -15,7 +15,7 @@ pub const LOCKED: Look = Look::dust(0xF2E3C8, 1.7);
 /// A shattered floor tile.
 pub const PIT: u32 = 0x5A4232;
 /// Ticks a danger stays locked before it lands.
-pub const LOCK: i32 = 8;
+pub const LOCK: i32 = 7;
 
 /// The boss's size against a vanilla humanoid (1.95 blocks tall): every reach below is a
 /// vanilla-sized number times this, so the shared size table retunes the moveset.
@@ -135,13 +135,6 @@ fn strike_one(cx: &mut Ctx<'_>, entity: EntityRef, from: P, blow: Blow, hit: &mu
     }
 }
 
-pub fn disc_hit(cx: &mut Ctx<'_>, center: P, radius: f64, height: f64, blow: Blow) -> Hit {
-    let mut hit = Hit::default();
-    for (entity, _) in strike::within(cx, center, radius, height) {
-        strike_one(cx, entity, center, blow, &mut hit);
-    }
-    hit
-}
 
 pub fn lane_hit(
     cx: &mut Ctx<'_>,
