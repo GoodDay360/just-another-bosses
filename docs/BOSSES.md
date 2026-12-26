@@ -53,7 +53,7 @@ Numbers are the defaults. Server owners can change all of them in
 ## Mob bosses
 
 ### Blaze: Cinder Blaze
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.67×). **Two phases** (35% / 65%; phase 2 **Cinder Blaze: The Unquenched**). **Health:** 25× a Blaze. **Armor:** 3, toughness 1. Fireproof.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (2.00×). **Two phases** (35% / 65%; phase 2 **Cinder Blaze: The Unquenched**). **Health:** 25× a Blaze. **Armor:** 3, toughness 1. Fireproof.
 - **Rite:** `MMMMM / M...M / M.@.M / M...M / MMMMM` (M magma block); drop 4 fire charges. The Well of Cinders boils the altar and climbs out of it.
 - **Tells:** ember orange while aiming, white-hot once locked.
 - **Signature — Cinder Lattice (Soul):** two sets of parallel burning lanes (3 lanes, 4 below half; 10.5 Soul each; 22 long, 1.15 wide), the second set crossing the first a beat later. Every lane is anchored by a planted **blaze rod**: strike its hitbox before the set locks to snuff that lane (one more gap). Stand in the gaps.
@@ -64,7 +64,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Cinder Rods, Cinder Lattice. Phase 2 adds Flare Step, then Sunfall below half.
 
 ### Bogged: Bogged Archer
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.51×). **Two phases** (35% / 65%; phase 2 **Bogged Archer: The Sunken Oath**). **Health:** 30× a Bogged. **Armor:** 2, toughness 2. **Gear:** the bow *The Fen's Answer*.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.81×). **Two phases** (35% / 65%; phase 2 **Bogged Archer: The Sunken Oath**). **Health:** 30× a Bogged. **Armor:** 2, toughness 2. **Gear:** the bow *The Fen's Answer*.
 - **Rite:** `.R.R. / RMMMR / .M@M. / RMMMR / .R.R.` (R mangrove roots, M mud); drop 4 tipped arrows. The fen gives it back in a burst of mud and spores.
 - **Tells:** moss green while aiming, bile yellow once locked.
 - **Signature — Rootsnare (Physical bind):** 3 patches (4 below half) around its prey; the centre one tracks until locked, then they stay active 4 s. **Standing still (< 0.035 blocks/tick) winds root coils around you for 16 ticks, then they seize: 9 Physical and Slowness III for 2 s. Moving snaps the coils.** A lane of roots also tears from the archer outward along the ground (18 long, 1.3 wide; Physical; three lanes fanned below half).
@@ -75,7 +75,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Fen Rain, Rootsnare. Phase 2 adds Spore Bloom, then Drowning Shot below half.
 
 ### Breeze: Gale Breeze
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.69×). **Two phases** (35% / 65%; phase 2 **Gale Breeze: The Endless Gale**). **Health:** 16× a Breeze. **Armor:** 3, toughness 1.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (2.03×). **Two phases** (35% / 65%; phase 2 **Gale Breeze: The Endless Gale**). **Health:** 16× a Breeze. **Armor:** 3, toughness 1.
 - **Rite:** `..T.. / .CTC. / TT@TT / .CTC. / ..T..` (T tuff bricks, C chiseled tuff bricks); drop 3 breeze rods. The gale gathers and climbs out of the altar.
 - **Tells:** sky blue while aiming, storm violet once locked.
 - **Signature — Wind Currents (Cyclone Lanes, Physical):** tornado lanes (4.1 wide, 19 long) drawn across the target toss what they touch, 9 Physical each, and **launch** victims upward; a ring marks where you will land (20 ticks), then bursts for 10 Physical (shield blocks; half at the rim; 2.3-block ring). Two tornadoes (three below half), 0.6 s apart.
@@ -86,7 +86,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Cyclone Lanes, Downburst. Phase 2 adds Gale Crescents, then Eye of the Storm below half.
 
 ### Cave Spider: The Deep Stalker
-- **Tier & size:** Humanoid duelist (wide), 2.25 blocks (4.5×). **Two phases** (35% / 65%; phase 2 **The Brood-Mother Below**). **Health:** 40× a Cave Spider. **Armor:** 4, toughness 1.
+- **Tier & size:** Humanoid duelist (wide), 3.4 blocks (6.8×). **Two phases** (35% / 65%; phase 2 **The Brood-Mother Below**). **Health:** 40× a Cave Spider. **Armor:** 4, toughness 1.
 - **Rite:** `FPF / ... / .@. / ... / FPF` (F oak fence, P oak planks); drop 3 fermented spider eyes.
 - **Tells:** deep venom teal while aiming, acid green once locked.
 - **Signature — Venom Brood:** venom blows lay charges (max 4) shown as a green halo and a **Weakness** icon (I–III). **Milk** clears them, and they fade over time; at 3 charges a ring closes on you as warning, at 4 the venom bursts for 9 Soul. **Egg Sacs** hang overhead: break one (strike hitbox) to pop it, or it hatches venom on its circle (8 Soul) and cave spiderlings.
@@ -99,7 +99,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Venom Bite, Venom Spray, Ceiling Drop. Phase 2 adds Egg Sacs and Toxic Veil below half.
 
 ### Copper Golem: The Copper Timekeeper
-- **Tier & size:** Humanoid duelist (small), 2.6 blocks (2.6×). **Two phases** (35% / 65%; phase 2 **The Final Hour**). **Health:** 35× a Copper Golem. **Armor:** 6 (12 below half). It never oxidizes during the fight.
+- **Tier & size:** Humanoid duelist (small), 3.6 blocks (3.6×). **Two phases** (35% / 65%; phase 2 **The Final Hour**). **Health:** 35× a Copper Golem. **Armor:** 6 (12 below half). It never oxidizes during the fight.
 - **Rite:** `GCG / C@C / GCG` (G waxed copper grate, C waxed cut copper); place a bell in the middle last (keystone).
 - **Tells:** warm copper while aiming, electric gold once locked.
 - **Signature — Clockwork Storm:** every beat (`beat_seconds` 1.75) the bell tolls and lightning strikes a closing mark placed half a beat early on each fighter's ground (8.5 Soul, radius 2.75). **Move on the beat.**
@@ -112,7 +112,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Bell Toll, Rod Grid. Phase 2 adds Arc Discharge and Magnet Pull, then Hour Hand below half.
 
 ### Creeper: Fuse Creeper
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.76×). **Two phases** (35% / 65%; phase 2 **Fuse Creeper: Fuse Unbound**). **Health:** 25× a Creeper. **Armor:** 2, toughness 1. Its vanilla fuse is held at zero; it never self-destructs.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (2.12×). **Two phases** (35% / 65%; phase 2 **Fuse Creeper: Fuse Unbound**). **Health:** 25× a Creeper. **Armor:** 2, toughness 1. Its vanilla fuse is held at zero; it never self-destructs.
 - **Rite:** `M...M / .M.M. / ..@.. / .M.M. / M...M` (M mossy cobblestone); place a tnt in the middle last (keystone). The fuse is lit and everything goes off.
 - **Tells:** creeper green while aiming, flashing white once locked. A closing ring and a hiss climbing in pitch show the fuse.
 - **Signature — The Fuse:** a hiss counts down (6 s) to a detonation (Physical 15, radius 9.5, shield facing it blocks) that then re-lights. **Knockback resets it** (any real shove, punch or blast push); **its own blasts charge it** (each knocks 1.5 s off, with a short grace).
@@ -124,7 +124,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Fuse, Chain Blast. Phase 2 adds Shrapnel Bloom, then The Last Fuse below half.
 
 ### Drowned: The Drowned Captain
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.54×). **Two phases** (35% / 65%; phase 2 **Admiral of the Sunken Fleet**). **Health:** 24× a Drowned. **Armor:** 8, toughness 3. **Gear:** a trident.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **Admiral of the Sunken Fleet**). **Health:** 24× a Drowned. **Armor:** 8, toughness 3. **Gear:** a trident.
 - **Rite:** `.S. / S.S / S@S / S.S / .S.` (S spruce planks); drop a heart of the sea.
 - **Tells:** brine green while aiming, brass gold once locked.
 - **Signature — Anchor Chain (Anchor Toss, Physical, shield facing the Captain blocks):** hurls an anchor onto a 3.0-block circle, 10 Physical. Anyone inside is **hooked**: a chain drags them toward him for 3.2 s while a 3.5-block slam circle winds up at his feet (15 Physical, 50% rim). **Strike the anchor's hitbox to sever the chain:** the haul and slam end and he stumbles dazed 1.6 s.
@@ -148,7 +148,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Staring Tether, Blink Strike, Pillar Take. Phase 2 adds Rift Step and Rift Bloom below half.
 
 ### Endermite: Pearl Endermite
-- **Tier & size:** Humanoid duelist (small), 1.35 blocks (4.5×). **Two phases** (35% / 65%; phase 2 **Pearl Endermite: The Opened Door**). **Health:** 60× an Endermite. **Armor:** 4, toughness 1.
+- **Tier & size:** Humanoid duelist (small), 3.4 blocks (11.33×). **Two phases** (35% / 65%; phase 2 **Pearl Endermite: The Opened Door**). **Health:** 60× an Endermite. **Armor:** 4, toughness 1.
 - **Rite:** `COC / O@O / COC` (C chiseled stone bricks, O obsidian); drop 4 ender pearls.
 - **Tells:** pearl teal while aiming, pale mint once locked.
 - **Signature — Pearl Gates:** leaves glowing **pearls** standing in the arena (pearl display + strike hitbox); each hit shatters a pearl. **Gate Rush (Physical, shield facing a pearl blocks):** tops its pearls up to 3 and marks a 2.8-block burst on each; it rushes them one after another 6 ticks apart, 11 Physical each, spending each pearl. Smash every pearl and it stumbles out dazed 40 ticks.
@@ -172,7 +172,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Wail Echo, Sorrow Rain. Phase 2 adds Sorrow Bloom, then Mourning Pull and Grounded Wail below half.
 
 ### Guardian: Tide Guardian
-- **Tier & size:** Humanoid duelist (wide), 3.1 blocks (3.6×). **Two phases** (35% / 65%; phase 2 **Tide Guardian: The Unblinking Eye**). **Health:** 12× a Guardian. **Armor:** 5, toughness 3.
+- **Tier & size:** Humanoid duelist (wide), 3.6 blocks (4.24×). **Two phases** (35% / 65%; phase 2 **Tide Guardian: The Unblinking Eye**). **Health:** 12× a Guardian. **Armor:** 5, toughness 3.
 - **Rite:** `DPD / P@P / DPD` (P prismarine bricks, D dark prismarine); place a sea lantern in the middle last (keystone).
 - **Tells:** sea-cyan while aiming, coral once locked; a floating eye and mint ring show when its shell is open.
 - **Signature — The Watchful Eye:** its shell is sealed between moves (hits do nothing). Every attack opens a window — a floating eye and mint glint — when it takes full damage; the beam's charge and recoil is the longest.
@@ -185,7 +185,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Watchful Beam, Blinding Flash. Phase 2 adds Spike Ring, then Tail Sweep and Retreat below half.
 
 ### Hoglin: Crimson Hoglin
-- **Tier & size:** Large brute, 4.2 blocks (3.0×). **Two phases** (35% / 65%; phase 2 **Crimson Hoglin: The Blooded Herd**). **Health:** 22× a Hoglin. **Armor:** 9, toughness 5. Fireproof.
+- **Tier & size:** Large brute, 4.5 blocks (3.21×). **Two phases** (35% / 65%; phase 2 **Crimson Hoglin: The Blooded Herd**). **Health:** 22× a Hoglin. **Armor:** 9, toughness 5. Fireproof.
 - **Rite:** `C.C / NNN / N@N / NNN / C.C` (C crimson stem, N nether wart block); place a shroomlight in the middle last (keystone).
 - **Tells:** blood rose while aiming, pale rose-white once locked (burning orange below half).
 - **Signature — Herd Momentum (Stampede Run, Physical, shield facing the start blocks):** a long lane (8.5× bulk, 1.4 wide) whose bearing turns at most 4.5° per tick while winding up — **circle to make it lag**; it runs the whole lane, building speed, 15 Physical + shove. **If the lane ends at a wall it is dazed 55 ticks** (the opening).
@@ -196,7 +196,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Tusks Shove, Stampede Run. Phase 2 adds Gore, then Toss below half.
 
 ### Husk: Dune Husk
-- **Tier & size:** Humanoid duelist, 3.1 blocks (1.59×). **Two phases** (35% / 65%; phase 2 **Dune Husk: The Thirst**). **Health:** 24× a Husk. **Armor:** 4, toughness 2 (extra below half).
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **Dune Husk: The Thirst**). **Health:** 24× a Husk. **Armor:** 4, toughness 2 (extra below half).
 - **Rite:** `..S.. / .S.S. / S.@.S / .S.S. / ..S..` (S chiseled sandstone); drop a name tag.
 - **Tells:** sun-baked ochre while aiming, bleached white-sand once locked.
 - **Signature — Drought:** a moisture meter (100) on every fighter: open sky drains it (2.2/s), every hit drains more, and at zero you are **parched** (Slowness II). **Water or shade (roof, cave, canopy) refills it fast; milk clears the slow.**
@@ -208,7 +208,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Dry Cleave, Withering Grip. Phase 2 adds Sand Shroud, then Sand Tomb below half.
 
 ### Magma Cube: Molten Cube
-- **Tier & size:** Humanoid duelist (wide), 3.0 blocks (5.9×). **Two phases** (35% / 65%; phase 2 **Molten Cube: The Kept Soul**). **Health:** 120× a Magma Cube. **Armor:** 5, toughness 3. Fireproof.
+- **Tier & size:** Humanoid duelist (wide), 3.6 blocks (7.06×). **Two phases** (35% / 65%; phase 2 **Molten Cube: The Kept Soul**). **Health:** 120× a Magma Cube. **Armor:** 5, toughness 3. Fireproof.
 - **Rite:** `KBK / B@B / KBK` (B basalt, K blackstone); drop 6 magma cream.
 - **Tells:** amber while aiming, hot red-orange once locked; hot shell = bright flame and lava, **crusted** shell = grey basalt and ash.
 - **Signature — Crust & Core:** while **hot** its shell carries Resistance V — hits glance off. **Bounce** landings and **water** (a bucket at its feet) cool it: it is **crusted** for 2.4 s and takes full damage, glowing grey, then re-heats with a flare. Hit it in the crusted window.
@@ -221,7 +221,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Bounce, Molten Core. Phase 2 adds Eruption and Lava Pool, then Cinder Buds below half.
 
 ### Parched: Desert Parched
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.51×). **Two phases** (35% / 65%; phase 2 **Desert Parched: The Dry Answer**). **Health:** 22× a Parched. **Armor:** 4, toughness 2 + gear. **Gear:** Crown of Dust, the bow *The Dry Answer*.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.81×). **Two phases** (35% / 65%; phase 2 **Desert Parched: The Dry Answer**). **Health:** 22× a Parched. **Armor:** 4, toughness 2 + gear. **Gear:** Crown of Dust, the bow *The Dry Answer*.
 - **Rite:** `.B. / SSS / S@S / SSS / .B.` (B bone block, S smooth sandstone); drop a skull pottery sherd.
 - **Tells:** sun-gold while aiming, burnt crimson once locked; pale gold for the debt ring.
 - **Signature — The Debt:** **Debt Mark** (Physical, shield reflects) looses a sigil on a tracked 3.0-block circle; whoever is inside is **in debt** for 3.6 s. Every point of damage the Parched takes meanwhile is tallied and **repaid as homing arrows** (4 Physical each, up to 6, 8 below half) when the debt falls due. Deal no damage during the Debt and nothing is owed; a shield facing the Parched **reflects** an arrow back into it (4 damage).
@@ -234,7 +234,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Debt Mark, Withering Volley. Phase 2 adds Mirage, then Bone Shards, Sun Sweep and Arrow Hail below half.
 
 ### Phantom: Night Phantom
-- **Tier & size:** Humanoid duelist (wide), 2.5 blocks tall, ~4.5 wide (5.0×). **Two phases** (35% / 65%; phase 2 **Night Phantom: The Sleepless Sky**). **Health:** 16× a Phantom. **Armor:** 4, toughness 1.
+- **Tier & size:** Humanoid duelist (wide), 3.4 blocks tall, ~6.1 wide (6.8×). **Two phases** (35% / 65%; phase 2 **Night Phantom: The Sleepless Sky**). **Health:** 16× a Phantom. **Armor:** 4, toughness 1.
 - **Rite:** `..W.. / ..W.. / WW@WW / ..W.. / ..W..` (W black wool); drop 4 phantom membranes.
 - **Tells:** dusk violet while aiming, moon-white once locked; a dark shadow for dives. It is untouchable in the sky and comes low only to act: **hitting it while low knocks it down** (dazed ~2.3 s — the opening).
 - **Signature — Sky Ambush (Shadow Dive, Physical, shield blocks):** a shadow slides after its prey at 6.2 blocks/s, locks, then it dives onto the 3.8-block circle for 15 Physical (40% rim), hovers low, then climbs. Below half it dives twice.
@@ -246,7 +246,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Shadow Dive, Perch. Phase 2 adds Sleepless Stare, then Night Echo and Wing Gale below half.
 
 ### Piglin: The Hoardkeeper
-- **Tier & size:** Humanoid duelist, 3.2 blocks (1.64×). **Two phases** (35% / 65%; phase 2 **The Gilded Sovereign**). **Health:** 22× a Piglin. **Armor:** golden armor + gear.
+- **Tier & size:** Humanoid duelist, 3.8 blocks (1.95×). **Two phases** (35% / 65%; phase 2 **The Gilded Sovereign**). **Health:** 22× a Piglin. **Armor:** golden armor + gear.
 - **Rite:** `RBR / B@B / RBR` (R nether gold ore, B polished blackstone bricks); place a gold block in the middle last (keystone).
 - **Tells:** rich gold while aiming, pale gold-white once locked.
 - **Signature — The Toll:** his moves drop **coins** on the floor (glowing gold ingots, 6 s, then drift to him). **Step on a coin first to deny it** and gain Speed 4 s; a coin that reaches him gives him a stack of golden armor (+2 armor, up to 6 stacks, 10 s each).
@@ -258,7 +258,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Coin Toll, Gilded Cage. Phase 2 adds Golden Lanes, then Debt Chain below half.
 
 ### Pillager: The Raid Captain
-- **Tier & size:** Humanoid duelist, 3.2 blocks (1.64×). **Two phases** (35% / 65%; phase 2 **The Raid Unending**). **Health:** 21× a Pillager. **Armor:** 11, toughness 4. **Gear:** red hood, raider's coat, *The Long Toll* crossbow.
+- **Tier & size:** Humanoid duelist, 3.8 blocks (1.95×). **Two phases** (35% / 65%; phase 2 **The Raid Unending**). **Health:** 21× a Pillager. **Armor:** 11, toughness 4. **Gear:** red hood, raider's coat, *The Long Toll* crossbow.
 - **Rite:** `..L.. / .C.C. / L.@.L / .C.C. / ..L..` (L dark oak log, C cobblestone); drop 1 goat horn.
 - **Tells:** raid red while aiming, gold flare once locked.
 - **Signature — The Horn:** raises a great horn (22-tick blow), then a **horn bearer** appears (1 above half, 2 below), rooted with a ring counting down a 2.6 s channel. **Kill every bearer before the rings close** to break the call; otherwise each survivor summons 2 raiders (up to 4 adds alive). 16 s horn cooldown.
@@ -271,7 +271,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Raider's Mark, Raider Volley, The Horn. Phase 2 adds Barrage, Powder Keg and Smoke Step.
 
 ### Silverfish: The Infested Nest
-- **Tier & size:** Humanoid duelist (small), 1.5 blocks (5.0×). **Two phases** (35% / 65%; phase 2 **The Swarming Nest**). **Health:** 50× a Silverfish. **Armor:** 6, toughness 3.
+- **Tier & size:** Humanoid duelist (small), 3.4 blocks (11.33×). **Two phases** (35% / 65%; phase 2 **The Swarming Nest**). **Health:** 50× a Silverfish. **Armor:** 6, toughness 3.
 - **Rite:** `CMC / M@M / CMC` (C cracked stone bricks, M mossy stone bricks); place chiseled stone bricks in the middle last (keystone).
 - **Tells:** ash grey while aiming, hot rust once locked.
 - **Signature — Stone Hide:** shivers for a moment, then **merges into a cube of the local stone** (invisible, rooted; block display + strike hitbox). It gives itself away with crumbling grit, chitter and a tremor. **Break the block (3 strikes)** — or deal any damage while hidden — to flush it out dazed 2.8 s (the opening). Untouched, it slips out after 4.5 s with only a short recovery.
@@ -283,7 +283,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Stone Hide, Crumble, Gnaw. Phase 2 adds Skitter and Swarm.
 
 ### Slime: The Devouring Slime
-- **Tier & size:** Humanoid duelist (wide), 2.8 blocks (5.5×). **Two phases** (35% / 65%; phase 2 **The Bottomless Hunger**). **Health:** 20× a Slime (its vanilla max health is kept low so it never splits on death). **Armor:** 4, toughness 2.
+- **Tier & size:** Humanoid duelist (wide), 3.6 blocks (7.06×). **Two phases** (35% / 65%; phase 2 **The Bottomless Hunger**). **Health:** 20× a Slime (its vanilla max health is kept low so it never splits on death). **Armor:** 4, toughness 2.
 - **Rite:** `..M.. / .MBM. / MB@BM / .MBM. / ..M..` (M mud, B bone block); place a slime block in the middle last (keystone).
 - **Tells:** pale mint while aiming, vivid lime once locked.
 - **Signature — Devour:** its attacks pop **slime-ball morsels** (real dropped items). **Grab them yourself to deny the Slime**; each one it eats is a stack (max 5): it grows larger and its blows hit harder and reach wider.
@@ -308,7 +308,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Burrow Dig, Ancient Stomp. Phase 2 adds Root Eruption and Seed Pods, then Primordial Wave below half.
 
 ### Snow Golem: The Snow Guardian
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.58×). **Two phases** (35% / 65%; phase 2 **The Ever-Winter Warden**). **Health:** 100× a Snow Golem. **Armor:** 3, toughness 2 (extra below half). Fire is its weakness (no fire resistance).
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.89×). **Two phases** (35% / 65%; phase 2 **The Ever-Winter Warden**). **Health:** 100× a Snow Golem. **Armor:** 3, toughness 2 (extra below half). Fire is its weakness (no fire resistance).
 - **Rite:** `SSS / S@S / SSS` (S snow block); place an iron door in the middle last (keystone).
 - **Tells:** pale snow while aiming, glacier blue once locked.
 - **Signature — Whiteout:** a snowstorm blinds everyone near it for 6 s while snow drifts across the arena. It slips to a new spot and leaves **two snowman decoys** that throw phantom snowballs; read the sound cues (its real throw comes from its own position) and dodge the closing circles (9.5 Physical each, overhead shield blocks). The storm hides 2 volleys (3 below half).
@@ -320,7 +320,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Snowball Volley, Ice Lance. Phase 2 adds Whiteout and Avalanche, then Snowbound Sentinels below half.
 
 ### Spider: The Silk Widow
-- **Tier & size:** Large beast (wide), 3.1 blocks (3.44×). **Two phases** (35% / 65%; phase 2 **The Soul-Weaver**). **Health:** 30× a Spider. **Armor:** 4, toughness 1.
+- **Tier & size:** Large beast (wide), 3.6 blocks (4.00×). **Two phases** (35% / 65%; phase 2 **The Soul-Weaver**). **Health:** 30× a Spider. **Armor:** 4, toughness 1.
 - **Rite:** `W...W / .W.W. / ..@.. / .W.W. / W...W` (W cobweb); drop 4 spider eyes.
 - **Tells:** pale silk while aiming, soul-green once locked.
 - **Signature — Web Bridges (Web Line, Physical):** three silk anchor pillars stand around her. She climbs onto the bridge between the two nearest her mark; the supporting anchors glow green. **Cut either supporting anchor** (strike its hitbox) and she falls to the ground, stunned 3 s. If the bridge holds, she drops onto the locked circle for 18 Physical.
@@ -332,7 +332,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Web Line, Web Snare, Silk Reel. Phase 2 adds Brood Sac and Web Burst below half.
 
 ### Stray: The Rimebound Archer
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.51×). **Two phases** (35% / 65%; phase 2 **The Rimebound Sentinel**). **Health:** 20× a Stray. **Armor:** 9, toughness 3. **Gear:** the bow *The Long Watch*.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.81×). **Two phases** (35% / 65%; phase 2 **The Rimebound Sentinel**). **Health:** 20× a Stray. **Armor:** 9, toughness 3. **Gear:** the bow *The Long Watch*.
 - **Rite:** `SSS / P.P / P@P / P.P / SSS` (S snow block, P packed ice); place blue ice in the middle last (keystone).
 - **Tells:** cold blue while aiming, frost-white once locked.
 - **Signature — Rime & Freeze:** every frost blow lays rime charges (max 4), shown as a snowflake halo and a **Slowness** icon. **Milk** clears them, moving decays them faster, heat melts them fastest. At 4 charges you freeze for 1.4 s (rooted, no damage).
@@ -345,7 +345,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Frost Shot, Ice Bloom, Rime Field. Phase 2 adds Glacial Snap and Long Watch.
 
 ### Vex: The Unbidden Vex
-- **Tier & size:** Humanoid duelist (small), 2.4 blocks (3.0×). **Two phases** (35% / 65%; phase 2 **The Grudge Unbound**). **Health:** 12× a Vex. **Armor:** 5, toughness 2.
+- **Tier & size:** Humanoid duelist (small), 3.4 blocks (4.25×). **Two phases** (35% / 65%; phase 2 **The Grudge Unbound**). **Health:** 12× a Vex. **Armor:** 5, toughness 2.
 - **Rite:** `L.P.L / ..... / P.@.P / ..... / L.P.L` (L soul lantern, P dark oak planks); drop an iron sword. **Gear:** *The Grudge* (iron sword).
 - **Tells:** spectral blue while aiming, sold amber once locked; a **golden glint ring** marks every moment it is solid.
 - **Signature — Untouchable:** between moves it is a ghost and takes no damage. Every move opens short **swing windows** — 14–16 ticks, shown by the golden glint — when it is solid and can be hurt.
@@ -370,7 +370,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Cleave, Named Mark, Axe Throw. Phase 2 adds Executioner's Stance.
 
 ### Witch: The Coven Matriarch
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.54×). **Two phases** (35% / 65%; phase 2 **The Unending Brew**). **Health:** 22× a Witch. **Armor:** 7, toughness 3. All her damage is Soul.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Unending Brew**). **Health:** 22× a Witch. **Armor:** 7, toughness 3. All her damage is Soul.
 - **Rite:** `..N.. / .SSS. / NS@SN / .SSS. / ..N..` (N nether wart block, S spruce planks); place a cauldron in the middle last (keystone).
 - **Tells:** violet while aiming, acid green once locked.
 - **Signature — The Brew (Cauldron Hex, Soul):** plants a cauldron and channels ~2.0 s (~1.7 s below half; sometimes held) while a violet ring tracks your ground and turns acid green 7 ticks before impact. **Deal any damage during the channel to spoil the brew:** no curse, and she reels dizzy ~1.3 s. Uninterrupted, a flask arcs out and bursts in a 5.2-block ring for 11 Soul (40% rim) + Poison II, Slowness I and Weakness I (6 s; milk lifts them).
@@ -381,7 +381,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Cauldron Hex, Bottle Toss, Vanish. Phase 2 adds Coven Circle.
 
 ### Wither Skeleton: The Cinder Knight
-- **Tier & size:** Large knight, 4.2 blocks (1.75×). **Two phases** (35% / 65%; phase 2 **The Oath Unbroken**). **Health:** 25× a Wither Skeleton. **Armor:** 13, toughness 4. **Gear:** blighted chainmail, his sword.
+- **Tier & size:** Large knight, 4.5 blocks (1.88×). **Two phases** (35% / 65%; phase 2 **The Oath Unbroken**). **Health:** 25× a Wither Skeleton. **Armor:** 13, toughness 4. **Gear:** blighted chainmail, his sword.
 - **Rite:** `BNB / S.S / S@S / S.S / BNB` (B blackstone, N nether bricks, S soul sand); drop a wither skeleton skull.
 - **Tells:** blight green while aiming, pale blight-white once locked; the standing line glows dark blight with soul flames.
 - **Signature — Gate Oath (Oath Line, Soul):** plants a 12-block blight line across the ground in front of him and fights from behind it. The line stands 12 s, pulsing 5 Soul every 12 ticks to anyone standing on it (0.75×bulk half-width). **Lure him across his own line (or knock him over it):** he burns on it, the line collapses and he reels staggered 2 s.
@@ -392,7 +392,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Oath Line, Cinder Wave, Gate Slam. Phase 2 adds Black Flame.
 
 ### Wolf: The Grey Alpha
-- **Tier & size:** Humanoid duelist (quadruped), 2.6 blocks (3.06×). **Two phases** (35% / 65%; phase 2 **The Unending Hunt**). **Health:** 60× a Wolf. **Armor:** 2. Fireproof.
+- **Tier & size:** Humanoid duelist (quadruped), 3.6 blocks (4.24×). **Two phases** (35% / 65%; phase 2 **The Unending Hunt**). **Health:** 60× a Wolf. **Armor:** 2. Fireproof.
 - **Rite:** `S.S.S / .BBB. / SB@BS / .BBB. / S.S.S` (S snow block, B bone block); drop 2 rabbit's feet.
 - **Tells:** pale moonlight while aiming, ember orange once locked.
 - **Signature — Pack Circle:** three wolf-shadows ride a ring around the mark; when it breaks, **a shadow lunges only if your back is turned to it and no wall stands between you** (watched or walled shadows fade). Lunging shadows draw a locked lane for 10 ticks (12 Physical, shield facing the shadow blocks); below half the ring lunges twice. Keep them in front of you or put your back to a wall.
@@ -404,7 +404,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Pack Circle, Savage Bite, Alpha Howl. Phase 2 adds Pounce, then Frenzy below half.
 
 ### Zombie Villager: The Rotting Villager
-- **Tier & size:** Humanoid duelist, 2.8 blocks (1.44×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Zombie Villager. **Armor:** 6, toughness 2. **Gear:** emerald talisman in the off hand.
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Zombie Villager. **Armor:** 6, toughness 2. **Gear:** emerald talisman in the off hand.
 - **Rite:** `P.P / C@C / PCP` (P oak planks, C cobblestone); place an emerald block in the middle last (keystone).
 - **Tells:** rot green while aiming, pale sick-white once locked; emerald rings glow living green (good) or dull moss-green (bad).
 - **Signature — The Bad Trade:** **Emerald Toss** throws 3 (4 below half) emeralds onto marked spots (half good, fewer good below half). Each lies 4.0 s (1.35-block pickup). **Step on a good one** (living green) for instant health, Regeneration 3 s and a cure of hexes; **step on a bad one** (dull moss-green) for Poison + Slowness 5 s and the rot heals him. Read the colour and refuse the bad ones.
@@ -488,7 +488,7 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Snow Quake, Ice Charge; phase 2 adds Blizzard Aura, Ice Armor, Hibernate.
 
 ### Ravager: The Unyoked Ravager (mini-boss)
-- **Tier & size:** Large brute, 4.8 blocks (2.18×). **Two phases** (25% / 75%; the Rift opens before phase 2). **Health:** 20× a Ravager. **Armor:** 13, toughness 6. Rite: `.H. / HLH / H@H / HLH / .H.` (H hay block, L dark oak log); drop a saddle.
+- **Tier & size:** Large brute, 4.5 blocks (2.05×). **Two phases** (25% / 75%; the Rift opens before phase 2). **Health:** 20× a Ravager. **Armor:** 13, toughness 6. Rite: `.H. / HLH / H@H / HLH / .H.` (H hay block, L dark oak log); drop a saddle.
 - **Tells:** road dust while aiming, pale road-bone once locked; cracking dark tiles mark hazard pits.
 - **Signature — Shatterfloor:** its stomps **crack the floor into hazard pits** (blackstone tiles, 10 s): each pulses 3 Soul every 10 ticks to whoever stands on it, and re-stomping refreshes rather than stacks. Keep to intact floor.
 - **Rampage Stomp (Physical, shield blocks):** marks a 1.9×bulk impact disc and a cross of 5 tiles (9 below half, 1.2×bulk) around it; the slam hits for 16 (50% rim) + shove and every marked tile shatters into a pit. It kneels 14 ticks afterwards — the opening.
@@ -667,7 +667,7 @@ does (skull volleys, its armored half).
 - Phase 1: Hollow Cleave, Hollow Scepter, Audience. Phase 2 adds Soul Pull.
 
 ### Skeleton: The Bonewright
-- **Tier & size:** Large knight, 4.2 blocks (2.11×). **Two phases** (35% / 65%; phase 2 **The Bonewright Ascendant**). **Health:** 20× a Skeleton. **Armor:** old diamond armor. **Gear:** his enchanted bow.
+- **Tier & size:** Large knight, 4.5 blocks (2.26×). **Two phases** (35% / 65%; phase 2 **The Bonewright Ascendant**). **Health:** 20× a Skeleton. **Armor:** old diamond armor. **Gear:** his enchanted bow.
 - **Rite:** `B.B.B / .D.D. / B.@.B / .D.D. / B.B.B` (B bone block, D deepslate diamond ore); drop 16 spectral arrows.
 - **Tells:** cold steel-grey while aiming, moonlit bone-white once locked; stuck arrows glow deeper blue.
 - **Signature — Endless Quiver:** every arrow that misses **sticks where it lands** (arrow display + strike hitbox with a shrinking countdown ring). **Break a stuck arrow** to cancel it; unbroken after ~2.8 s it lifts, draws a lane toward the nearest player (**stopped by cover**) and fires itself for 12 Physical (shield blocks). Up to 10 lie at once (14 in phase 2, where the wait is a quarter shorter).
