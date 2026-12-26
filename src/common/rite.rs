@@ -280,7 +280,7 @@ pub fn advance_show(
     show: &mut Box<dyn RiteShow>,
     host: &mut dyn ServerHost,
     dimension: &str,
-    at: [i32; 3],
+    _at: [i32; 3],
     tick: &mut i32,
     summon: impl FnOnce(&mut dyn ServerHost) -> Option<u32>,
 ) -> bool {

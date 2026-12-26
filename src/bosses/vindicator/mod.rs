@@ -19,6 +19,7 @@ mod axe;
 mod brain;
 mod cleave;
 mod mark;
+mod rite;
 mod shared;
 mod stance;
 
@@ -87,7 +88,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: AXE,
     glow: 0xA84030,
     sound: "minecraft:entity.vindicator.ambient",
-    show: None,
+    show: Some(rite::docket_opens),
 };
 
 static SPEC: VariantSpec = VariantSpec {

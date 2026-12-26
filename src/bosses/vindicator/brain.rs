@@ -159,6 +159,13 @@ impl Vindicator {
 }
 
 impl Brain for Vindicator {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rite::FinalVerdict::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             ("minecraft:iron_helmet", EquipmentSlot::Head, "Household Helm"),
