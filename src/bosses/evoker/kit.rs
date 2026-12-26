@@ -18,7 +18,7 @@ use crate::common::phases::Prelude;
 use crate::common::rng::Rng;
 use crate::common::sizes;
 
-use super::{chase, leap, ring, runes, spiral, wololo, NAME, PHASES};
+use super::{chase, jaws, ring, runes, spiral, wololo, NAME, PHASES};
 
 // The palette.
 /// A danger still being aimed: jade.
@@ -34,7 +34,7 @@ pub const PALETTE: crate::common::cine::tell::Palette =
     crate::common::cine::tell::Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays bone-white before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// The bone burst of a fang strike.
 pub const FANG_BLAST: Blast = Blast {
@@ -61,7 +61,7 @@ impl Kit for EvokerKit {
         [
             runes::CONFIG,
             chase::CONFIG,
-            leap::CONFIG,
+            jaws::CONFIG,
             wololo::CONFIG,
             ring::CONFIG,
             spiral::CONFIG,
@@ -81,7 +81,7 @@ impl Kit for EvokerKit {
         match index {
             0 => Some(Box::new(runes::SpokenRunes::start(cx, rng, focus, enraged, k)?)),
             1 => Some(Box::new(chase::FangChase::start(cx, rng, focus, enraged, k)?)),
-            2 => Some(Box::new(leap::TotemLeap::start(cx, rng, focus, enraged, k)?)),
+            2 => Some(Box::new(jaws::FangJaws::start(cx, rng, focus, enraged, k)?)),
             3 => Some(Box::new(wololo::Wololo::start(cx, rng, focus, enraged, k)?)),
             4 => Some(Box::new(ring::FangRing::start(cx, rng, focus, enraged, k)?)),
             5 => Some(Box::new(spiral::RiteUnbound::start(cx, rng, focus, enraged, k)?)),

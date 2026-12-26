@@ -30,15 +30,15 @@ pub const CONFIG: &str = "\
 # to max_arrows), each arrow_damage physical; a raised shield facing the Parched reflects one
 # back into it for reflect_damage. Deal nothing during the Debt and nothing is owed.
 range = 44.0
-sigil_seconds = 0.9
-sigil_radius = 2.4
-debt_seconds = 4.0
+sigil_seconds = 0.8
+sigil_radius = 3.0
+debt_seconds = 3.6
 arrow_cost = 0.25
 max_arrows = 6
 max_arrows_enraged = 8
-arrow_damage = 3.0
-reflect_damage = 3.0
-arrow_speed = 0.35
+arrow_damage = 4.0
+reflect_damage = 4.0
+arrow_speed = 0.42
 arrow_life_ticks = 55
 ";
 
@@ -81,14 +81,14 @@ impl Settings {
         let max_key = if enraged { "debt_mark.max_arrows_enraged" } else { "debt_mark.max_arrows" };
         Self {
             range: v.ranged("debt_mark.range", 44.0, 8.0, 64.0),
-            sigil: ticks("debt_mark.sigil_seconds", 0.9),
-            sigil_radius: v.ranged("debt_mark.sigil_radius", 2.4, 1.0, 8.0),
-            debt: ticks("debt_mark.debt_seconds", 4.0),
+            sigil: ticks("debt_mark.sigil_seconds", 0.8),
+            sigil_radius: v.ranged("debt_mark.sigil_radius", 3.0, 1.0, 8.0),
+            debt: ticks("debt_mark.debt_seconds", 3.6),
             arrow_cost: v.ranged("debt_mark.arrow_cost", 0.25, 0.01, 10.0) as f32,
             max_arrows: v.ranged(max_key, if enraged { 8.0 } else { 6.0 }, 1.0, 16.0) as usize,
-            arrow_damage: v.ranged("debt_mark.arrow_damage", 3.0, 0.0, 1000.0) as f32,
-            reflect: v.ranged("debt_mark.reflect_damage", 3.0, 0.0, 1000.0) as f32,
-            speed: v.ranged("debt_mark.arrow_speed", 0.35, 0.1, 2.0),
+            arrow_damage: v.ranged("debt_mark.arrow_damage", 4.0, 0.0, 1000.0) as f32,
+            reflect: v.ranged("debt_mark.reflect_damage", 4.0, 0.0, 1000.0) as f32,
+            speed: v.ranged("debt_mark.arrow_speed", 0.42, 0.1, 2.0),
             life: v.ranged("debt_mark.arrow_life_ticks", 55.0, 10.0, 200.0) as i32,
         }
     }
@@ -243,7 +243,7 @@ impl Attack for DebtMark {
                                 debt: 0.0,
                             }
                         }
-                        None => Phase::Settle { left: 6 },
+                        None => Phase::Settle { left: 4 },
                     }
                 } else {
                     Phase::Sigil {
@@ -267,7 +267,7 @@ impl Attack for DebtMark {
                         .is_some_and(|health| health > 0.0)
                 });
                 let Some(prey) = prey else {
-                    return finish(&mut self.phase, &mut self.sound, cx, Phase::Settle { left: 8 });
+                    return finish(&mut self.phase, &mut self.sound, cx, Phase::Settle { left: 6 });
                 };
                 // Tally the damage the Parched takes while the debt is on them.
                 let health = cx.living.health(&*cx.host).unwrap_or(last_health);
@@ -332,7 +332,7 @@ impl Attack for DebtMark {
                         }
                     }
                     if arrows.is_empty() {
-                        Phase::Settle { left: 6 }
+                        Phase::Settle { left: 4 }
                     } else {
                         Phase::Collect {
                             left: self.settings.life,
@@ -381,7 +381,7 @@ impl Attack for DebtMark {
                             prop.remove(cx.host);
                         }
                     }
-                    Phase::Settle { left: 8 }
+                    Phase::Settle { left: 6 }
                 } else {
                     Phase::Collect {
                         left: left - 1,

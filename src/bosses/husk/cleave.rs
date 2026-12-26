@@ -25,10 +25,10 @@ use super::REACH;
 pub const CONFIG: &str = "\
 [dry_cleave]
 # Dry Cleave: wide sweeps (and an optional overhead lane), each draining moisture on a hit.
-damage = 10.0
-overhead_damage = 12.0
-drain = 22.0
-overhead_drain = 16.0
+damage = 13.0
+overhead_damage = 16.0
+drain = 26.0
+overhead_drain = 20.0
 ";
 
 struct Settings {
@@ -42,10 +42,10 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(super::NAME);
         Self {
-            damage: v.ranged("dry_cleave.damage", 10.0, 0.0, 1000.0) as f32,
-            overhead: v.ranged("dry_cleave.overhead_damage", 12.0, 0.0, 1000.0) as f32,
-            drain: v.ranged("dry_cleave.drain", 22.0, 0.0, 200.0) as f32,
-            overhead_drain: v.ranged("dry_cleave.overhead_drain", 16.0, 0.0, 200.0) as f32,
+            damage: v.ranged("dry_cleave.damage", 13.0, 0.0, 1000.0) as f32,
+            overhead: v.ranged("dry_cleave.overhead_damage", 16.0, 0.0, 1000.0) as f32,
+            drain: v.ranged("dry_cleave.drain", 26.0, 0.0, 200.0) as f32,
+            overhead_drain: v.ranged("dry_cleave.overhead_drain", 20.0, 0.0, 200.0) as f32,
         }
     }
 }
@@ -107,7 +107,7 @@ impl DryCleave {
         let aim = cx.aim_at(focus, REACH)?;
         let k = hit::bulk(cx);
         let dir = shape::flat_dir(me, aim);
-        let wind = tell::windup(rng, 12, 6, 0.25);
+        let wind = tell::windup(rng, 10, 5, 0.25);
         let sweep = if rng.unit() < 0.5 { 1.0 } else { -1.0 };
         let mut move_ = Self {
             settings: Settings::load(),
@@ -143,22 +143,22 @@ impl DryCleave {
         match self.beat {
             1 => {
                 let wind = if rng.unit() < 0.3 {
-                    tell::windup(rng, 16, 6, 0.0)
+                    tell::windup(rng, 14, 5, 0.0)
                 } else {
-                    tell::windup(rng, 9, 4, 0.0)
+                    tell::windup(rng, 8, 4, 0.0)
                 };
                 self.wind(cx, wind, CutKind::Arc);
             }
             2 => {
                 let extra = if self.enraged { 0.4 } else { 0.28 };
                 if rng.unit() < extra {
-                    let wind = tell::windup(rng, 14, 6, 0.3);
+                    let wind = tell::windup(rng, 12, 5, 0.3);
                     self.wind(cx, wind, CutKind::Overhead);
                 } else {
-                    self.step = Step::Leave { left: 6 };
+                    self.step = Step::Leave { left: 4 };
                 }
             }
-            _ => self.step = Step::Leave { left: 6 },
+            _ => self.step = Step::Leave { left: 4 },
         }
     }
 
@@ -167,9 +167,9 @@ impl DryCleave {
         let height = 3.2 * k;
         match kind {
             CutKind::Arc => {
-                let radius = 2.4 * k;
+                let radius = 2.8 * k;
                 let blow = Blow::new(self.settings.damage, Kind::Physical).push(0.5, 0.2);
-                let outcome = hit::arc_hit(cx, me, dir, radius, 1.15, height, blow);
+                let outcome = hit::arc_hit(cx, me, dir, radius, 1.4, height, blow);
                 for victim in &outcome.struck {
                     thirst::drain(cx, *victim, self.settings.drain);
                 }
@@ -197,8 +197,8 @@ impl DryCleave {
                 self.sound.push((shape::up(me, 1.3 * k), Playing::new(CUT)));
             }
             CutKind::Overhead => {
-                let len = 3.0 * k;
-                let half = 0.6 * k;
+                let len = 3.5 * k;
+                let half = 0.75 * k;
                 let blow = Blow::new(self.settings.overhead, Kind::Physical).push(0.7, 0.3);
                 let outcome = hit::lane_hit(cx, me, dir, len, half, height, blow);
                 for victim in &outcome.struck {
@@ -242,8 +242,8 @@ impl Attack for DryCleave {
                     dir = shape::flat_dir(me, aim);
                 }
                 let pts = match kind {
-                    CutKind::Arc => hit::arc_points(me, dir, 2.4 * k, 1.15),
-                    CutKind::Overhead => hit::lane_points(me, dir, 3.0 * k, 0.6 * k),
+                    CutKind::Arc => hit::arc_points(me, dir, 2.8 * k, 1.4),
+                    CutKind::Overhead => hit::lane_points(me, dir, 3.5 * k, 0.75 * k),
                 };
                 hit::danger(cx, &pts, locked);
                 if left == hit::LOCK {
@@ -266,7 +266,7 @@ impl Attack for DryCleave {
                         CutKind::Overhead => {
                             self.cut(cx, me, kind, dir);
                             self.beat += 1;
-                            self.step = Step::Leave { left: 6 };
+                            self.step = Step::Leave { left: 4 };
                         }
                     }
                 } else {

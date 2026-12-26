@@ -22,7 +22,7 @@ pub const CONFIG: &str = "\
 # It seals its shell (the eye shuts: it cannot be hurt) and glides this far back from its prey.
 range = 40.0
 distance = 8.0
-seconds = 0.8
+seconds = 0.65
 ";
 
 const OPEN: Score = &[
@@ -48,7 +48,7 @@ impl Settings {
         Self {
             range: v.ranged("retreat.range", 40.0, 8.0, 64.0),
             distance: v.ranged("retreat.distance", 8.0, 2.0, 24.0),
-            ticks: ((v.ranged("retreat.seconds", 0.8, 0.1, 5.0) * 20.0).round() as i32).max(6),
+            ticks: ((v.ranged("retreat.seconds", 0.65, 0.1, 5.0) * 20.0).round() as i32).max(6),
         }
     }
 }

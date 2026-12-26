@@ -1,11 +1,13 @@
-//! Wailing Ghast: the Ghast's boss version, a single-phase giant that never stops mourning.
+//! Wailing Ghast: the Ghast's boss version, a two-phase giant that never stops mourning. At 35%
+//! the first body falls; the Rift opens, and the Endless Cry rises for the second phase.
 //!
 //! Its kit (`kit`) is all its own: **Wail Echo** (the signature — every tear repeats where its
 //! prey stood a second earlier), **Sorrow Rain** (tears that overhead cover catches), **Mourning
 //! Pull** (a cover-blocked inhale that drags you into a marked burst), **Grounded Wail** (a big
 //! channel you break by wounding it, crashing it to the ground for a long opening) and **Sorrow
-//! Bloom** (tears that open into rings of petal bursts). Above half health it uses Wail Echo,
-//! Sorrow Rain and Sorrow Bloom; below half health the two big grief moves join in.
+//! Bloom** (tears that open into rings of petal bursts). Phase 1 uses only Wail Echo and Sorrow
+//! Rain; phase 2 above half health adds Sorrow Bloom, and below half health the two big grief
+//! moves join in.
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
 use crate::common::phases::PhaseSpec;
 
@@ -45,35 +47,50 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-pub const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "white",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "My grief is quiet now, and I can finally rest.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I have mourned the same loss since before the Rift was sealed.",
-    text_color: "gray",
-    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
-    size: 1.75,
-};
+pub const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "white",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The grief quiets|The Rift keeps the loudest part of it.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I have mourned the same loss since before the Rift was sealed.",
+        text_color: "gray",
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 1.75,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Wailing Ghast: The Endless Cry",
+        bar_color: "purple",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The crying stops, and at last the loss can rest.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The endless cry returns",
+        rise_line: "The Rift heard my grief and opened; now it will not close again.",
+        text_color: "gray",
+        size: 1.75,
+    },
+];
 
 pub static PROFILE: Profile = Profile {
     kind: KIND,
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 48.0,
-    first_cooldown: 65,
+    first_cooldown: 45,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.weeping_sky",
     rite: Some(&ALTAR),
-    base_armor: 0.0,
-    base_toughness: 0.0,
+    base_armor: 2.0,
+    base_toughness: 1.0,
     melee_damage: 0.0,
     knockback: 0.0,
     health_scale: 50.0,
@@ -84,10 +101,10 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &[],
-    // Above half health: Wail Echo, Sorrow Rain and Sorrow Bloom. Below half: all five, with
-    // Mourning Pull and Grounded Wail joining in.
+    // Phase 1: Wail Echo and Sorrow Rain. Phase 2 above half health adds Sorrow Bloom; below
+    // half health all five, with Mourning Pull and Grounded Wail joining in.
     half_pool: &[0, 1, 4],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

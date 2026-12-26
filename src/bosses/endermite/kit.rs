@@ -17,7 +17,7 @@ use crate::common::kit::{Kit, Mood, Presence, RiteShow};
 use crate::common::rng::Rng;
 use crate::common::sizes;
 
-use super::{bite, burrow, debt, pearls, rush, spin, NAME, PHASE};
+use super::{bite, burrow, debt, pearls, rush, spin, NAME, PHASES};
 
 // The palette.
 /// A danger still being aimed: pearl teal.
@@ -32,7 +32,7 @@ pub const LOCKED: Look = Look::dust(MINT, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays mint-white before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// A pearl-light burst.
 pub const PEARL_BLAST: Blast = Blast {
@@ -91,7 +91,7 @@ impl Kit for PearlKit {
 
 /// The boss's scale relative to this folder's tuned constants (1.0 at the shared table's scale).
 pub fn scaled(base: f64) -> f64 {
-    base * sizes::scale_for(NAME, PHASE.key, PHASE.size) / PHASE.size
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
 /// Draws a danger: teal while it can still move, mint-white once locked.

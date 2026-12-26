@@ -32,14 +32,14 @@ pub const CONFIG: &str = "\
 [stampede_run]
 # Stampede Run: he paws while the lane turns slowly toward you (it cannot turn tightly), then
 # runs the whole lane, building speed. A wall stops him: dazed and open.
-damage = 12.0
+damage = 15.0
 push = 1.2
 lift = 0.4
-wind_up_ticks = 26
-wind_up_jitter = 8
-turn_degrees_per_tick = 3.5
-length = 7.0
-half_width = 1.1
+wind_up_ticks = 21
+wind_up_jitter = 6
+turn_degrees_per_tick = 4.5
+length = 8.5
+half_width = 1.4
 # Blocks per tick at the start and end of the run (times bulk).
 speed_start = 0.55
 speed_end = 1.15
@@ -64,14 +64,14 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("stampede_run.damage", 12.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("stampede_run.damage", 15.0, 0.0, 1000.0) as f32,
             push: v.ranged("stampede_run.push", 1.2, 0.0, 10.0),
             lift: v.ranged("stampede_run.lift", 0.4, 0.0, 4.0),
-            wind: v.ranged("stampede_run.wind_up_ticks", 26.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("stampede_run.wind_up_jitter", 8.0, 0.0, 100.0) as i32,
-            turn: v.ranged("stampede_run.turn_degrees_per_tick", 3.5, 0.2, 30.0),
-            length: v.ranged("stampede_run.length", 7.0, 2.0, 20.0),
-            half: v.ranged("stampede_run.half_width", 1.1, 0.2, 6.0),
+            wind: v.ranged("stampede_run.wind_up_ticks", 21.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("stampede_run.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            turn: v.ranged("stampede_run.turn_degrees_per_tick", 4.5, 0.2, 30.0),
+            length: v.ranged("stampede_run.length", 8.5, 2.0, 20.0),
+            half: v.ranged("stampede_run.half_width", 1.4, 0.2, 6.0),
             speed_start: v.ranged("stampede_run.speed_start", 0.55, 0.1, 4.0),
             speed_end: v.ranged("stampede_run.speed_end", 1.15, 0.2, 6.0),
             daze: v.ranged("stampede_run.daze_ticks", 55.0, 10.0, 300.0) as i32,
@@ -233,7 +233,7 @@ impl Attack for StampedeRun {
                 }
                 if left <= 1 {
                     if len < 0.8 {
-                        self.step = Step::Leave { left: 6 };
+                        self.step = Step::Leave { left: 5 };
                     } else {
                         self.sound
                             .push((shape::up(me, 1.4 * k), Playing::new(LAUNCH)));
@@ -336,7 +336,7 @@ impl Attack for StampedeRun {
                             left: self.settings.daze.max(10),
                         };
                     } else {
-                        self.step = Step::Skid { left: 10 };
+                        self.step = Step::Skid { left: 7 };
                     }
                 } else {
                     self.step = Step::Run {

@@ -35,19 +35,19 @@ pub const CONFIG: &str = "\
 # Cinder Lattice: two sets of burning lanes around the target, one after the other: stand in
 # the gaps — or smash one of the planted rods (one per lane) to snuff that lane before it fires.
 range = 28.0
-damage = 8.0
+damage = 10.5
 lanes = 3
 lanes_enraged = 4
 ";
 
-const LENGTH: f64 = 20.0;
-const HALF: f64 = 0.9;
-const SPACING: f64 = 4.2;
-const SPACING_ENRAGED: f64 = 3.7;
+const LENGTH: f64 = 22.0;
+const HALF: f64 = 1.15;
+const SPACING: f64 = 3.6;
+const SPACING_ENRAGED: f64 = 3.1;
 /// Ticks from the first set's eruption to the second's.
-const SECOND_AFTER: i32 = 22;
+const SECOND_AFTER: i32 = 17;
 /// How long a wall of flame burns (cosmetic; it hurts once, as it rises).
-const WALL_TICKS: i32 = 10;
+const WALL_TICKS: i32 = 8;
 
 const CALL: Score = &[
     hit(0, "entity.blaze.burn", 0.5, 4.0),
@@ -147,7 +147,7 @@ impl EmberLattice {
         let first = [angle.cos(), angle.sin()];
         let turn = if enraged { std::f64::consts::FRAC_PI_4 * 1.5 } else { std::f64::consts::FRAC_PI_2 };
         let second = shape::turn(first, turn);
-        let wind = kit::windup(rng, 26, 10, 0.0) + LOCK;
+        let wind = kit::windup(rng, 22, 9, 0.0) + LOCK;
         // The first set has a lane through the target; the second is offset half a gap, so its
         // gaps are never the first set's lanes.
         let set = |dir: [f64; 2], shift: f64, left: i32, shown: i32| {
@@ -197,9 +197,9 @@ impl EmberLattice {
         }
         Some(Self {
             sets,
-            damage: v.ranged("ember_lattice.damage", 8.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("ember_lattice.damage", 10.5, 0.0, 1000.0) as f32,
             sound: vec![(cx.eyes()?, Playing::new(CALL))],
-            after: 6,
+            after: 4,
             tick: 0,
         })
     }

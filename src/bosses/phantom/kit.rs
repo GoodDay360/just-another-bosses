@@ -18,7 +18,7 @@ use crate::common::kit::{Kit, Mood, Presence, RiteShow};
 use crate::common::rng::Rng;
 use crate::common::sizes;
 
-use super::{dive, echo, gale, pass, perch, NAME, PHASE};
+use super::{dive, echo, gale, perch, stare, NAME, PHASES};
 
 // The palette.
 /// A danger still being aimed: dusk violet-blue.
@@ -33,7 +33,7 @@ pub const LOCKED: Look = Look::dust(MOON, 1.8);
 pub const PALETTE: Palette = Palette::new(AIM, LOCKED, LOCK);
 
 /// Ticks a danger stays moon-white before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// How high the Phantom hovers when it comes down low (in reach of a sword, and of a shield).
 pub const HOVER: f64 = 2.4;
@@ -62,7 +62,7 @@ impl Kit for PhantomKit {
     }
 
     fn config(&self) -> String {
-        [dive::CONFIG, pass::CONFIG, echo::CONFIG, perch::CONFIG, gale::CONFIG].join("\n")
+        [dive::CONFIG, stare::CONFIG, echo::CONFIG, perch::CONFIG, gale::CONFIG].join("\n")
     }
 
     fn start(
@@ -76,7 +76,7 @@ impl Kit for PhantomKit {
         let k = scaled(1.0);
         match index {
             0 => Some(Box::new(dive::ShadowDive::start(cx, rng, focus, enraged, k)?)),
-            1 => Some(Box::new(pass::SwoopPass::start(cx, rng, focus, enraged, k)?)),
+            1 => Some(Box::new(stare::SleeplessStare::start(cx, rng, focus, enraged, k)?)),
             2 => Some(Box::new(echo::NightEcho::start(cx, rng, focus, enraged, k)?)),
             3 => Some(Box::new(perch::Perch::start(cx, rng, focus, enraged, k)?)),
             4 => Some(Box::new(gale::WingGale::start(cx, rng, focus, enraged, k)?)),
@@ -97,7 +97,7 @@ impl Kit for PhantomKit {
 
 /// The boss's scale relative to this folder's tuned constants (1.0 at the shared table's scale).
 pub fn scaled(base: f64) -> f64 {
-    base * sizes::scale_for(NAME, PHASE.key, PHASE.size) / PHASE.size
+    base * sizes::scale_for(NAME, PHASES[0].key, PHASES[0].size) / PHASES[0].size
 }
 
 /// Draws a danger: dusk while it can still move, moon-white once locked.

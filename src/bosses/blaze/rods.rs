@@ -27,19 +27,19 @@ pub const CONFIG: &str = "\
 # Rods hurled at marked rings, each bursting in a cross of flame a moment after it lands.
 range = 26.0
 # The rod's strike (physical: armor and a shield facing the Blaze help) and the cross (soul).
-damage = 10.0
-cross_damage = 6.0
+damage = 14.0
+cross_damage = 9.0
 rods = 3
 rods_enraged = 4
 ";
 
-const IMPACT_RADIUS: f64 = 1.6;
+const IMPACT_RADIUS: f64 = 2.1;
 /// The cross: each arm this long from the rod, this wide each side.
-const ARM: f64 = 4.5;
-const ARM_HALF: f64 = 0.7;
-const FLIGHT: i32 = 6;
+const ARM: f64 = 5.5;
+const ARM_HALF: f64 = 0.9;
+const FLIGHT: i32 = 5;
 /// Ticks a rod smoulders before its cross bursts (white-hot for the last `LOCK`).
-const SMOULDER: i32 = 18;
+const SMOULDER: i32 = 15;
 
 const THROW: Score = &[
     hit(0, "entity.blaze.ambient", 0.6, 3.0),
@@ -67,8 +67,8 @@ impl Settings {
         let key = if enraged { "cinder_rods.rods_enraged" } else { "cinder_rods.rods" };
         Self {
             range: v.ranged("cinder_rods.range", 26.0, 4.0, 64.0),
-            damage: v.ranged("cinder_rods.damage", 10.0, 0.0, 1000.0) as f32,
-            cross: v.ranged("cinder_rods.cross_damage", 6.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("cinder_rods.damage", 14.0, 0.0, 1000.0) as f32,
+            cross: v.ranged("cinder_rods.cross_damage", 9.0, 0.0, 1000.0) as f32,
             rods: v.ranged(key, if enraged { 4.0 } else { 3.0 }, 1.0, 10.0) as i32,
         }
     }
@@ -122,9 +122,9 @@ impl CinderRods {
         let Some(eyes) = cx.eyes() else { return };
         let hand = shape::up(eyes, 0.8);
         let wind = if self.first {
-            kit::windup(rng, 16, 10, 0.0)
+            kit::windup(rng, 14, 9, 0.0)
         } else {
-            kit::windup(rng, 9, 5, 0.3)
+            kit::windup(rng, 8, 4, 0.3)
         };
         self.first = false;
         let pose = Pose::sized(2.2).turned(shape::quat([0.0, 0.0, 1.0], -std::f32::consts::FRAC_PI_4));
@@ -258,7 +258,7 @@ impl Attack for CinderRods {
         self.sound.retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
         if self.rods.is_empty() && self.thrown >= self.settings.rods {
             self.ended += 1;
-            if self.ended > 4 {
+            if self.ended > 3 {
                 return Progress::Done;
             }
         }

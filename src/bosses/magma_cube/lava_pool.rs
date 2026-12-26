@@ -22,11 +22,11 @@ pub const CONFIG: &str = "\
 [lava_pool]
 # A marked patch bursts (Soul), then stays molten and pulses Soul to whoever stands in it.
 range = 28.0
-damage = 5.0
-pulse_damage = 3.0
-radius = 4.5
-seconds = 4.5
-pulse_seconds = 0.8
+damage = 7.5
+pulse_damage = 4.2
+radius = 5.7
+seconds = 4.2
+pulse_seconds = 0.7
 weight = 1.0
 ";
 
@@ -43,7 +43,7 @@ const BURST: Score = &[
 ];
 
 const POOL_BLAST: Blast = Blast {
-    radius: 3.4,
+    radius: 4.4,
     centre: "minecraft:explosion",
     scatter: &[("minecraft:lava", 4), ("minecraft:flame", 3), ("minecraft:large_smoke", 1)],
     sound: "minecraft:block.lava.pop",
@@ -69,22 +69,22 @@ impl LavaPool {
         let range = aim::value("lava_pool.range", 28.0, 4.0, 64.0);
         let target = cx.aim_at(focus, range)?;
         let at = aim::ground(cx, target);
-        let radius = aim::value("lava_pool.radius", 4.5, 1.5, 10.0) + if enraged { 0.5 } else { 0.0 };
-        let wind = aim::windup(rng, 24, 8, 0.15) + PALETTE.lock;
+        let radius = aim::value("lava_pool.radius", 5.7, 1.5, 10.0) + if enraged { 0.5 } else { 0.0 };
+        let wind = aim::windup(rng, 20, 6, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(at, CALL);
         Some(Self {
             at,
             radius,
             mark: Some(Mark::new(at, radius, wind, 0)),
-            damage: aim::value("lava_pool.damage", 5.0, 0.0, 1000.0) as f32,
-            pulse_damage: aim::value("lava_pool.pulse_damage", 3.0, 0.0, 1000.0) as f32,
-            linger: (aim::value("lava_pool.seconds", 4.5, 0.5, 15.0) * 20.0).round() as i32,
+            damage: aim::value("lava_pool.damage", 7.5, 0.0, 1000.0) as f32,
+            pulse_damage: aim::value("lava_pool.pulse_damage", 4.2, 0.0, 1000.0) as f32,
+            linger: (aim::value("lava_pool.seconds", 4.2, 0.5, 15.0) * 20.0).round() as i32,
             pulse_in: 0,
-            pulse_every: (aim::value("lava_pool.pulse_seconds", 0.8, 0.2, 5.0) * 20.0).round().max(4.0) as i32,
+            pulse_every: (aim::value("lava_pool.pulse_seconds", 0.7, 0.2, 5.0) * 20.0).round().max(4.0) as i32,
             tick: 0,
             burst: false,
-            tail: 4,
+            tail: 3,
             voices,
         })
     }

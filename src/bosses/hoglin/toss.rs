@@ -25,13 +25,13 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [toss]
 # Toss (second wind): a tusk hook that flings everyone in a short lane high into the air.
-damage = 8.0
+damage = 12.0
 push = 0.8
 lift = 1.05
-wind_up_ticks = 22
-wind_up_jitter = 6
-length = 2.0
-half_width = 0.9
+wind_up_ticks = 17
+wind_up_jitter = 5
+length = 2.5
+half_width = 1.15
 ";
 
 struct Settings {
@@ -48,18 +48,18 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("toss.damage", 8.0, 0.0, 500.0) as f32,
+            damage: v.ranged("toss.damage", 12.0, 0.0, 500.0) as f32,
             push: v.ranged("toss.push", 0.8, 0.0, 10.0),
             lift: v.ranged("toss.lift", 1.05, 0.0, 4.0),
-            wind: v.ranged("toss.wind_up_ticks", 22.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("toss.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
-            length: v.ranged("toss.length", 2.0, 0.5, 8.0),
-            half: v.ranged("toss.half_width", 0.9, 0.2, 5.0),
+            wind: v.ranged("toss.wind_up_ticks", 17.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("toss.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            length: v.ranged("toss.length", 2.5, 0.5, 8.0),
+            half: v.ranged("toss.half_width", 1.15, 0.2, 5.0),
         }
     }
 }
 
-const SETTLE: i32 = 12;
+const SETTLE: i32 = 9;
 
 const CUE: Score = &[
     hit(0, "entity.hoglin.angry", 0.55, 3.5),

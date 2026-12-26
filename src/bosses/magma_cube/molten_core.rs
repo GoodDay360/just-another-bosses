@@ -22,8 +22,8 @@ use super::aim::{self, PALETTE};
 pub const CONFIG: &str = "\
 [molten_core]
 # A ring (annulus) of heat bursts out from its core; the inside and the outside are safe.
-inner = 2.3
-outer = 6.5
+inner = 2.7
+outer = 8.2
 damage = 12.0
 weight = 1.0
 ";
@@ -41,7 +41,7 @@ const BURST: Score = &[
 ];
 
 const CORE_BLAST: Blast = Blast {
-    radius: 4.0,
+    radius: 5.0,
     centre: "minecraft:explosion_emitter",
     scatter: &[("minecraft:flame", 5), ("minecraft:lava", 2)],
     sound: "minecraft:entity.generic.explode",
@@ -63,19 +63,19 @@ pub struct MoltenCore {
 impl MoltenCore {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, enraged: bool) -> Option<Self> {
         let center = aim::ground(cx, cx.position()?);
-        let left = aim::windup(rng, 26, 7, 0.15) + PALETTE.lock;
+        let left = aim::windup(rng, 22, 6, 0.15) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 0.5), CALL);
         let bump = if enraged { 0.6 } else { 0.0 };
         Some(Self {
             center,
-            inner: aim::value("molten_core.inner", 2.3, 1.0, 5.0),
-            outer: aim::value("molten_core.outer", 6.5, 3.0, 10.0) + bump,
+            inner: aim::value("molten_core.inner", 2.7, 1.0, 5.0),
+            outer: aim::value("molten_core.outer", 8.2, 3.0, 10.0) + bump,
             damage: aim::value("molten_core.damage", 12.0, 0.0, 1000.0) as f32,
             left,
             locked: false,
             voices,
-            tail: 6,
+            tail: 4,
             done: false,
             tick: 0,
         })
@@ -120,7 +120,7 @@ impl Attack for MoltenCore {
         self.left -= 1;
         if self.left <= 0 {
             self.done = true;
-            self.tail = 6;
+            self.tail = 4;
             let blow = Blow::new(self.damage, Kind::Soul).push(0.8, 0.3);
             for (entity, at) in aim::near(cx, self.center, self.outer) {
                 let d = shape::flat_distance(at, self.center);

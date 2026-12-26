@@ -1,6 +1,6 @@
 //! Night Echo: the Phantom splits into echoing membranes and three marked circles open around its
 //! prey — one that follows them under the real Phantom, and two flanking ones under its echoes
-//! (a fourth behind them below half health). Each circle is the exact hitbox (2.4 blocks). When
+//! (a fourth behind them below half health). Each circle is the exact hitbox (3.0 blocks). When
 //! they lock moon-white and finish, the Phantom and its echoes dive together onto all the marks:
 //! physical damage (a raised shield facing up blocks a dive). The Phantom hovers low afterwards,
 //! open to a knock from the air; its echoes burst into ash.
@@ -31,12 +31,12 @@ pub const CONFIG: &str = "\
 # behind it below half health). The Phantom and its echoes dive onto all of them together.
 # Physical (a raised shield blocks a dive). The Phantom hovers low afterwards, open to a knock.
 range = 44.0
-radius = 2.4
-damage = 8.0
+radius = 3.0
+damage = 11.5
 edge_share = 0.5
-windup_seconds = 1.5
-hover_seconds = 0.7
-offset = 3.4
+windup_seconds = 1.25
+hover_seconds = 0.6
+offset = 4.0
 ";
 
 const DOWN_TICKS: i32 = 42;
@@ -75,19 +75,19 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let windup = ticks("night_echo.windup_seconds", 1.5);
+        let windup = ticks("night_echo.windup_seconds", 1.25);
         Self {
             range: v.ranged("night_echo.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("night_echo.radius", 2.4, 0.8, 8.0),
-            damage: v.ranged("night_echo.damage", 8.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("night_echo.radius", 3.0, 0.8, 8.0),
+            damage: v.ranged("night_echo.damage", 11.5, 0.0, 1000.0) as f32,
             edge: v.ranged("night_echo.edge_share", 0.5, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
                 windup
             },
-            hover: ticks("night_echo.hover_seconds", 0.7).max(8),
-            offset: v.ranged("night_echo.offset", 3.4, 1.5, 8.0),
+            hover: ticks("night_echo.hover_seconds", 0.6).max(8),
+            offset: v.ranged("night_echo.offset", 4.0, 1.5, 8.0),
             marks: if enraged { 4 } else { 3 },
         }
     }
@@ -153,7 +153,7 @@ impl NightEcho {
             }
             marks.push(Mark { at, tracks });
         }
-        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 8, 0.25).max(LOCK + 4);
+        let total = tell::windup(rng, (settings.windup - 6).max(LOCK + 4), 6, 0.25).max(LOCK + 4);
         let mut sound = Vec::new();
         if let Some(eyes) = cx.eyes() {
             score(&mut sound, eyes, OPEN);
@@ -300,7 +300,7 @@ impl Attack for NightEcho {
                 } else if left <= 1 {
                     let pos = cx.position().unwrap_or(shape::up(at, HOVER));
                     soar(cx, pos);
-                    Phase::Settle { left: 8 }
+                    Phase::Settle { left: 6 }
                 } else {
                     let ring = shape::ring(shape::up(at, 0.12), 1.6 * self.k, 14, left as f64 * 0.1);
                     look::draw(

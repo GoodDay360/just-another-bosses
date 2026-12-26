@@ -21,7 +21,7 @@ use super::moves;
 
 pub const SKY: u32 = 0xA8E6FF;
 pub const STORM: u32 = 0xB77BFF;
-pub const PALETTE: Palette = Palette::new(Look::dust(SKY, 1.5), Look::dust(STORM, 1.8), 9);
+pub const PALETTE: Palette = Palette::new(Look::dust(SKY, 1.5), Look::dust(STORM, 1.8), 8);
 
 pub const WIND_BLAST: Blast = Blast {
     radius: 3.0,

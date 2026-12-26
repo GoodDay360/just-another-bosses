@@ -1,5 +1,5 @@
 //! Mirage: the Parched vanishes in a shimmer of heat and leaves a **sun-flash** where it stood —
-//! a 3.5-block circle on the ground fills gold and locks crimson, then bursts for soul damage
+//! a 4.4-block circle on the ground fills gold and locks crimson, then bursts for soul damage
 //! (50% at the rim) and **Blindness** (milk lifts it). The real Parched steps out of the heat
 //! several blocks to the side, revealed only as the flash goes off. Step out of the circle.
 use mod_api::ServerHost;
@@ -24,12 +24,12 @@ pub const CONFIG: &str = "\
 # It vanishes in heat-haze, leaving a sun-flash on a circle (radius) where it stood: soul damage
 # (falloff to edge_share) and blindness (milk lifts it), then it reappears distance blocks away.
 range = 44.0
-radius = 3.5
-damage = 5.0
+radius = 4.4
+damage = 9.0
 edge_share = 0.5
 blind_seconds = 2.5
-fuse_seconds = 1.0
-distance = 7.0
+fuse_seconds = 0.85
+distance = 8.0
 ";
 
 const OPEN: Score = &[
@@ -60,11 +60,11 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 20.0) * 20.0).round() as i32
         };
-        let fuse = ticks("mirage.fuse_seconds", 1.0);
+        let fuse = ticks("mirage.fuse_seconds", 0.85);
         Self {
             range: v.ranged("mirage.range", 44.0, 8.0, 64.0),
-            radius: v.ranged("mirage.radius", 3.5, 1.0, 10.0),
-            damage: v.ranged("mirage.damage", 5.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("mirage.radius", 4.4, 1.0, 10.0),
+            damage: v.ranged("mirage.damage", 9.0, 0.0, 1000.0) as f32,
             edge: v.ranged("mirage.edge_share", 0.5, 0.0, 1.0) as f32,
             blind: ticks("mirage.blind_seconds", 2.5),
             fuse: if enraged {
@@ -72,7 +72,7 @@ impl Settings {
             } else {
                 fuse
             },
-            distance: v.ranged("mirage.distance", 7.0, 2.0, 16.0),
+            distance: v.ranged("mirage.distance", 8.0, 2.0, 16.0),
         }
     }
 }
@@ -224,7 +224,7 @@ impl Attack for Mirage {
                         shape::up(dest, 1.0 * self.k),
                         Tier::Show,
                     );
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Flash {
                         left: left - 1,

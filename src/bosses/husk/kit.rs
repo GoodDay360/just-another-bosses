@@ -17,7 +17,7 @@ use crate::common::kit::{Kit, Mood, Presence};
 use crate::common::rng::Rng;
 
 use super::hit::{GLOW, SAND};
-use super::{cleave, grip, thirst, tomb, walk};
+use super::{cleave, grip, shroud, thirst, tomb};
 
 pub struct HuskKit;
 
@@ -33,7 +33,7 @@ impl Kit for HuskKit {
             thirst::CONFIG,
             cleave::CONFIG,
             grip::CONFIG,
-            walk::CONFIG,
+            shroud::CONFIG,
             tomb::CONFIG,
         ]
         .join("\n")
@@ -52,7 +52,7 @@ impl Kit for HuskKit {
                 .map(|move_| Box::new(move_) as Box<dyn Attack>),
             1 => grip::WitheringGrip::start(cx, rng, focus)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>),
-            2 => walk::DuneWalk::start(cx, rng, focus, enraged)
+            2 => shroud::SandShroud::start(cx, rng, focus, enraged)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>),
             3 => tomb::SandTomb::start(cx, rng, focus)
                 .map(|move_| Box::new(move_) as Box<dyn Attack>),

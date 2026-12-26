@@ -1,5 +1,5 @@
 //! Arrow Hail: the Parched looses a flight of arrows straight up and they come down together —
-//! six (eight below half health) small 1.7-block circles open around its prey (one under the
+//! six (eight below half health) small 2.15-block circles open around its prey (one under the
 //! prey, the rest scattered in a close cluster around them), all locking crimson at once. Every
 //! circle bursts in the same breath, arrows falling from the sky into each: physical damage (a
 //! raised shield held up — blocking — turns a falling arrow; the marks are exact). Step out of
@@ -28,12 +28,12 @@ pub const CONFIG: &str = "\
 range = 44.0
 arrows = 6
 arrows_enraged = 8
-scatter = 5.5
-min_spacing = 1.9
-radius = 1.7
-damage = 6.0
+scatter = 6.5
+min_spacing = 1.7
+radius = 2.15
+damage = 10.0
 edge_share = 0.6
-windup_seconds = 1.4
+windup_seconds = 1.15
 ";
 
 const OPEN: Score = &[
@@ -63,14 +63,14 @@ impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
         let key = if enraged { "arrow_hail.arrows_enraged" } else { "arrow_hail.arrows" };
-        let windup = (v.ranged("arrow_hail.windup_seconds", 1.4, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("arrow_hail.windup_seconds", 1.15, 0.2, 10.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("arrow_hail.range", 44.0, 8.0, 64.0),
             arrows: v.ranged(key, if enraged { 8.0 } else { 6.0 }, 1.0, 16.0) as usize,
-            scatter: v.ranged("arrow_hail.scatter", 5.5, 1.0, 12.0),
-            spacing: v.ranged("arrow_hail.min_spacing", 1.9, 0.5, 6.0),
-            radius: v.ranged("arrow_hail.radius", 1.7, 0.6, 6.0),
-            damage: v.ranged("arrow_hail.damage", 6.0, 0.0, 1000.0) as f32,
+            scatter: v.ranged("arrow_hail.scatter", 6.5, 1.0, 12.0),
+            spacing: v.ranged("arrow_hail.min_spacing", 1.7, 0.5, 6.0),
+            radius: v.ranged("arrow_hail.radius", 2.15, 0.6, 6.0),
+            damage: v.ranged("arrow_hail.damage", 10.0, 0.0, 1000.0) as f32,
             edge: v.ranged("arrow_hail.edge_share", 0.6, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.85).round() as i32
@@ -200,7 +200,7 @@ impl Attack for ArrowHail {
                         );
                         score(&mut self.sound, shape::up(*first, 0.8), HAIL);
                     }
-                    Phase::Settle { left: 10 }
+                    Phase::Settle { left: 7 }
                 } else {
                     Phase::Aim {
                         left: left - 1,

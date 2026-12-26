@@ -27,16 +27,16 @@ pub const CONFIG: &str = "\
 [sunfall]
 # Second wind only: it climbs, gathers a sun and drives it down; everything inside the marked
 # ring burns (full damage at the centre, `edge_share` of it at the rim). Run out of the ring.
-damage = 11.0
+damage = 12.0
 edge_share = 0.4
-radius = 9.0
+radius = 11.5
 ";
 
 /// Ticks: climbing, gathering (the ring's countdown), the fall, lying spent.
-const CLIMB: i32 = 18;
-const GATHER: i32 = 46;
+const CLIMB: i32 = 14;
+const GATHER: i32 = 38;
 const FALL: i32 = 4;
-const SPENT: i32 = 22;
+const SPENT: i32 = 16;
 const HEIGHT: f64 = 6.0;
 
 const GATHER_SCORE: Score = &[
@@ -75,9 +75,9 @@ impl Sunfall {
         Some(Self {
             t: 0,
             ground,
-            damage: v.ranged("sunfall.damage", 11.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("sunfall.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("sunfall.edge_share", 0.4, 0.0, 1.0) as f32,
-            radius: v.ranged("sunfall.radius", 9.0, 3.0, 20.0),
+            radius: v.ranged("sunfall.radius", 11.5, 3.0, 20.0),
             sun: None,
             sound: Vec::new(),
         })
@@ -110,7 +110,7 @@ impl Attack for Sunfall {
         if t == 6 {
             let pose = Pose::block_centred([0.3; 3]);
             self.sun = Prop::spawn(cx.host, cx.dimension, Body::Block("minecraft:magma_block"), self.sun_at(), [0.0, 0.0], pose, Style::glowing(EMBER as i32).glide(3));
-            stage::play(cx.host, cx.dimension, Vortex { center: shape::up(self.ground, HEIGHT), radius: 9.0, height: 5.0, ticks: GATHER + CLIMB - 8, arms: 7, inward: true, look: FLAME, t: 0 });
+            stage::play(cx.host, cx.dimension, Vortex { center: shape::up(self.ground, HEIGHT), radius: 11.0, height: 5.0, ticks: GATHER + CLIMB - 8, arms: 7, inward: true, look: FLAME, t: 0 });
             stage::play(cx.host, cx.dimension, Rain { center: self.ground, radius: self.radius + 2.0, height: 8.0, rate: 6, ticks: GATHER + CLIMB, look: Look::of(Pt::Ash).count(2), t: 0 });
         }
         if t == 9
@@ -156,7 +156,7 @@ impl Attack for Sunfall {
             }
             let at = self.ground;
             impact::flash(cx.host, cx.level, shape::up(at, 1.0), WHITE_HOT, Tier::Show);
-            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &Blast { radius: 7.0, centre: "minecraft:explosion_emitter", ..FIRE_BLAST }, Tier::Show);
+            impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(at, 0.5), &Blast { radius: 8.5, centre: "minecraft:explosion_emitter", ..FIRE_BLAST }, Tier::Show);
             stage::play(cx.host, cx.dimension, Shockwave::new(at, self.radius + 3.0, 14, FLAME).trail(Look::of(Pt::Lava)));
             stage::play(cx.host, cx.dimension, Shockwave::new(at, self.radius + 6.0, 22, Look::of(Pt::LargeSmoke).speed(0.02)));
             stage::play(cx.host, cx.dimension, Column::new(at, 16.0, 1.0, 5, 12, Look::of(Pt::Flame).spread(0.3, 0.6, 0.3)));

@@ -45,28 +45,28 @@ unobserved_soak = 0.5
 [stillness_advance]
 # It goes still, then is suddenly at the end of a marked lane (twice in its second wind).
 range = 18.0
-damage = 11.0
+damage = 14.0
 
 [root_snare]
 # Roots burst from marked squares under the fight, damage and snare (Slowness) those caught.
 range = 28.0
-damage = 7.0
+damage = 10.0
 squares = 3
 squares_enraged = 5
-snare_seconds = 1.6
+snare_seconds = 2.0
 
 [trunk_slam]
 # A bough brought down along a lane in front of it. Physical, blockable.
-damage = 14.0
+damage = 16.0
 push = 0.9
 lift = 0.4
-length = 3.0
-half_width = 1.2
+length = 3.5
+half_width = 1.5
 
 [pale_grove]
 # Second wind only: trunks tear up out of marked squares all around.
-damage = 9.0
-trunks = 10
+damage = 12.0
+trunks = 12
 ";
 
 fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -110,8 +110,8 @@ fn square_points(at: P, dir: [f64; 2], half: f64) -> Vec<P> {
 
 // --- Stillness Advance ----------------------------------------------------------------------
 
-const LUNGE_LENGTH: f64 = 10.0;
-const LUNGE_HALF: f64 = 1.3;
+const LUNGE_LENGTH: f64 = 12.5;
+const LUNGE_HALF: f64 = 1.65;
 const DASH: i32 = 4;
 
 const STILL: Score = &[hit(0, "entity.creaking.freeze", 0.5, 4.0), roll(2, "entity.creaking.twitch", 0.5, 3.0, 6, 4, 0.06)];
@@ -139,7 +139,7 @@ impl StillnessAdvance {
         cx.aim_at(focus, value("stillness_advance.range", 18.0, 4.0, 48.0) * 1.5)?;
         let mut voices = Voices::default();
         voices.play(cx.position()?, STILL);
-        Some(Self { focus, from: cx.position()?, dir: [0.0, 1.0], left: tell::windup(rng, 18, 10, 0.3) + PALETTE.lock, dash: -1, lunges: if enraged { 2 } else { 1 }, damage: value("stillness_advance.damage", 11.0, 0.0, 1000.0) as f32, voices, tick: 0 })
+        Some(Self { focus, from: cx.position()?, dir: [0.0, 1.0], left: tell::windup(rng, 15, 8, 0.3) + PALETTE.lock, dash: -1, lunges: if enraged { 2 } else { 1 }, damage: value("stillness_advance.damage", 14.0, 0.0, 1000.0) as f32, voices, tick: 0 })
     }
 }
 
@@ -192,10 +192,10 @@ impl Attack for StillnessAdvance {
                 self.dash = -1;
                 self.lunges -= 1;
                 if self.lunges > 0 {
-                    self.left = tell::windup(rng, 10, 6, 0.3) + PALETTE.lock;
+                    self.left = tell::windup(rng, 9, 5, 0.3) + PALETTE.lock;
                     self.voices.play(end, STILL);
                 } else {
-                    self.left = -12;
+                    self.left = -9;
                 }
             }
         } else {
@@ -213,7 +213,7 @@ impl Attack for StillnessAdvance {
 
 // --- Root Snare -----------------------------------------------------------------------------
 
-const SQUARE_HALF: f64 = 1.6;
+const SQUARE_HALF: f64 = 2.0;
 
 const ROOT_CALL: Score = &[hit(0, "entity.creaking.ambient", 0.5, 4.0), roll(0, "block.roots.place", 0.5, 3.0, 5, 4, 0.06), hit(8, "block.creaking_heart.idle", 0.5, 3.0)];
 const ROOT_BURST: Score = &[hit(0, "block.roots.break", 0.5, 4.0), hit(0, "block.wood.break", 0.6, 3.0), hit(1, "block.rooted_dirt.break", 0.5, 3.0)];
@@ -239,10 +239,10 @@ impl RootSnare {
         let first = cx.aim_at(focus, range)?;
         let n = if enraged { value("root_snare.squares_enraged", 5.0, 1.0, 12.0) } else { value("root_snare.squares", 3.0, 1.0, 12.0) } as usize;
         let mut spots = vec![first];
-        spots.extend(cx.fighters(range).into_iter().filter(|p| shape::flat_distance(*p, first) > 3.5));
+        spots.extend(cx.fighters(range).into_iter().filter(|p| shape::flat_distance(*p, first) > SQUARE_HALF * 2.5));
         while spots.len() < n {
             let a = rng.unit() * std::f64::consts::TAU;
-            let r = rng.range(3.5, 6.0);
+            let r = rng.range(SQUARE_HALF * 2.5, SQUARE_HALF * 4.0);
             spots.push([first[0] + r * a.cos(), first[1], first[2] + r * a.sin()]);
         }
         spots.truncate(n);
@@ -250,16 +250,16 @@ impl RootSnare {
         let squares = spots
             .into_iter()
             .enumerate()
-            .map(|(i, p)| Square { at: ground(cx, p), dir: shape::flat_dir(me, p), left: tell::windup(rng, 24, 6, 0.0) + PALETTE.lock + i as i32 * 5 })
+            .map(|(i, p)| Square { at: ground(cx, p), dir: shape::flat_dir(me, p), left: tell::windup(rng, 20, 5, 0.0) + PALETTE.lock + i as i32 * 5 })
             .collect();
         let mut voices = Voices::default();
         voices.play(me, ROOT_CALL);
         Some(Self {
             squares,
-            damage: value("root_snare.damage", 7.0, 0.0, 1000.0) as f32,
-            snare: (value("root_snare.snare_seconds", 1.6, 0.0, 20.0) * 20.0).round() as i32,
+            damage: value("root_snare.damage", 10.0, 0.0, 1000.0) as f32,
+            snare: (value("root_snare.snare_seconds", 2.0, 0.0, 20.0) * 20.0).round() as i32,
             voices,
-            after: 8,
+            after: 6,
             tick: 0,
         })
     }
@@ -325,8 +325,8 @@ impl Attack for RootSnare {
 
 // --- Trunk Slam -----------------------------------------------------------------------------
 
-const SLAM_WIND: i32 = 24;
-const SETTLE: i32 = 12;
+const SLAM_WIND: i32 = 20;
+const SETTLE: i32 = 9;
 
 const TRUNK_CALL: Score = &[
     hit(0, "entity.creaking.ambient", 0.5, 4.0),
@@ -373,7 +373,7 @@ impl TrunkSlam {
                 left: tell::windup(rng, SLAM_WIND, 6, 0.25).max(PALETTE.lock + 2),
                 dir,
             },
-            damage: value("trunk_slam.damage", 14.0, 0.0, 1000.0) as f32,
+            damage: value("trunk_slam.damage", 16.0, 0.0, 1000.0) as f32,
             voices,
             tick: 0,
         })
@@ -381,8 +381,8 @@ impl TrunkSlam {
 
     fn cut(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, me: P, dir: [f64; 2]) {
         let k = self.k;
-        let len = value("trunk_slam.length", 3.0, 0.5, 10.0) * k;
-        let half = value("trunk_slam.half_width", 1.2, 0.2, 5.0) * k;
+        let len = value("trunk_slam.length", 3.5, 0.5, 10.0) * k;
+        let half = value("trunk_slam.half_width", 1.5, 0.2, 5.0) * k;
         let push = value("trunk_slam.push", 0.9, 0.0, 10.0);
         let lift = value("trunk_slam.lift", 0.4, 0.0, 4.0);
         let blow = Blow::new(self.damage, Kind::Physical).push(push, lift);
@@ -428,8 +428,8 @@ impl Attack for TrunkSlam {
             return Progress::Done;
         };
         let k = self.k;
-        let len = value("trunk_slam.length", 3.0, 0.5, 10.0) * k;
-        let half = value("trunk_slam.half_width", 1.2, 0.2, 5.0) * k;
+        let len = value("trunk_slam.length", 3.5, 0.5, 10.0) * k;
+        let half = value("trunk_slam.half_width", 1.5, 0.2, 5.0) * k;
         let step = std::mem::replace(&mut self.step, SlamStep::Settle { left: 0 });
         self.step = match step {
             SlamStep::Wind { left, mut dir } => {
@@ -476,8 +476,8 @@ impl Attack for TrunkSlam {
 
 // --- Pale Grove -----------------------------------------------------------------------------
 
-const GROVE_TICKS: i32 = 70;
-const TRUNK_HALF: f64 = 1.2;
+const GROVE_TICKS: i32 = 58;
+const TRUNK_HALF: f64 = 1.5;
 
 const GROVE_CALL: Score = &[
     hit(0, "entity.creaking.activate", 0.5, 5.0),
@@ -505,7 +505,7 @@ impl PaleGrove {
         let mut voices = Voices::default();
         voices.play(ground, GROVE_CALL);
         Spikes::erupt(cx.host, cx.dimension, LOG, &shape::ring(ground, 1.6, 6, rng.unit()), 2.0, 0.45, 8, GROVE_TICKS + 20, 10, rng);
-        Some(Self { ground, squares: Vec::new(), to_place: value("pale_grove.trunks", 10.0, 1.0, 30.0) as i32, t: 0, damage: value("pale_grove.damage", 9.0, 0.0, 1000.0) as f32, voices })
+        Some(Self { ground, squares: Vec::new(), to_place: value("pale_grove.trunks", 12.0, 1.0, 30.0) as i32, t: 0, damage: value("pale_grove.damage", 12.0, 0.0, 1000.0) as f32, voices })
     }
 }
 
@@ -528,11 +528,11 @@ impl Attack for PaleGrove {
                 fighters[(rng.unit() * fighters.len() as f64) as usize % fighters.len()]
             } else {
                 let a = rng.unit() * std::f64::consts::TAU;
-                let r = rng.range(3.0, 12.0);
+                let r = rng.range(3.0, 13.0);
                 [self.ground[0] + r * a.cos(), self.ground[1], self.ground[2] + r * a.sin()]
             };
             let a = rng.unit() * std::f64::consts::PI;
-            self.squares.push(Square { at: ground(cx, spot), dir: [a.cos(), a.sin()], left: tell::windup(rng, 20, 6, 0.0) + PALETTE.lock });
+            self.squares.push(Square { at: ground(cx, spot), dir: [a.cos(), a.sin()], left: tell::windup(rng, 17, 5, 0.0) + PALETTE.lock });
         }
         if self.t % 4 == 0 {
             look::puff(cx.host, cx.level, &Look::of(Pt::PaleLeaves).spread(10.0, 3.0, 10.0).count(10), shape::up(self.ground, 4.0), Tier::Ambient);

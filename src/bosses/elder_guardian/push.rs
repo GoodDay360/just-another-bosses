@@ -1,4 +1,4 @@
-//! Tide Push: the Ancient Guardian swells and a 9-block circle around it fills with charging
+//! Tide Push: the Ancient Guardian swells and an 11-block circle around it fills with charging
 //! water (a ring boundary and a growing inner ring, sea-blue, locking curse-violet). When it
 //! closes the tide bursts outward: everyone inside the circle is struck for physical damage (50%
 //! at the rim; a raised shield facing the Elder blocks it) and flung strongly away from it. Only
@@ -27,10 +27,10 @@ pub const CONFIG: &str = "\
 # edge_share) and a strong shove away from it (a raised shield facing the Elder blocks it). Only
 # the ground beyond the circle is safe.
 range = 40.0
-radius = 9.0
-damage = 7.0
+radius = 11.0
+damage = 11.0
 edge_share = 0.5
-windup_seconds = 1.2
+windup_seconds = 1.0
 push = 1.5
 lift = 0.45
 ";
@@ -59,10 +59,10 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("tide_push.windup_seconds", 1.2, 0.2, 10.0) * 20.0).round() as i32;
+        let windup = (v.ranged("tide_push.windup_seconds", 1.0, 0.2, 10.0) * 20.0).round() as i32;
         Self {
-            radius: v.ranged("tide_push.radius", 9.0, 2.0, 20.0),
-            damage: v.ranged("tide_push.damage", 7.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("tide_push.radius", 11.0, 2.0, 20.0),
+            damage: v.ranged("tide_push.damage", 11.0, 0.0, 1000.0) as f32,
             edge: v.ranged("tide_push.edge_share", 0.5, 0.0, 1.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32

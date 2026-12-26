@@ -1,5 +1,5 @@
 //! Sun Sweep: the Parched looses a scorching arc of solar fire — a curved row of marks laid on an
-//! arc in front of it (five marks, 2.2 blocks each, on a 110° arc 8.5 blocks out toward its prey).
+//! arc in front of it (five marks, 2.8 blocks each, on a 125° arc 10 blocks out toward its prey).
 //! The marks light one after another, each a beat behind the last (gold, locking crimson), and
 //! each bursts for soul damage as the sweep passes it. Read the arc and step behind it or out of
 //! its reach.
@@ -24,15 +24,15 @@ pub const CONFIG: &str = "\
 # A curved row of bursts laid on an arc in front of the Parched, lighting one after another:
 # soul damage in each circle (falloff to edge_share). Below half health one more mark, quicker.
 range = 44.0
-arc_radius = 8.5
-arc_degrees = 110.0
+arc_radius = 10.0
+arc_degrees = 125.0
 marks = 5
 marks_enraged = 6
-radius = 2.2
-damage = 6.0
+radius = 2.8
+damage = 9.0
 edge_share = 0.7
-windup_seconds = 0.8
-stagger_ticks = 6
+windup_seconds = 0.7
+stagger_ticks = 5
 ";
 
 const OPEN: Score = &[
@@ -65,14 +65,14 @@ impl Settings {
         let key = if enraged { "sun_sweep.marks_enraged" } else { "sun_sweep.marks" };
         Self {
             range: v.ranged("sun_sweep.range", 44.0, 8.0, 64.0),
-            arc_radius: v.ranged("sun_sweep.arc_radius", 8.5, 3.0, 20.0),
-            arc: v.ranged("sun_sweep.arc_degrees", 110.0, 20.0, 300.0).to_radians(),
+            arc_radius: v.ranged("sun_sweep.arc_radius", 10.0, 3.0, 20.0),
+            arc: v.ranged("sun_sweep.arc_degrees", 125.0, 20.0, 300.0).to_radians(),
             marks: v.ranged(key, if enraged { 6.0 } else { 5.0 }, 1.0, 12.0) as usize,
-            radius: v.ranged("sun_sweep.radius", 2.2, 0.8, 8.0),
-            damage: v.ranged("sun_sweep.damage", 6.0, 0.0, 1000.0) as f32,
+            radius: v.ranged("sun_sweep.radius", 2.8, 0.8, 8.0),
+            damage: v.ranged("sun_sweep.damage", 9.0, 0.0, 1000.0) as f32,
             edge: v.ranged("sun_sweep.edge_share", 0.7, 0.0, 1.0) as f32,
-            windup: ((v.ranged("sun_sweep.windup_seconds", 0.8, 0.1, 10.0) * 20.0).round() as i32),
-            stagger: v.ranged("sun_sweep.stagger_ticks", 6.0, 1.0, 30.0) as i32,
+            windup: ((v.ranged("sun_sweep.windup_seconds", 0.7, 0.1, 10.0) * 20.0).round() as i32),
+            stagger: v.ranged("sun_sweep.stagger_ticks", 5.0, 1.0, 30.0) as i32,
         }
     }
 }
@@ -196,7 +196,7 @@ impl Attack for SunSweep {
                     i += 1;
                 }
                 if marks.is_empty() {
-                    Phase::Settle { left: 8 }
+                    Phase::Settle { left: 6 }
                 } else {
                     Phase::Sweep { marks }
                 }

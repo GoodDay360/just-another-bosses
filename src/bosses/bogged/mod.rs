@@ -1,5 +1,6 @@
 //! Bogged Archer: the Bogged's boss version. A drowned archer in rotten chain, its quiver full
-//! of spores and its feet in the fen's roots.
+//! of spores and its feet in the fen's roots. Its first phase is a false end: the fen gives it
+//! back, and through the Rift it rises to keep its sunken oath.
 //! Its kit (`kit`): Fen Rain, Rootsnare, Spore Bloom and, in its second wind, the Drowning Shot.
 mod kit;
 mod moves;
@@ -31,19 +32,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "green",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The Rift has let me go, and the fen can keep me.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I drowned in this fen, and the Rift would not let me rest.",
-    text_color: "dark_green",
-    size: 2.0,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "green",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The fen gives me back|The quiver is not empty yet.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I drowned in this fen, and the Rift would not let me rest.",
+        text_color: "dark_green",
+        size: 2.0,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Bogged Archer: The Sunken Oath",
+        bar_color: "purple",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The fen is quiet, and the roots let me go.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The sunken oath rises",
+        rise_line: "The water never took me, and the Rift will not let me go under.",
+        text_color: "dark_green",
+        size: 2.0,
+    },
+];
 
 
 const ARMOR: [GearPiece; 4] = [
@@ -101,16 +117,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 70,
+    first_cooldown: 45,
     spawn_chance: 0.0,
     natural_only: false,
     marker: "just_another_bosses.mirebound",
     rite: Some(&ALTAR),
-    base_armor: 1.0,
-    base_toughness: 1.0,
-    melee_damage: 4.0,
+    base_armor: 2.0,
+    base_toughness: 2.0,
+    melee_damage: 7.0,
     knockback: 0.1,
     health_scale: 30.0,
     vanilla_armor: 2.0,
@@ -120,8 +136,9 @@ pub static PROFILE: Profile = Profile {
     effects: &[],
     defuse: false,
     abilities: &[],
+    // Phase 1: Fen Rain and Rootsnare. Phase 2: Spore Bloom joins above half health, the Drowning Shot below.
     half_pool: &[0, 1, 2],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &GEAR,
     offhand: None,
     offhand_name: None,

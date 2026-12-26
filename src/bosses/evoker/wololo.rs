@@ -28,13 +28,13 @@ pub const CONFIG: &str = "\
 # The word is spoken in a wedge this long and this wide (half-angle in degrees, each side).
 # Soul damage at the apex down to edge_share at the far arc. Walls and cover stop it: the drawn
 # wedge is clipped to what the Evoker can see, and anyone behind cover is safe.
-range = 11.0
-half_angle_degrees = 48.0
-damage = 8.0
+range = 12.5
+half_angle_degrees = 56.0
+damage = 10.5
 edge_share = 0.6
-windup_seconds = 1.4
+windup_seconds = 1.2
 # Seconds the spoken word takes to roll out to its range.
-roll_seconds = 0.45
+roll_seconds = 0.4
 ";
 
 const OPEN: Score = &[
@@ -66,14 +66,14 @@ impl Settings {
             (v.ranged(key, default, 0.05, 10.0) * 20.0).round() as i32
         };
         Self {
-            range: v.ranged("wololo.range", 11.0, 3.0, 30.0),
+            range: v.ranged("wololo.range", 12.5, 3.0, 30.0),
             half_angle: v
-                .ranged("wololo.half_angle_degrees", 48.0, 15.0, 120.0)
+                .ranged("wololo.half_angle_degrees", 56.0, 15.0, 120.0)
                 .to_radians(),
-            damage: v.ranged("wololo.damage", 8.0, 0.0, 1000.0) as f32,
+            damage: v.ranged("wololo.damage", 10.5, 0.0, 1000.0) as f32,
             edge: v.ranged("wololo.edge_share", 0.6, 0.0, 1.0) as f32,
-            windup: ticks("wololo.windup_seconds", 1.4).max(LOCK + 4),
-            roll: ticks("wololo.roll_seconds", 0.45).max(4),
+            windup: ticks("wololo.windup_seconds", 1.2).max(LOCK + 4),
+            roll: ticks("wololo.roll_seconds", 0.4).max(4),
         }
     }
 }

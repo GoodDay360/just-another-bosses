@@ -26,11 +26,11 @@ pub const CONFIG: &str = "\
 # Two perpendicular beams crossing at the Elder (length each side, half-width): the strips are
 # the exact hitbox. Soul damage, full at the crossing to edge_share at the arm ends.
 range = 40.0
-length = 15.0
-half_width = 1.1
-damage = 10.0
+length = 17.0
+half_width = 1.4
+damage = 12.0
 edge_share = 0.6
-charge_seconds = 1.3
+charge_seconds = 1.1
 ";
 
 const OPEN: Score = &[
@@ -57,12 +57,12 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let charge = (v.ranged("beam_cross.charge_seconds", 1.3, 0.2, 10.0) * 20.0).round() as i32;
+        let charge = (v.ranged("beam_cross.charge_seconds", 1.1, 0.2, 10.0) * 20.0).round() as i32;
         Self {
             range: v.ranged("beam_cross.range", 40.0, 8.0, 64.0),
-            length: v.ranged("beam_cross.length", 15.0, 4.0, 32.0),
-            half: v.ranged("beam_cross.half_width", 1.1, 0.3, 5.0),
-            damage: v.ranged("beam_cross.damage", 10.0, 0.0, 1000.0) as f32,
+            length: v.ranged("beam_cross.length", 17.0, 4.0, 32.0),
+            half: v.ranged("beam_cross.half_width", 1.4, 0.3, 5.0),
+            damage: v.ranged("beam_cross.damage", 12.0, 0.0, 1000.0) as f32,
             edge: v.ranged("beam_cross.edge_share", 0.6, 0.0, 1.0) as f32,
             charge: if enraged {
                 (charge as f64 * 0.84).round() as i32

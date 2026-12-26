@@ -1,8 +1,9 @@
 //! The Fuse: the Fuse Creeper's signature. Its hiss counts down to a detonation.
 //!
-//! The fuse runs the whole fight. It is drawn as a ring closing on the Creeper and heard as a
-//! hiss climbing in pitch. When it runs out, it detonates once: a wide Physical blast (a shield
-//! facing it holds; so does being out of its ring), and the fuse re-lights.
+//! The fuse runs the whole fight. It is drawn as a ring the size of its blast closing on the
+//! Creeper and heard as a hiss climbing in pitch. When it runs out, it detonates once: a wide
+//! Physical blast (a shield facing it holds; so does being out of its ring), and the fuse
+//! re-lights.
 //!
 //! Two things move it. **Knockback resets it**: any real shove on the Creeper (a hit's
 //! knockback, a punch, an explosion's push — horizontal speed above `knockback_speed`) snaps
@@ -47,7 +48,7 @@ fn cfg(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
 
 /// The full length of the fuse in ticks (`fuse.seconds`).
 pub fn total_ticks() -> i32 {
-    (cfg("seconds", 7.0, 2.0, 30.0) * 20.0).round() as i32
+    (cfg("seconds", 6.0, 2.0, 30.0) * 20.0).round() as i32
 }
 
 /// Ticks taken off the fuse by one of its own blasts (`fuse.charge_seconds`).
@@ -55,13 +56,13 @@ pub fn charge_ticks() -> i32 {
     (cfg("charge_seconds", 1.5, 0.0, 10.0) * 20.0).round() as i32
 }
 
-/// The detonation's radius and damage.
+/// The detonation's radius and damage (its own keys: the Fuse move has its own blast).
 pub fn blast_radius() -> f64 {
-    cfg("radius", 8.0, 2.0, 16.0)
+    cfg("detonate_radius", 9.5, 2.0, 16.0)
 }
 
 pub fn blast_damage() -> f32 {
-    cfg("damage", 12.0, 0.0, 1000.0) as f32
+    cfg("detonate_damage", 15.0, 0.0, 1000.0) as f32
 }
 
 /// Starts the fuse for `owner` (full, if new).

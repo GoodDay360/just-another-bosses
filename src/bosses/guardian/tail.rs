@@ -1,5 +1,5 @@
 //! Tail Sweep: the Guardian tucks its shell and swings its armoured tail in a wide arc around its
-//! back and flanks (a band 2.6 to 4.8 blocks out, 200° wide, turning with its prey until it locks
+//! back and flanks (a band 3.0 to 5.8 blocks out, 220° wide, turning with its prey until it locks
 //! coral). The arc is the exact hitbox: physical damage and a strong shove outward (a raised
 //! shield facing the Guardian blocks it). Just inside the inner edge or beyond the outer edge is
 //! safe. After the sweep the shell cracks open for a moment — the eye glints and it can be hit.
@@ -28,12 +28,12 @@ pub const CONFIG: &str = "\
 # bearing until it locks coral: physical damage and a strong shove outward (a raised shield
 # facing the Guardian blocks it). After the sweep the eye opens for open_seconds (a window).
 range = 40.0
-inner = 2.6
-outer = 4.8
-arc_degrees = 200.0
-damage = 9.0
-windup_seconds = 1.1
-open_seconds = 0.8
+inner = 3.0
+outer = 5.8
+arc_degrees = 220.0
+damage = 12.0
+windup_seconds = 0.95
+open_seconds = 0.7
 ";
 
 const OPEN: Score = &[
@@ -64,19 +64,19 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.05, 20.0) * 20.0).round() as i32
         };
-        let windup = ticks("tail_sweep.windup_seconds", 1.1);
+        let windup = ticks("tail_sweep.windup_seconds", 0.95);
         Self {
             range: v.ranged("tail_sweep.range", 40.0, 8.0, 64.0),
-            inner: v.ranged("tail_sweep.inner", 2.6, 1.0, 10.0),
-            outer: v.ranged("tail_sweep.outer", 4.8, 1.5, 12.0),
-            arc: v.ranged("tail_sweep.arc_degrees", 200.0, 40.0, 360.0).to_radians(),
-            damage: v.ranged("tail_sweep.damage", 9.0, 0.0, 1000.0) as f32,
+            inner: v.ranged("tail_sweep.inner", 3.0, 1.0, 10.0),
+            outer: v.ranged("tail_sweep.outer", 5.8, 1.5, 12.0),
+            arc: v.ranged("tail_sweep.arc_degrees", 220.0, 40.0, 360.0).to_radians(),
+            damage: v.ranged("tail_sweep.damage", 12.0, 0.0, 1000.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.84).round() as i32
             } else {
                 windup
             },
-            open: ticks("tail_sweep.open_seconds", 0.8),
+            open: ticks("tail_sweep.open_seconds", 0.7),
         }
     }
 }

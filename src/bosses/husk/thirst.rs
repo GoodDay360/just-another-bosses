@@ -33,7 +33,7 @@ pub const CONFIG: &str = "\
 # The Drought: every player in the fight has a moisture clock (0 to max). Open air evaporates
 # it slowly; the Husk's blows drain it hard; water and shade refill it.
 max = 100.0
-evaporate_per_second = 1.6
+evaporate_per_second = 2.2
 recover_per_second = 12.0
 # Slowness amplifier while moisture is zero (0 = Slowness I, 1 = Slowness II).
 zero_slowness_amplifier = 1
@@ -56,7 +56,7 @@ impl Settings {
         let v = config::current(NAME);
         Self {
             max: v.ranged("drought.max", 100.0, 10.0, 1000.0) as f32,
-            evaporate: v.ranged("drought.evaporate_per_second", 1.6, 0.0, 50.0) as f32,
+            evaporate: v.ranged("drought.evaporate_per_second", 2.2, 0.0, 50.0) as f32,
             recover: v.ranged("drought.recover_per_second", 12.0, 0.0, 200.0) as f32,
             slow_amp: v.ranged("drought.zero_slowness_amplifier", 1.0, 0.0, 4.0) as i32,
             reach: v.ranged("drought.reach", 30.0, 4.0, 64.0),

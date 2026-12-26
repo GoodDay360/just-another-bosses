@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 # A ring of fangs around the prey's feet: the drawn fang circles are the hitbox, the centre is
 # safe. Physical (a shield facing the Evoker blocks it). Below half health the ring answers twice.
 range = 28.0
-ring_radius = 2.9
-fang_radius = 1.25
+ring_radius = 3.5
+fang_radius = 1.55
 fangs = 8
-damage = 9.0
-windup_seconds = 1.6
+damage = 12.0
+windup_seconds = 1.35
 ";
 
 const OPEN: Score = &[
@@ -57,11 +57,11 @@ impl Settings {
         let v = config::current(NAME);
         Self {
             range: v.ranged("fang_ring.range", 28.0, 6.0, 64.0),
-            ring_radius: v.ranged("fang_ring.ring_radius", 2.9, 1.2, 8.0),
-            fang_radius: v.ranged("fang_ring.fang_radius", 1.25, 0.5, 4.0),
+            ring_radius: v.ranged("fang_ring.ring_radius", 3.5, 1.2, 8.0),
+            fang_radius: v.ranged("fang_ring.fang_radius", 1.55, 0.5, 4.0),
             fangs: v.ranged("fang_ring.fangs", 8.0, 3.0, 16.0) as usize,
-            damage: v.ranged("fang_ring.damage", 9.0, 0.0, 1000.0) as f32,
-            windup: (v.ranged("fang_ring.windup_seconds", 1.6, 0.3, 10.0) * 20.0).round() as i32,
+            damage: v.ranged("fang_ring.damage", 12.0, 0.0, 1000.0) as f32,
+            windup: (v.ranged("fang_ring.windup_seconds", 1.35, 0.3, 10.0) * 20.0).round() as i32,
         }
     }
 }

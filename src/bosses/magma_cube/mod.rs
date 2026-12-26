@@ -5,8 +5,9 @@
 //! A Bounce landing cools the shell for a few seconds — crusted, grey and crumbling, and wide
 //! open to hits — and pouring water on it quenches it at once. Around that: Bounce (leap and
 //! slam onto a marked circle), Molten Core (an annulus of heat around its body), Eruption (a
-//! staggered line of geysers), Lava Pool (a molten patch that pulses) and, below half health,
-//! Split (small magma cubes pinched off its shell).
+//! staggered line of geysers), Lava Pool (a molten patch that pulses) and, in its second phase
+//! below half health, Split (small magma cubes pinched off its shell). Its first phase uses
+//! Bounce and Molten Core; its second phase adds Eruption and Lava Pool.
 mod aim;
 mod bounce;
 mod eruption;
@@ -45,19 +46,34 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "red",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "My fire is out, and the soul inside it is free.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "I found a soul in the fire, and I kept it for myself.",
-    text_color: "gold",
-    size: 3.0,
-};
+const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "red",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "The shell cools|The soul in the fire is not done burning.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "I found a soul in the fire, and I kept it for myself.",
+        text_color: "gold",
+        size: 3.0,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Molten Cube: The Kept Soul",
+        bar_color: "yellow",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The fire is out, and the soul I kept is free to go.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The kept soul wakes",
+        rise_line: "The soul I kept came through the Rift, and it wants the fire back.",
+        text_color: "gold",
+        size: 3.0,
+    },
+];
 
 pub struct MagmaKit;
 static KIT: MagmaKit = MagmaKit;
@@ -72,7 +88,7 @@ impl Kit for MagmaKit {
             "\n[crust]\n\
              # Crust & Core: after a Bounce landing (or a splash of water) the shell cools and is\n\
              # vulnerable for this many seconds before it heats white again.\n\
-             crust_seconds = 2.8\n",
+             crust_seconds = 2.4\n",
         );
         text.push_str(bounce::CONFIG);
         text.push_str(molten_core::CONFIG);
@@ -103,16 +119,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 55,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: true,
     marker: "just_another_bosses.molten_heart",
     rite: Some(&ALTAR),
-    base_armor: 4.0,
-    base_toughness: 2.0,
-    melee_damage: 6.0,
+    base_armor: 5.0,
+    base_toughness: 3.0,
+    melee_damage: 9.0,
     knockback: 0.5,
     health_scale: 120.0,
     vanilla_armor: 0.0,
@@ -123,7 +139,7 @@ pub static PROFILE: Profile = Profile {
     defuse: false,
     abilities: &[],
     half_pool: &[0, 1, 2, 3],
-    phase1_pool: &[],
+    phase1_pool: &[0, 1],
     gear: &[],
     offhand: None,
     offhand_name: None,

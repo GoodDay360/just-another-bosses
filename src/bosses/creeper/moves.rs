@@ -30,24 +30,31 @@ use super::kit::{BIG_BOOM, BOOM, CHARGE, FLASH, GREEN, PALETTE};
 pub const CONFIG: &str = "\
 [fuse]
 # A quick self-detonation: a ring closes around its body, then a blast (physical, blockable).
-damage = 13.0
-radius = 6.0
+damage = 16.0
+radius = 7.5
+# Its own fuse: how long it burns, how much its own blasts shorten it, and the blast when it runs out.
+seconds = 6.0
+charge_seconds = 1.5
+grace_seconds = 0.5
+knockback_speed = 0.32
+detonate_damage = 15.0
+detonate_radius = 9.5
 
 [chain_blast]
 # A spark runs along a marked zigzag of powder; each stretch goes off as it passes.
 range = 26.0
-damage = 8.0
+damage = 11.0
 
 [shrapnel_bloom]
 # Stone blasted along wedges fanned around it; stand in a gap.
-damage = 10.0
-reach = 11.0
+damage = 13.0
+reach = 13.5
 
 [last_fuse]
 # Second wind only: lightning on marked rings under the fighters, then a crater it drops into.
-lightning_damage = 7.0
-damage = 13.0
-radius = 7.0
+lightning_damage = 10.0
+damage = 16.0
+radius = 8.5
 ";
 
 fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -87,18 +94,18 @@ pub struct FuseBlast {
 impl FuseBlast {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng) -> Option<Self> {
         let center = ground(cx, cx.position()?);
-        let left = tell::windup(rng, 18, 6, 0.2) + PALETTE.lock;
+        let left = tell::windup(rng, 15, 5, 0.2) + PALETTE.lock;
         let mut voices = Voices::default();
         voices.play(shape::up(center, 1.0), LIGHT_FUSE);
         Some(Self {
             center,
-            radius: value("fuse.radius", 6.0, 2.5, 12.0),
-            damage: value("fuse.damage", 13.0, 0.0, 1000.0) as f32,
+            radius: value("fuse.radius", 7.5, 2.5, 12.0),
+            damage: value("fuse.damage", 16.0, 0.0, 1000.0) as f32,
             left,
             total: left,
             locked: false,
             voices,
-            tail: 6,
+            tail: 4,
             done: false,
             tick: 0,
         })
@@ -134,7 +141,7 @@ impl Attack for FuseBlast {
         self.left -= 1;
         if self.left <= 0 {
             self.done = true;
-            self.tail = 6;
+            self.tail = 4;
             let blow = Blow::new(self.damage, Kind::Physical).push(1.5, 0.5);
             strike::disc(cx, self.center, self.radius, 4.0, blow, 0.55, None);
             impact::flash(cx.host, cx.level, shape::up(self.center, 1.0), FLASH, Tier::Show);
@@ -156,10 +163,10 @@ impl Attack for FuseBlast {
 
 // --- Chain Blast ----------------------------------------------------------------------------
 
-const LINE_HALF: f64 = 1.0;
-const SPARK_SPEED: f64 = 0.9;
+const LINE_HALF: f64 = 1.3;
+const SPARK_SPEED: f64 = 1.05;
 /// Ticks between the spark passing a stretch and the stretch going off.
-const FUSE_DELAY: i32 = 7;
+const FUSE_DELAY: i32 = 5;
 
 const LIGHT: Score = &[hit(0, "item.flintandsteel.use", 0.5, 4.0), hit(0, "entity.tnt.primed", 0.5, 3.0), roll(2, "block.fire.ambient", 0.8, 2.0, 8, 4, 0.05)];
 
@@ -197,7 +204,7 @@ impl ChainBlast {
         }
         let mut voices = Voices::default();
         voices.play(me, LIGHT);
-        Some(Self { stretches, left: tell::windup(rng, 22, 8, 0.0) + PALETTE.lock, spark: 0.0, damage: value("chain_blast.damage", 8.0, 0.0, 1000.0) as f32, voices })
+        Some(Self { stretches, left: tell::windup(rng, 18, 7, 0.0) + PALETTE.lock, spark: 0.0, damage: value("chain_blast.damage", 11.0, 0.0, 1000.0) as f32, voices })
     }
 }
 
@@ -262,7 +269,7 @@ impl Attack for ChainBlast {
 
 // --- Shrapnel Bloom -------------------------------------------------------------------------
 
-const WEDGE: f64 = 0.7;
+const WEDGE: f64 = 0.85;
 
 const HISS: Score = &[hit(0, "entity.creeper.primed", 0.5, 5.0), roll(0, "entity.tnt.primed", 0.5, 3.0, 3, 8, 0.15)];
 const BLOOM: Score = &[hit(0, "entity.generic.explode", 0.5, 5.0), hit(0, "block.stone.break", 0.5, 4.0), roll(2, "block.gravel.break", 0.5, 3.0, 4, 2, 0.1)];
@@ -281,11 +288,11 @@ pub struct ShrapnelBloom {
 
 impl ShrapnelBloom {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
-        let reach = value("shrapnel_bloom.reach", 11.0, 3.0, 24.0);
+        let reach = value("shrapnel_bloom.reach", 13.5, 3.0, 24.0);
         cx.aim_at(focus, reach * 2.0)?;
         let mut voices = Voices::default();
         voices.play(cx.position()?, HISS);
-        let mut me = Self { focus, apex: cx.position()?, dirs: Vec::new(), count: if enraged { 5 } else { 3 }, reach, left: tell::windup(rng, 22, 8, 0.2) + PALETTE.lock, damage: value("shrapnel_bloom.damage", 10.0, 0.0, 1000.0) as f32, voices, after: 10 };
+        let mut me = Self { focus, apex: cx.position()?, dirs: Vec::new(), count: if enraged { 5 } else { 3 }, reach, left: tell::windup(rng, 18, 7, 0.2) + PALETTE.lock, damage: value("shrapnel_bloom.damage", 13.0, 0.0, 1000.0) as f32, voices, after: 7 };
         me.aim(cx);
         Some(me)
     }
@@ -350,8 +357,8 @@ impl Attack for ShrapnelBloom {
 
 // --- The Last Fuse --------------------------------------------------------------------------
 
-const CLIMB: i32 = 16;
-const HIGH: f64 = 7.0;
+const CLIMB: i32 = 12;
+const HIGH: f64 = 6.0;
 
 const ASCEND: Score = &[
     hit(0, "entity.creeper.primed", 0.5, 5.0),
@@ -386,12 +393,12 @@ impl LastFuse {
         let land = ground(cx, shape::lerp(me, target, 0.5));
         let ground = ground(cx, me);
         // It comes down between itself and its target.
-        let radius = value("last_fuse.radius", 7.0, 2.0, 14.0);
+        let radius = value("last_fuse.radius", 8.5, 2.0, 14.0);
         let mut voices = Voices::default();
         voices.play(shape::up(ground, 2.0), ASCEND);
         stage::play(cx.host, cx.dimension, Column::new(ground, HIGH, 0.8, CLIMB, 40, Look::of(Pt::LargeSmoke).spread(0.3, 0.4, 0.3).speed(0.02)));
         let crater = Mark::new(land, radius, CLIMB + 70 + tell::windup(rng, 0, 10, 0.0), 0);
-        Some(Self { ground, t: 0, bolts: Vec::new(), crater, bolts_left: 3, lightning: value("last_fuse.lightning_damage", 7.0, 0.0, 1000.0) as f32, damage: value("last_fuse.damage", 13.0, 0.0, 1000.0) as f32, voices, fall: -1 })
+        Some(Self { ground, t: 0, bolts: Vec::new(), crater, bolts_left: 3, lightning: value("last_fuse.lightning_damage", 10.0, 0.0, 1000.0) as f32, damage: value("last_fuse.damage", 16.0, 0.0, 1000.0) as f32, voices, fall: -1 })
     }
 }
 
@@ -414,7 +421,7 @@ impl Attack for LastFuse {
         if t > CLIMB && self.bolts_left > 0 && (t - CLIMB) % 20 == 1 {
             self.bolts_left -= 1;
             for p in cx.fighters(36.0).into_iter().take(4) {
-                self.bolts.push(Mark::new(ground(cx, p), 2.2, tell::windup(rng, 16, 4, 0.0) + PALETTE.lock, 0));
+                self.bolts.push(Mark::new(ground(cx, p), 2.7, tell::windup(rng, 14, 4, 0.0) + PALETTE.lock, 0));
             }
         }
         for m in tell::tick_marks(cx, &PALETTE, &mut self.bolts) {
@@ -461,7 +468,7 @@ impl Attack for LastFuse {
         self.voices.tick(cx.host, cx.level);
         if self.crater.left <= 0 && self.bolts.is_empty() && self.fall > 6 {
             self.fall += 1;
-            if self.fall > 30 {
+            if self.fall > 22 {
                 return Progress::Done;
             }
         }

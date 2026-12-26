@@ -13,8 +13,8 @@ use crate::common::rng::Rng;
 pub const AIM: u32 = 0xFFB347;
 /// A danger locked in: hot red-orange.
 pub const LOCKED: u32 = 0xFF4A1E;
-/// The Cube's telegraph palette (amber aims, red-orange locks in the last 9 ticks).
-pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 9);
+/// The Cube's telegraph palette (amber aims, red-orange locks in the last 8 ticks).
+pub const PALETTE: Palette = Palette::new(Look::dust(AIM, 1.5), Look::dust(LOCKED, 1.9), 8);
 
 /// One of the Cube's tuning numbers from its config file.
 pub fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {

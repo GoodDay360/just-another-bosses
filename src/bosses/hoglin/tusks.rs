@@ -23,13 +23,16 @@ use super::{NAME, REACH};
 pub const CONFIG: &str = "\
 [tusks_shove]
 # Tusks Shove: a broad tusk sweep — light damage, heavy shove; sometimes a second back-swing.
-damage = 6.0
+damage = 10.0
 push = 2.2
 lift = 0.4
-radius = 1.9
-wind_up_ticks = 12
-wind_up_jitter = 6
+radius = 2.4
+wind_up_ticks = 10
+wind_up_jitter = 5
 ";
+
+/// Half-angle of the tusk sweep, in radians (wider than a quarter turn each side).
+const ARC_HALF: f64 = 1.2;
 
 struct Settings {
     damage: f32,
@@ -44,12 +47,12 @@ impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("tusks_shove.damage", 6.0, 0.0, 500.0) as f32,
+            damage: v.ranged("tusks_shove.damage", 10.0, 0.0, 500.0) as f32,
             push: v.ranged("tusks_shove.push", 2.2, 0.0, 10.0),
             lift: v.ranged("tusks_shove.lift", 0.4, 0.0, 4.0),
-            radius: v.ranged("tusks_shove.radius", 1.9, 0.5, 8.0),
-            wind: v.ranged("tusks_shove.wind_up_ticks", 12.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("tusks_shove.wind_up_jitter", 6.0, 0.0, 100.0) as i32,
+            radius: v.ranged("tusks_shove.radius", 2.4, 0.5, 8.0),
+            wind: v.ranged("tusks_shove.wind_up_ticks", 10.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("tusks_shove.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
         }
     }
 }
@@ -120,7 +123,7 @@ impl TusksShove {
         let radius = self.settings.radius * k;
         let blow = Blow::new(self.settings.damage, Kind::Physical)
             .push(self.settings.push, self.settings.lift);
-        hit::arc_hit(cx, me, dir, radius, 1.0, 2.6 * k, blow);
+        hit::arc_hit(cx, me, dir, radius, ARC_HALF, 2.6 * k, blow);
         let from = shape::ahead(me, dir, radius * 0.5);
         let side = [-dir[1] * radius * 0.5, 0.0, dir[0] * radius * 0.5];
         let trail = shape::arc(shape::up(from, 0.9 * k), radius * 0.55, dir, 2.0, 10);
@@ -164,7 +167,7 @@ impl Attack for TusksShove {
                 {
                     dir = shape::flat_dir(me, aim);
                 }
-                let pts = hit::arc_points(me, dir, radius, 1.0);
+                let pts = hit::arc_points(me, dir, radius, ARC_HALF);
                 hit::danger(cx, &pts, locked);
                 if left == LOCK {
                     sound::play(
@@ -186,7 +189,7 @@ impl Attack for TusksShove {
                         let wind = 7 + (rng.unit() * 3.0) as i32;
                         self.step = Step::Wind { left: wind, dir };
                     } else {
-                        self.step = Step::Leave { left: 8 };
+                        self.step = Step::Leave { left: 6 };
                     }
                 } else {
                     self.step = Step::Wind { left: left - 1, dir };

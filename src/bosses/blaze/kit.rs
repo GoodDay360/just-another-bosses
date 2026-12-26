@@ -29,7 +29,7 @@ pub const LOCKED: Look = Look::dust(WHITE_HOT, 1.7);
 pub const FLAME: Look = Look::of(Pt::Flame);
 
 /// Ticks a danger stays white-hot before it lands.
-pub const LOCK: i32 = 9;
+pub const LOCK: i32 = 8;
 
 /// The heat of a blow that lands: a short burst of flame and lava.
 pub const FIRE_BLAST: Blast = Blast {

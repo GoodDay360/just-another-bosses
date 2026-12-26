@@ -35,27 +35,27 @@ pub const CONFIG: &str = "\
 # launches whoever it touches upward (`updraft`) and marks their landing spot: a ring that
 # bursts after `land_wait_ticks` for `land_damage` physical.
 range = 28.0
-damage = 6.0
+damage = 9.0
 updraft = 1.3
-land_radius = 1.8
-land_damage = 7.0
+land_radius = 2.3
+land_damage = 10.0
 land_wait_ticks = 20
 
 [downburst]
 # The sky slams into a ring under each fighter.
 range = 32.0
-damage = 8.0
-radius = 2.6
+damage = 11.5
+radius = 3.3
 
 [gale_crescents]
 # A crescent of wind rolls across a marked wedge (three wedges in its second wind).
 range = 18.0
-damage = 7.0
+damage = 10.5
 
 [eye_of_the_storm]
 # Second wind only: it drags the fight in, then bursts. Walk out of the ring.
-damage = 12.0
-radius = 6.0
+damage = 15.0
+radius = 7.5
 ";
 
 fn value(key: &str, default: f64, lo: f64, hi: f64) -> f64 {
@@ -88,10 +88,10 @@ fn draw_tornado(cx: &mut Ctx<'_>, at: P, radius: f64, tick: i32) {
 
 // --- Cyclone Lanes --------------------------------------------------------------------------
 
-const CYCLONE_LENGTH: f64 = 16.0;
-const CYCLONE_RADIUS: f64 = 1.6;
+const CYCLONE_LENGTH: f64 = 19.0;
+const CYCLONE_RADIUS: f64 = 2.05;
 /// Blocks a tornado travels each tick.
-const CYCLONE_SPEED: f64 = 0.45;
+const CYCLONE_SPEED: f64 = 0.55;
 
 const CYCLONE_CALL: Score = &[
     hit(0, "entity.breeze.inhale", 0.5, 4.0),
@@ -140,7 +140,7 @@ impl CycloneLanes {
             let dir = shape::turn(toward, slant);
             let mid = shape::ahead(target, toward, rng.range(-2.0, 2.0));
             let from = ground(cx, shape::ahead(mid, dir, -CYCLONE_LENGTH / 2.0));
-            let left = tell::windup(rng, 22, 6, 0.0) + PALETTE.lock + i * 14;
+            let left = tell::windup(rng, 18, 5, 0.0) + PALETTE.lock + i * 12;
             cyclones.push(Cyclone { from, dir, left, along: CYCLONE_RADIUS, struck: Vec::new() });
         }
         let mut voices = Voices::default();
@@ -148,10 +148,10 @@ impl CycloneLanes {
         Some(Self {
             cyclones,
             landings: Vec::new(),
-            damage: value("cyclone_lanes.damage", 6.0, 0.0, 1000.0) as f32,
+            damage: value("cyclone_lanes.damage", 9.0, 0.0, 1000.0) as f32,
             updraft: value("cyclone_lanes.updraft", 1.3, 0.0, 4.0),
-            land_radius: value("cyclone_lanes.land_radius", 1.8, 0.5, 6.0),
-            land_damage: value("cyclone_lanes.land_damage", 7.0, 0.0, 1000.0) as f32,
+            land_radius: value("cyclone_lanes.land_radius", 2.3, 0.5, 6.0),
+            land_damage: value("cyclone_lanes.land_damage", 10.0, 0.0, 1000.0) as f32,
             land_wait: value("cyclone_lanes.land_wait_ticks", 20.0, 6.0, 80.0) as i32,
             voices,
             tick: 0,
@@ -272,24 +272,24 @@ pub struct Downburst {
 impl Downburst {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let range = value("downburst.range", 32.0, 4.0, 64.0);
-        let radius = value("downburst.radius", 2.6, 1.0, 6.0);
+        let radius = value("downburst.radius", 3.3, 1.0, 6.0);
         let first = cx.aim_at(focus, range)?;
         let mut spots = vec![first];
         spots.extend(cx.fighters(range).into_iter().filter(|p| shape::flat_distance(*p, first) > radius * 2.0).take(2));
         if enraged {
             for _ in 0..2 {
                 let a = rng.unit() * std::f64::consts::TAU;
-                spots.push([first[0] + 5.5 * a.cos(), first[1], first[2] + 5.5 * a.sin()]);
+                spots.push([first[0] + 6.0 * a.cos(), first[1], first[2] + 6.0 * a.sin()]);
             }
         }
         let marks = spots
             .into_iter()
             .enumerate()
-            .map(|(i, p)| Mark::new(ground(cx, p), radius, tell::windup(rng, 24, 6, 0.2) + PALETTE.lock + i as i32 * 4, 0))
+            .map(|(i, p)| Mark::new(ground(cx, p), radius, tell::windup(rng, 20, 5, 0.2) + PALETTE.lock + i as i32 * 4, 0))
             .collect();
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, BURST_CALL);
-        Some(Self { marks, damage: value("downburst.damage", 8.0, 0.0, 1000.0) as f32, voices, after: 6 })
+        Some(Self { marks, damage: value("downburst.damage", 11.5, 0.0, 1000.0) as f32, voices, after: 4 })
     }
 }
 
@@ -330,8 +330,8 @@ impl Attack for Downburst {
 
 // --- Gale Crescents -------------------------------------------------------------------------
 
-const WEDGE_WIDTH: f64 = 1.2;
-const CRESCENT_TICKS: i32 = 8;
+const WEDGE_WIDTH: f64 = 1.5;
+const CRESCENT_TICKS: i32 = 6;
 
 const CRESCENT_CALL: Score = &[hit(0, "entity.breeze.charge", 0.6, 3.5), roll(0, "entity.breeze.whirl", 0.8, 2.5, 4, 4, 0.1)];
 const CRESCENT_GO: Score = &[
@@ -357,10 +357,10 @@ impl GaleCrescents {
     pub fn start(cx: &mut Ctx<'_>, rng: &mut Rng, focus: Option<u32>, enraged: bool) -> Option<Self> {
         let reach = value("gale_crescents.range", 18.0, 4.0, 40.0);
         cx.aim_at(focus, reach * 1.6)?;
-        let offsets = if enraged { vec![-1.25, 0.0, 1.25] } else { vec![0.0] };
+        let offsets = if enraged { vec![-1.65, 0.0, 1.65] } else { vec![0.0] };
         let mut voices = Voices::default();
         voices.play(cx.eyes()?, CRESCENT_CALL);
-        let mut me = Self { focus, apex: cx.position()?, dirs: Vec::new(), offsets, reach, left: tell::windup(rng, 20, 8, 0.25) + PALETTE.lock, t: -1, struck: Vec::new(), damage: value("gale_crescents.damage", 7.0, 0.0, 1000.0) as f32, voices };
+        let mut me = Self { focus, apex: cx.position()?, dirs: Vec::new(), offsets, reach, left: tell::windup(rng, 17, 7, 0.25) + PALETTE.lock, t: -1, struck: Vec::new(), damage: value("gale_crescents.damage", 10.5, 0.0, 1000.0) as f32, voices };
         me.aim(cx);
         Some(me)
     }
@@ -429,8 +429,8 @@ impl Attack for GaleCrescents {
 
 // --- Eye of the Storm -----------------------------------------------------------------------
 
-const RISE: i32 = 14;
-const STORM_TICKS: i32 = 56;
+const RISE: i32 = 11;
+const STORM_TICKS: i32 = 46;
 const DRAG: f64 = 0.045;
 
 const STORM_SCORE: Score = &[
@@ -461,10 +461,10 @@ impl EyeOfTheStorm {
             return None;
         }
         let ground = ground(cx, cx.position()?);
-        let radius = value("eye_of_the_storm.radius", 6.0, 2.0, 14.0);
+        let radius = value("eye_of_the_storm.radius", 7.5, 2.0, 14.0);
         let mut voices = Voices::default();
         voices.play(shape::up(ground, 3.0), STORM_SCORE);
-        Some(Self { ground, mark: Mark::new(ground, radius, STORM_TICKS, 0), t: 0, damage: value("eye_of_the_storm.damage", 12.0, 0.0, 1000.0) as f32, voices })
+        Some(Self { ground, mark: Mark::new(ground, radius, STORM_TICKS, 0), t: 0, damage: value("eye_of_the_storm.damage", 15.0, 0.0, 1000.0) as f32, voices })
     }
 }
 
@@ -504,7 +504,7 @@ impl Attack for EyeOfTheStorm {
             if !landed.is_empty() {
                 let blow = Blow::new(self.damage, Kind::Physical).push(2.0, 0.6);
                 strike::disc(cx, self.ground, self.mark.radius, 6.0, blow, 0.5, None);
-                impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.ground, 1.0), &Blast { radius: 7.0, ..WIND_BLAST }, Tier::Show);
+                impact::blast(cx.host, cx.level, Some(cx.entity), shape::up(self.ground, 1.0), &Blast { radius: 8.5, ..WIND_BLAST }, Tier::Show);
                 stage::play(cx.host, cx.dimension, Shockwave::new(self.ground, self.mark.radius + 8.0, 14, Look::of(Pt::Cloud).count(3)).trail(Look::of(Pt::Gust)));
                 stage::play(cx.host, cx.dimension, Shockwave::new(self.ground, self.mark.radius + 3.0, 9, PALETTE.locked));
                 stage::play(cx.host, cx.dimension, Column::new(self.ground, 18.0, 1.2, 4, 10, Look::of(Pt::Cloud).spread(0.4, 0.8, 0.4)));
@@ -515,7 +515,7 @@ impl Attack for EyeOfTheStorm {
         if self.mark.left <= 0 && t > RISE + STORM_TICKS {
             let k = ((t - RISE - STORM_TICKS) as f64 / 8.0).min(1.0);
             cx.entity.teleport_to(cx.host, shape::up(self.ground, 3.0 * (1.0 - k)), None);
-            if t > RISE + STORM_TICKS + 24 {
+            if t > RISE + STORM_TICKS + 18 {
                 return Progress::Done;
             }
         }

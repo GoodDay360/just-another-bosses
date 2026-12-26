@@ -1,8 +1,8 @@
-//! Wing Gale: the Phantom drops to a low hover and beats its wings, drawing the air in (a dark
-//! violet ring marks the outer edge of the gust and a second ring marks the safe centre). When
-//! the gather ends it blasts a broad ring around itself: everyone in the band between the two
-//! rings is struck (physical: a raised shield facing the Phantom blocks it) and flung outward;
-//! the centre under it and the ground outside the outer ring are safe.
+//! Wing Gale: the Phantom drops to a low hover and beats its wings, drawing the air in. The drawn
+//! rings show the band of the gust and one **safe gap** cut clean out of it; the centre under the
+//! Phantom is safe too, and the ground beyond the outer edge. When the gather ends it blasts the
+//! band: everyone in it is struck (physical: a raised shield facing the Phantom blocks it) and
+//! flung outward. Stand in the gap (or the centre, or outside the outer ring).
 //!
 //! **Knock it from the air:** it is low for the whole gather — any damage while it gathers knocks
 //! it out of the air and cancels the gust.
@@ -22,20 +22,22 @@ use crate::common::rng::Rng;
 use crate::common::strike::{self, Blow};
 
 use super::{
-    danger, daze, descend, knock_down, landing, mark_points, score, soar, struck, warn_sound,
-    DUSK, HOVER, LOCK, MOON, NAME,
+    danger, daze, descend, knock_down, landing, score, soar, struck, warn_sound, DUSK, HOVER,
+    LOCK, MOON, NAME,
 };
 
 pub const CONFIG: &str = "\
 [wing_gale]
-# A low gather, then a gust in the band between inner_radius (safe centre) and outer_radius:
-# physical damage, flung outward (a raised shield facing the Phantom blocks it). Hitting the
-# Phantom while it gathers knocks it down and cancels the gust.
+# A low gather, then a gust in the band between inner_radius (safe centre) and outer_radius,
+# broken by one safe gap of gap_degrees: physical damage, flung outward (a raised shield facing
+# the Phantom blocks it). Hitting the Phantom while it gathers knocks it down and cancels the
+# gust.
 range = 44.0
-inner_radius = 2.2
-outer_radius = 6.0
-damage = 9.0
-windup_seconds = 1.5
+inner_radius = 2.6
+outer_radius = 7.2
+gap_degrees = 90.0
+damage = 12.0
+windup_seconds = 1.25
 ";
 
 const DOWN_TICKS: i32 = 44;
@@ -62,6 +64,7 @@ struct Settings {
     range: f64,
     inner: f64,
     outer: f64,
+    gap: f64,
     damage: f32,
     windup: i32,
 }
@@ -69,12 +72,14 @@ struct Settings {
 impl Settings {
     fn load(enraged: bool) -> Self {
         let v = config::current(NAME);
-        let windup = (v.ranged("wing_gale.windup_seconds", 1.5, 0.2, 5.0) * 20.0).round() as i32;
+        let windup = (v.ranged("wing_gale.windup_seconds", 1.25, 0.2, 5.0) * 20.0).round() as i32;
+        let gap_degrees = v.ranged("wing_gale.gap_degrees", 90.0, 20.0, 180.0);
         Self {
             range: v.ranged("wing_gale.range", 44.0, 8.0, 64.0),
-            inner: v.ranged("wing_gale.inner_radius", 2.2, 0.5, 12.0),
-            outer: v.ranged("wing_gale.outer_radius", 6.0, 2.0, 16.0),
-            damage: v.ranged("wing_gale.damage", 9.0, 0.0, 1000.0) as f32,
+            inner: v.ranged("wing_gale.inner_radius", 2.6, 0.5, 12.0),
+            outer: v.ranged("wing_gale.outer_radius", 7.2, 2.0, 16.0),
+            gap: (gap_degrees * 0.5).to_radians(),
+            damage: v.ranged("wing_gale.damage", 12.0, 0.0, 1000.0) as f32,
             windup: if enraged {
                 (windup as f64 * 0.82).round() as i32
             } else {
@@ -84,8 +89,26 @@ impl Settings {
     }
 }
 
+/// The arc of a ring minus its safe gap: centred on the side opposite `gap`, `width` wide.
+fn gap_arc(center: P, radius: f64, gap: [f64; 2], half_gap: f64, n: usize) -> Vec<P> {
+    shape::arc(
+        shape::up(center, 0.12),
+        radius,
+        [-gap[0], -gap[1]],
+        std::f64::consts::TAU - 2.0 * half_gap,
+        n,
+    )
+}
+
 enum Phase {
-    Gather { left: i32, total: i32, center: P, start: f32, warned: bool },
+    Gather {
+        left: i32,
+        total: i32,
+        center: P,
+        gap: [f64; 2],
+        start: f32,
+        warned: bool,
+    },
     Down { left: i32 },
     Settle { left: i32 },
     Done,
@@ -128,6 +151,8 @@ impl WingGale {
                 t: 0,
             },
         );
+        let gap_angle = rng.unit() * std::f64::consts::TAU;
+        let gap = [gap_angle.cos(), gap_angle.sin()];
         Some(Self {
             settings,
             k,
@@ -135,6 +160,7 @@ impl WingGale {
                 left: total,
                 total,
                 center: target,
+                gap,
                 start: cx.living.health(&*cx.host).unwrap_or(0.0),
                 warned: false,
             },
@@ -151,6 +177,7 @@ impl Attack for WingGale {
                 left,
                 total,
                 center,
+                gap,
                 start,
                 mut warned,
             } => {
@@ -163,18 +190,35 @@ impl Attack for WingGale {
                 } else {
                     let inner = self.settings.inner * self.k;
                     let outer = self.settings.outer * self.k;
-                    // Outer ring: the gust's edge. Inner ring: the safe centre.
-                    let outer_pts = mark_points(center, outer, left, total);
-                    danger(cx, &outer_pts, left);
-                    let inner_pts = shape::ring(shape::up(center, 0.12), inner, 26, 0.0);
-                    danger(cx, &inner_pts, left);
+                    let half_gap = self.settings.gap;
+                    // Outer and inner arcs: the gust's band, with its safe gap cut out.
+                    let grow = 1.0 - (left - 1).max(0) as f64 / total.max(1) as f64;
+                    let between = inner + (outer - inner) * grow;
+                    let mut pts = gap_arc(center, outer, gap, half_gap, 44);
+                    pts.extend(gap_arc(center, inner, gap, half_gap, 26));
+                    pts.extend(gap_arc(center, between, gap, half_gap, 32));
+                    danger(cx, &pts, left);
+                    // A soft mote stands in the middle of the safe gap.
                     if left % 3 == 0 {
-                        // Wind drawn in along the band.
-                        let band = shape::ring(
-                            shape::up(center, 0.15),
+                        let mid = inner + (outer - inner) * 0.5;
+                        let door = shape::line(
+                            shape::up(shape::ahead(center, gap, mid), 0.2),
+                            shape::up(shape::ahead(center, gap, mid), 1.6),
+                            5,
+                        );
+                        look::draw(
+                            cx.host,
+                            cx.level,
+                            &Look::dust(MOON, 1.3),
+                            &door,
+                            Tier::Ambient,
+                        );
+                        let band = gap_arc(
+                            center,
                             inner + (outer - inner) * 0.5,
-                            16,
-                            left as f64 * 0.12,
+                            gap,
+                            half_gap,
+                            24,
                         );
                         look::draw(
                             cx.host,
@@ -189,8 +233,21 @@ impl Attack for WingGale {
                         warn_sound(cx, "entity.phantom.swoop", shape::up(center, 0.8), 1.8, 1.35);
                     }
                     if left <= 1 {
+                        let cos_gap = half_gap.cos();
                         let blow = Blow::new(self.settings.damage, Kind::Physical).push(1.0, 0.4);
-                        let _ = strike::band(cx, center, inner, outer, 4.0 * self.k, blow, None);
+                        for (entity, at) in strike::within(cx, center, outer, 4.0 * self.k) {
+                            let d = shape::flat_distance(at, center);
+                            if d < inner || d > outer {
+                                continue;
+                            }
+                            if d > 0.05 {
+                                let dir = shape::flat_dir(center, at);
+                                if dir[0] * gap[0] + dir[1] * gap[1] >= cos_gap {
+                                    continue;
+                                }
+                            }
+                            strike::land(cx, entity, center, blow, None);
+                        }
                         impact::flash(cx.host, cx.level, shape::up(center, 1.0), MOON, Tier::Show);
                         stage::play(
                             cx.host,
@@ -198,20 +255,15 @@ impl Attack for WingGale {
                             Shockwave::new(shape::up(center, 0.08), outer + 1.6, 10, Look::dust(DUSK, 1.8))
                                 .trail(Look::of(Pt::Ash)),
                         );
-                        let gust = shape::ring(shape::up(center, 0.5), outer, 26, 0.0);
+                        let gust = gap_arc(center, outer, gap, half_gap, 40);
+                        let mut gust = gust;
+                        gust.extend(gap_arc(center, inner, gap, half_gap, 24));
+                        let gust: Vec<P> = gust.into_iter().map(|p| shape::up(p, 0.38)).collect();
                         look::draw(
                             cx.host,
                             cx.level,
                             &Look::of(Pt::LargeSmoke).spread(0.25, 0.3, 0.25).count(2),
                             &gust,
-                            Tier::Show,
-                        );
-                        let puff = shape::ring(shape::up(center, 0.4), inner, 16, 0.0);
-                        look::draw(
-                            cx.host,
-                            cx.level,
-                            &Look::dust(MOON, 1.6),
-                            &puff,
                             Tier::Show,
                         );
                         score(&mut self.sound, shape::up(center, 0.8), GUST);
@@ -221,6 +273,7 @@ impl Attack for WingGale {
                             left: left - 1,
                             total,
                             center,
+                            gap,
                             start,
                             warned,
                         }

@@ -1,4 +1,4 @@
-//! Whirlpool: the Ancient Guardian marks a 4.5-block circle where its prey stands (it follows
+//! Whirlpool: the Ancient Guardian marks a 5.7-block circle where its prey stands (it follows
 //! them while sea-blue, then locks curse-violet) and tears open a whirlpool there for a few
 //! seconds: a swirling vortex drags anyone inside it toward its centre every tick (walk or sprint
 //! out against the pull) and it pulses soul damage from the centre outward every 0.8 s. The ring
@@ -24,11 +24,11 @@ pub const CONFIG: &str = "\
 # A placed whirlpool: it pulls players inside toward its centre and pulses soul damage every
 # pulse_seconds for duration_seconds. Step out of the ring.
 range = 40.0
-radius = 4.5
-fuse_seconds = 1.0
-duration_seconds = 3.2
+radius = 5.7
+fuse_seconds = 0.8
+duration_seconds = 3.0
 pulse_seconds = 0.8
-pulse_damage = 2.5
+pulse_damage = 3.5
 pull = 0.16
 ";
 
@@ -59,18 +59,18 @@ impl Settings {
         let ticks = |key: &str, default: f64| -> i32 {
             (v.ranged(key, default, 0.1, 30.0) * 20.0).round() as i32
         };
-        let fuse = ticks("whirlpool.fuse_seconds", 1.0);
+        let fuse = ticks("whirlpool.fuse_seconds", 0.8);
         Self {
             range: v.ranged("whirlpool.range", 40.0, 8.0, 64.0),
-            radius: v.ranged("whirlpool.radius", 4.5, 1.5, 12.0),
+            radius: v.ranged("whirlpool.radius", 5.7, 1.5, 12.0),
             fuse: if enraged {
                 (fuse as f64 * 0.84).round() as i32
             } else {
                 fuse
             },
-            duration: ticks("whirlpool.duration_seconds", 3.2),
+            duration: ticks("whirlpool.duration_seconds", 3.0),
             pulse_every: ticks("whirlpool.pulse_seconds", 0.8).max(6),
-            pulse_damage: v.ranged("whirlpool.pulse_damage", 2.5, 0.0, 1000.0) as f32,
+            pulse_damage: v.ranged("whirlpool.pulse_damage", 3.5, 0.0, 1000.0) as f32,
             pull: v.ranged("whirlpool.pull", 0.16, 0.0, 1.0),
         }
     }

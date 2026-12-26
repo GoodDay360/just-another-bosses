@@ -5,8 +5,9 @@
 //! the prey deals nothing, or turns the arrows back with a raised shield. Around it: **Bone
 //! Shards** (a fanned fan of lanes), **Withering Volley** (arcing blighting arrows), **Sun Sweep**
 //! (a curved row of solar bursts), **Mirage** (a vanishing sun-flash trick) and **Arrow Hail** (a
-//! cluster of arrows falling together). Above half health it uses Debt Mark, Bone Shards and
-//! Withering Volley; below half Sun Sweep, Mirage and Arrow Hail join in and every move turns up.
+//! cluster of arrows falling together). Its first phase uses Debt Mark and Bone Shards; in its
+//! second phase Withering Volley joins above half health, and Sun Sweep, Mirage and Arrow Hail
+//! join below half and every move turns up.
 use mod_api::EquipmentSlot;
 
 use crate::common::advancements::{BossAdvancement, Encounter, Tier};
@@ -49,20 +50,35 @@ pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     encounter: Encounter::Altar(&ALTAR),
 };
 
-pub const PHASE: PhaseSpec = PhaseSpec {
-    key: "phase_1",
-    name: TITLE,
-    bar_color: "yellow",
-    health_percent: 100.0,
-    delay_seconds: None,
-    death_line: "The sun has taken its due, and my debt is paid.",
-    rise_title: "",
-    rise_subtitle: "",
-    rise_line: "The desert took my life, and I am here to collect its debt.",
-    text_color: "gold",
-    // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
-    size: 1.51,
-};
+pub const PHASES: [PhaseSpec; 2] = [
+    PhaseSpec {
+        key: "phase_1",
+        name: TITLE,
+        bar_color: "yellow",
+        health_percent: 35.0,
+        delay_seconds: None,
+        death_line: "Not yet|The debt is not settled.",
+        rise_title: "",
+        rise_subtitle: "",
+        rise_line: "The desert took my life, and I am here to collect its debt.",
+        text_color: "gold",
+        // The shared size table (`common::sizes`) is the source of truth; this is its fallback.
+        size: 1.51,
+    },
+    PhaseSpec {
+        key: "phase_2",
+        name: "Desert Parched: The Dry Answer",
+        bar_color: "red",
+        health_percent: 65.0,
+        delay_seconds: Some(7.0),
+        death_line: "The debt is paid in full, and the sand keeps me.",
+        rise_title: "The Rift Opens",
+        rise_subtitle: "The debt comes due",
+        rise_line: "The desert took my life, and the Rift gave me back the will to collect.",
+        text_color: "gold",
+        size: 1.51,
+    },
+];
 
 const GEAR: [GearPiece; 2] = [
     GearPiece {
@@ -92,16 +108,16 @@ pub static PROFILE: Profile = Profile {
     name: NAME,
     title: TITLE,
     advancement: ADVANCEMENT,
-    phases: &[PHASE],
+    phases: &PHASES,
     reach: 40.0,
-    first_cooldown: 60,
+    first_cooldown: 40,
     spawn_chance: 0.0,
     natural_only: false,
     marker: "just_another_bosses.suns_debt",
     rite: Some(&ALTAR),
-    base_armor: 2.0,
-    base_toughness: 1.0,
-    melee_damage: 4.0,
+    base_armor: 4.0,
+    base_toughness: 2.0,
+    melee_damage: 7.0,
     knockback: 0.1,
     health_scale: 25.0,
     vanilla_armor: 2.0,
@@ -111,10 +127,10 @@ pub static PROFILE: Profile = Profile {
     effects: &["minecraft:fire_resistance"],
     defuse: false,
     abilities: &[],
-    // Above half health: Debt Mark, Bone Shards, Withering Volley. Sun Sweep, Mirage and Arrow
-    // Hail join in below half.
+    // Phase 1: Debt Mark and Bone Shards. Phase 2 above half adds Withering Volley; Sun Sweep,
+    // Mirage and Arrow Hail join below half.
     half_pool: &[0, 2, 4],
-    phase1_pool: &[],
+    phase1_pool: &[0, 2],
     gear: &GEAR,
     offhand: None,
     offhand_name: None,
