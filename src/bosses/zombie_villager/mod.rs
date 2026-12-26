@@ -18,6 +18,7 @@ mod brain;
 mod hit;
 mod drain;
 mod plague;
+mod rite;
 mod toss;
 mod trade;
 
@@ -86,7 +87,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: EMERALD,
     glow: 0x50A060,
     sound: "minecraft:entity.zombie_villager.ambient",
-    show: None,
+    show: Some(rite::stall_rises),
 };
 
 static SPEC: VariantSpec = VariantSpec {

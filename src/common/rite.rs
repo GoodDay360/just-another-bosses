@@ -284,11 +284,6 @@ pub fn advance_show(
     tick: &mut i32,
     summon: impl FnOnce(&mut dyn ServerHost) -> Option<u32>,
 ) -> bool {
-    let center = [
-        f64::from(at[0]) + 0.5,
-        f64::from(at[1]) + 0.5,
-        f64::from(at[2]) + 0.5,
-    ];
     let Some(level) = host.level(dimension) else {
         show.clean_up(host);
         return false;

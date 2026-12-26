@@ -552,6 +552,13 @@ impl Brain for Rotting {
         }
     }
 
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rite::StallReopens::new()))
+    }
+
     fn rate(&self, phase: usize, health: f32) -> f64 {
         if phase == 0 {
             1.8
