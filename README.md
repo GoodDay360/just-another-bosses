@@ -69,7 +69,7 @@ them.*
   It swore to hold a gate after the gate had burned.
 - [x] **The Fearless Zoglin** (Zoglin).
   It came back from the Rift without the sense to be afraid.
-- [x] **The Rotting Villager** (Zombie Villager).
+- [x] **The Greedy Villager** (Villager).
   The rot kept the body standing, and it still waits to trade.
 - [x] **The Iron Warden** (Iron Golem).
   It guards the village graves, though no villagers are left.

@@ -482,12 +482,17 @@ impl Skeleton {
     /// The hide beneath the plates, and the ward: fire resistance, so neither fire nor lava can
     /// burn the dead.
     fn resistance(&mut self, cx: &mut Ctx<'_>) {
+        let (armor, toughness) = crate::common::health::boss_hide(
+            NAME,
+            self.settings.tuning.base_armor,
+            self.settings.tuning.base_toughness,
+        );
         cx.living
-            .set_attribute_base(cx.host, "minecraft:armor", self.settings.tuning.base_armor);
+            .set_attribute_base(cx.host, "minecraft:armor", armor);
         cx.living.set_attribute_base(
             cx.host,
             "minecraft:armor_toughness",
-            self.settings.tuning.base_toughness,
+            toughness,
         );
         cx.living.set_attribute_base(
             cx.host,

@@ -190,7 +190,8 @@ impl Profile {
         if mini && phase == 0 {
             return ability.tease;
         }
-        enraged || ability.early
+        // A later phase brings the whole kit out from the start, not only below half health.
+        phase > 0 || enraged || ability.early
     }
 
     /// One ability's numbers right now.

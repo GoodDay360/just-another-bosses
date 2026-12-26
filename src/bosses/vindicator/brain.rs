@@ -217,7 +217,8 @@ impl Brain for Vindicator {
             return cleave::VerdictCleave::start(cx, rng, Some(named), true, self.list.clone())
                 .map(|move_| Box::new(move_) as Box<dyn Attack>);
         }
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let mut choice = self.pick_weighted(rng, low, phase);
         let mut attack: Option<Box<dyn Attack>> = match choice {
             1 => mark::NamedMark::start(cx, rng, target.id(), self.list.clone())
@@ -248,7 +249,7 @@ impl Brain for Vindicator {
             }
             self.last_health = health;
         }
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             self.turn(cx);
         }

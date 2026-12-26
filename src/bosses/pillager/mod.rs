@@ -334,7 +334,8 @@ impl Brain for Pillager {
         let target = cx.pick_target(rng, REACH, self.last)?;
         let target_id = target.id();
         self.last = Some(target_id);
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let roll = rng.unit();
         let mut choice: u8 = if phase == 0 {
             // Phase 1: only the crossbow and the horn — the raid's opening beat.
@@ -401,7 +402,7 @@ impl Brain for Pillager {
             self.horn_in -= 1;
         }
         self.prune_adds(cx);
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             self.second_wind = true;
         }

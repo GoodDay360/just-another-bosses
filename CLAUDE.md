@@ -116,6 +116,13 @@ should find nothing).
   `max_scaled_players` (default 6; 0 for no cap). Then one `[phase_N]` per phase (its
   `health_percent` of the fight; the Wither's are 25 then 75), then one `[section]` per attack.
 
+## Roster hide (never the Wither or Warden)
+`common::health` also applies a global roster tune in `Scaling::tick` and `boss_hide`, checked
+against Sharpness V / Smite V / Bane V / Impaling V math: +35% health, an effective-health
+floor of 700 (one player), ×1.25 more for kinds a damage enchant specializes against (undead,
+arthropods, drowned and guardians), and +7 armor/+3 toughness for light hides or +4/+2 for
+heavy hides (capped). The Wither and the Warden are exempt and never retuned.
+
 ## Boss health: scaled damage, not max health
 Every boss keeps a `common::health::Scaling` ticking and clears it in `clean_up`. Hits on it are
 divided by `health_scale × phase share × (1 + extra_player_health_scale × (min(players, max_scaled_players) − 1))`

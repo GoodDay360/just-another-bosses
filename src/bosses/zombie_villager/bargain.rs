@@ -49,13 +49,13 @@ impl Settings {
 }
 
 const CUE: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.55, 3.5),
+    hit(0, "entity.villager.ambient", 0.55, 3.5),
     hit(0, "block.brewing_stand.brew", 0.6, 3.0),
     roll(4, "block.soul_sand.break", 0.65, 2.0, 3, 3, 0.05),
 ];
 const CLOSE: Score = &[
     hit(0, "entity.witch.throw", 0.6, 3.5),
-    hit(0, "entity.zombie_villager.hurt", 0.7, 3.0),
+    hit(0, "entity.villager.hurt", 0.7, 3.0),
     roll(2, "particle.soul_escape", 0.6, 2.5, 3, 2, 0.1),
 ];
 

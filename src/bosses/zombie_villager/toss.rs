@@ -64,7 +64,7 @@ impl Settings {
 }
 
 const CUE: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.6, 3.5),
+    hit(0, "entity.villager.ambient", 0.6, 3.5),
     hit(0, "entity.snowball.throw", 0.8, 2.5),
     hit(8, "entity.villager.trade", 0.7, 3.0),
 ];

@@ -1,4 +1,5 @@
-//! The Rotting Villager: a villager the rot never finished taking. Two phases.
+//! The Greedy Villager: a villager whose stall the rot never closed — greedy for emeralds and
+//! cunning as a player (it sprints, throws ender pearls, places blocks and eats golden apples). Two phases.
 //!
 //! It still keeps its stall: it tosses emeralds onto the ground — some **good** trades (healing
 //! and a cure), some **bad** ones (a hex, and the rot feeds him) — and watches you decide which
@@ -15,18 +16,21 @@ use crate::common::variant::{self, Variant, VariantSpec};
 
 mod bargain;
 mod brain;
+mod build;
+mod gapple;
 mod hit;
 mod drain;
+mod pearl;
 mod plague;
 mod rite;
 mod toss;
 mod trade;
 
-pub const KIND: &str = "minecraft:zombie_villager";
+pub const KIND: &str = "minecraft:villager";
 pub const NAME: &str = "zombie_villager";
 pub const MARKER_TAG: &str = "just_another_bosses.zombie_villager";
 
-const OWN_NAME: &str = "The Rotting Villager";
+const OWN_NAME: &str = "The Greedy Villager";
 const REACH: f64 = 28.0;
 /// 22 x a zombie villager's 20 HP = 440 effective HP.
 const FIGHT_SCALE: f64 = 22.0;
@@ -71,7 +75,7 @@ const PHASES: [PhaseSpec; 2] = [
 
 pub const ADVANCEMENT: BossAdvancement = BossAdvancement {
     key: "zombie_villager",
-    title: "The Rotting Villager",
+    title: "The Greedy Villager",
     description: "End what the rot kept standing",
     icon: EMERALD,
     head: None,
@@ -86,7 +90,7 @@ pub const RITE: RiteSpec = RiteSpec {
     altar: &ALTAR,
     icon: EMERALD,
     glow: 0x50A060,
-    sound: "minecraft:entity.zombie_villager.ambient",
+    sound: "minecraft:entity.villager.ambient",
     show: Some(rite::stall_rises),
 };
 
@@ -99,7 +103,7 @@ static SPEC: VariantSpec = VariantSpec {
     advancement: &ADVANCEMENT,
     fight_scale: FIGHT_SCALE,
     vanilla_melee: 3.0,
-    vanilla_armor: 2.0,
+    vanilla_armor: 0.0,
     vanilla_toughness: 0.0,
     vanilla_knockback: 0.0,
     first_cooldown: 12,
@@ -111,8 +115,8 @@ static SPEC: VariantSpec = VariantSpec {
     fire_resistance: false,
     icon: EMERALD,
     glow: 0x50A060,
-    transition_sound: "minecraft:entity.zombie_villager.ambient",
-    death_sound: "minecraft:entity.zombie_villager.death",
+    transition_sound: "minecraft:entity.villager.ambient",
+    death_sound: "minecraft:entity.villager.death",
 };
 
 pub fn is_marked(host: &dyn Host, id: u32) -> bool {
@@ -125,7 +129,7 @@ pub fn new(id: u32) -> Box<dyn Boss> {
 
 pub fn config_text() -> String {
     let mut text = String::from(
-        "# The Rotting Villager, a villager the rot never finished taking. Saved changes apply within\n\
+        "# The Greedy Villager, a villager the rot never finished taking and greed never let go. Saved changes apply within\n\
          # a second.\n",
     );
     text.push_str(&variant::config_text(&SPEC));

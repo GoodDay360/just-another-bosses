@@ -54,12 +54,12 @@ const PUFF: Look = Look::dust(0x6E9E44, 1.3);
 const CLOUD: Look = Look::dust(0x5E8C3A, 1.5);
 
 const CUE: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.55, 3.5),
+    hit(0, "entity.villager.ambient", 0.55, 3.5),
     hit(0, "block.brewing_stand.brew", 0.65, 3.0),
-    roll(4, "entity.zombie_villager.hurt", 0.65, 2.5, 2, 5, -0.04),
+    roll(4, "entity.villager.hurt", 0.65, 2.5, 2, 5, -0.04),
 ];
 const BREATH: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.5, 3.5),
+    hit(0, "entity.villager.ambient", 0.5, 3.5),
     hit(0, "entity.witch.throw", 0.6, 2.5),
     roll(2, "particle.soul_escape", 0.6, 2.2, 3, 4, 0.06),
 ];
@@ -135,7 +135,7 @@ impl Attack for PlagueCloud {
                     sound::play(
                         cx.host,
                         cx.level,
-                        "entity.zombie_villager.hurt",
+                        "entity.villager.hurt",
                         shape::up(spot, 0.8),
                         1.8,
                         0.7,

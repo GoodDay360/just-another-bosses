@@ -58,12 +58,12 @@ impl Settings {
 }
 
 const CUE: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.55, 4.2),
+    hit(0, "entity.villager.ambient", 0.55, 4.2),
     roll(0, "block.brewing_stand.brew", 0.55, 3.0, 5, 4, 0.07),
     hit(12, "item.goat_horn.sound.4", 0.5, 4.0),
 ];
 const DRAIN: Score = &[
-    hit(0, "entity.zombie_villager.hurt", 0.6, 3.8),
+    hit(0, "entity.villager.hurt", 0.6, 3.8),
     roll(0, "block.soul_sand.break", 0.55, 3.2, 5, 3, 0.05),
     hit(3, "item.goat_horn.sound.4", 0.5, 4.5),
 ];
@@ -159,7 +159,7 @@ impl Attack for RotFeast {
         hit::danger(cx, &pts, locked);
         if !self.locked && locked {
             self.locked = true;
-            sound::play(cx.host, cx.level, "entity.zombie_villager.ambient", shape::up(self.center, 0.8), 2.2, 0.8, Tier::Danger);
+            sound::play(cx.host, cx.level, "entity.villager.ambient", shape::up(self.center, 0.8), 2.2, 0.8, Tier::Danger);
         }
         if self.left % 4 == 0 {
             look::puff(

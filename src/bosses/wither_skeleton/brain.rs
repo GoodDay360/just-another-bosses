@@ -133,7 +133,8 @@ impl Brain for Knight {
         }
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let has_oath = self.active.is_some();
         let choice = self.pick_weighted(rng, has_oath, low, phase);
         let attack: Option<Box<dyn Attack>> = match choice {
@@ -173,7 +174,7 @@ impl Brain for Knight {
                 Tier::Ambient,
             );
         }
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             if let Some(at) = cx.position() {
                 let k = hit::bulk(cx);

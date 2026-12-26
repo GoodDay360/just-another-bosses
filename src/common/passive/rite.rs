@@ -64,12 +64,12 @@ fn begin_ritual(
     crate::common::cine::stage::play(
         host,
         dimension,
-        crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound(),
+        crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound().sized(crate::common::magic::radius(profile.name)),
     );
     crate::common::cine::stage::play(
         host,
         dimension,
-        crate::common::magic::Sigil::new(ground, circle_style, length, 3.4),
+        crate::common::magic::Sigil::new(ground, circle_style, length, crate::common::magic::radius(profile.name)),
     );
     Ritual {
         dimension: dimension.to_owned(),

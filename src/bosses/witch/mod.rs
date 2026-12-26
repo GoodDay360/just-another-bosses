@@ -250,6 +250,25 @@ struct Hex {
     last_move: Option<u8>,
     circle_in: i32,
     aura_in: i32,
+    /// Health at the end of her last tick: a rise she didn't earn with The Brew (vanilla's
+    /// witch AI gulping healing potions) is rolled back.
+    last_health: f32,
+}
+
+/// Healing the boss's own moves are about to apply this tick (settled in the brain's tick).
+static HEAL_CREDIT: std::sync::Mutex<Vec<(u32, f32)>> = std::sync::Mutex::new(Vec::new());
+
+/// Heals the Matriarch from The Brew, on credit so her brain lets its own heal through.
+pub fn brew_heal(cx: &mut Ctx<'_>, amount: f32) {
+    if amount <= 0.0 {
+        return;
+    }
+    if cx.living.heal(cx.host, amount) {
+        HEAL_CREDIT
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .push((cx.entity.id(), amount));
+    }
 }
 
 impl Hex {
@@ -259,6 +278,7 @@ impl Hex {
             last_move: None,
             circle_in: 0,
             aura_in: 0,
+            last_health: 0.0,
         }
     }
 
@@ -316,7 +336,8 @@ impl Brain for Hex {
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last_target)?;
         self.last_target = Some(target.id());
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let move_ = self.choose(rng, low, phase);
         let k = scaled(1.0);
         let attack: Option<Box<dyn Attack>> = match move_ {
@@ -342,6 +363,34 @@ impl Brain for Hex {
     }
 
     fn tick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, _phase: usize) {
+        // Vanilla witch AI drinks healing potions whenever it is hurt. Roll back any heal that
+        // her own Brew didn't pay for, so players can actually bring her down.
+        let health = cx.living.health(&*cx.host).unwrap_or(0.0);
+        let credit = {
+            let mut list = HEAL_CREDIT
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            if let Some(pos) = list.iter().position(|(id, _)| *id == cx.entity.id()) {
+                list.remove(pos).1
+            } else {
+                0.0
+            }
+        };
+        if self.last_health > 0.0 && health > self.last_health + credit + 0.05 {
+            let cap = cx.living.max_health(&*cx.host).unwrap_or(self.last_health);
+            cx.living
+                .set_health(cx.host, (self.last_health + credit).min(cap));
+            for effect in ["minecraft:instant_health", "minecraft:regeneration"] {
+                if let Some(key) = cx.host.effect_key(effect) {
+                    cx.living.remove_effect(cx.host, key);
+                }
+            }
+        }
+        self.last_health = cx
+            .living
+            .health(&*cx.host)
+            .unwrap_or(self.last_health)
+            .max(0.0);
         if self.circle_in > 0 {
             self.circle_in -= 1;
         }

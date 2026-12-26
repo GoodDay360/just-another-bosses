@@ -400,7 +400,8 @@ impl Brain for Hex {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
         self.tangible.store(false, Ordering::Relaxed);
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let move_ = self.choose(rng, low, phase);
         let k = scaled(1.0);
         let flag = &self.tangible;

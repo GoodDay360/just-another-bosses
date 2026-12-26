@@ -39,7 +39,7 @@ const RITE_DROP: Score = &[
 const RITE_BURST: Score = &[
     hit(0, "block.amethyst_block.resonate", 0.5, 5.0),
     hit(0, "entity.villager.celebrate", 0.6, 4.5),
-    hit(4, "entity.zombie_villager.ambient", 0.5, 5.0),
+    hit(4, "entity.villager.ambient", 0.5, 5.0),
     roll(6, "block.wood.break", 0.55, 3.5, 4, 3, 0.05),
 ];
 
@@ -274,7 +274,7 @@ const RISE_OPEN: Score = &[
 const RISE_BURST: Score = &[
     hit(0, "block.amethyst_block.resonate", 0.5, 5.0),
     hit(0, "item.goat_horn.sound.7", 0.5, 5.0),
-    hit(3, "entity.zombie_villager.ambient", 0.5, 5.0),
+    hit(3, "entity.villager.ambient", 0.5, 5.0),
 ];
 
 /// The Stall Reopens: an emerald block pushes up out of the altar with the rot boiling off it

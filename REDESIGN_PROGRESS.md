@@ -183,3 +183,30 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   `text_display` ring with orbiting item motes (`Sigil`) and a `CAST` chord on arrival; the
   Vindicator's Sentence and the Villager's Lava Chicken beats draw their circles mid-fight too.
 - Version 0.5.0; `docs/BOSSES.md` and `CLAUDE.md` updated; graph refreshed; pushed `main` + `build`.
+
+## Done — 2026-12-27 (0.6.0)
+
+- **Large magic circles:** `magic::radius(key)` sizes every boss's circle from its size-table
+  height (7.5–12.5 blocks of radius: 15–25 across), denser particle drawing, used by all rites,
+  rises, the Vindicator's Sentence and the Greedy Villager.
+- **The Greedy Villager (was Rotting Villager, zombie villager):** now a normal `minecraft:villager`,
+  still plays Lava Chicken to nearby players; **Speed V**; new player-like moves — **Ender Pearl**
+  (blinks, twice in phase 2), **Build Up** (places real oak planks: towers up or raises a 3×2
+  wall; every block restored in brain cleanup) and **Golden Apple** (heals 6 + Absorption +
+  Regeneration unless interrupted). Same rite/rise.
+- **Roster hide (Wither and Warden untouched):** `health::Scaling::tick` ×1.35 health, floor 700
+  effective HP per player, ×1.25 extra for kinds a damage enchant targets (Smite: undead; Bane:
+  arthropods; Impaling: drowned/guardians); `health::boss_hide` adds +7/+3 armor/toughness to
+  light hides and +4/+2 to heavy ones (capped). Tuned against Sharpness V, Smite V, Bane V and
+  Impaling V math; applied in variant, mob, neutral, passive, zombie and skeleton armor sites.
+- **Phase 2 is a full escalation:** shared brains use the whole kit from the start of phase 2
+  (no above-half `half_pool` gate), neutral phase 2 fights enraged throughout, and all variant
+  brains unlock their below-half extras (`low = phase > 0`) from the first breath of phase 2.
+- **Gimmick pressure/failure:**
+  - Vindicator Sentence timeout: verdict ring warns for 1.5 s, then the sentence is carried out —
+    9 Soul blast in 8 blocks, heals 12% health + Speed II, short breath (no reel).
+  - Witch: vanilla healing-potion self-heal rolled back; The Brew sips ~1.4 health every 0.5 s
+    while channeled undisturbed.
+  - Elder Guardian: curse heals 1.5% max health per standing pylon each second.
+  - Magma Cube: hot shell heals 2% max health a second until cooled.
+- Version 0.6.0; docs updated; graph refreshed; pushed main + build.

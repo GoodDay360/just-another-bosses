@@ -215,12 +215,12 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
         crate::common::cine::stage::play(
             host,
             dimension,
-            crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound(),
+            crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound().sized(crate::common::magic::radius(profile.name)),
         );
         crate::common::cine::stage::play(
             host,
             dimension,
-            crate::common::magic::Sigil::new(ground, circle_style, length, 3.4),
+            crate::common::magic::Sigil::new(ground, circle_style, length, crate::common::magic::radius(profile.name)),
         );
         RITUALS
             .lock()
@@ -238,12 +238,12 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
     crate::common::cine::stage::play(
         host,
         dimension,
-        crate::common::magic::MagicCircle::new(ground, circle_style, RITUAL_TICKS).with_sound(),
+        crate::common::magic::MagicCircle::new(ground, circle_style, RITUAL_TICKS).with_sound().sized(crate::common::magic::radius(profile.name)),
     );
     crate::common::cine::stage::play(
         host,
         dimension,
-        crate::common::magic::Sigil::new(ground, circle_style, RITUAL_TICKS, 3.4),
+        crate::common::magic::Sigil::new(ground, circle_style, RITUAL_TICKS, crate::common::magic::radius(profile.name)),
     );
     let display = profile.death.display.unwrap_or(profile.advancement.icon);
     let mut pieces = Vec::new();

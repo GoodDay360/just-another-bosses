@@ -286,6 +286,21 @@ impl Attack for HallCurse {
                         let players = cx.fighter_entities(self.settings.hall);
                         apply_effect(cx, &players, "minecraft:darkness", self.settings.dark, 0);
                         apply_effect(cx, &players, "minecraft:mining_fatigue", self.settings.fatigue, 0);
+                        // While the pylons feed the curse, the Elder drinks from them: every
+                        // second the curse stands heals him 1.5% of his health per pylon (up to
+                        // three). Smashing the pylons stops the healing too.
+                        let max = cx.living.max_health(&*cx.host).unwrap_or(20.0);
+                        cx.living
+                            .heal(cx.host, max * 0.015 * live.len().min(3) as f32);
+                        if let Some(feet) = cx.position() {
+                            look::puff(
+                                cx.host,
+                                cx.level,
+                                &Look::of(Pt::Totem).spread(0.5 * self.k, 0.6, 0.5 * self.k).count(6),
+                                shape::up(feet, 1.2),
+                                Tier::Show,
+                            );
+                        }
                         if let Some(feet) = cx.position() {
                             let ring = shape::ring(shape::up(feet, 0.3), 2.4 * self.k, 16, self.tick as f64 * 0.1);
                             look::draw(

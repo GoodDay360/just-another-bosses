@@ -102,7 +102,8 @@ impl Brain for Rampager {
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         if phase == 0 {
             // Still a beast first: its own teeth, now and then a Fearless Charge.
             if rng.unit() < 0.55 {

@@ -22,6 +22,53 @@ use crate::common::config;
 
 /// Defaults for every boss; a boss's own file can set others.
 pub const HEALTH_SCALE: f64 = 3.0;
+
+/// The roster's global hide, tuned against a Sharpness V (11) and Smite V (~20.5) sword: every
+/// boss except the Wither and the Warden fights with this much more health on top of its own
+/// `health_scale`, and never below [`MIN_EFFECTIVE_HEALTH`] effective health for one player.
+/// Undead bosses get a little more still so Smite V doesn't melt them.
+pub const ROSTER_HEALTH_BOOST: f64 = 1.35;
+pub const UNDEAD_HEALTH_BOOST: f64 = 1.25;
+pub const MIN_EFFECTIVE_HEALTH: f64 = 700.0;
+
+/// Kinds a damage enchantment specializes against (Bane of Arthropods V, Impaling V) get the
+/// same extra hide as the undead do against Smite V: `#minecraft:arthropod` and the aquatic
+/// bosses (drowned, guardians), so no enchanted sword melts a boss in a handful of hits.
+const ARTHROPOD_KINDS: &[&str] = &[
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+];
+const AQUATIC_KINDS: &[&str] = &[
+    "minecraft:drowned",
+    "minecraft:guardian",
+    "minecraft:elder_guardian",
+];
+
+/// Whether a damage enchantment specializes against `kind` (Smite, Bane, Impaling).
+pub fn specialized_against(kind: &str) -> bool {
+    crate::common::undead::is_undead(kind)
+        || ARTHROPOD_KINDS.contains(&kind)
+        || AQUATIC_KINDS.contains(&kind)
+}
+
+/// Bosses left on their own numbers: the Wither and the Warden are never retuned.
+pub fn exempt_from_roster_boost(name: &str) -> bool {
+    matches!(name, "wither" | "warden")
+}
+
+/// The roster's extra armor and toughness: light hides get +7 armor and +3 toughness, already
+/// heavy ones +4 armor and +2 toughness (capped at vanilla's attribute limits). The Wither's
+/// and Warden's numbers pass through untouched.
+pub fn boss_hide(name: &str, armor: f64, toughness: f64) -> (f64, f64) {
+    if exempt_from_roster_boost(name) {
+        return (armor, toughness);
+    }
+    let armor = armor + if armor < 8.0 { 7.0 } else { 4.0 };
+    let toughness = toughness + if toughness < 4.0 { 3.0 } else { 2.0 };
+    (armor.min(30.0), toughness.min(20.0))
+}
 pub const EXTRA_PLAYER_HEALTH_SCALE: f64 = 0.125;
 pub const MAX_SCALED_PLAYERS: usize = 6;
 
@@ -170,8 +217,33 @@ impl Scaling {
         let max_players = values.count("boss.max_scaled_players", MAX_SCALED_PLAYERS, 0, 1000);
         let players = cx.fighters(self.reach).len();
         // First the whole fight's health for these players, then this phase's share of it.
-        let fight = scale_for(health_scale, extra, players, max_players);
-        update(cx.entity.id(), fight * share as f32);
+        let mut fight = f64::from(scale_for(health_scale, extra, players, max_players));
+        if !exempt_from_roster_boost(self.name) {
+            let capped = if max_players > 0 {
+                players.min(max_players)
+            } else {
+                players
+            };
+            let factor = 1.0 + extra * capped.saturating_sub(1) as f64;
+            fight *= ROSTER_HEALTH_BOOST;
+            // A floor in effective health so small vanilla bodies (a Creaking's 1 HP, a Ghast's
+            // 10) aren't melted by one Sharpness V sword; scales with the same player count.
+            let vanilla = f64::from(cx.living.max_health(&*cx.host).unwrap_or(20.0)).max(1.0);
+            let floor = MIN_EFFECTIVE_HEALTH * factor / vanilla;
+            if fight < floor {
+                fight = floor;
+            }
+            // Kinds a specialized damage enchantment (Smite V, Bane V, Impaling V) targets
+            // take a few more hits still.
+            let kind = cx
+                .entity
+                .kind(&*cx.host)
+                .map(|kind| kind.id(&*cx.host).as_str().to_owned());
+            if kind.as_deref().is_some_and(specialized_against) {
+                fight *= UNDEAD_HEALTH_BOOST;
+            }
+        }
+        update(cx.entity.id(), (fight * share) as f32);
     }
 
     /// Recount at the next tick (the phase changed).
@@ -198,6 +270,34 @@ mod tests {
         assert_eq!(scale_for(3.0, 0.25, 30, 6), 6.75);
         // 0: no cap.
         assert_eq!(scale_for(3.0, 0.25, 9, 0), 9.0);
+    }
+
+    #[test]
+    fn the_roster_boost_spares_the_wither_and_warden() {
+        assert!(exempt_from_roster_boost("wither"));
+        assert!(exempt_from_roster_boost("warden"));
+        assert!(!exempt_from_roster_boost("vindicator"));
+        assert_eq!(boss_hide("wither", 2.0, 1.0), (2.0, 1.0));
+        assert_eq!(boss_hide("warden", 3.0, 2.0), (3.0, 2.0));
+        // Light hides get the larger boost; heavy hides a smaller one, capped at vanilla's max.
+        assert_eq!(boss_hide("blaze", 3.0, 1.0), (10.0, 4.0));
+        assert_eq!(boss_hide("vindicator", 16.0, 5.0), (20.0, 7.0));
+        assert_eq!(boss_hide("piglin_brute", 29.0, 19.0), (30.0, 20.0));
+    }
+
+    #[test]
+    fn enchanted_sword_targets_get_the_extra_hide() {
+        assert!(specialized_against("minecraft:zombie"));
+        assert!(specialized_against("minecraft:wither_skeleton"));
+        assert!(specialized_against("minecraft:spider"));
+        assert!(specialized_against("minecraft:cave_spider"));
+        assert!(specialized_against("minecraft:silverfish"));
+        assert!(specialized_against("minecraft:endermite"));
+        assert!(specialized_against("minecraft:drowned"));
+        assert!(specialized_against("minecraft:guardian"));
+        assert!(specialized_against("minecraft:elder_guardian"));
+        assert!(!specialized_against("minecraft:vindicator"));
+        assert!(!specialized_against("minecraft:blaze"));
     }
 
     #[test]

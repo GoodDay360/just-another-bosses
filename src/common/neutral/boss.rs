@@ -211,12 +211,17 @@ impl MobBoss {
         let phase = self.current_phase();
         phases::apply_name(cx.host, cx.entity, &phase);
         phases::apply_size(cx.host, cx.living, &phase);
+        let (armor, toughness) = health::boss_hide(
+            self.profile.name,
+            self.settings.armor,
+            self.settings.toughness,
+        );
         cx.living
-            .set_attribute_base(cx.host, "minecraft:armor", self.settings.armor);
+            .set_attribute_base(cx.host, "minecraft:armor", armor);
         cx.living.set_attribute_base(
             cx.host,
             "minecraft:armor_toughness",
-            self.settings.toughness,
+            toughness,
         );
         cx.living.set_attribute_base(
             cx.host,
@@ -336,7 +341,8 @@ impl MobBoss {
     }
 
     fn enraged(&self, cx: &Ctx<'_>) -> bool {
-        cx.health_fraction() <= 0.5
+        // A second phase fights enraged from its very first breath.
+        self.phase > 0 || cx.health_fraction() <= 0.5
     }
 
     fn next_cooldown(&mut self, rate: f64) -> i32 {

@@ -1156,12 +1156,17 @@ impl Zombie {
     /// The fire ward: fire resistance, so neither fire nor lava can hurt it.
     fn resistance(&mut self, cx: &mut Ctx<'_>) {
         // The hide beneath the plates: armor that survives every broken piece.
+        let (armor, toughness) = crate::common::health::boss_hide(
+            NAME,
+            self.settings.tuning.base_armor,
+            self.settings.tuning.base_toughness,
+        );
         cx.living
-            .set_attribute_base(cx.host, "minecraft:armor", self.settings.tuning.base_armor);
+            .set_attribute_base(cx.host, "minecraft:armor", armor);
         cx.living.set_attribute_base(
             cx.host,
             "minecraft:armor_toughness",
-            self.settings.tuning.base_toughness,
+            toughness,
         );
         cx.living.set_attribute_base(
             cx.host,

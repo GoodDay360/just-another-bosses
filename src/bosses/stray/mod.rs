@@ -381,7 +381,8 @@ impl Brain for Watch {
         let can_see = cx
             .eyes()
             .is_some_and(|eyes| aim::sight(cx, eyes, shape::up(target_at, 1.2)));
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let roll = rng.unit();
         let mut choice: u8 = if phase == 0 {
             // Phase 1: Frost Shot, Ice Bloom and Rime Field only.
@@ -453,7 +454,7 @@ impl Brain for Watch {
         self.frost.tick(cx, rng, &self.queue);
 
         // Second wind at half of the last phase: one dramatic turn, then the faster rhythm.
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             self.second_wind = true;
         }

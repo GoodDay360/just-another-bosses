@@ -27,7 +27,7 @@ use crate::common::variant::{self, Brain};
 
 use super::hit::{self, BAD, GOOD};
 use super::trade::{self, Pending};
-use super::{EMERALD, NAME, REACH, bargain, drain, plague, toss};
+use super::{EMERALD, NAME, REACH, bargain, build, drain, gapple, pearl, plague, toss};
 
 pub const CONFIG: &str = "\
 [the_bad_trade]
@@ -71,19 +71,19 @@ impl TradeSettings {
 }
 
 const ARRIVE: Score = &[
-    hit(0, "entity.zombie_villager.ambient", 0.55, 4.0),
+    hit(0, "entity.villager.ambient", 0.55, 4.0),
     hit(0, "block.gravel.break", 0.6, 2.5),
     roll(3, "entity.zombie.step", 0.6, 2.5, 3, 5, 0.05),
     hit(10, "block.amethyst_block.chime", 0.6, 3.0),
 ];
 const TURN: Score = &[
-    hit(0, "entity.zombie_villager.hurt", 0.5, 4.0),
+    hit(0, "entity.villager.hurt", 0.5, 4.0),
     roll(0, "block.brewing_stand.brew", 0.55, 3.0, 3, 7, 0.06),
     roll(4, "entity.villager.trade", 0.6, 3.0, 3, 8, -0.04),
-    hit(36, "entity.zombie_villager.ambient", 0.5, 4.0),
+    hit(36, "entity.villager.ambient", 0.5, 4.0),
 ];
 const DEATH: Score = &[
-    hit(0, "entity.zombie_villager.death", 0.55, 4.0),
+    hit(0, "entity.villager.death", 0.55, 4.0),
     hit(0, "block.gravel.break", 0.55, 3.0),
     roll(4, "block.sand.break", 0.6, 2.0, 3, 5, -0.03),
     hit(14, "block.amethyst_block.chime", 0.6, 2.5),
@@ -119,6 +119,11 @@ pub struct Rotting {
     listen_in: i32,
     volume: f32,
     bpm: f64,
+    /// Blocks the Villager has placed this fight (restored when the fight ends).
+    plan: build::Plan,
+    /// Ticks until it may build / eat a golden apple again.
+    build_cd: i32,
+    apple_cd: i32,
 }
 
 impl Rotting {
@@ -139,6 +144,9 @@ impl Rotting {
             listen_in: 0,
             volume: 5.0,
             bpm: 157.0,
+            plan: build::new_plan(),
+            build_cd: 0,
+            apple_cd: 0,
         }
     }
 
@@ -341,7 +349,7 @@ impl Rotting {
                 cx.level,
                 magic::ground(at, 0.06),
                 magic::style(super::NAME),
-                2.6,
+                magic::radius(super::NAME) * 0.85,
                 14,
                 40,
             );
@@ -406,16 +414,26 @@ impl Rotting {
             && let Some(key) = cx.host.effect_key("minecraft:speed")
         {
             cx.living
-                .add_effect(cx.host, &ActiveEffect::new(key, 30, 1, true, false, false));
+                .add_effect(cx.host, &ActiveEffect::new(key, 30, 4, true, false, false));
         }
     }
 
-    fn pick_weighted(&mut self, rng: &mut Rng, has_live: bool, phase: usize) -> usize {
+    fn pick_weighted(
+        &mut self,
+        rng: &mut Rng,
+        has_live: bool,
+        phase: usize,
+        can_build: bool,
+        can_apple: bool,
+    ) -> usize {
         let mut options: Vec<(usize, f64)> = vec![
             (0, if has_live { 0.6 } else { 1.6 }), // Emerald Toss
             (1, 1.0),                              // Rot Bargain
             (2, if phase == 0 { 0.0 } else { 1.05 }), // Rot Feast
             (3, 0.85),                             // Plague Cloud
+            (4, 1.15),                             // Pearl Toss (blink)
+            (5, if can_build { 1.05 } else { 0.0 }), // Build Up (blocks)
+            (6, if can_apple { 1.25 } else { 0.0 }), // Golden Apple
         ];
         if let Some(last) = self.last_move {
             for (index, weight) in options.iter_mut() {
@@ -447,6 +465,11 @@ impl Brain for Rotting {
                 .living
                 .set_equipment(cx.host, EquipmentSlot::OffHand, Some(item));
         }
+        if let Some(emerald) = variant::gear(cx.host, EMERALD, "The Greedy Emerald", false) {
+            let _ = cx
+                .living
+                .set_equipment(cx.host, EquipmentSlot::MainHand, Some(emerald));
+        }
     }
 
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
@@ -456,8 +479,11 @@ impl Brain for Rotting {
         }
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
-        let choice = self.pick_weighted(rng, !self.live.is_empty(), phase);
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
+        let can_build = self.build_cd <= 0;
+        let can_apple = self.apple_cd <= 0 && cx.health_fraction() <= 0.85;
+        let choice = self.pick_weighted(rng, !self.live.is_empty(), phase, can_build, can_apple);
         let attack: Option<Box<dyn Attack>> = match choice {
             0 => toss::EmeraldToss::start(cx, rng, Some(target.id()), self.board.clone(), low)
                 .map(|m| Box::new(m) as Box<dyn Attack>),
@@ -467,21 +493,37 @@ impl Brain for Rotting {
                 .map(|m| Box::new(m) as Box<dyn Attack>),
             3 => plague::PlagueCloud::start(cx, rng, Some(target.id()))
                 .map(|m| Box::new(m) as Box<dyn Attack>),
+            4 => pearl::PearlToss::start(cx, rng, Some(target.id()), if phase > 0 { 2 } else { 1 })
+                .map(|m| Box::new(m) as Box<dyn Attack>),
+            5 => {
+                let tower = rng.unit() < 0.5;
+                build::BuildUp::start(cx, rng, Some(target.id()), self.plan.clone(), tower)
+                    .map(|m| Box::new(m) as Box<dyn Attack>)
+            }
+            6 => gapple::GoldenApple::start(cx, rng).map(|m| Box::new(m) as Box<dyn Attack>),
             _ => None,
         };
         if attack.is_some() {
             self.last_move = Some(choice);
+            if choice == 5 {
+                self.build_cd = 200;
+            }
+            if choice == 6 {
+                self.apple_cd = 300;
+            }
         }
         attack
     }
 
     fn tick(&mut self, cx: &mut Ctx<'_>, _rng: &mut Rng, phase: usize) {
         self.frame = self.frame.wrapping_add(1);
+        self.build_cd = self.build_cd.saturating_sub(1);
+        self.apple_cd = self.apple_cd.saturating_sub(1);
         self.beat_now = false;
         self.tick_song(cx);
         let k = hit::bulk(cx);
         self.lay_out(cx, k);
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             self.turn(cx);
         }
@@ -560,12 +602,12 @@ impl Brain for Rotting {
             stage::play(
                 cx.host,
                 cx.dimension,
-                magic::MagicCircle::new(ground, style, 110).sized(3.0),
+                magic::MagicCircle::new(ground, style, 110).sized(magic::radius(super::NAME)),
             );
             stage::play(
                 cx.host,
                 cx.dimension,
-                magic::Sigil::new(ground, style, 110, 3.0),
+                magic::Sigil::new(ground, style, 110, magic::radius(super::NAME)),
             );
             let k = hit::bulk(cx);
             let center = shape::up(at, 1.2 * k);
@@ -619,6 +661,7 @@ impl Brain for Rotting {
         self.stop_song(host);
         self.remove_live(host);
         trade::lock(&self.board).clear();
+        build::restore_all(host, &self.plan);
     }
 }
 

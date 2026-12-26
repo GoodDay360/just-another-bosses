@@ -326,6 +326,21 @@ impl Attack for Brew {
                             Tier::Ambient,
                         );
                     }
+                    // While the brew channels undisturbed she sips it: a small heal at the
+                    // cauldron every half second. Interrupting her stops it too.
+                    if left % 10 == 0 {
+                        super::brew_heal(cx, (1.4 * self.k) as f32);
+                        look::puff(
+                            cx.host,
+                            cx.level,
+                            &Look::of(Pt::Totem)
+                                .spread(0.3 * self.k, 0.3, 0.3 * self.k)
+                                .speed(0.04)
+                                .count(4),
+                            rim,
+                            Tier::Show,
+                        );
+                    }
                     if !self.warned && to_impact <= LOCK {
                         self.warned = true;
                         sound::play(

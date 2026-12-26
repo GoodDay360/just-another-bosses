@@ -6,11 +6,14 @@
 //! Fair by design: the writs glow crimson and hover at sword height around him, each ring draws
 //! its own circle on the ground, and nothing here hurts the players. A sentence left standing
 //! burns out on its own after a while so a fight can never stall.
-use mod_api::{ServerHost, Tag};
+use mod_api::{ActiveEffect, ServerHost, Tag};
 
 use crate::FX_TAG;
 use crate::common::boss::{Attack, Ctx, Progress};
 use crate::common::cine::budget::Tier;
+use crate::common::cine::stage;
+use crate::common::damage::Kind;
+use crate::common::strike::Blow;
 use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::prop::{Body, Pose, Prop, Style};
 use crate::common::cine::shape::{self, P};
@@ -18,6 +21,8 @@ use crate::common::fx;
 use crate::common::magic;
 use crate::common::rng::Rng;
 use crate::common::strikes;
+
+use super::shared;
 
 const CRIMSON: u32 = 0xA84030;
 const PALE: u32 = 0xFFE2C8;
@@ -90,12 +95,12 @@ impl Sentence {
         crate::common::cine::stage::play(
             cx.host,
             cx.dimension,
-            magic::MagicCircle::new(ground, style, 130).with_sound().sized(5.0),
+            magic::MagicCircle::new(ground, style, 130).with_sound().sized(magic::radius("vindicator")),
         );
         crate::common::cine::stage::play(
             cx.host,
             cx.dimension,
-            magic::Sigil::new(ground, style, 130, 5.0),
+            magic::Sigil::new(ground, style, 130, magic::radius("vindicator")),
         );
         Some(Self {
             writs,
@@ -222,20 +227,43 @@ impl Attack for Sentence {
             }
             return Progress::Running;
         }
-        // It burns out if left too long.
+        // Left unbroken too long, the sentence is carried out: a soul blast throws back everyone
+        // near him, the House's justice knits his wounds (12% health) and he hastens; no reel.
         if self.frame >= MAX_CHANNEL {
             self.clear_all(cx.host);
-            self.reel = Some(REEL_BURNT);
+            self.reel = Some(REEL_BURNT / 2);
             if let Some(at) = cx.position() {
-                look::puff(
-                    cx.host,
-                    cx.level,
-                    &Look::of(Pt::LargeSmoke).spread(0.6, 1.0, 0.6).speed(0.06).count(14),
-                    shape::up(at, 1.6),
-                    Tier::Show,
-                );
+                let blow = Blow::new(9.0, Kind::Soul);
+                let (landed, _blocked) = shared::disc_hit(cx, at, 8.0, 4.0, blow);
+                let max = cx.living.max_health(&*cx.host).unwrap_or(20.0);
+                cx.living.heal(cx.host, max * 0.12);
+                if let Some(key) = cx.host.effect_key("minecraft:speed") {
+                    cx.living.add_effect(
+                        cx.host,
+                        &ActiveEffect::new(key, 120, 1, true, true, true),
+                    );
+                }
+                let burst = shape::up(at, 1.4);
+                look::puff(cx.host, cx.level, &Look::of(Pt::Crit).spread(1.3, 1.3, 1.3).speed(0.16).count(36), burst, Tier::Show);
+                look::puff(cx.host, cx.level, &Look::dust(PALE, 1.7).spread(1.4, 1.3, 1.4).count(32), burst, Tier::Show);
+                look::puff(cx.host, cx.level, &Look::dust(CRIMSON, 1.6).spread(1.4, 1.3, 1.4).count(28), burst, Tier::Show);
+                stage::play(cx.host, cx.dimension, stage::Shockwave::new(shape::up(at, 0.1), 8.0, 22, Look::dust(PALE, 1.5)));
+                magic::cast_sound(cx.host, cx.dimension, at);
+                fx::sound(cx.host, cx.level, "minecraft:entity.vindicator.celebrate", burst, 4.5, 0.7);
+                if landed {
+                    fx::sound(cx.host, cx.level, "minecraft:block.anvil.land", burst, 4.0, 0.6);
+                }
             }
             return Progress::Running;
+        }
+        // Its last 30 ticks: the verdict ring warns that the sentence is closing.
+        if self.frame + 30 >= MAX_CHANNEL && self.frame % 5 == 0
+            && let Some(at) = cx.position()
+        {
+            let k = (MAX_CHANNEL - self.frame) as f64 / 30.0;
+            let ring = shape::ring(shape::up(at, 0.12), 8.0 * k, 36, self.frame as f64 * 0.12);
+            look::draw(cx.host, cx.level, &Look::dust(PALE, 1.5), &ring, Tier::Danger);
+            fx::sound(cx.host, cx.level, "minecraft:block.bell.resonate", shape::up(at, 1.5), 3.0, 0.9);
         }
         // The writs hover and mark their ground under the verdict circle.
         let _ = newly_broken;
@@ -246,7 +274,7 @@ impl Attack for Sentence {
                 cx.level,
                 magic::ground(at, 0.06),
                 style,
-                5.0,
+                magic::radius("vindicator"),
                 self.frame,
                 MAX_CHANNEL,
             );

@@ -39,12 +39,12 @@ pub fn play_rise(cx: &mut Ctx<'_>, tick: i32, phase: &Phase, sound: &str, key: &
             cx.dimension,
             crate::common::magic::MagicCircle::new(ground, style, RISE_TICKS)
                 .with_sound()
-                .sized(4.4),
+                .sized(crate::common::magic::radius(key)),
         );
         crate::common::cine::stage::play(
             cx.host,
             cx.dimension,
-            crate::common::magic::Sigil::new(ground, style, RISE_TICKS, 4.4),
+            crate::common::magic::Sigil::new(ground, style, RISE_TICKS, crate::common::magic::radius(key)),
         );
     }
     let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) else {

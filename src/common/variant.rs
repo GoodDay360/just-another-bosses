@@ -312,15 +312,17 @@ impl Variant {
 
     fn fit_armor(&mut self, cx: &mut Ctx<'_>) {
         let (gear_armor, gear_toughness) = worn_gear(cx);
-        cx.living.set_attribute_base(
-            cx.host,
-            "minecraft:armor",
+        let (armor, toughness) = health::boss_hide(
+            self.spec.name,
             (self.settings.base_armor - gear_armor).max(0.0),
+            (self.settings.base_toughness - gear_toughness).max(0.0),
         );
+        cx.living
+            .set_attribute_base(cx.host, "minecraft:armor", armor);
         cx.living.set_attribute_base(
             cx.host,
             "minecraft:armor_toughness",
-            (self.settings.base_toughness - gear_toughness).max(0.0),
+            toughness,
         );
     }
 

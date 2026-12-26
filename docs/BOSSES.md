@@ -26,9 +26,10 @@ Numbers are the defaults. Server owners can change all of them in
   boss's own rotating magic circle (dust rings, rune band, star polygon, glowing runes and
   motes carried by displays) with its own arcane chord.
 - **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
-  follow-up. Phase 1 keeps to a smaller, slower kit; phase 2 uses the full kit, and below half
-  of phase 2 it uses everything faster (often with a short enrage) and, where noted, puts on
-  armor. "Above half" lists are the opening kit; the rest joins in below half.
+  follow-up. Phase 1 keeps to a smaller, slower kit; phase 2 brings the whole kit out at once
+  from its first breath, and below half of phase 2 it uses everything faster (often with a
+  short enrage) and, where noted, puts on armor. "Above half" lists are the opening kit; the
+  rest joins in below half of phase 1 and all of phase 2.
 - **Telegraphs.** Every attack is marked on the ground before it lands. Each boss has its own
   aiming and locked colours (listed on its entry): the marker follows you until it locks,
   turns its locked colour for the last few ticks, and the marked zone is the zone that hurts.
@@ -50,7 +51,11 @@ Numbers are the defaults. Server owners can change all of them in
 - **Gear** is for look and armor only: it never drops, and it is counted inside the boss's
   armor stat, never on top of it. A bracketed armor value is the one it has below half health.
 - **Scaling.** Unless an entry says otherwise, each extra player nearby adds 12.5% health,
-  counting up to 6 players.
+  counting up to 6 players. The whole roster except the Wither and the Warden also fights with
+  a global hide: +35% health (+25% more for kinds Smite, Bane of Arthropods or Impaling strike:
+  undead, arthropods, drowned and guardians), never below 700 effective health with one player,
+  and bonus armor (+7 armor/+3 toughness for light hides, +4/+2 for heavy hides). The Health
+  and Armor numbers on each entry are the base before that hide.
 
 ## Mob bosses
 
@@ -213,7 +218,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Tier & size:** Humanoid duelist (wide), 3.6 blocks (7.06×). **Two phases** (35% / 65%; phase 2 **Molten Cube: The Kept Soul**). **Health:** 120× a Magma Cube. **Armor:** 5, toughness 3. Fireproof.
 - **Rite:** `KBK / B@B / KBK` (B basalt, K blackstone); drop 6 magma cream.
 - **Tells:** amber while aiming, hot red-orange once locked; hot shell = bright flame and lava, **crusted** shell = grey basalt and ash.
-- **Signature — Crust & Core:** while **hot** its shell carries Resistance V — hits glance off. **Bounce** landings and **water** (a bucket at its feet) cool it: it is **crusted** for 2.4 s and takes full damage, glowing grey, then re-heats with a flare. Hit it in the crusted window.
+- **Signature — Crust & Core:** while **hot** its shell carries Resistance V — hits glance off, and it slowly mends itself (2% health a second). **Bounce** landings and **water** (a bucket at its feet) cool it: it is **crusted** for 2.4 s and takes full damage, glowing grey, then re-heats with a flare. Hit it in the crusted window.
 - **Bounce (Physical, shield facing the landing blocks):** a locked-circle leap and slam (5.8-block circle), 15 damage; the landing is what cools its shell.
 - **Molten Core (Soul):** an annulus (inner 2.7, outer 8.2 around it) bursts for 12; inside the inner ring and outside the outer ring are safe.
 - **Eruption (Soul):** 4 staggered geysers (3.0-block) in a line from it toward the mark (5 below half), 11 each.
@@ -368,7 +373,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Cleave (Physical, shield blocks):** a 2.9×bulk, 132° arc (14 damage); a quick or held second arc (30% held), and an overhead lane branch 30% of the time (15).
 - **Axe Throw (Physical, shield blocks):** traces the whole ricochet path off solid walls first, then the axe flies it (9-block legs, bounces twice) for 15 (0.75×bulk path); walls and corners are part of the attack.
 - **Executioner's Stance (phase 2):** guards for 40 ticks with a ring; hitting him triggers a 3.0×bulk counter disc (16 Physical). If you don't hit him, the guard becomes a held lane cut (15) and a long stumble.
-- **The Sentence (once in each phase, at 62% health):** he halts and three crimson **writs** hover around him; while any stands he can't be hurt. Strike each writ down (a 1-block hitbox at sword height, its circle drawn on the ground) to break the sentence: all three down leaves him reeling wide open for ~3.2 s. Left standing, the writs burn out after 16 s (a shorter reel).
+- **The Sentence (once in each phase, at 62% health):** he halts and three crimson **writs** hover around him; while any stands he can't be hurt. Strike each writ down (a 1-block hitbox at sword height, its circle drawn on the ground) to break the sentence: all three down leaves him reeling wide open for ~3.2 s. Left standing, the writs burn out after 16 s (a verdict ring warns for the last 1.5 s) and the sentence is carried out: a Soul blast (9, 8-block disc) hits everyone near him, he heals 12% of his health and gains Speed II for 6 s, with only a short breath before his next move.
 - **Weakness & prep:** read crimson vs gold; break the Sentence's writs; block the Verdict for the longest stagger, dodge it for the next longest; fight in the open for Axe Throw; don't swing into the stance.
 - Phase 1: Cleave, Named Mark, Axe Throw. Phase 2 adds Executioner's Stance.
 
@@ -376,7 +381,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Unending Brew**). **Health:** 22× a Witch. **Armor:** 7, toughness 3. All her damage is Soul.
 - **Rite:** `..N.. / .SSS. / NS@SN / .SSS. / ..N..` (N nether wart block, S spruce planks); place a cauldron in the middle last (keystone).
 - **Tells:** violet while aiming, acid green once locked.
-- **Signature — The Brew (Cauldron Hex, Soul):** plants a cauldron and channels ~2.0 s (~1.7 s below half; sometimes held) while a violet ring tracks your ground and turns acid green 7 ticks before impact. **Deal any damage during the channel to spoil the brew:** no curse, and she reels dizzy ~1.3 s. Uninterrupted, a flask arcs out and bursts in a 5.2-block ring for 11 Soul (40% rim) + Poison II, Slowness I and Weakness I (6 s; milk lifts them).
+- **Signature — The Brew (Cauldron Hex, Soul):** plants a cauldron and channels ~2.0 s (~1.7 s below half; sometimes held) while a violet ring tracks your ground and turns acid green 7 ticks before impact. **Deal any damage during the channel to spoil the brew:** no curse, and she reels dizzy ~1.3 s. Uninterrupted, she sips from the cauldron (healing ~1.4 health every half second) and a flask arcs out and bursts in a 5.2-block ring for 11 Soul (40% rim) + Poison II, Slowness I and Weakness I (6 s; milk lifts them). Her vanilla healing potions are suppressed: The Brew is the only thing that heals her.
 - **Bottle Toss (Soul):** 3 flasks (4 below half) arc onto tracked 2.8-block marks for 8 Soul + Slowness and leave a 2.8-block pool 2.4 s pulsing 3 Soul. **Overhead cover shatters the arc** (the pool sits on the roof; the ground below is never struck).
 - **Coven Circle (Soul, phase 2):** three spectral brewing stands rise in a triangle around the marked ground and pulse 3 times (4 below half), 0.6 s apart, 6 Soul each to everyone inside the triangle; the edges are the boundary.
 - **Vanish (Soul):** vanishes 0.45 s and steps out ~8 blocks to a flank; a flask bursts where you stood 1.0 s later (8 Soul, 3.0 blocks) + Slowness.
@@ -406,17 +411,20 @@ Numbers are the defaults. Server owners can change all of them in
 - **Weakness & prep:** face the shadows or use a wall; shields block every blow; step out of the lanes and circles; AoE for the pack.
 - Phase 1: Pack Circle, Savage Bite, Alpha Howl. Phase 2 adds Pounce, then Frenzy below half.
 
-### Zombie Villager: The Rotting Villager
-- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Zombie Villager. **Armor:** 6, toughness 2. **Gear:** emerald talisman in the off hand.
+### Villager: The Greedy Villager
+- **Tier & size:** Humanoid duelist, 3.6 blocks (1.85×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Villager. **Armor:** 6, toughness 2. **Gear:** an emerald in each hand. A player-like opponent: it sprints, throws ender pearls, places blocks and eats golden apples.
 - **Rite:** `P.P / C@C / PCP` (P oak planks, C cobblestone); place an emerald block in the middle last (keystone).
 - **Tells:** rot green while aiming, pale sick-white once locked; emerald rings glow living green (good) or dull moss-green (bad).
-- **Signature — Lava Chicken:** its stall plays the **Lava Chicken** disc to the players around it (restarted each phase, cut when the fight ends). At its 157 BPM the boss keeps Speed II, every move starts on a beat and the beats pulse ember rings; its recoveries are short (~0.4 s) and its rhythm is quick.
+- **Signature — Lava Chicken:** its stall plays the **Lava Chicken** disc to the players around it (restarted each phase, cut when the fight ends). At its 157 BPM the boss keeps Speed V, every move starts on a beat and the beats pulse ember rings; its recoveries are short (~0.4 s) and its rhythm is quick.
+- **Ender Pearl (reposition, no damage):** it throws a pearl 5–9 blocks around its prey (a glowing pearl arc) and blinks to where it lands — once a throw in phase 1, twice in a row in phase 2.
+- **Build Up (blocks):** it places real blocks like a player — either towers up three oak planks under itself and hops to the top, or throws up a three-wide, two-high plank wall between itself and its prey for cover. Every block it placed is put back when the fight ends.
+- **Golden Apple:** it eats a golden apple over ~1.3 s, healing 6 and gaining Absorption and Regeneration. Any hit during the bite spoils it.
 - **The Bad Trade:** **Emerald Toss** throws 3 (4 below half) emeralds onto marked spots (half good, fewer good below half). Each lies 4.0 s (1.35-block pickup). **Step on a good one** (living green) for instant health, Regeneration 3 s and a cure of hexes; **step on a bad one** (dull moss-green) for Poison + Slowness 5 s and the rot heals him. Read the colour and refuse the bad ones.
 - **Rot Bargain (Soul):** a tracked 2.6×bulk disc with a rotten emerald above it; 9 Soul + Poison and Slowness 4 s. Dodge out.
 - **Rot Feast (Soul, phase 2):** a 3.6×bulk ring closes around it; everyone inside takes 9 Soul and the rot **heals him 3 per victim caught** (capped at 8). Step out before it locks.
 - **Plague Cloud (Soul):** a locked 2.8-block disc that blooms into a 2.6 s cloud pulsing 6 Soul every 12 ticks to whoever stays in it; it is drawn the whole time.
-- **Weakness & prep:** take good emeralds, refuse bad ones; milk clears the hexes; step out of Rot Feast's ring; keep distance.
-- Phase 1: Emerald Toss, Rot Bargain, Plague Cloud. Phase 2 adds Rot Feast.
+- **Weakness & prep:** take good emeralds, refuse bad ones; hit it while it eats the golden apple; break its wall; milk clears the hexes; step out of Rot Feast's ring; keep distance.
+- Phase 1: Emerald Toss, Rot Bargain, Pearl Toss, Build Up, Golden Apple, Plague Cloud. Phase 2 adds Rot Feast, two pearl hops, and the full kit from the start.
 
 ### Zombified Piglin: The Wrathful Dead
 - **Tier & size:** Large knight, 4.0 blocks (2.05×). **Two phases** (35% / 65%; phase 2 **The Unquenched Wrath**). **Health:** 22× a Zombified Piglin. **Armor:** 6, toughness 2. **Gear:** golden sword.
@@ -685,7 +693,7 @@ does (skull volleys, its armored half).
 ### Elder Guardian: Ancient Guardian
 - **Tier & size:** Giant (wide), 4.8 blocks (5.6×). **Two phases** (25% / 75%). **Health:** 12× an Elder Guardian. **Armor:** 11, toughness 5. Never found outside its hall: **50% of naturally spawned Elder Guardians can be the boss** (no rite).
 - **Tells:** deep sea-blue while aiming, curse violet once locked; mint glints for beams.
-- **Signature — Curse Pylons (Hall Curse):** plants strikeable prismarine-brick **pylons** in a ring around it and channels the curse (6.5 s). While any pylon stands, everyone in the hall gets **Darkness** and **Mining Fatigue** refreshed each second. **Break every pylon** to lift the curse on the spot and leave it dazed 2.0 s (the opening); an unchannelled run scatters the remaining pylons.
+- **Signature — Curse Pylons (Hall Curse):** plants strikeable prismarine-brick **pylons** in a ring around it and channels the curse (6.5 s). While any pylon stands, everyone in the hall gets **Darkness** and **Mining Fatigue** refreshed each second, and the curse heals the Elder 1.5% of his health per standing pylon (up to three) every second. **Break every pylon** to lift the curse on the spot, stop the healing and leave it dazed 2.0 s (the opening); an unchannelled run scatters the remaining pylons.
 - **Beam Cross (Soul):** two 17-block crossing beam strips (1.4 wide; one along the bearing to its prey), 12 Soul each, 60% at the arm ends; stand in a corner between the arms.
 - **Tide Push (Physical, shield blocks):** an 11-block circle bursts outward, 11 (50% rim) + strong shove and lift; no safe centre.
 - **Deep Pressure (Soul):** an 11.5-block circle of crushing pressure charges around it, with one small mint **pocket of air** (3-block safe ring, 5.5 from the centre); at the lock everyone inside the big circle takes 12 Soul except whoever stands in the pocket. Run out or stand in the pocket.
@@ -743,7 +751,7 @@ does (skull volleys, its armored half).
   - Witch: **The Coven Matriarch**.
   - Wither Skeleton: **The Cinder Knight**.
   - Wolf: **The Grey Alpha**.
-  - Zombie Villager: **The Rotting Villager**.
+  - Villager: **The Greedy Villager**.
   - Zombified Piglin: **The Wrathful Dead**.
 - **Mini-bosses:**
   - Creaking: **Pale Creaking**.

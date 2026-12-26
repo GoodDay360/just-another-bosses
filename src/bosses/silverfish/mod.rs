@@ -330,7 +330,8 @@ impl Brain for Nest {
         let target = cx.pick_target(rng, REACH, self.last)?;
         let target_id = target.id();
         self.last = Some(target_id);
-        let low = phase > 0 && cx.health_fraction() <= 0.5;
+        // Phase 2 fights with the full kit from the very start.
+        let low = phase > 0;
         let close = match (cx.position(), target.position(&*cx.host)) {
             (Some(me), Some(t)) => shape::flat_distance(me, t) <= aim::value("gnaw.radius", 3.4, 1.5, 8.0) + 1.5,
             _ => false,
@@ -398,7 +399,7 @@ impl Brain for Nest {
             self.summon_in -= 1;
         }
         self.prune_adds(cx);
-        if !self.enraged && phase > 0 && cx.health_fraction() <= 0.5 {
+        if !self.enraged && phase > 0 {
             self.enraged = true;
             self.second_wind = true;
         }

@@ -311,7 +311,7 @@ that moves and keeps attacking until it is put down for good.
 
 > *"I do not fear you, and I will not stop fighting."*
 
-### The Rotting Villager (Zombie Villager)
+### The Greedy Villager (Villager)
 
 The rot took this villager's village and everyone in it, then took its voice. It kept the emerald
 it was paid with and the trade it knew, and it still stands where its stall used to be. The Rift

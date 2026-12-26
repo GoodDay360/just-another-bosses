@@ -247,12 +247,17 @@ impl MobBoss {
 
     /// Its hide, its blows, and the effects it keeps on itself.
     fn attributes(&mut self, cx: &mut Ctx<'_>) {
+        let (armor, toughness) = health::boss_hide(
+            self.profile.name,
+            self.settings.base_armor,
+            self.settings.base_toughness,
+        );
         cx.living
-            .set_attribute_base(cx.host, "minecraft:armor", self.settings.base_armor);
+            .set_attribute_base(cx.host, "minecraft:armor", armor);
         cx.living.set_attribute_base(
             cx.host,
             "minecraft:armor_toughness",
-            self.settings.base_toughness,
+            toughness,
         );
         cx.living.set_attribute_base(
             cx.host,
@@ -346,7 +351,8 @@ impl MobBoss {
             return self.profile.phase1_pool.to_vec();
         }
         let fraction = self.fraction;
-        if fraction > 0.5 && !self.profile.half_pool.is_empty() {
+        // The second phase brings the whole kit out at once, not only below half health.
+        if self.phase == 0 && fraction > 0.5 && !self.profile.half_pool.is_empty() {
             return self.profile.half_pool.to_vec();
         }
         (0..self.ability_count()).collect()

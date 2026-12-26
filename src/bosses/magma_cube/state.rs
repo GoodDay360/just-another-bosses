@@ -19,6 +19,8 @@ struct Fight {
     crust_left: i32,
     split_in: i32,
     adds: Vec<(u32, i32)>,
+    /// Countdown to the next sizzle-heal while the shell is hot.
+    heal_in: i32,
 }
 
 static FIGHTS: Mutex<Vec<Fight>> = Mutex::new(Vec::new());
@@ -37,6 +39,7 @@ pub fn ensure(owner: u32) {
             crust_left: 0,
             split_in: 0,
             adds: Vec::new(),
+            heal_in: 20,
         });
     }
 }
@@ -65,6 +68,7 @@ pub fn cool(cx: &mut Ctx<'_>, ticks: i32) -> bool {
         let was = f.hot;
         f.hot = false;
         f.crust_left = f.crust_left.max(ticks).max(1);
+        f.heal_in = 20;
         was
     };
     if let Some(key) = cx.host.effect_key("minecraft:resistance") {
@@ -95,7 +99,9 @@ pub fn push_add(owner: u32, id: u32, ticks: i32) {
     }
 }
 
-/// Keeps the hot shell's Resistance on (`amp` 4: full while hot) — call while hot.
+/// Keeps the hot shell's Resistance on (`amp` 4: full while hot) — call while hot. While the
+/// shell stays hot it also knits itself: once a second it heals 2% of its health (the Crust &
+/// Core gimmick: cool it, or it slowly mends).
 pub fn keep_hot(cx: &mut Ctx<'_>, owner: u32) {
     if !is_hot(owner) {
         return;
@@ -103,6 +109,26 @@ pub fn keep_hot(cx: &mut Ctx<'_>, owner: u32) {
     if let Some(key) = cx.host.effect_key("minecraft:resistance") {
         let effect = ActiveEffect::new(key, 40, 4, true, false, false);
         cx.living.add_effect(cx.host, &effect);
+    }
+    let due = {
+        let mut list = fights();
+        match list.iter_mut().find(|f| f.owner == owner) {
+            Some(f) if f.hot => {
+                f.heal_in -= 1;
+                if f.heal_in <= 0 {
+                    f.heal_in = 20;
+                    true
+                } else {
+                    false
+                }
+            }
+            _ => false,
+        }
+    };
+    if due {
+        let max = cx.living.max_health(&*cx.host).unwrap_or(20.0);
+        cx.living.heal(cx.host, max * 0.02);
+        // The cooled shell resets its timer so it starts hot again at full vigour.
     }
 }
 

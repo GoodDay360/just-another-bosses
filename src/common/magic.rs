@@ -116,6 +116,17 @@ pub fn style(key: &str) -> &'static CircleStyle {
         .unwrap_or(&STYLES[0])
 }
 
+/// How large boss `key`'s circle is, in blocks of radius: large, scaled to the boss's own size
+/// (a duelist's is 7.5 across — 15 blocks — and a giant's 12.5 — 25 blocks).
+pub fn radius(key: &str) -> f64 {
+    let height = crate::common::sizes::ROWS
+        .iter()
+        .find(|row| row.boss == key)
+        .map(|row| row.height)
+        .unwrap_or(4.0);
+    (height * 2.0).clamp(7.5, 12.5)
+}
+
 // --- The arcane sounds -----------------------------------------------------------------------
 
 /// A circle opening: a low resonant hum, crystal resonance climbing, a spoken word.
@@ -182,7 +193,7 @@ fn star_points(center: P, radius: f64, sides: u8, step: u8, phase: f64) -> Vec<P
             center[2] + a.sin() * radius,
         ]
     };
-    let samples = ((radius * 1.1) as usize).clamp(4, 10);
+    let samples = ((radius * 1.25) as usize).clamp(5, 14);
     let mut pts = Vec::with_capacity(sides * samples);
     for i in 0..sides {
         let a = corner(i);
@@ -228,7 +239,7 @@ pub fn draw(
     let edge = Look::fade(style.edge, style.core, 1.1);
     let halo = Look::dust(style.deep, 1.7);
 
-    let density = |scale: f64| -> usize { ((r * 11.0 * scale).round() as usize).clamp(16, 48) };
+    let density = |scale: f64| -> usize { ((r * 10.0 * scale).round() as usize).clamp(24, 96) };
     // Outer double ring.
     let outer = ring_points(ground, r, density(1.0), spin.to_radians());
     look::draw(host, level, &core, &outer, Tier::Show);
@@ -240,8 +251,8 @@ pub fn draw(
     for i in 0..runes {
         let a = spin.to_radians() + i as f64 / runes as f64 * std::f64::consts::TAU;
         let rr = r * 0.84;
-        let w = r * 0.045;
-        let h = r * 0.075;
+        let w = r * 0.04;
+        let h = r * 0.065;
         let (s, c) = a.sin_cos();
         let centre = [ground[0] + c * rr, ground[1], ground[2] + s * rr];
         // diamond: out, side, in, other side
@@ -300,7 +311,7 @@ impl MagicCircle {
         Self {
             at,
             style,
-            radius: 3.4,
+            radius: 8.0,
             ticks: ticks.max(1),
             t: 0,
             sound: None,
@@ -428,7 +439,7 @@ impl Sigil {
     fn spawn(&mut self, host: &mut dyn ServerHost, dimension: &str) {
         self.spawned = true;
         let ground = ground(self.at, 0.07);
-        let scale = (self.radius * 0.3) as f32;
+        let scale = (self.radius * 0.27) as f32;
         self.text = fx::summon_helper(
             host,
             dimension,
@@ -438,7 +449,7 @@ impl Sigil {
         );
         let motes = (self.style.sides as usize).clamp(4, 10);
         for _ in 0..motes {
-            let scale = (self.radius * 0.16) as f32;
+            let scale = (self.radius * 0.14) as f32;
             let nbt = fx::item_display(self.style.item, scale, self.style.core as i32, 2);
             if let Some(id) =
                 fx::summon_helper(host, dimension, "minecraft:item_display", ground, nbt)
