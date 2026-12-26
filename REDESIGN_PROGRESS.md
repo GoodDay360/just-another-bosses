@@ -210,3 +210,10 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   - Elder Guardian: curse heals 1.5% max health per standing pylon each second.
   - Magma Cube: hot shell heals 2% max health a second until cooled.
 - Version 0.6.0; docs updated; graph refreshed; pushed main + build.
+
+## 0.6.0 addendum (2026-12-27)
+
+- **Ravager:** new phase-2-only **Unstoppable Charge**: warning sound + locked 20-block lane,
+  charges unstoppably smashing breakable blocks (no drops), stops at 20 blocks or in front of an
+  unbreakable/container block, stuns 2.8 s with `entity.ravager.stunned` and dizzy motes. Phase 1
+  no longer skips 45% of its turns.
