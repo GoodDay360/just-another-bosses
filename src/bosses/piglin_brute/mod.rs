@@ -116,9 +116,7 @@ static SPEC: VariantSpec = VariantSpec {
 
 /// Whether `id` is the summoned brute (the marker tag), not a natural one.
 pub fn is_marked(host: &dyn Host, id: u32) -> bool {
-    host.entity(id)
-        .and_then(|entity| entity.tags(host))
-        .is_some_and(|tags| tags.iter().any(|tag| tag == MARKER_TAG))
+    crate::common::phases::is_marked(host, id, MARKER_TAG)
 }
 
 pub fn new(id: u32) -> Box<dyn Boss> {

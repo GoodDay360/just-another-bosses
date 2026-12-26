@@ -138,11 +138,9 @@ pub fn on_item(host: &mut dyn ServerHost, entity: mod_api::EntityRef, dimension:
     rite::on_item(host, entity, dimension);
 }
 
-/// Whether entity `id` carries `marker`.
+/// Whether entity `id` carries `marker`, or a phase tag (a raised later phase).
 pub fn is_marked(host: &dyn Host, id: u32, marker: &str) -> bool {
-    host.entity(id)
-        .and_then(|entity| entity.tags(host))
-        .is_some_and(|tags| tags.iter().any(|tag| tag == marker))
+    crate::common::phases::is_marked(host, id, marker)
 }
 
 /// One boss's whole config file, generated from its profile and ability defaults.

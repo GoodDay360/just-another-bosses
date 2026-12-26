@@ -26,8 +26,8 @@ use std::collections::HashSet;
 use std::sync::Mutex;
 
 use mod_api::{
-    AttributeModifier, AttributeOperation, BossBarColor, BossBarRef, EntityRef, Identifier,
-    LevelRef, LivingRef, ModifierLifetime, ServerHost, Tag, Text,
+    AttributeModifier, AttributeOperation, BossBarColor, BossBarRef, EntityRef, Host,
+    Identifier, LevelRef, LivingRef, ModifierLifetime, ServerHost, Tag, Text,
 };
 
 use crate::common::boss::{Ctx, distance};
@@ -484,6 +484,22 @@ pub fn take_rising(host: &mut dyn ServerHost, entity: EntityRef) -> bool {
 
 const PHASE_TAG: &str = "just_another_bosses.phase_";
 
+/// Whether `tag` is a phase identity tag (`just_another_bosses.phase_N`).
+pub fn is_phase_tag(tag: &str) -> bool {
+    tag.strip_prefix(PHASE_TAG)
+        .is_some_and(|number| number.parse::<usize>().is_ok())
+}
+
+/// Whether entity `id` is a boss body: it carries `marker` (its rite put it on its first
+/// body), or a phase tag (a later phase raised by the false end, which arrives without the
+/// marker). Every boss's `is_marked` must read this, or a raised phase comes back as a plain
+/// vanilla mob.
+pub fn is_marked(host: &dyn Host, id: u32, marker: &str) -> bool {
+    host.entity(id)
+        .and_then(|entity| entity.tags(host))
+        .is_some_and(|tags| tags.iter().any(|tag| tag == marker || is_phase_tag(tag)))
+}
+
 /// The phase index saved on `entity`, if any.
 pub fn saved_phase(host: &dyn ServerHost, entity: EntityRef) -> Option<usize> {
     entity
@@ -771,6 +787,15 @@ mod tests {
             "[phase_1]\nhealth_percent = 0\n[phase_2]\nhealth_percent = 0\n",
         );
         assert_eq!(shares("shares_zero"), [0.5, 0.5]);
+    }
+
+    #[test]
+    fn phase_tags_mark_a_raised_boss_without_its_rite_marker() {
+        assert!(is_phase_tag("just_another_bosses.phase_0"));
+        assert!(is_phase_tag("just_another_bosses.phase_12"));
+        assert!(!is_phase_tag("just_another_bosses.phase_"));
+        assert!(!is_phase_tag("just_another_bosses.phase_x"));
+        assert!(!is_phase_tag("just_another_bosses.vindicator"));
     }
 
     #[test]

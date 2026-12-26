@@ -1,10 +1,10 @@
 //! Undead bosses never burn in the sun: the Rift's hold on them keeps the daylight off.
 //!
 //! The vanilla way: an undead mob wearing a head-slot item does not catch fire in sunlight.
-//! Each undead boss is given its kind's own non-damageable head item (a zombie head, a skeleton
-//! skull, a carved pumpkin) when its head slot is empty, so the sun never burns it and the
-//! item never wears out. `src/lib.rs` also refuses `on_fire` damage as a backstop, and puts out
-//! a boss that is already alight (e.g., one that walked into fire).
+//! Each undead boss is given a non-damageable head item (a carved pumpkin; the zombie keeps
+//! its zombie head) when its head slot is empty, so the sun never burns it and the item never
+//! wears out. `src/lib.rs` also refuses `on_fire` damage as a backstop, and puts out a boss
+//! that is already alight (e.g., one that walked into fire).
 use mod_api::{EntityRef, EquipmentSlot, Host, Identifier, ItemStack, ServerHost};
 
 /// Vanilla undead kinds that sunlight would burn.
@@ -35,21 +35,22 @@ pub fn entity_is_undead(host: &dyn Host, entity: EntityRef) -> bool {
         .is_some_and(|kind| is_undead(kind.id(host).as_str()))
 }
 
-/// The non-damageable head item that keeps the sun off each undead kind. The Wither keeps its
-/// own look and is left out (it does not burn in the sun anyway).
+/// The non-damageable head item that keeps the sun off each undead kind: a carved pumpkin,
+/// except the zombie, which keeps its zombie head. The Wither keeps its own look and is left
+/// out (it does not burn in the sun anyway).
 pub fn head_item(kind: &str) -> Option<&'static str> {
     match kind {
-        "minecraft:zombie"
-        | "minecraft:zombie_villager"
+        "minecraft:zombie" => Some("minecraft:zombie_head"),
+        "minecraft:zombie_villager"
         | "minecraft:husk"
         | "minecraft:drowned"
+        | "minecraft:skeleton"
+        | "minecraft:stray"
+        | "minecraft:bogged"
+        | "minecraft:wither_skeleton"
+        | "minecraft:phantom"
         | "minecraft:zombified_piglin"
-        | "minecraft:zoglin" => Some("minecraft:zombie_head"),
-        "minecraft:skeleton" | "minecraft:stray" | "minecraft:bogged" => {
-            Some("minecraft:skeleton_skull")
-        }
-        "minecraft:wither_skeleton" => Some("minecraft:wither_skeleton_skull"),
-        "minecraft:phantom" => Some("minecraft:carved_pumpkin"),
+        | "minecraft:zoglin" => Some("minecraft:carved_pumpkin"),
         _ => None,
     }
 }
