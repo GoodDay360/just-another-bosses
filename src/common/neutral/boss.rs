@@ -4,7 +4,7 @@
 //! attacks, chooses from the profile's pools (above/below half health; a mini's phase 1 teases
 //! a few), plays the arrival, the false end and the final death, and cleans up everything it
 //! changed on the entity. A mini-boss's phase 1 death schedules phase 2 with a short, randomized
-//! silence and a [`Transition`] prelude (the body pulling itself back together).
+//! silence and a rift-opening prelude (`common::rise::RiftRise`).
 use std::sync::Arc;
 
 use mod_api::{EntityRef, EquipmentSlot, Host, Identifier, ItemStack, ServerHost, Tag};
@@ -17,7 +17,7 @@ use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
 use crate::common::kit::{Mood, Presence};
-use crate::common::phases::{self, Bar, Phase, Prelude};
+use crate::common::phases::{self, Bar, Phase};
 use crate::common::rng::Rng;
 use crate::common::souls_power;
 use crate::common::speech;
@@ -65,6 +65,8 @@ impl Settings {
 enum State {
     Idle { cooldown: i32 },
     Attacking(Box<dyn Attack>),
+    /// Arriving into this phase: invulnerable, no attacks.
+    Rising { tick: i32 },
     Dead,
 }
 
@@ -121,6 +123,10 @@ impl MobBoss {
 
     fn mini(&self) -> bool {
         self.profile.phase_count() > 1
+    }
+
+    fn last_phase(&self) -> bool {
+        self.phase + 1 >= self.profile.phase_count()
     }
 
     fn phase_of(&self, index: usize) -> Arc<Phase> {
@@ -181,7 +187,7 @@ impl MobBoss {
             self.adopt_weapon(cx);
         }
         if self.mini() {
-            phases::guard(self.id, true);
+            phases::guard(self.id, !self.last_phase());
         }
         self.apply_looks(cx);
         if let Some(kit) = self.profile.kit {
@@ -194,6 +200,9 @@ impl MobBoss {
         }
         if fresh {
             self.greet(cx);
+        }
+        if phases::take_rising(cx.host, cx.entity) {
+            self.state = State::Rising { tick: 0 };
         }
     }
 
@@ -331,8 +340,11 @@ impl MobBoss {
     }
 
     fn next_cooldown(&mut self, rate: f64) -> i32 {
-        self.cadence
-            .next(&mut self.rng, &self.settings.cadence, rate)
+        self.cadence.next(
+            &mut self.rng,
+            &self.settings.cadence,
+            rate * crate::common::tuning::CADENCE_RATE,
+        )
     }
 
     /// Starts the next attack from the pool the phase and health allow.
@@ -469,7 +481,11 @@ impl MobBoss {
             spoke: false,
             prelude: Some(match self.profile.kit.and_then(|kit| kit.prelude()) {
                 Some(prelude) => prelude,
-                None => Box::new(Transition::new(self.profile)),
+                None => Box::new(crate::common::rise::RiftRise::new(
+                    self.profile.death_item,
+                    glow(self.profile.death_color),
+                    self.profile.voice,
+                )),
             }),
         };
         phases::schedule(rise);
@@ -499,6 +515,29 @@ impl Boss for MobBoss {
             self.apply_looks(cx);
         }
         let phase = self.current_phase();
+        let rising_tick = if let State::Rising { tick } = &self.state {
+            Some(*tick)
+        } else {
+            None
+        };
+        if let Some(tick) = rising_tick {
+            self.set_paused(cx.host, true);
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+            crate::common::rise::play_rise(cx, tick, &phase, self.profile.voice);
+            if tick + 1 >= crate::common::rise::RISE_TICKS {
+                self.set_paused(cx.host, false);
+                self.state = State::Idle {
+                    cooldown: self.profile.first_cooldown / 2,
+                };
+                self.scaling.refresh();
+            } else {
+                self.state = State::Rising { tick: tick + 1 };
+            }
+            self.bar.tick(cx, &phase);
+            return;
+        }
+        phases::guard(self.id, self.mini() && !self.last_phase());
         let enraged = self.enraged(cx);
         if self.presence.is_some() {
             let mood = Mood {
@@ -548,7 +587,7 @@ impl Boss for MobBoss {
                     State::Idle { cooldown: 20 }
                 }
             }
-            State::Dead => State::Dead,
+            State::Rising { .. } | State::Dead => State::Dead,
         };
     }
 
@@ -590,139 +629,6 @@ fn is_player(host: &dyn Host, entity: EntityRef) -> bool {
     entity
         .kind(host)
         .is_some_and(|kind| kind.id(host).as_str() == "minecraft:player")
-}
-
-/// The prelude of a mini-boss's second phase: its body's pieces pull back into its shape, then
-/// the new body tears out. Removed as the phase rises.
-pub struct Transition {
-    profile: &'static Profile,
-    spawned: bool,
-    pieces: Vec<u32>,
-}
-
-impl Transition {
-    pub fn new(profile: &'static Profile) -> Self {
-        Self {
-            profile,
-            spawned: false,
-            pieces: Vec::new(),
-        }
-    }
-}
-
-impl Prelude for Transition {
-    fn ticks(&self) -> i32 {
-        70
-    }
-
-    fn tick(
-        &mut self,
-        host: &mut dyn ServerHost,
-        dimension: &str,
-        level: mod_api::LevelRef,
-        at: [f64; 3],
-        t: i32,
-    ) {
-        let ticks = self.ticks();
-        if !self.spawned {
-            self.spawned = true;
-            for index in 0..16 {
-                let angle = index as f64 / 16.0 * std::f64::consts::TAU;
-                let radius = 3.0 + (index % 3) as f64 * 0.7;
-                let spot = [
-                    at[0] + angle.cos() * radius,
-                    at[1] + 0.4 + (index % 4) as f64 * 0.7,
-                    at[2] + angle.sin() * radius,
-                ];
-                let nbt = fx::item_display(
-                    self.profile.death_item,
-                    1.2,
-                    glow(self.profile.death_color),
-                    2,
-                );
-                if let Some(id) = fx::summon_helper(
-                    host,
-                    dimension,
-                    "minecraft:item_display",
-                    spot,
-                    nbt,
-                ) {
-                    self.pieces.push(id);
-                }
-            }
-            fx::sound(host, level, self.profile.voice, at, 4.0, 0.5);
-            fx::sound(
-                host,
-                level,
-                "minecraft:entity.lightning_bolt.thunder",
-                at,
-                3.0,
-                0.7,
-            );
-        }
-        let p = (t as f64 / ticks as f64).min(1.0);
-        let pull = p * p;
-        for (index, id) in self.pieces.iter().enumerate() {
-            let angle = index as f64 / 16.0 * std::f64::consts::TAU + t as f64 * 0.18;
-            let radius = (3.0 + (index % 3) as f64 * 0.7) * (1.0 - pull);
-            let spot = [
-                at[0] + angle.cos() * radius,
-                at[1] + 0.4 + (1.0 - pull) * ((index % 4) as f64 * 0.7),
-                at[2] + angle.sin() * radius,
-            ];
-            if let Some(entity) = host.entity(*id) {
-                entity.teleport_to(host, spot, Some([8.0, 0.0]));
-            }
-        }
-        if t % 3 == 0 {
-            let ring = fx::ring(
-                [at[0], at[1] + 0.15, at[2]],
-                (4.2 * (1.0 - pull)).max(0.6),
-                36,
-                t as f64 * 0.1,
-            );
-            fx::dust_points(host, level, self.profile.death_color, 1.3, &ring);
-        }
-        if let Some(particles) = fx::particles() {
-            fx::burst(
-                host,
-                level,
-                particles.crit,
-                [at[0], at[1] + 1.2, at[2]],
-                [1.2; 3],
-                0.1,
-                4,
-            );
-        }
-        if t + 1 >= ticks {
-            fx::sound(
-                host,
-                level,
-                "minecraft:entity.generic.explode",
-                at,
-                3.0,
-                0.6,
-            );
-            if let Some(particles) = fx::particles() {
-                fx::burst(
-                    host,
-                    level,
-                    particles.large_smoke,
-                    at,
-                    [2.0; 3],
-                    0.1,
-                    40,
-                );
-            }
-            fx::dust(host, level, self.profile.death_color, 2.0, at, [1.8; 3], 0.12, 50);
-        }
-    }
-
-    fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        for id in self.pieces.drain(..) {
-            fx::discard_helper(host, id);
-        }
-    }
 }
 
 fn glow(rgb: [f32; 3]) -> i32 {

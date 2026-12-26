@@ -48,6 +48,7 @@ impl Kind {
         boss: Option<EntityRef>,
     ) -> bool {
         let kind = self.damage_type(boss.is_some());
+        let amount = crate::common::tuning::scale_damage(&*host, boss, target, amount);
         target.hurt(host, kind, amount, direct, boss) == Some(true)
     }
 }

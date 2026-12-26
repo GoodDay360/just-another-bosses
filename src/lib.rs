@@ -345,13 +345,16 @@ impl Hooks for Mod {
         if event.kind == "minecraft:warden" && event.source.damage_type == "minecraft:in_wall" {
             return Flow::Cancel;
         }
-        // The Hollow never burns in the sun (its ward keeps the daylight off), and it cannot be
-        // suffocated by being walled in: no cheap kill for the giant.
+        // Undead bosses never burn in the sun: the Rift's hold keeps the daylight off them.
+        if event.source.damage_type == "minecraft:on_fire"
+            && common::undead::is_undead(event.kind)
+            && u32::try_from(event.entity).is_ok_and(common::health::is_boss)
+        {
+            return Flow::Cancel;
+        }
+        // The Hollow cannot be suffocated by being walled in: no cheap kill for the giant.
         if event.kind == "minecraft:zombie"
-            && matches!(
-                event.source.damage_type,
-                "minecraft:on_fire" | "minecraft:in_wall"
-            )
+            && event.source.damage_type == "minecraft:in_wall"
             && u32::try_from(event.entity).is_ok_and(common::health::is_boss)
         {
             return Flow::Cancel;
@@ -545,6 +548,10 @@ impl Hooks for Mod {
                 boss.clean_up(host);
                 return false;
             };
+            // Undead bosses never burn in the sun: keep the fire off them every tick.
+            if common::undead::entity_is_undead(host, entity) {
+                entity.extinguish_fire(host);
+            }
             let mut cx = Ctx {
                 host: &mut *host,
                 dimension,

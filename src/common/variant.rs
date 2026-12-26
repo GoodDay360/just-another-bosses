@@ -26,9 +26,7 @@ use crate::common::souls;
 use crate::common::speech;
 
 /// Ticks a rising phase spends on its arrival (roar, ring, shockwave).
-const RISE: i32 = 60;
-/// The shockwave's tick in that arrival.
-const RISE_SHOCKWAVE: i32 = 44;
+const RISE: i32 = crate::common::rise::RISE_TICKS;
 
 /// What a the `common::summoned` brain boss is: identity, phases and its defaults.
 pub struct VariantSpec {
@@ -193,6 +191,8 @@ pub struct Variant {
     cache_in: i32,
     settings_in: i32,
     size_in: i32,
+    /// Ticks to the next check that it is still after a player.
+    aggro_in: i32,
     loaded: bool,
     dead: bool,
     paused: bool,
@@ -216,6 +216,7 @@ impl Variant {
             cache_in: 0,
             settings_in: 0,
             size_in: 0,
+            aggro_in: 0,
             loaded: false,
             dead: false,
             paused: false,
@@ -348,8 +349,11 @@ impl Variant {
 
     fn next_cooldown(&mut self, health: f32) -> i32 {
         let rate = self.brain.rate(self.phase, health);
-        self.cadence
-            .next(&mut self.rng, &self.settings.cadence, rate)
+        self.cadence.next(
+            &mut self.rng,
+            &self.settings.cadence,
+            rate * crate::common::tuning::CADENCE_RATE,
+        )
     }
 
     /// It died: its words, its effects, the next phase after a jittered silence, or the true end.
@@ -400,7 +404,7 @@ impl Variant {
         // The silence is never the same length twice: 80% to 120% of its configured delay.
         let delay = (next_phase.delay as f64 * self.rng.range(0.8, 1.2)).round() as i32;
         let prelude = self.brain.transition(self.phase).or_else(|| {
-            Some(Box::new(Transition::new(
+            Some(Box::new(crate::common::rise::RiftRise::new(
                 self.spec.icon,
                 self.spec.glow,
                 self.spec.transition_sound,
@@ -424,38 +428,30 @@ impl Variant {
         });
     }
 
-    /// The arrival into a phase that just rose: a roar, a closing ring, a shockwave, then the fight.
-    fn rise(&mut self, cx: &mut Ctx<'_>, tick: i32, phase: &Phase) -> Progress {
-        if tick == 0 {
-            phases::apply_name(cx.host, cx.entity, phase);
-            phases::apply_size(cx.host, cx.living, phase);
+    /// Keeps it after a player: if its vanilla AI has lost its target, pick one in reach.
+    fn aggravate(&mut self, cx: &mut Ctx<'_>) {
+        self.aggro_in -= 1;
+        if self.aggro_in > 0 {
+            return;
         }
-        let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) else {
-            return Progress::Running;
-        };
-        if tick == 0 {
-            fx::sound(
-                cx.host,
-                cx.level,
-                self.spec.transition_sound,
-                at,
-                5.0,
-                0.7,
-            );
-            fx::burst(cx.host, cx.level, particles.large_smoke, at, [1.6; 3], 0.1, 50);
-            fx::burst(cx.host, cx.level, particles.soul, at, [1.2; 3], 0.08, 40);
+        self.aggro_in = 20;
+        let after_player = cx.target().is_some_and(|target| {
+            let entity = target.entity();
+            entity
+                .kind(&*cx.host)
+                .is_some_and(|kind| kind.id(&*cx.host).as_str() == "minecraft:player")
+                && cx
+                    .host
+                    .living(entity)
+                    .and_then(|living| living.health(&*cx.host))
+                    .is_some_and(|health| health > 0.0)
+        });
+        if after_player {
+            return;
         }
-        if tick < RISE_SHOCKWAVE {
-            let radius = 6.0 * (1.0 - tick as f64 / RISE_SHOCKWAVE as f64) + 0.5;
-            let ring = fx::ring([at[0], at[1] - 0.5, at[2]], radius, 10, tick as f64 * 0.3);
-            fx::points(cx.host, cx.level, particles.sculk_soul, &ring);
+        if let Some(target) = cx.pick_target(&mut self.rng, self.spec.reach, None) {
+            let _ = target;
         }
-        if tick == RISE_SHOCKWAVE {
-            fx::sound(cx.host, cx.level, self.spec.transition_sound, at, 4.0, 0.6);
-            fx::burst(cx.host, cx.level, particles.explosion, at, [1.2; 3], 0.0, 4);
-            fx::burst(cx.host, cx.level, particles.large_smoke, at, [1.6; 3], 0.1, 60);
-        }
-        Progress::Running
     }
 }
 
@@ -502,7 +498,7 @@ impl Boss for Variant {
                 State::Rising { tick } => tick,
                 _ => 0,
             };
-            self.rise(cx, tick, &phase);
+            crate::common::rise::play_rise(cx, tick, &phase, self.spec.transition_sound);
             if tick + 1 >= RISE {
                 self.set_paused(cx.host, false);
                 self.state = State::Idle {
@@ -517,6 +513,7 @@ impl Boss for Variant {
             return;
         }
         self.scaling.tick(cx, phase.health_share);
+        self.aggravate(cx);
         self.armor.tick(cx, &self.settings.armor);
         self.brain.tick(cx, &mut self.rng, self.phase);
         let health = cx.health_fraction();
@@ -675,92 +672,6 @@ pub fn gear(host: &mut dyn ServerHost, id: &str, name: &str, glint: bool) -> Opt
         let _ = stack.set_components(patch);
     }
     Some(stack)
-}
-
-// The generic phase transition: a ring of the boss's icon spirals into its spot while the
-// silence holds, then bursts. Display entities only, removed by `clean_up` as the phase rises.
-
-struct Transition {
-    icon: &'static str,
-    glow: i32,
-    sound: &'static str,
-    pieces: Vec<u32>,
-}
-
-impl Transition {
-    fn new(icon: &'static str, glow: i32, sound: &'static str) -> Self {
-        Self {
-            icon,
-            glow,
-            sound,
-            pieces: Vec::new(),
-        }
-    }
-}
-
-impl Prelude for Transition {
-    fn ticks(&self) -> i32 {
-        70
-    }
-
-    fn tick(
-        &mut self,
-        host: &mut dyn ServerHost,
-        dimension: &str,
-        level: mod_api::LevelRef,
-        at: [f64; 3],
-        t: i32,
-    ) {
-        let Some(particles) = fx::particles() else {
-            return;
-        };
-        if t == 0 {
-            for index in 0..12 {
-                let angle = index as f64 / 12.0 * std::f64::consts::TAU;
-                let spot = [
-                    at[0] + angle.cos() * 4.0,
-                    at[1] + 0.5 + (index % 3) as f64 * 0.8,
-                    at[2] + angle.sin() * 4.0,
-                ];
-                let nbt = fx::item_display(self.icon, 1.1, self.glow, 4);
-                if let Some(id) =
-                    fx::summon_helper(host, dimension, "minecraft:item_display", spot, nbt)
-                {
-                    self.pieces.push(id);
-                }
-            }
-            fx::sound(host, level, self.sound, at, 5.0, 0.6);
-            fx::burst(host, level, particles.large_smoke, at, [1.5; 3], 0.05, 40);
-        }
-        let p = (t as f64 / self.ticks() as f64).min(1.0);
-        let radius = 4.0 * (1.0 - p) + 0.3;
-        for (index, id) in self.pieces.iter().enumerate() {
-            let angle = index as f64 / 12.0 * std::f64::consts::TAU + t as f64 * 0.18;
-            let spot = [
-                at[0] + angle.cos() * radius,
-                at[1] + 0.5 + (index % 3) as f64 * 0.8 + p * 2.0,
-                at[2] + angle.sin() * radius,
-            ];
-            if let Some(display) = host.entity(*id) {
-                display.teleport_to(host, spot, Some([t as f32 * 20.0 + index as f32 * 30.0, 0.0]));
-            }
-        }
-        if t % 5 == 0 {
-            let ring = fx::ring([at[0], at[1] + 0.1, at[2]], radius, 12, -t as f64 * 0.2);
-            fx::points(host, level, particles.soul, &ring);
-        }
-        if t + 1 >= self.ticks() {
-            fx::burst(host, level, particles.explosion, at, [1.0; 3], 0.0, 3);
-            fx::burst(host, level, particles.large_smoke, at, [1.8; 3], 0.1, 60);
-            fx::sound(host, level, self.sound, at, 4.0, 0.5);
-        }
-    }
-
-    fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        for id in self.pieces.drain(..) {
-            fx::discard_helper(host, id);
-        }
-    }
 }
 
 // The death burst: the boss's icon tears inward, then scatters. Ticked from the server tick

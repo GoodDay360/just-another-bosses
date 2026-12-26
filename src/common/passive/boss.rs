@@ -17,7 +17,7 @@ use crate::common::config;
 use crate::common::fx;
 use crate::common::health;
 use crate::common::kit::{Mood, Presence};
-use crate::common::phases::{self, Bar, Phase, Prelude};
+use crate::common::phases::{self, Bar, Phase};
 use crate::common::rng::Rng;
 use crate::common::souls;
 use crate::common::speech;
@@ -63,6 +63,8 @@ enum State {
     Attacking(Box<dyn Attack>),
     /// The below-50% turn: a short roar, then the full kit.
     Enrage { left: i32 },
+    /// Arriving into this phase: invulnerable, no attacks.
+    Rising { tick: i32 },
     Dead,
 }
 
@@ -235,9 +237,7 @@ impl MobBoss {
             }
         }
         if rising {
-            self.state = State::Idle {
-                cooldown: self.profile.first_cooldown / 2,
-            };
+            self.state = State::Rising { tick: 0 };
         }
         self.last_health = cx.living.health(&*cx.host).unwrap_or(0.0);
     }
@@ -341,7 +341,11 @@ impl MobBoss {
     }
 
     fn next_cooldown(&mut self, rate: f64) -> i32 {
-        self.cadence.next(&mut self.rng, &self.settings.cadence, rate)
+        self.cadence.next(
+            &mut self.rng,
+            &self.settings.cadence,
+            rate * crate::common::tuning::CADENCE_RATE,
+        )
     }
 
     /// How many abilities it has: its kit's, or its shared patterns'.
@@ -530,7 +534,11 @@ impl MobBoss {
             spoke: false,
             prelude: Some(match self.profile.kit.and_then(|kit| kit.prelude()) {
                 Some(prelude) => prelude,
-                None => Box::new(MiniRise::new(self.profile)),
+                None => Box::new(crate::common::rise::RiftRise::new(
+                    self.profile.death.display.unwrap_or(self.profile.advancement.icon),
+                    self.profile.death.glow,
+                    self.profile.spawn_sound,
+                )),
             }),
         });
     }
@@ -558,6 +566,28 @@ impl Boss for MobBoss {
             cx.entity.merge_nbt(cx.host, defuse_nbt());
         }
         let phase = self.phase();
+        let rising_tick = if let State::Rising { tick } = &self.state {
+            Some(*tick)
+        } else {
+            None
+        };
+        if let Some(tick) = rising_tick {
+            self.set_paused(cx.host, true);
+            health::set_invulnerable(self.id);
+            self.scaling.refresh();
+            crate::common::rise::play_rise(cx, tick, &phase, self.profile.spawn_sound);
+            if tick + 1 >= crate::common::rise::RISE_TICKS {
+                self.set_paused(cx.host, false);
+                self.state = State::Idle {
+                    cooldown: self.profile.first_cooldown / 2,
+                };
+                self.scaling.refresh();
+            } else {
+                self.state = State::Rising { tick: tick + 1 };
+            }
+            self.bar.tick(cx, &phase);
+            return;
+        }
         self.bar.tick(cx, &phase);
         self.scaling.tick(cx, phase.health_share);
         // While a next phase is left, its death brings it.
@@ -674,7 +704,7 @@ impl Boss for MobBoss {
                     State::Idle { cooldown: 20 }
                 }
             }
-            State::Dead => State::Dead,
+            State::Rising { .. } | State::Dead => State::Dead,
         };
     }
 
@@ -735,102 +765,6 @@ fn defuse_nbt() -> mod_api::Compound {
         unreachable!()
     };
     nbt
-}
-
-/// A phase beginning again: its pieces converge on the spot, then the body tears in.
-pub struct MiniRise {
-    profile: &'static Profile,
-    pieces: Vec<u32>,
-    started: bool,
-}
-
-impl MiniRise {
-    pub fn new(profile: &'static Profile) -> Self {
-        Self {
-            profile,
-            pieces: Vec::new(),
-            started: false,
-        }
-    }
-}
-
-impl Prelude for MiniRise {
-    fn ticks(&self) -> i32 {
-        80
-    }
-
-    fn tick(
-        &mut self,
-        host: &mut dyn ServerHost,
-        dimension: &str,
-        level: mod_api::LevelRef,
-        at: [f64; 3],
-        t: i32,
-    ) {
-        let total = self.ticks();
-        if !self.started {
-            self.started = true;
-            let display = self.profile.death.display.unwrap_or(self.profile.advancement.icon);
-            for index in 0..14 {
-                let angle = index as f64 / 14.0 * std::f64::consts::TAU;
-                let start = [
-                    at[0] + angle.cos() * 4.5,
-                    at[1] + 1.0 + (index % 5) as f64 * 0.9,
-                    at[2] + angle.sin() * 4.5,
-                ];
-                let mut nbt = fx::item_display(display, 0.7, self.profile.death.glow, 2);
-                nbt.insert("Glowing".into(), Tag::Byte(1));
-                if let Some(id) =
-                    fx::summon_helper(host, dimension, "minecraft:item_display", start, nbt)
-                {
-                    self.pieces.push(id);
-                }
-            }
-            fx::sound(
-                host,
-                level,
-                "minecraft:entity.wither.spawn",
-                at,
-                3.5,
-                0.55,
-            );
-        }
-        let p = (t as f64 / total as f64).clamp(0.0, 1.0);
-        let pull = p * p;
-        for (index, id) in self.pieces.iter().enumerate() {
-            let angle = index as f64 / 14.0 * std::f64::consts::TAU + t as f64 * 0.05;
-            let wobble = (1.0 - pull) * 0.8;
-            let here = [
-                at[0] + angle.cos() * 4.5 * (1.0 - pull) + angle.cos() * wobble,
-                at[1] + 1.0 + (index % 5) as f64 * 0.9 * (1.0 - pull) + pull * 1.5,
-                at[2] + angle.sin() * 4.5 * (1.0 - pull) + angle.sin() * wobble,
-            ];
-            if let Some(entity) = host.entity(*id) {
-                entity.teleport_to(host, here, Some([t as f32 * 20.0 + index as f32 * 30.0, 0.0]));
-            }
-        }
-        if t % 3 == 0
-            && let Some(key) = self.profile.enrage_particle.key()
-        {
-            fx::burst(host, level, key, [at[0], at[1] + 2.0, at[2]], [1.6; 3], 0.05, 8);
-        }
-        if t % 20 == 0 && t < total {
-            fx::sound(
-                host,
-                level,
-                "minecraft:entity.warden.heartbeat",
-                at,
-                2.5,
-                0.5,
-            );
-        }
-    }
-
-    fn clean_up(&mut self, host: &mut dyn ServerHost) {
-        for id in self.pieces.drain(..) {
-            fx::discard_helper(host, id);
-        }
-    }
 }
 
 fn item_stack(host: &mut dyn ServerHost, id: &str) -> Option<ItemStack> {
