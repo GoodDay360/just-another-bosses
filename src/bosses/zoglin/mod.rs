@@ -21,6 +21,7 @@ mod charge;
 mod hit;
 mod trample;
 mod tusks;
+mod rite;
 
 pub const KIND: &str = "minecraft:zoglin";
 pub const NAME: &str = "zoglin";
@@ -87,7 +88,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: FUNGUS,
     glow: 0x9A3040,
     sound: "minecraft:entity.zoglin.ambient",
-    show: None,
+    show: Some(rite::stampede_answers),
 };
 
 static SPEC: VariantSpec = VariantSpec {

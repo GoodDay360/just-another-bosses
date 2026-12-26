@@ -92,6 +92,13 @@ impl Rampager {
 }
 
 impl Brain for Rampager {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rite::ChargeReturns::new()))
+    }
+
     fn pick(&mut self, cx: &mut Ctx<'_>, rng: &mut Rng, phase: usize) -> Option<Box<dyn Attack>> {
         let target = cx.pick_target(rng, REACH, self.last)?;
         self.last = Some(target.id());

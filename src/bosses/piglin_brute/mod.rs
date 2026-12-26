@@ -21,6 +21,7 @@ mod guard;
 mod hit;
 mod reforge;
 mod hook;
+mod rite;
 
 pub const KIND: &str = "minecraft:piglin_brute";
 pub const NAME: &str = "piglin_brute";
@@ -87,7 +88,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: GOLDEN_AXE,
     glow: 0xF2C230,
     sound: "minecraft:entity.piglin_brute.angry",
-    show: None,
+    show: Some(rite::crown_is_forged),
 };
 
 static SPEC: VariantSpec = VariantSpec {

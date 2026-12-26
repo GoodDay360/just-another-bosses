@@ -240,6 +240,13 @@ impl Warden {
 }
 
 impl Brain for Warden {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rite::CrownReforges::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             ("minecraft:golden_helmet", EquipmentSlot::Head, "Crown of the Hall"),
