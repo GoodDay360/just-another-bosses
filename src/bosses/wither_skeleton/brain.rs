@@ -103,6 +103,13 @@ impl Knight {
 }
 
 impl Brain for Knight {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rite::OathUnbroken::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             ("minecraft:chainmail_helmet", EquipmentSlot::Head, "Blighted Helm"),

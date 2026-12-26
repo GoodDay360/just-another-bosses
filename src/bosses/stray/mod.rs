@@ -17,6 +17,7 @@ mod ice_lance;
 mod rime_field;
 mod second_wind;
 mod snap;
+mod rite;
 
 use mod_api::{EquipmentSlot, Host, ServerHost};
 
@@ -107,7 +108,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: ARROW,
     glow: 0x9FD4E8,
     sound: "minecraft:entity.stray.ambient",
-    show: None,
+    show: Some(rite::long_watch),
 };
 
 static SPEC: VariantSpec = VariantSpec {
@@ -336,6 +337,13 @@ impl Watch {
 }
 
 impl Brain for Watch {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::RimeboundSentinel::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         let gear = [
             ("minecraft:leather_helmet", EquipmentSlot::Head, "Rimebound Hood"),
