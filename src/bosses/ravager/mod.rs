@@ -21,6 +21,7 @@ mod hit;
 mod sweep;
 mod roar;
 mod stomp;
+mod rite;
 
 pub const KIND: &str = "minecraft:ravager";
 pub const NAME: &str = "ravager";
@@ -87,7 +88,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SADDLE,
     glow: 0x6B4A2E,
     sound: "minecraft:entity.ravager.roar",
-    show: None,
+    show: Some(rite::unyoked_breaks_free),
 };
 
 static SPEC: VariantSpec = VariantSpec {

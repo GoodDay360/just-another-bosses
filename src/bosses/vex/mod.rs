@@ -35,6 +35,7 @@ mod phantom;
 mod grudge;
 mod slash;
 mod wail;
+mod rite;
 
 pub const KIND: &str = "minecraft:vex";
 pub const NAME: &str = "vex";
@@ -102,7 +103,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: SWORD,
     glow: 0x8FA8D8,
     sound: "minecraft:entity.vex.ambient",
-    show: None,
+    show: Some(rite::grudge_takes_shape),
 };
 
 // --- The palette: spectral blue while a danger is choosing, sold amber once it is locked ------
@@ -382,6 +383,13 @@ impl Hex {
 }
 
 impl Brain for Hex {
+    fn transition(
+        &mut self,
+        _from: usize,
+    ) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(rite::GrudgeUnbound::new()))
+    }
+
     fn dress(&mut self, cx: &mut Ctx<'_>) {
         if let Some(item) = variant::gear(cx.host, SWORD, "The Grudge", true) {
             let _ = cx.living.set_equipment(cx.host, EquipmentSlot::MainHand, Some(item));
