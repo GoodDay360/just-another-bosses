@@ -247,7 +247,7 @@ Per-boss profile changes (`first_cooldown` / `melee_damage` / `base_armor` / `ba
     7 → 6.
   - Lava Pool: burst 5 → 7.5, pulse 3 → 4.2; radius 4.5 → 5.7 (enraged +0.5), duration
     4.5 → 4.2 s, pulse interval 0.8 → 0.7 s; wind-up 24 → 20.
-  - Split: cooldown 15 → 12 s, lifetime 12 → 10 s, count 2 kept; wind-up 14 → 12.
+  - Cinder Buds: cooldown 15 → 12 s, fuse 3 s, burst 9 Soul in 3.2 blocks, count 2 kept; wind-up 14 → 12.
   - Abilities: Bounce (signature Crust & Core), Molten Core, Eruption, Lava Pool, Split (phase 2
     below 50%); phase 1 [0,1], phase 2 above half [0,1,2,3], below half all five.
 
@@ -428,7 +428,7 @@ Other overlap checks and how they stay distinct:
 | Guardian | Retreat | Seals shell, glides 8 blocks away over 0.65 s | Close the gap — cannot hurt it while sealed |
 | Hoglin | Tusks Shove | 137° physical 10 cone r 2.4 + shove, 30/40% second swing | Step behind/out; face with shield |
 | Hoglin | Stampede Run (sig.) | Lane 8.5 × 1.4 turns only 4.5°/tick, physical 15; wall ends in 55-tick daze | Circle to make it lag; bait lane into wall |
-| Hoglin | Gore | Cover-limited physical 16 lane 3.0 × 1.1, settle after | Step off or behind cover; shield |
+| Hoglin | Herd Gore | Cover-limited physical 16 lane 3.0 × 1.1, settle after | Step off or behind cover; shield |
 | Hoglin | Toss | Physical 12 lane 2.5 × 1.15 + strong lift | Leave lane; shield |
 | Husk | Drought (passive) | Moisture 100; open air −2.2/s, water/shade +12/s; zero = Slowness II + Parched | Fight in shade/water; don't trade dry |
 | Husk | Dry Cleave | Physical 13 arc r 2.8 (~160°), overhead lane physical 16; drains 26/20 moisture | Sidestep arcs; shield; hydrate |
@@ -440,7 +440,7 @@ Other overlap checks and how they stay distinct:
 | Magma Cube | Molten Core | Soul 12 annulus 2.7–8.2 (8.8 enraged) | Hug inside inner or outside outer |
 | Magma Cube | Eruption | 4/5 staggered geysers r 3.0, spacing 3.0, soul 11 | Sidestep off the line |
 | Magma Cube | Lava Pool | Soul 7.5 burst r 5.7, then soul 4.2 pulses every 0.7 s for 4.2 s | Leave the pool |
-| Magma Cube | Split | 2 size-1 magma cube helpers, 10 s life, 12 s cooldown | Kill or outlast the adds |
+| Magma Cube | Cinder Buds | 2 size-1 magma cube helpers, 10 s life, 12 s cooldown | Kill or outlast the adds |
 | Parched | Debt Mark (sig.) | Sigil r 3.0; marks 3.6 s; damage dealt becomes homing physical 4 arrows (1 per 0.25 HP) | Deal no damage during Debt, or shield-reflect arrows |
 | Parched | Sun Sweep | 5/6 soul 9 circles r 2.8 on r 10 arc 125°, staggered | Leave the arc/stand behind |
 | Parched | Bone Shards | 3 physical 12 lanes 17 × 0.95 fanned ±17° | Step off strips; shield facing Parched |

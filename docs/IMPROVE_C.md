@@ -187,7 +187,7 @@ Shot, Barrage, Vindicator cuts) and have distinct counterplay.
 - Breath of the End: charge 1.6→1.4 s, range 22→26, half-angle 26°→32°, turn 32→40°/s, Soul 6→8/s.
 - Skyfall: charge 3.5→3.0 s, safe_radius 13→11.5, damage 14→15.
 - Turning Eye: half-width 1.5→1.9, charge 2.0→1.7 s, sweep 3.0→2.7 s, damage 12→13.
-- Wing Gale: charge 1.4→1.2 s, radius 10→12, damage 12→14.
+- Downwash: charge 1.4→1.2 s, ring band inner 4 / outer 12, damage 12→14.
 - Crystal Guard: charge 1.8→1.5 s, radius 4.5→5.2, damage 10→11, edge 5→6.
 
 ## Uniqueness table (every ability in this group)
@@ -258,7 +258,7 @@ Shot, Barrage, Vindicator cuts) and have distinct counterplay.
 | ender_dragon | Breath of the End | Sweeping Soul cone from the dragon. | Get out of the cone / behind the head; pillars. |
 | ender_dragon | Skyfall | Safe-ring island nova, Soul + knockback (once). | Get inside the safe radius (fountain). |
 | ender_dragon | Turning Eye | Full-circle Soul beam sweeping from the fountain. | Step over the sweeping line. |
-| ender_dragon | Wing Gale | Disc beat around the dragon, Physical + push. | Get out of the disc. |
+| ender_dragon | Downwash | Ring band (inner 4, outer 12) around the dragon, Physical + push; centre is safe. | Stand under it or get outside the band. |
 | ender_dragon | Crystal Guard | Crystal-light discs fall on marked fighters (Soul, falloff). | Leave the discs; break crystals. |
 | ender_dragon | Yield | Phase 3 once: stops, takes double damage (vanilla behaviour). | Burst it. |
 
