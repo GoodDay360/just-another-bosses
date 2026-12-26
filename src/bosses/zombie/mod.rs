@@ -46,6 +46,7 @@ mod court;
 mod fall;
 mod hit;
 mod pull;
+mod rise;
 mod scepter;
 
 pub const KIND: &str = "minecraft:zombie";
@@ -1440,11 +1441,7 @@ impl Zombie {
             speaker: next_phase.speaker(OWN_NAME).to_owned(),
             line: next_phase.rise_line.clone(),
             spoke: false,
-            prelude: Some(Box::new(crate::common::rise::RiftRise::new(
-                "minecraft:zombie_head",
-                hit::GLOW,
-                VOICE,
-            ))),
+            prelude: Some(Box::new(rise::LordOfEchoes::new())),
         });
     }
 

@@ -41,6 +41,7 @@ use crate::common::speech;
 mod hit;
 mod knock;
 mod quiver;
+mod rite;
 mod shot;
 mod volley;
 mod wheel;
@@ -76,7 +77,7 @@ pub const RITE: RiteSpec = RiteSpec {
     icon: "minecraft:bow",
     glow: 0xE8E4D8,
     sound: "minecraft:entity.skeleton.ambient",
-    show: None,
+    show: Some(rite::quiver_fills),
 };
 
 const OWN_NAME: &str = "The Bonewright";
@@ -606,11 +607,7 @@ impl Skeleton {
             speaker: next_phase.speaker(OWN_NAME).to_owned(),
             line: next_phase.rise_line.clone(),
             spoke: false,
-            prelude: Some(Box::new(crate::common::rise::RiftRise::new(
-                "minecraft:bow",
-                hit::GLOW,
-                VOICE,
-            ))),
+            prelude: Some(Box::new(rite::BonewrightAscendant::new())),
         });
     }
 
