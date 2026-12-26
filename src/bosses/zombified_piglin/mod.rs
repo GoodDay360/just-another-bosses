@@ -16,6 +16,8 @@ mod kit;
 mod miasma;
 mod unbound;
 mod wrath;
+mod rite;
+mod rise;
 
 use crate::common::altar::{Altar, Trigger};
 use mod_api::EquipmentSlot;

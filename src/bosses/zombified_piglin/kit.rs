@@ -28,6 +28,14 @@ pub struct WrathKit;
 pub static KIT: WrathKit = WrathKit;
 
 impl Kit for WrathKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::UnquenchedWrath::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::wrath_wakes(at))
+    }
+
     fn count(&self) -> usize {
         4
     }

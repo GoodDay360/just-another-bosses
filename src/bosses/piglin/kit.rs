@@ -30,6 +30,14 @@ pub struct PiglinKit;
 pub static KIT: PiglinKit = PiglinKit;
 
 impl Kit for PiglinKit {
+    fn prelude(&self) -> Option<Box<dyn crate::common::phases::Prelude>> {
+        Some(Box::new(super::rise::GildedSovereign::new()))
+    }
+
+    fn rite(&self, at: [f64; 3]) -> Option<Box<dyn crate::common::kit::RiteShow>> {
+        Some(super::rite::hoard_opens(at))
+    }
+
     fn count(&self) -> usize {
         4
     }
