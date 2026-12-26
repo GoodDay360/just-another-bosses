@@ -1,10 +1,10 @@
-//! Wing Gale: the dragon beats its wings and the End's air comes down on everything beneath it.
+//! Downwash: the dragon beats its wings and the End's air comes down in a ring around it.
 //!
-//! The ring drawn under it is exactly the blast (a disc: the wind fills it, not its edge), and
-//! it turns pale when the beat is committed. A ring of feathers rides the gathering wind and is
-//! thrown out with the beat, so the beat is visible as well as heard. Physical: armor helps, a
-//! raised shield facing the dragon stops it. The push throws players out of the ring and then to
-//! the ground.
+//! The band drawn under it (between `inner` and `radius`) is exactly the blast: the centre under
+//! the dragon is a safe pocket, and the band turns pale when the beat is committed. A ring of
+//! feathers rides the gathering wind and is thrown out with the beat, so the beat is visible as
+//! well as heard. Physical: armor helps, a raised shield facing the dragon stops it. The push
+//! throws players out of the band and then to the ground.
 use std::collections::HashSet;
 
 use crate::common::boss::{Attack, Ctx, Progress, lift};
@@ -27,12 +27,14 @@ const FEATHER_GLOW: i32 = 0xCFE4FF;
 const KIND: damage::Kind = damage::Kind::Physical;
 
 pub const CONFIG: &str = "\
-[wing_gale]
+[downwash]
 # How likely it is picked against its other attacks (their weights add up; 0 turns it off).
 weight = 1.0
 # Seconds of wind-up: the ring under it and the gusts gathering.
 charge_seconds = 1.2
-# The radius of the beat (the whole disc hurts), its damage, and its push.
+# The band of the beat (inner..radius hurts; the centre under the dragon is safe), its damage,
+# and its push.
+inner = 4.0
 radius = 12.0
 damage = 14.0
 knockback = 1.5
@@ -40,6 +42,7 @@ knockback = 1.5
 
 struct Settings {
     charge: i32,
+    inner: f64,
     radius: f64,
     damage: f32,
     knockback: f32,
@@ -48,9 +51,10 @@ struct Settings {
 impl Settings {
     fn load() -> Self {
         let values = config::current(super::NAME);
-        let key = |name: &str| format!("wing_gale.{name}");
+        let key = |name: &str| format!("downwash.{name}");
         Self {
             charge: (values.ranged(&key("charge_seconds"), 1.2, 0.0, 30.0) * 20.0) as i32,
+            inner: values.ranged(&key("inner"), 4.0, 0.0, 20.0),
             radius: values.ranged(&key("radius"), 12.0, 2.0, 40.0),
             damage: values.ranged(&key("damage"), 14.0, 0.0, 1000.0) as f32,
             knockback: values.ranged(&key("knockback"), 1.5, 0.0, 8.0) as f32,
@@ -132,7 +136,14 @@ impl Attack for WingGale {
         let charge = self.settings.charge;
         let armed = t >= charge - LOCK;
         if t % 2 == 0 {
-            art::mark_disc(cx, self.center, self.settings.radius, armed, t);
+            art::mark_band(
+                cx,
+                self.center,
+                self.settings.inner,
+                self.settings.radius,
+                armed,
+                t,
+            );
         }
         for i in 0..self.feathers.len() {
             let (at, yaw) = self.feather_at(i, t);
@@ -160,13 +171,13 @@ impl Attack for WingGale {
                 self.settings.radius as f32,
                 self.settings.knockback,
             );
-            art::disc(
+            art::band(
                 cx,
                 self.center,
+                self.settings.inner,
                 self.settings.radius,
                 5.0,
                 KIND,
-                self.settings.damage,
                 self.settings.damage,
                 &mut self.hit,
             );

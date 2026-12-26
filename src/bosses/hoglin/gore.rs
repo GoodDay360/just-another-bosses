@@ -1,10 +1,12 @@
-//! Gore: the Crimson Hoglin lowers its head, kicks forward and drives its tusks along a short
-//! lane.
+//! Herd Gore: the Crimson Hoglin lowers its head, kicks forward and drives its tusks down a
+//! short lane — and its herd answers from both flanks.
 //!
-//! The lane is drawn from it toward the target (blood rose tracking, pale rose-white locked)
-//! and stops at the first solid cover. On the hit it steps into the lane and everything on it
-//! takes a heavy physical blow (blockable) and is pushed. Quicker than a Stampede Run and it
-//! keeps its footing; after it there is a short settle — the opening.
+//! Three short lanes fan out in front of it: the centre one tracks the target (blood rose
+//! tracking, pale rose-white locked) and the two flanking lanes open at `spread_degrees` either
+//! side. Each lane stops at the first solid cover. On the hit the Hoglin steps into the centre
+//! lane and everything on any of the three takes a heavy physical blow (blockable) and is
+//! pushed. Quicker than a Stampede Run and it keeps its footing; after it there is a short
+//! settle — the opening.
 use mod_api::ServerHost;
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -22,8 +24,9 @@ use super::hit::{self, LOCK};
 use super::{NAME, REACH};
 
 pub const CONFIG: &str = "\
-[gore]
-# Gore: a short, precise tusk thrust down a lane that stops at cover. Physical, blockable.
+[herd_gore]
+# Herd Gore: three short tusk lanes fan out in front (the centre follows the target, the
+# flanks open at spread_degrees either side). Physical, blockable.
 damage = 16.0
 push = 1.0
 lift = 0.35
@@ -31,6 +34,7 @@ wind_up_ticks = 13
 wind_up_jitter = 5
 length = 3.0
 half_width = 1.1
+spread_degrees = 32.0
 ";
 
 struct Settings {
@@ -41,19 +45,23 @@ struct Settings {
     jitter: i32,
     length: f64,
     half: f64,
+    spread: f64,
 }
 
 impl Settings {
     fn load() -> Self {
         let v = config::current(NAME);
         Self {
-            damage: v.ranged("gore.damage", 16.0, 0.0, 1000.0) as f32,
-            push: v.ranged("gore.push", 1.0, 0.0, 10.0),
-            lift: v.ranged("gore.lift", 0.35, 0.0, 4.0),
-            wind: v.ranged("gore.wind_up_ticks", 13.0, 4.0, 200.0) as i32,
-            jitter: v.ranged("gore.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
-            length: v.ranged("gore.length", 3.0, 0.5, 8.0),
-            half: v.ranged("gore.half_width", 1.1, 0.2, 5.0),
+            damage: v.ranged("herd_gore.damage", 16.0, 0.0, 1000.0) as f32,
+            push: v.ranged("herd_gore.push", 1.0, 0.0, 10.0),
+            lift: v.ranged("herd_gore.lift", 0.35, 0.0, 4.0),
+            wind: v.ranged("herd_gore.wind_up_ticks", 13.0, 4.0, 200.0) as i32,
+            jitter: v.ranged("herd_gore.wind_up_jitter", 5.0, 0.0, 100.0) as i32,
+            length: v.ranged("herd_gore.length", 3.0, 0.5, 8.0),
+            half: v.ranged("herd_gore.half_width", 1.1, 0.2, 5.0),
+            spread: v
+                .ranged("herd_gore.spread_degrees", 32.0, 10.0, 70.0)
+                .to_radians(),
         }
     }
 }
@@ -70,6 +78,12 @@ const THRUST: Score = &[
     hit(0, "entity.ravager.attack", 0.6, 3.0),
     hit(1, "item.trident.hit_ground", 0.55, 2.5),
 ];
+
+/// `dir` turned by `angle` radians.
+fn rotate(dir: [f64; 2], angle: f64) -> [f64; 2] {
+    let (s, c) = angle.sin_cos();
+    [dir[0] * c - dir[1] * s, dir[0] * s + dir[1] * c]
+}
 
 enum Step {
     Wind {
@@ -111,6 +125,28 @@ impl Gore {
         Some(gore)
     }
 
+    /// The three lanes: the centre one from `me` along `dir`, and the two flanks offset to
+    /// either side so the strips never overlap at the Hoglin's feet.
+    fn lanes(&self, me: P, dir: [f64; 2]) -> [([f64; 2], P, f64); 3] {
+        let half = self.settings.half * self.k;
+        let offset = half * 1.15;
+        let left = [-dir[1], dir[0]];
+        let right = [dir[1], -dir[0]];
+        [
+            (dir, me, 1.0),
+            (
+                rotate(dir, self.settings.spread),
+                shape::ahead(me, left, offset),
+                0.85,
+            ),
+            (
+                rotate(dir, -self.settings.spread),
+                shape::ahead(me, right, offset),
+                0.85,
+            ),
+        ]
+    }
+
     fn tick_sounds(&mut self, cx: &mut Ctx<'_>) {
         self.sound
             .retain_mut(|(at, playing)| playing.tick(cx.host, cx.level, *at));
@@ -135,9 +171,21 @@ impl Attack for Gore {
                 {
                     dir = shape::flat_dir(me, aim);
                 }
-                let len = hit::trace_len(cx, me, dir, self.settings.length * k, half, height);
-                let pts = hit::lane_points(me, dir, len.max(0.3), half);
-                hit::danger(cx, &pts, locked);
+                let lanes = self.lanes(me, dir);
+                let mut lens = [0.0; 3];
+                for (index, (lane_dir, from, factor)) in lanes.iter().enumerate() {
+                    let len = hit::trace_len(
+                        cx,
+                        *from,
+                        *lane_dir,
+                        self.settings.length * factor * k,
+                        half,
+                        height,
+                    );
+                    lens[index] = len;
+                    let pts = hit::lane_points(*from, *lane_dir, len.max(0.3), half);
+                    hit::danger(cx, &pts, locked);
+                }
                 if left == LOCK {
                     sound::play(
                         cx.host,
@@ -150,27 +198,36 @@ impl Attack for Gore {
                     );
                 }
                 if left <= 1 {
-                    if len < 0.8 {
+                    if lens[0] < 0.8 {
                         self.step = Step::Settle { left: 4 };
                     } else {
-                        // Step into the lane and drive the tusks down it.
+                        // Step into the centre lane and drive the tusks down all three.
                         let blow = Blow::new(self.settings.damage, Kind::Physical)
                             .push(self.settings.push, self.settings.lift);
-                        hit::lane_hit(cx, me, dir, len, half, 2.6 * k, blow);
-                        let into = (len * 0.55).min(1.6 * k);
+                        for (index, (lane_dir, from, _)) in lanes.iter().enumerate() {
+                            if lens[index] >= 0.8 {
+                                hit::lane_hit(cx, *from, *lane_dir, lens[index], half, 2.6 * k, blow);
+                            }
+                        }
+                        let into = (lens[0] * 0.55).min(1.6 * k);
                         let at = shape::ahead(me, dir, into);
                         cx.entity
                             .teleport_to(cx.host, at, Some([shape::yaw_of(dir), 0.0]));
-                        let start = shape::up(shape::ahead(me, dir, 0.5), 0.9 * k);
-                        let end = shape::up(shape::ahead(me, dir, len), 0.9 * k);
-                        let trail = shape::line(start, end, 8);
-                        look::draw(
-                            cx.host,
-                            cx.level,
-                            &Look::of(Pt::Crit).spread(0.15, 0.15, 0.15).count(2),
-                            &trail,
-                            Tier::Show,
-                        );
+                        for (index, (lane_dir, from, _)) in lanes.iter().enumerate() {
+                            if lens[index] < 0.8 {
+                                continue;
+                            }
+                            let start = shape::up(shape::ahead(*from, *lane_dir, 0.5), 0.9 * k);
+                            let end = shape::up(shape::ahead(*from, *lane_dir, lens[index]), 0.9 * k);
+                            let trail = shape::line(start, end, 8);
+                            look::draw(
+                                cx.host,
+                                cx.level,
+                                &Look::of(Pt::Crit).spread(0.15, 0.15, 0.15).count(2),
+                                &trail,
+                                Tier::Show,
+                            );
+                        }
                         look::puff(
                             cx.host,
                             cx.level,

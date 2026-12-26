@@ -90,6 +90,50 @@ pub fn disc(
     hurt
 }
 
+/// Hits what the dragon may hit inside the flat band between `inner` and `outer` around `at`
+/// (hung `height` tall from `at`'s feet), up to `once` entities, for `damage` of `kind`. A
+/// raised shield stops a physical blow. Returns who it hurt.
+#[allow(clippy::too_many_arguments)]
+pub fn band(
+    cx: &mut Ctx<'_>,
+    at: [f64; 3],
+    inner: f64,
+    outer: f64,
+    height: f64,
+    kind: damage::Kind,
+    damage: f32,
+    once: &mut HashSet<u32>,
+) -> Vec<u32> {
+    let min = [at[0] - outer, at[1] - 1.0, at[2] - outer];
+    let max = [at[0] + outer, at[1] + height, at[2] + outer];
+    let entities = cx
+        .level
+        .entities_in(&*cx.host, min, max)
+        .unwrap_or_default();
+    let mut hurt = Vec::new();
+    for entity in entities {
+        if !cx.hits(entity) || !once.insert(entity.id()) {
+            continue;
+        }
+        let Some(pos) = entity.position(&*cx.host) else {
+            continue;
+        };
+        let d = ((pos[0] - at[0]).powi(2) + (pos[2] - at[2]).powi(2)).sqrt();
+        if d > outer || d < inner {
+            once.remove(&entity.id());
+            continue;
+        }
+        if let Some(slot) = guarding_against(&*cx.host, entity, at, kind) {
+            block(cx.host, cx.level, entity, slot, damage);
+            continue;
+        }
+        if kind.hurt(cx.host, entity, damage, Some(cx.entity), Some(cx.entity)) {
+            hurt.push(entity.id());
+        }
+    }
+    hurt
+}
+
 /// Hits what the dragon may hit within `half_width` of the line `from`..`to` (horizontally, and
 /// within `height` of the line's feet): `once` each, for `damage` of `kind`. Returns who it hurt.
 #[allow(clippy::too_many_arguments)]
@@ -250,6 +294,27 @@ pub fn mark_disc(cx: &mut Ctx<'_>, at: [f64; 3], radius: f64, armed: bool, t: i3
     };
     let n = ((radius * 5.0).round() as usize).clamp(12, 18);
     let points = fx::ring(lift(at, 0.1), radius, n, t as f64 * 0.18);
+    if armed {
+        effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
+    } else {
+        effects::dust_dense(cx.host, cx.level, &points, 2, 0.18, effects::VOID, 1.3);
+    }
+}
+
+/// A marked band on the ground: its inner and outer edges, violet while it gathers, pale once
+/// armed.
+pub fn mark_band(cx: &mut Ctx<'_>, at: [f64; 3], inner: f64, outer: f64, armed: bool, t: i32) {
+    let Some(sparks) = sparks() else {
+        return;
+    };
+    let n = ((outer * 5.0).round() as usize).clamp(12, 18);
+    let mut points = fx::ring(lift(at, 0.1), outer, n, t as f64 * 0.18);
+    points.extend(fx::ring(
+        lift(at, 0.1),
+        inner,
+        (n / 2).max(8),
+        -t as f64 * 0.18,
+    ));
     if armed {
         effects::dense(cx.host, cx.level, sparks.end_rod, &points, 2, 0.12);
     } else {

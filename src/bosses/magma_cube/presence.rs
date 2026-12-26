@@ -5,6 +5,8 @@ use mod_api::ServerHost;
 
 use crate::common::boss::Ctx;
 use crate::common::cine::budget::Tier;
+use crate::common::damage::Kind;
+use crate::common::strike::{self, Blow};
 use crate::common::cine::impact::{self, Blast};
 use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::shape::{self, P};
@@ -154,7 +156,35 @@ impl Presence for Magma {
             sound::play(cx.host, cx.level, "block.fire.extinguish", steam, 3.4, 0.6, Tier::Danger);
             sound::play(cx.host, cx.level, "block.lava.extinguish", steam, 3.0, 0.7, Tier::Danger);
         }
-        let reheated = state::age(cx, owner);
+        let (reheated, bursts) = state::age(cx, owner);
+        // Cinder Buds: a bud that runs out its fuse (or is killed) bursts for Soul damage.
+        for at in bursts {
+            let radius = aim::value("cinder_buds.burst_radius", 3.2, 1.0, 8.0);
+            let damage = aim::value("cinder_buds.burst_damage", 9.0, 0.0, 1000.0) as f32;
+            let blow = Blow::new(damage, Kind::Soul).push(0.6, 0.3);
+            strike::disc(cx, at, radius, 3.0, blow, 0.5, None);
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Flame).spread(radius * 0.45, 0.4, radius * 0.45).speed(0.06).count(18),
+                shape::up(at, 0.5),
+                Tier::Show,
+            );
+            look::puff(
+                cx.host,
+                cx.level,
+                &Look::of(Pt::Lava).spread(radius * 0.35, 0.3, radius * 0.35).count(10),
+                shape::up(at, 0.4),
+                Tier::Show,
+            );
+            sound::play(cx.host, cx.level, "block.lava.pop", shape::up(at, 0.5), 3.0, 0.7, Tier::Danger);
+            sound::play(cx.host, cx.level, "entity.magma_cube.squish", shape::up(at, 0.5), 2.8, 0.8, Tier::Danger);
+            stage::play(
+                cx.host,
+                cx.dimension,
+                Shockwave::new(shape::up(at, 0.1), radius + 1.2, 8, Look::of(Pt::Flame).count(2)).trail(Look::of(Pt::Lava)),
+            );
+        }
         let hot = state::is_hot(owner);
         let body = self.body(cx);
         let at = cx.position().unwrap_or([0.0; 3]);

@@ -106,13 +106,13 @@ pub fn keep_hot(cx: &mut Ctx<'_>, owner: u32) {
     }
 }
 
-/// Ages the crust, the split cooldown and the adds by one tick. Returns true when the shell
-/// has just re-heated this tick. Discards expired or dead adds.
-pub fn age(cx: &mut Ctx<'_>, owner: u32) -> bool {
+/// Ages the crust, the split cooldown and the adds by one tick. Returns whether the shell has
+/// just re-heated this tick, and where each expired or dead add was (its cinder burst).
+pub fn age(cx: &mut Ctx<'_>, owner: u32) -> (bool, Vec<[f64; 3]>) {
     let (mut reheated, mut adds) = {
         let mut list = fights();
         let Some(f) = list.iter_mut().find(|f| f.owner == owner) else {
-            return false;
+            return (false, Vec::new());
         };
         if f.split_in > 0 {
             f.split_in -= 1;
@@ -129,6 +129,7 @@ pub fn age(cx: &mut Ctx<'_>, owner: u32) -> bool {
         (reheated, std::mem::take(&mut f.adds))
     };
     let mut keep = Vec::new();
+    let mut bursts = Vec::new();
     for (id, left) in adds.drain(..) {
         let alive = cx
             .host
@@ -138,15 +139,20 @@ pub fn age(cx: &mut Ctx<'_>, owner: u32) -> bool {
             .is_some_and(|h| h > 0.0);
         if alive && left > 1 {
             keep.push((id, left - 1));
-        } else if cx.host.entity(id).is_some() {
-            fx::discard_helper(cx.host, id);
+        } else {
+            if let Some(at) = cx.host.entity(id).and_then(|e| e.position(&*cx.host)) {
+                bursts.push(at);
+            }
+            if cx.host.entity(id).is_some() {
+                fx::discard_helper(cx.host, id);
+            }
         }
     }
     if let Some(f) = fights().iter_mut().find(|f| f.owner == owner) {
         f.adds = keep;
     }
     reheated = reheated && is_hot(owner);
-    reheated
+    (reheated, bursts)
 }
 
 /// Drops the fight: removes its adds and the hot shell's Resistance.

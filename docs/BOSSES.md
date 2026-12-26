@@ -190,7 +190,7 @@ Numbers are the defaults. Server owners can change all of them in
 - **Tells:** blood rose while aiming, pale rose-white once locked (burning orange below half).
 - **Signature — Herd Momentum (Stampede Run, Physical, shield facing the start blocks):** a long lane (8.5× bulk, 1.4 wide) whose bearing turns at most 4.5° per tick while winding up — **circle to make it lag**; it runs the whole lane, building speed, 15 Physical + shove. **If the lane ends at a wall it is dazed 55 ticks** (the opening).
 - **Tusks Shove (Physical, shield blocks):** a 137° tusk arc (2.4-block radius), 10 damage but a big shove (2.2); a quick back-swing 30% of the time.
-- **Gore (Physical, shield blocks):** steps into a 3.0×bulk lane (1.1 wide) and drives its tusks down it, 16 damage.
+- **Herd Gore (Physical, shield blocks):** three short tusk lanes fan out in front — the centre one tracks the target, the two flanks open at ±32° (2.55×bulk long); each lane stops at cover, 16 damage each. Stand between the lanes or shield.
 - **Toss (Physical, shield blocks; phase 2 below half):** a 2.5×bulk tusk hook that flings victims high (launch 1.05), 12 damage.
 - **Weakness & prep:** bait the run into a wall (stand near one and sidestep), shield everything, keep circling.
 - Phase 1: Tusks Shove, Stampede Run. Phase 2 adds Gore, then Toss below half.
@@ -216,9 +216,9 @@ Numbers are the defaults. Server owners can change all of them in
 - **Molten Core (Soul):** an annulus (inner 2.7, outer 8.2 around it) bursts for 12; inside the inner ring and outside the outer ring are safe.
 - **Eruption (Soul):** 4 staggered geysers (3.0-block) in a line from it toward the mark (5 below half), 11 each.
 - **Lava Pool (Soul):** a 5.7-block marked circle bursts for 7.5, then stays molten 4.2 s, pulsing 4.2 Soul to whoever stands in it; wider below half.
-- **Split (phase 2 below half):** cracks off 2 small magma cubes (helpers, 10 s) on a 12 s cooldown.
+- **Cinder Buds (Soul, phase 2 below half):** cracks off 2 volatile small magma cubes on a 12 s cooldown; each bursts after 3 s (or when killed) for 9 Soul in a 3.2-block circle. Stay clear or kill them from range.
 - **Weakness & prep:** dodge a Bounce and burst it during the crusted window, or quench it with water (a bucket); fire resistance helps against its fire; shields for Bounce.
-- Phase 1: Bounce, Molten Core. Phase 2 adds Eruption and Lava Pool, then Split below half.
+- Phase 1: Bounce, Molten Core. Phase 2 adds Eruption and Lava Pool, then Cinder Buds below half.
 
 ### Parched: Desert Parched
 - **Tier & size:** Humanoid duelist, 3.0 blocks (1.51×). **Two phases** (35% / 65%; phase 2 **Desert Parched: The Dry Answer**). **Health:** 22× a Parched. **Armor:** 4, toughness 2 + gear. **Gear:** Crown of Dust, the bow *The Dry Answer*.
@@ -697,7 +697,7 @@ does (skull volleys, its armored half).
 - **Tells:** the dragon's own palette per move; a phase ends invulnerable while it is drawn to the fountain and remakes itself (a jittered transition of ~8 s) and the next phase begins with a roar and a push.
 - **Signature — The Vigil:** phases 2 and 3 rekindle **end crystals** above the fountain (2, then 4), each beaming to it and healing it (2 health per second). Each standing crystal also **guards the dragon: 20% less damage taken per crystal, up to 80%**. **Break the crystals to wound it** — the guard lifts with the last one, at a phase change, and when the fight ends.
 - **Crystal Guard (Soul):** offered only while a rekindled crystal stands: a crystal shard hangs over each fighter's mark (a second ring for a lone player), then falls as a 5.2-block disc, 11 Soul centre to 6 at the rim + push.
-- **Wing Gale (Physical, shield blocks):** a flap throws everyone in the marked 12-block disc outward, 14 damage + shove.
+- **Downwash (Physical, shield blocks):** a flap blasts the marked ring band (inner 4, outer 12) around the dragon outward, 14 damage + shove; the centre under it is a safe pocket.
 - **Breath (Soul):** a 26-block, 32° cone of dragon's breath that turns to follow its prey before firing, 8 Soul a second; step out of the cone.
 - **Turning Eye (Soul):** a great eye over the fountain leads a 1.9-wide beam around a full turn along a drawn line, 13 damage; step out of the line's way.
 - **Skyfall (Soul, last phase below half, once):** the island answers: the marked safe ring around the fountain (11.5 blocks) holds, everything outside up to 70 blocks takes the hit (15 Soul + shove).

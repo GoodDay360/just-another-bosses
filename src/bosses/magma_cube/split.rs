@@ -1,8 +1,9 @@
-//! Split: below half health the Molten Cube cracks and pinches off little magma cubes.
+//! Cinder Buds: below half health the Molten Cube cracks and pinches off volatile magma buds.
 //!
-//! The ring tightens around it, the shell splits, and `split.count` small magma cubes hop out
-//! as helpers of the fight (they last a while, then cool to nothing; cleared with the fight).
-//! It cannot split again until they are gone or have cooled.
+//! The ring tightens around it, the shell splits, and `cinder_buds.count` small magma cubes hop
+//! out as helpers of the fight. Each is a walking bomb: after `fuse_seconds` (or when a player
+//! kills it) it bursts for Soul damage in `burst_radius` (handled by the presence's `state::age`
+//! tick). It cannot call them again until the cooldown runs out.
 use mod_api::{ServerHost, Tag};
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -21,11 +22,14 @@ use super::state;
 use super::KIND;
 
 pub const CONFIG: &str = "\
-[split]
-# Below half health: small magma cubes pinched off its shell (they cool and leave after a while).
+[cinder_buds]
+# Below half health: volatile magma buds hop out of its shell; each bursts after fuse_seconds
+# (or when killed) for Soul damage in burst_radius.
 count = 2
 cooldown_seconds = 12.0
-lifetime_seconds = 10.0
+fuse_seconds = 3.0
+burst_radius = 3.2
+burst_damage = 9.0
 weight = 1.0
 ";
 
@@ -68,7 +72,7 @@ impl Split {
         if !state::split_ready(owner) {
             return None;
         }
-        let count = aim::value("split.count", 2.0, 1.0, 5.0) as usize;
+        let count = aim::value("cinder_buds.count", 2.0, 1.0, 5.0) as usize;
         let center = aim::ground(cx, cx.position()?);
         let left = aim::windup(rng, 12, 4, 0.0) + PALETTE.lock;
         let mut voices = Voices::default();
@@ -106,8 +110,8 @@ impl Attack for Split {
                 if self.left == 0 {
                     self.done = true;
                     self.after = 6;
-                    state::split_cooldown(owner, (aim::value("split.cooldown_seconds", 12.0, 3.0, 120.0) * 20.0).round() as i32);
-                    let life = (aim::value("split.lifetime_seconds", 10.0, 2.0, 60.0) * 20.0).round() as i32;
+                    state::split_cooldown(owner, (aim::value("cinder_buds.cooldown_seconds", 12.0, 3.0, 120.0) * 20.0).round() as i32);
+                    let life = (aim::value("cinder_buds.fuse_seconds", 3.0, 1.0, 10.0) * 20.0).round() as i32;
                     let ids = moves::summon_adds(cx, KIND, self.count, 2.8);
                     for id in ids {
                         if let Some(entity) = cx.host.entity(id) {
