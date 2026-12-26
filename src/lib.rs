@@ -548,9 +548,13 @@ impl Hooks for Mod {
                 boss.clean_up(host);
                 return false;
             };
-            // Undead bosses never burn in the sun: keep the fire off them every tick.
+            // Undead bosses never burn in the sun: a non-damageable head item keeps the sun
+            // off them (the vanilla way); put out any fire they already caught as a backstop.
             if common::undead::entity_is_undead(host, entity) {
-                entity.extinguish_fire(host);
+                common::undead::ward(host, entity);
+                if entity.fire_ticks(&*host).unwrap_or(0) > 0 {
+                    entity.extinguish_fire(host);
+                }
             }
             let mut cx = Ctx {
                 host: &mut *host,

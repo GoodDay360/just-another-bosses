@@ -407,7 +407,7 @@ fn plan(
     match page {
         Page::List(page) => list(bosses, page, data, wins),
         Page::Rite(index) => match bosses.get(index) {
-            Some(boss) => rite(boss),
+            Some(boss) => rite(boss, wins.get(index).copied().unwrap_or(false)),
             None => list(bosses, 0, data, wins),
         },
     }
@@ -544,8 +544,26 @@ fn arrow_fill(slot: usize, icon: &str, name: &str, page: usize, pages: usize) ->
 }
 
 /// How a rite summons `boss`: its 3x3 wall, laid out in the middle of a frame, and a way back.
-fn rite(boss: &BossAdvancement) -> (Text, Vec<Fill>) {
+/// `won`: this player has already defeated it, so its icon is enchanted.
+fn rite(boss: &BossAdvancement, won: bool) -> (Text, Vec<Fill>) {
     let mut fills = Vec::new();
+    // The boss's own icon in the top-right corner: enchanted once it has been defeated.
+    fills.push(Fill {
+        slot: 8,
+        id: boss.head.unwrap_or(boss.icon).to_owned(),
+        fallback: true,
+        count: None,
+        hide_tooltip: true,
+        glint: won,
+        display: Some((
+            styled(boss.title, "red", true),
+            vec![if won {
+                styled("Defeated", "green", false)
+            } else {
+                styled("Not yet defeated", "gray", false)
+            }],
+        )),
+    });
     let mut board: [[Option<&'static str>; 5]; 5] = [[None; 5]; 5];
     let (note, offering) = match boss.encounter {
         Encounter::Rite { grid, note, offering } => {
@@ -640,11 +658,35 @@ fn render(host: &dyn Host, fill: &Fill, slots: &mut [Option<ItemStack>]) {
     else {
         return;
     };
+    // One component patch for everything: `set_components` replaces the whole patch, so the
+    // tooltip hiding and the enchantment must go in together.
+    let mut patch: Vec<(&str, Tag)> = Vec::new();
     if fill.hide_tooltip {
-        hide_equipment_tooltip(&mut item);
+        patch.push((
+            "minecraft:tooltip_display",
+            Tag::compound([(
+                "hidden_components",
+                Tag::List(vec![
+                    Tag::String("minecraft:attribute_modifiers".into()),
+                    Tag::String("minecraft:equippable".into()),
+                ]),
+            )]),
+        ));
     }
     if fill.glint {
-        glint(&mut item);
+        // A real enchantment plus the glint override: a defeated boss's item is unmistakably
+        // enchanted, even on items that cannot normally be enchanted.
+        patch.push(("minecraft:enchantment_glint_override", Tag::Byte(1)));
+        patch.push((
+            "minecraft:enchantments",
+            Tag::compound([("minecraft:unbreaking", Tag::Int(1))]),
+        ));
+    }
+    if !patch.is_empty() {
+        let Tag::Compound(compound) = Tag::compound(patch) else {
+            unreachable!()
+        };
+        let _ = item.set_components(compound);
     }
     if let Some(count) = fill.count {
         let _ = item.set_count(count);
@@ -708,35 +750,6 @@ fn entry_slots(count: usize) -> Vec<usize> {
 fn stack(host: &dyn Host, id: &str) -> Option<ItemStack> {
     let id = Identifier::parse(id).ok()?;
     Some(ItemStack::of(host.item_key(&id)?))
-}
-
-/// Hides the "When on Head" section a wearable head adds to its tooltip, keeping the name and
-/// lore.
-fn hide_equipment_tooltip(stack: &mut ItemStack) {
-    let Tag::Compound(patch) = Tag::compound([(
-        "minecraft:tooltip_display",
-        Tag::compound([(
-            "hidden_components",
-            Tag::List(vec![
-                Tag::String("minecraft:attribute_modifiers".into()),
-                Tag::String("minecraft:equippable".into()),
-            ]),
-        )]),
-    )]) else {
-        return;
-    };
-    let _ = stack.set_components(patch);
-}
-
-/// The enchanted shine, without adding an enchantment line to the tooltip.
-fn glint(stack: &mut ItemStack) {
-    let Tag::Compound(patch) = Tag::compound([(
-        "minecraft:enchantment_glint_override",
-        Tag::Byte(1),
-    )]) else {
-        return;
-    };
-    let _ = stack.set_components(patch);
 }
 
 /// The vanilla name of the block `id`, in the player's own language.

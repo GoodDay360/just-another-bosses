@@ -8,11 +8,13 @@ Numbers are the defaults. Server owners can change all of them in
 
 ## How to read this page
 
-- **Mob bosses** are boss versions of ordinary mobs: one phase, around 360–600 effective HP.
-  **Mini-bosses** fight in two phases: the first is a quarter of the health with a smaller
-  moveset; after a jittered transition (a few seconds) the second phase rises with the rest
-  of its kit. **Major bosses** (Wither, Warden, Hollow Lord, Bonewright, Ancient Guardian) and
-  the **final boss** (Ender Dragon) have their own rules, described in their sections.
+- **Two phases.** Every boss fights in two phases. The first is a smaller, slower opening
+  moveset; when it falls, the Rift tears open where it fell and the second phase rises with
+  the rest of its kit, a faster rhythm and a new name. **Major bosses** (Wither, Warden,
+  Hollow Lord, Bonewright, Ancient Guardian) and the **final boss** (Ender Dragon) have their
+  own rules, described in their sections; the Wither and the Warden keep their original
+  numbers.
+- **Undead bosses** never burn in sunlight: the Rift's hold keeps the daylight off them.
 - **Rites.** Every boss is called by its **rite** (the Wither and the dragon are met where
   they already are). The Creaking, Evoker and Elder Guardian can also be the boss when the
   world spawns one of their mob (noted on their entries).
@@ -22,9 +24,9 @@ Numbers are the defaults. Server owners can change all of them in
 - **Bespoke fights.** Every boss has its own moves, look, sound and rite; no move or
   animation is shared between bosses.
 - **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
-  follow-up. Above half health a normal boss keeps to a smaller, slower kit; below half it
-  uses everything, faster (often with a short enrage) and, where noted, puts on armor.
-  Mini-boss "above half" lists are similarly the opening kit; the rest joins in below half.
+  follow-up. Phase 1 keeps to a smaller, slower kit; phase 2 uses the full kit, and below half
+  of phase 2 it uses everything faster (often with a short enrage) and, where noted, puts on
+  armor. "Above half" lists are the opening kit; the rest joins in below half.
 - **Telegraphs.** Every attack is marked on the ground before it lands. Each boss has its own
   aiming and locked colours (listed on its entry): the marker follows you until it locks,
   turns its locked colour for the last few ticks, and the marked zone is the zone that hurts.
