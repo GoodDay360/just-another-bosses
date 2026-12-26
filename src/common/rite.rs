@@ -222,7 +222,21 @@ fn start(
         f64::from(at[1]) + 0.5,
         f64::from(at[2]) + 0.5,
     ];
+    let ground = [center[0], f64::from(at[1]) + 0.05, center[2]];
+    let circle_style = crate::common::magic::style(rite.name);
     if let Some(make) = rite.show {
+        let show = make(center);
+        let length = show.length().max(1);
+        crate::common::cine::stage::play(
+            host,
+            dimension,
+            crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound(),
+        );
+        crate::common::cine::stage::play(
+            host,
+            dimension,
+            crate::common::magic::Sigil::new(ground, circle_style, length, 3.4),
+        );
         RITUALS
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -232,10 +246,20 @@ fn start(
                 rite: index,
                 tick: 0,
                 pieces: Vec::new(),
-                show: Some(make(center)),
+                show: Some(show),
             });
         return;
     }
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::MagicCircle::new(ground, circle_style, RITUAL_TICKS).with_sound(),
+    );
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::Sigil::new(ground, circle_style, RITUAL_TICKS, 3.4),
+    );
     let mut pieces = Vec::new();
     for piece in 0..PIECES {
         let here = start_at(center, piece);
@@ -355,6 +379,7 @@ fn tick_rituals(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
             let dimension = ritual.dimension.clone();
             let running = advance_show(&mut show, host, &dimension, at, &mut tick, |host| {
                 let feet = [f64::from(at[0]) + 0.5, f64::from(at[1]) + 1.0, f64::from(at[2]) + 0.5];
+                crate::common::magic::cast_sound(host, &dimension, feet);
                 host.summon(&dimension, kind, feet, nbt)
             });
             if running {
@@ -440,6 +465,7 @@ fn tick_rituals(host: &mut dyn ServerHost, rites: &'static [RiteSpec]) {
         }
         if ritual.tick >= RITUAL_TICKS {
             let feet = [center[0], f64::from(ritual.at[1]) + 1.0, center[2]];
+            crate::common::magic::cast_sound(host, &ritual.dimension, feet);
             let _ = host.summon(&ritual.dimension, rite.kind, feet, summon_nbt(rite));
             for id in ritual.pieces.drain(..) {
                 fx::discard_helper(host, id);

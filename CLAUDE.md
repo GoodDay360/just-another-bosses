@@ -166,7 +166,12 @@ does). **Holding invulnerability:** every shared brain honours `Attack::shields(
 pattern): while it returns true the boss can't be hurt and its scaling is held, so a set-piece
 gimmick (writs to break, adds, objectives) is an `Attack` whose `shields()` reports its state.
 `Brain::hold()` lets a beat-timed brain (the Rotting Villager's Lava Chicken dance) wait for its
-next beat. Bosses on a shared brain (`common::mob`'s
+next beat. **Magic circles** live in `common::magic`: every boss has its own `CircleStyle`
+(palette, `{sides/step}` star polygon, rune band, spokes, spin, glyphs and mote item); `draw` /
+`MagicCircle` is the dust circle, `Sigil` the flat rune `text_display` with orbiting item motes,
+`OPEN`/`CAST`/`FADE` its arcane scores. Every rite and phase rise stages the boss's own circle
+and sigil automatically; gimmick attacks (Vindicator's Sentence, the Villager's beats) draw it
+in the thick of the fight — never reuse a plain item-display ring. Bosses on a shared brain (`common::mob`'s
 `MobBoss`) plug in a `common::kit::Kit`: its abilities (`Kit::start`), its `Presence` (props,
 ambience, its turn below half health, its death) and its `RiteShow` (the summoning cinematic).
 Build them from `common::cine`, ingredients only:

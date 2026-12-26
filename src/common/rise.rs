@@ -27,7 +27,26 @@ const SHOCKWAVE_KNOCKBACK: f32 = 1.6;
 
 /// One tick of the arrival into `phase`: a roar and its new name, its health refilling from
 /// empty, souls drawn in, then a shockwave. `sound` is the boss's own voice.
-pub fn play_rise(cx: &mut Ctx<'_>, tick: i32, phase: &Phase, sound: &str) {
+pub fn play_rise(cx: &mut Ctx<'_>, tick: i32, phase: &Phase, sound: &str, key: &str) {
+    if tick == 0 {
+        let style = crate::common::magic::style(key);
+        let ground = cx
+            .position()
+            .map(|p| crate::common::magic::ground(p, 0.06))
+            .unwrap_or([0.0, 0.0, 0.0]);
+        crate::common::cine::stage::play(
+            cx.host,
+            cx.dimension,
+            crate::common::magic::MagicCircle::new(ground, style, RISE_TICKS)
+                .with_sound()
+                .sized(4.4),
+        );
+        crate::common::cine::stage::play(
+            cx.host,
+            cx.dimension,
+            crate::common::magic::Sigil::new(ground, style, RISE_TICKS, 4.4),
+        );
+    }
     let (Some(particles), Some(at)) = (fx::particles(), cx.eyes()) else {
         return;
     };

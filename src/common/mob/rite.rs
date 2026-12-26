@@ -208,7 +208,20 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
         f64::from(at[1]) + 0.6,
         f64::from(at[2]) + 0.5,
     ];
+    let ground = [center[0], f64::from(at[1]) + 0.05, center[2]];
+    let circle_style = crate::common::magic::style(profile.name);
     if let Some(show) = profile.kit.and_then(|kit| kit.rite(center)) {
+        let length = show.length().max(1);
+        crate::common::cine::stage::play(
+            host,
+            dimension,
+            crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound(),
+        );
+        crate::common::cine::stage::play(
+            host,
+            dimension,
+            crate::common::magic::Sigil::new(ground, circle_style, length, 3.4),
+        );
         RITUALS
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -222,6 +235,16 @@ fn start(host: &mut dyn ServerHost, dimension: &str, at: [i32; 3], profile: &'st
             });
         return;
     }
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::MagicCircle::new(ground, circle_style, RITUAL_TICKS).with_sound(),
+    );
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::Sigil::new(ground, circle_style, RITUAL_TICKS, 3.4),
+    );
     let display = profile.death.display.unwrap_or(profile.advancement.icon);
     let mut pieces = Vec::new();
     for index in 0..PIECES {
@@ -365,6 +388,7 @@ fn tick_rituals(host: &mut dyn ServerHost) {
 
 /// Summons `profile`'s boss at `at`, marked: its id, when the game allowed it.
 fn summon(host: &mut dyn ServerHost, dimension: &str, profile: &'static Profile, at: [f64; 3]) -> Option<u32> {
+    crate::common::magic::cast_sound(host, dimension, at);
     let Tag::Compound(nbt) = fx::compound(vec![
         ("PersistenceRequired", Tag::Byte(1)),
         (

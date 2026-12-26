@@ -15,6 +15,7 @@ use crate::common::cine::look::{self, Look, Pt};
 use crate::common::cine::prop::{Body, Pose, Prop, Style};
 use crate::common::cine::shape::{self, P};
 use crate::common::fx;
+use crate::common::magic;
 use crate::common::rng::Rng;
 use crate::common::strikes;
 
@@ -83,6 +84,18 @@ impl Sentence {
             shape::up(boss, 1.6),
             4.0,
             0.6,
+        );
+        let style = magic::style("vindicator");
+        let ground = magic::ground(boss, 0.06);
+        crate::common::cine::stage::play(
+            cx.host,
+            cx.dimension,
+            magic::MagicCircle::new(ground, style, 130).with_sound().sized(5.0),
+        );
+        crate::common::cine::stage::play(
+            cx.host,
+            cx.dimension,
+            magic::Sigil::new(ground, style, 130, 5.0),
         );
         Some(Self {
             writs,
@@ -197,6 +210,7 @@ impl Attack for Sentence {
             // The sentence breaks: he reels, wide open.
             self.reel = Some(REEL);
             if let Some(at) = cx.position() {
+                magic::cast_sound(cx.host, cx.dimension, at);
                 fx::sound(cx.host, cx.level, "minecraft:block.anvil.land", shape::up(at, 1.4), 4.5, 0.55);
                 look::puff(
                     cx.host,
@@ -223,8 +237,20 @@ impl Attack for Sentence {
             }
             return Progress::Running;
         }
-        // The writs hover and mark their ground.
+        // The writs hover and mark their ground under the verdict circle.
         let _ = newly_broken;
+        if let Some(at) = cx.position() {
+            let style = magic::style("vindicator");
+            magic::draw(
+                cx.host,
+                cx.level,
+                magic::ground(at, 0.06),
+                style,
+                5.0,
+                self.frame,
+                MAX_CHANNEL,
+            );
+        }
         for w in &self.writs {
             if w.broken {
                 continue;

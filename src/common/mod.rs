@@ -16,6 +16,7 @@ pub mod fx;
 pub mod gate;
 pub mod health;
 pub mod kit;
+pub mod magic;
 pub mod kills;
 pub mod minis;
 pub mod mob;

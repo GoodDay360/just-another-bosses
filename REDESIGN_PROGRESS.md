@@ -177,4 +177,9 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   `.4 s` recovery and faster cadence; own Stall Rises / Stall Reopens shows.
 - **Vindicator:** new set-piece **The Sentence** — once per phase at 62% health, three strikeable
   crimson writs hover around him while he is untouchable; break all three to reel him (64 ticks).
+- **Magic circles (`common::magic`):** every boss has its own `CircleStyle` (palette, star
+  polygon, rune band, spokes, spin, display glyphs and mote item). All rites and phase rises
+  stage the boss's particle circle (`MagicCircle`, with `OPEN`/`FADE` scores), a flat rune
+  `text_display` ring with orbiting item motes (`Sigil`) and a `CAST` chord on arrival; the
+  Vindicator's Sentence and the Villager's Lava Chicken beats draw their circles mid-fight too.
 - Version 0.5.0; `docs/BOSSES.md` and `CLAUDE.md` updated; graph refreshed; pushed `main` + `build`.

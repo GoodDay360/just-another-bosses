@@ -504,7 +504,7 @@ impl Boss for Variant {
                 State::Rising { tick } => tick,
                 _ => 0,
             };
-            crate::common::rise::play_rise(cx, tick, &phase, self.spec.transition_sound);
+            crate::common::rise::play_rise(cx, tick, &phase, self.spec.transition_sound, self.spec.name);
             if tick + 1 >= RISE {
                 self.set_paused(cx.host, false);
                 self.state = State::Idle {

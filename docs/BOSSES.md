@@ -22,7 +22,9 @@ Numbers are the defaults. Server owners can change all of them in
   tier, the final height in blocks (a player is 1.8) and the scale over vanilla; flat or wide
   mobs are sized by bulk, noted per boss. Reach, radii, particles and displays scale with it.
 - **Bespoke fights.** Every boss has its own moves, look, sound, rite and second-wind rise;
-  no move or animation is shared between bosses.
+  no move or animation is shared between bosses. Each rite and second wind is cast inside the
+  boss's own rotating magic circle (dust rings, rune band, star polygon, glowing runes and
+  motes carried by displays) with its own arcane chord.
 - **Rhythm.** There is no fixed gap between attacks: mostly a random pause, sometimes a quick
   follow-up. Phase 1 keeps to a smaller, slower kit; phase 2 uses the full kit, and below half
   of phase 2 it uses everything faster (often with a short enrage) and, where noted, puts on

@@ -524,7 +524,7 @@ impl Boss for MobBoss {
             self.set_paused(cx.host, true);
             health::set_invulnerable(self.id);
             self.scaling.refresh();
-            crate::common::rise::play_rise(cx, tick, &phase, self.profile.voice);
+            crate::common::rise::play_rise(cx, tick, &phase, self.profile.voice, self.profile.name);
             if tick + 1 >= crate::common::rise::RISE_TICKS {
                 self.set_paused(cx.host, false);
                 self.state = State::Idle {

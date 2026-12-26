@@ -21,6 +21,7 @@ use crate::common::cine::shape::{self, P};
 use crate::common::cine::sound::{self, Score, hit, roll};
 use crate::common::cine::stage::{self, Sound as StageSound};
 use crate::common::config;
+use crate::common::magic;
 use crate::common::rng::Rng;
 use crate::common::variant::{self, Brain};
 
@@ -333,6 +334,18 @@ impl Rotting {
             self.beats as f64 * 0.45,
         );
         look::draw(cx.host, cx.level, &hit::AIM, &ring, Tier::Ambient);
+        if bar {
+            // Every fourth beat, the stall's circle flares on the garden floor.
+            magic::draw(
+                cx.host,
+                cx.level,
+                magic::ground(at, 0.06),
+                magic::style(super::NAME),
+                2.6,
+                14,
+                40,
+            );
+        }
         let embers = Look::of(Pt::Lava)
             .spread(0.45, 0.2, 0.45)
             .speed(0.02)
@@ -542,6 +555,18 @@ impl Brain for Rotting {
     fn enter(&mut self, cx: &mut Ctx<'_>, _phase: usize) {
         self.start_song(cx);
         if let Some(at) = cx.position() {
+            let style = magic::style(super::NAME);
+            let ground = magic::ground(at, 0.06);
+            stage::play(
+                cx.host,
+                cx.dimension,
+                magic::MagicCircle::new(ground, style, 110).sized(3.0),
+            );
+            stage::play(
+                cx.host,
+                cx.dimension,
+                magic::Sigil::new(ground, style, 110, 3.0),
+            );
             let k = hit::bulk(cx);
             let center = shape::up(at, 1.2 * k);
             stage_sound(cx, center, ARRIVE);

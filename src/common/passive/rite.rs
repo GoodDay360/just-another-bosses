@@ -47,7 +47,7 @@ struct Ritual {
 
 /// Opens a ritual at `at`, with the boss's own rite show when its kit has one.
 fn begin_ritual(
-    _host: &mut dyn ServerHost,
+    host: &mut dyn ServerHost,
     dimension: &str,
     at: [i32; 3],
     profile: &'static Profile,
@@ -58,6 +58,19 @@ fn begin_ritual(
         f64::from(at[2]) + 0.5,
     ];
     let show = profile.kit.and_then(|kit| kit.rite(center));
+    let ground = [center[0], f64::from(at[1]) + 0.05, center[2]];
+    let circle_style = crate::common::magic::style(profile.name);
+    let length = show.as_ref().map(|s| s.length()).unwrap_or(RITUAL_TICKS).max(1);
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::MagicCircle::new(ground, circle_style, length).with_sound(),
+    );
+    crate::common::cine::stage::play(
+        host,
+        dimension,
+        crate::common::magic::Sigil::new(ground, circle_style, length, 3.4),
+    );
     Ritual {
         dimension: dimension.to_owned(),
         at,
@@ -372,6 +385,7 @@ fn summon_boss(
     profile: &'static Profile,
     feet: [f64; 3],
 ) -> Option<u32> {
+    crate::common::magic::cast_sound(host, dimension, feet);
     let Tag::Compound(nbt) = fx::compound(vec![
         ("Tags", Tag::List(vec![Tag::String(profile.marker.into())])),
         ("PersistenceRequired", Tag::Byte(1)),
