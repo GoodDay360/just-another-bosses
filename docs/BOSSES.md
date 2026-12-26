@@ -86,30 +86,30 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Cyclone Lanes, Downburst. Phase 2 adds Gale Crescents, then Eye of the Storm below half.
 
 ### Cave Spider: The Deep Stalker
-- **Tier & size:** Humanoid duelist (wide), 2.25 blocks (4.5×). **Health:** 40× a Cave Spider. **Armor:** 4, toughness 1.
+- **Tier & size:** Humanoid duelist (wide), 2.25 blocks (4.5×). **Two phases** (35% / 65%; phase 2 **The Brood-Mother Below**). **Health:** 40× a Cave Spider. **Armor:** 4, toughness 1.
 - **Rite:** `FPF / ... / .@. / ... / FPF` (F oak fence, P oak planks); drop 3 fermented spider eyes.
 - **Tells:** deep venom teal while aiming, acid green once locked.
-- **Signature — Venom Brood:** venom blows lay charges (max 4) shown as a green halo and a **Weakness** icon (I–III). **Milk** clears them, and they fade over time; at 3 charges a ring closes on you as warning, at 4 the venom bursts for 4 Soul. **Egg Sacs** hang overhead: break one (strike hitbox) to pop it, or it hatches venom on its circle (5 Soul) and cave spiderlings.
-- **Venom Bite (Physical, shield facing it blocks):** a 105° fang arc, 11 damage, two bites (three below half); each bite lays a venom charge.
-- **Venom Spray (Soul):** a 48° cone, 8 blocks, 7 damage; lays a venom charge. A quicker second cone below half.
-- **Ceiling Drop (Physical, overhead shield blocks):** hangs on a silk thread (under a low roof if there is one) and drops onto the locked circle, 12 damage + venom; a second drop below half.
-- **Egg Sacs (below half only):** 3 hanging sacs timed 8 ticks apart; each hatch is 5 Soul in its circle plus 2 cave spiderlings.
-- **Toxic Veil (Soul, below half only):** a circle bursts for 6 Soul + venom, then mists for 3.2 s, laying venom (no damage) on whoever stays in it.
+- **Signature — Venom Brood:** venom blows lay charges (max 4) shown as a green halo and a **Weakness** icon (I–III). **Milk** clears them, and they fade over time; at 3 charges a ring closes on you as warning, at 4 the venom bursts for 9 Soul. **Egg Sacs** hang overhead: break one (strike hitbox) to pop it, or it hatches venom on its circle (8 Soul) and cave spiderlings.
+- **Venom Bite (Physical, shield facing it blocks):** a 120° fang arc, 15 damage, two bites (three below half); each bite lays a venom charge.
+- **Venom Spray (Soul):** a 58° cone, 10 blocks, 10 damage; lays a venom charge. A quicker second cone below half.
+- **Ceiling Drop (Physical, overhead shield blocks):** hangs on a silk thread (under a low roof if there is one) and drops onto the locked circle, 16 damage + venom; a second drop below half.
+- **Egg Sacs (phase 2):** 3 hanging sacs timed 8 ticks apart; each hatch is 8 Soul in its circle plus 2 cave spiderlings.
+- **Toxic Veil (Soul, phase 2 below half):** a circle bursts for 9 Soul + venom, then mists for 3.2 s, laying venom (no damage) on whoever stays in it.
 - **Weakness & prep:** milk cleanses venom; a shield blocks Venom Bite and Ceiling Drop; break sacs before they hatch; step out of cones and circles.
-- Above half: Venom Bite, Venom Spray, Ceiling Drop.
+- Phase 1: Venom Bite, Venom Spray, Ceiling Drop. Phase 2 adds Egg Sacs and Toxic Veil below half.
 
 ### Copper Golem: The Copper Timekeeper
-- **Tier & size:** Humanoid duelist (small), 2.6 blocks (2.6×). **Health:** 35× a Copper Golem. **Armor:** 6 (12 below half). It never oxidizes during the fight.
+- **Tier & size:** Humanoid duelist (small), 2.6 blocks (2.6×). **Two phases** (35% / 65%; phase 2 **The Final Hour**). **Health:** 35× a Copper Golem. **Armor:** 6 (12 below half). It never oxidizes during the fight.
 - **Rite:** `GCG / C@C / GCG` (G waxed copper grate, C waxed cut copper); place a bell in the middle last (keystone).
 - **Tells:** warm copper while aiming, electric gold once locked.
-- **Signature — Clockwork Storm:** every beat (`beat_seconds` 2.0) the bell tolls and lightning strikes a closing mark placed half a beat early on each fighter's ground (5 Soul, radius 2.2). **Move on the beat.**
-- **Bell Toll (Physical, shield facing it blocks):** three rings roll out from its body (radius 6.5, 8 each) and hasten the next 3 beats to half interval.
-- **Rod Grid (Physical spark 5):** plants 4 copper rods in a ring around the mark. **Each standing rod conducts its own storm mark every beat** (rod radius 2.4) and lasts 10 s; break a rod (strike hitbox) to stop it.
-- **Arc Discharge (Soul):** a ring around its body (radius 5.0, 7) discharges twice, a beat apart.
-- **Magnet Pull (no damage):** an 8-block marked ring drags everything inside toward its body for 0.7 s.
-- **Hour Hand (Physical, shield facing it blocks; below half only):** a half-disc clock face (radius 7.0); the hand sweeps across it over 1.3 s, 8 to whatever it passes.
+- **Signature — Clockwork Storm:** every beat (`beat_seconds` 1.75) the bell tolls and lightning strikes a closing mark placed half a beat early on each fighter's ground (8.5 Soul, radius 2.75). **Move on the beat.**
+- **Bell Toll (Physical, shield facing it blocks):** three rings roll out from its body (radius 7.8, 12.5 each) and hasten the next 3 beats to half interval.
+- **Rod Grid (Physical spark 8.5):** plants 4 copper rods in a ring around the mark. **Each standing rod conducts its own storm mark every beat** (rod radius 2.95) and lasts 10 s; break a rod (strike hitbox) to stop it.
+- **Arc Discharge (Soul):** a ring around its body (radius 6.2, 10.5) discharges twice, a beat apart.
+- **Magnet Pull (no damage):** a 9.5-block marked ring drags everything inside toward its body for 0.7 s.
+- **Hour Hand (Physical, shield facing it blocks; phase 2 below half):** a half-disc clock face (radius 8.0); the hand sweeps across it over 1.2 s, 12.5 to whatever it passes.
 - **Weakness & prep:** break the rods to thin the storm; step out of the marked rings; a shield stops Bell Toll and Hour Hand; keep moving on the beat.
-- Above half: Bell Toll, Rod Grid, Arc Discharge, Magnet Pull.
+- Phase 1: Bell Toll, Rod Grid. Phase 2 adds Arc Discharge and Magnet Pull, then Hour Hand below half.
 
 ### Creeper: Fuse Creeper
 - **Tier & size:** Humanoid duelist, 3.0 blocks (1.76×). **Two phases** (35% / 65%; phase 2 **Fuse Creeper: Fuse Unbound**). **Health:** 25× a Creeper. **Armor:** 2, toughness 1. Its vanilla fuse is held at zero; it never self-destructs.
@@ -124,28 +124,28 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Fuse, Chain Blast. Phase 2 adds Shrapnel Bloom, then The Last Fuse below half.
 
 ### Drowned: The Drowned Captain
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.54×). **Health:** 24× a Drowned. **Armor:** 8, toughness 3. **Gear:** a trident.
+- **Tier & size:** Humanoid duelist, 3.0 blocks (1.54×). **Two phases** (35% / 65%; phase 2 **Admiral of the Sunken Fleet**). **Health:** 24× a Drowned. **Armor:** 8, toughness 3. **Gear:** a trident.
 - **Rite:** `.S. / S.S / S@S / S.S / .S.` (S spruce planks); drop a heart of the sea.
 - **Tells:** brine green while aiming, brass gold once locked.
-- **Signature — Anchor Chain (Anchor Toss, Physical, shield facing the Captain blocks):** hurls an anchor onto a 2.4-block circle, 6 Physical. Anyone inside is **hooked**: a chain drags them toward him for 3.2 s while a 2.8-block slam circle winds up at his feet (11 Physical, 50% rim). **Strike the anchor's hitbox to sever the chain:** the haul and slam end and he stumbles dazed 1.6 s.
-- **Undertow Pull (Soul):** a 9-block, 100° cone surges back toward him, 6 Soul and a strong drag; step out of the cone.
-- **Trident Return (Physical):** a marked 16-block lane; 7 Physical out, then the trident hovers and returns along it for 11 Physical. A shield facing him blocks the throw, a shield facing the far end blocks the return. Twice below half.
-- **Bilge Burst (Soul):** a 4.5-block circle around him bursts for 8 Soul + shove; no safe centre.
-- **Barnacle Mines (Soul, below half only):** 3 (4 below half) sea mines arm around the prey (1.5-block trigger, 2.3-block blast, 9 Soul); stepping inside the trigger ring sets one off, untripped mines fizzle.
+- **Signature — Anchor Chain (Anchor Toss, Physical, shield facing the Captain blocks):** hurls an anchor onto a 3.0-block circle, 10 Physical. Anyone inside is **hooked**: a chain drags them toward him for 3.2 s while a 3.5-block slam circle winds up at his feet (15 Physical, 50% rim). **Strike the anchor's hitbox to sever the chain:** the haul and slam end and he stumbles dazed 1.6 s.
+- **Undertow Pull (Soul):** an 11-block, 115° cone surges back toward him, 10 Soul and a strong drag; step out of the cone.
+- **Trident Return (Physical):** a marked 16-block lane; 11 Physical out, then the trident hovers and returns along it for 15 Physical. A shield facing him blocks the throw, a shield facing the far end blocks the return. Twice below half.
+- **Bilge Burst (Soul):** a 5.6-block circle around him bursts for 12 Soul + shove; no safe centre.
+- **Barnacle Mines (Soul, phase 2 below half):** 3 (4 below half) sea mines arm around the prey (1.9-block trigger, 2.9-block blast, 13 Soul); stepping inside the trigger ring sets one off, untripped mines fizzle.
 - **Weakness & prep:** sever the anchor chain; shields for the throws (both ends); step out of cones, circles and mine rings; soul moves ignore armor.
-- Above half: Anchor Toss, Undertow Pull, Trident Return.
+- Phase 1: Anchor Toss, Undertow Pull, Trident Return. Phase 2 adds Bilge Burst and Barnacle Mines below half.
 
 ### Enderman: The Rift Seer
-- **Tier & size:** Humanoid duelist, 3.5 blocks (1.21×). **Health:** 12× an Enderman. **Armor:** 6, toughness 2.
+- **Tier & size:** Humanoid duelist, 3.5 blocks (1.21×). **Two phases** (35% / 65%; phase 2 **The Unblinking Eye**). **Health:** 12× an Enderman. **Armor:** 6, toughness 2.
 - **Rite:** `O.O.O / ..... / O.@.O / ..... / O.O.O` (O obsidian); drop 3 eyes of ender.
 - **Tells:** violet while aiming, pale flare-pink once locked.
-- **Signature — The Gaze (Staring Tether, Soul):** locks a tether and marks the ground under its prey (3.0-block circle, follows you); at the end, 10 Soul (40% rim) and Blindness 5 s. **Break the stare** with cover, a standing Pillar Take pillar or water: the tether snaps and it reels dazed 18 ticks (milk lifts Blindness).
-- **Blink Strike (Physical, shield facing the landing circle blocks):** marks a 2.2-block circle past the prey; two crossing strips through it are the hitbox, 11 Physical. Twice below half.
-- **Pillar Take (Physical, shield facing a footprint blocks):** 3 footprints (4 below half); obsidian pillars erupt from each, 10 Physical, and stay 4 s as cover you can use to break the Gaze.
-- **Rift Step (Soul, below half only):** a rift circle on the prey's spot; it blinks onto the mark and bursts, 8 Soul; a second rift follows.
-- **Rift Bloom (Soul, below half only):** 6 petals (8 below half) on a 4.2-block ring, 9 Soul each; the centre and outside are safe.
+- **Signature — The Gaze (Staring Tether, Soul):** locks a tether and marks the ground under its prey (3.8-block circle, follows you); at the end, 12 Soul (40% rim) and Blindness 5 s. **Break the stare** with cover, a standing Pillar Take pillar or water: the tether snaps and it reels dazed 15 ticks (milk lifts Blindness).
+- **Blink Strike (Physical, shield facing the landing circle blocks):** marks a 2.8-block circle past the prey; two crossing strips through it are the hitbox, 14 Physical. Twice below half.
+- **Pillar Take (Physical, shield facing a footprint blocks):** 3 footprints (4 below half); obsidian pillars erupt from each (2.4-block), 13 Physical, and stay 4 s as cover you can use to break the Gaze.
+- **Rift Step (Soul, phase 2 below half):** a rift circle on the prey's spot; it blinks onto the mark and bursts, 11 Soul; a second rift follows.
+- **Rift Bloom (Soul, phase 2 below half):** 6 petals (8 below half) on a 4.2-block ring (2.0-block petals), 12 Soul each; the centre and outside are safe.
 - **Weakness & prep:** break line of sight or stand in water; shields for the physical teleports and pillars; step off marks; a water bucket is a handy stare-breaker.
-- Above half: Staring Tether, Blink Strike, Pillar Take.
+- Phase 1: Staring Tether, Blink Strike, Pillar Take. Phase 2 adds Rift Step and Rift Bloom below half.
 
 ### Endermite: Pearl Endermite
 - **Tier & size:** Humanoid duelist (small), 1.35 blocks (4.5×). **Two phases** (35% / 65%; phase 2 **Pearl Endermite: The Opened Door**). **Health:** 60× an Endermite. **Armor:** 4, toughness 1.
@@ -246,16 +246,16 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Shadow Dive, Perch. Phase 2 adds Sleepless Stare, then Night Echo and Wing Gale below half.
 
 ### Piglin: The Hoardkeeper
-- **Tier & size:** Humanoid duelist, 3.2 blocks (1.64×). **Health:** 22× a Piglin. **Armor:** golden armor + gear.
+- **Tier & size:** Humanoid duelist, 3.2 blocks (1.64×). **Two phases** (35% / 65%; phase 2 **The Gilded Sovereign**). **Health:** 22× a Piglin. **Armor:** golden armor + gear.
 - **Rite:** `RBR / B@B / RBR` (R nether gold ore, B polished blackstone bricks); place a gold block in the middle last (keystone).
 - **Tells:** rich gold while aiming, pale gold-white once locked.
 - **Signature — The Toll:** his moves drop **coins** on the floor (glowing gold ingots, 6 s, then drift to him). **Step on a coin first to deny it** and gain Speed 4 s; a coin that reaches him gives him a stack of golden armor (+2 armor, up to 6 stacks, 10 s each).
-- **Coin Toll (Physical, shield blocks):** a tracked 2.0×bulk disc, 9 damage, and a ring of 5 coins around it.
-- **Golden Lanes (Physical, shield blocks):** 3 parallel tracking lanes, 10 Physical each, flooding with gold.
-- **Gilded Cage (Physical, shield blocks):** a ring band around himself bursts (10 Physical + shove) and 10 gold bars rise 20 ticks, shaking 3 coins loose.
-- **Debt Chain (Physical, shield blocks; below half only):** a lane chain catches for 9 Physical, Slowness 3 s and a strong pull toward him.
+- **Coin Toll (Physical, shield blocks):** a tracked 2.6×bulk disc, 13 damage, and a ring of 5 coins around it.
+- **Golden Lanes (Physical, shield blocks):** 3 parallel tracking lanes, 14 Physical each, flooding with gold.
+- **Gilded Cage (Physical, shield blocks):** a ring band around himself bursts (13 Physical + shove) and 10 gold bars rise 20 ticks, shaking 3 coins loose.
+- **Debt Chain (Physical, shield blocks; phase 2 below half):** a lane chain catches for 13 Physical, Slowness 3 s and a strong pull toward him.
 - **Weakness & prep:** grab coins (you also get Speed), shield every move (all Physical), burst when his coin field is clear or his armor has lapsed.
-- Above half: Coin Toll, Golden Lanes, Gilded Cage.
+- Phase 1: Coin Toll, Gilded Cage. Phase 2 adds Golden Lanes, then Debt Chain below half.
 
 ### Pillager: The Raid Captain
 - **Tier & size:** Humanoid duelist, 3.2 blocks (1.64×). **Two phases** (35% / 65%; phase 2 **The Raid Unending**). **Health:** 21× a Pillager. **Armor:** 11, toughness 4. **Gear:** red hood, raider's coat, *The Long Toll* crossbow.
@@ -296,40 +296,40 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Body Slam, Absorb Pull, Mire. Phase 2 adds Slime Wave and Split.
 
 ### Sniffer: The Rootkeeper
-- **Tier & size:** Giant beast, 6.5 blocks (3.71×). **Health:** 32× a Sniffer. **Armor:** 5, toughness 3.
+- **Tier & size:** Giant beast, 6.5 blocks (3.71×). **Two phases** (35% / 65%; phase 2 **The First Root**). **Health:** 32× a Sniffer. **Armor:** 6, toughness 4.
 - **Rite:** `M.R.M / ..R.. / RR@RR / ..R.. / M.R.M` (R rooted dirt, M moss block); drop a sniffer egg.
 - **Tells:** turned earth while aiming, sprout green once locked.
-- **Signature — Buried Things (Burrow Dig, Physical, shield facing it blocks):** plows a cover-limited 11-block lane for 7 damage and turns up **two relics** (glowing seeds on the ground: step on one for Absorption II 10 s and Speed 4 s) and **one root pod** that bursts a beat later in a 2.6-block circle for 7 Soul (leave the pod, grab the relics).
-- **Root Eruption (Physical, shield facing it blocks):** 3 (4 below half) staggered root bursts around the mark, 8 each.
-- **Ancient Stomp (Physical, shield blocks):** a ring around its body (5.5 blocks, wider below half) bursts for 10 + shove, then it is slow to turn (8-tick opening).
-- **Seed Pods (Soul):** 4 (6 below half) lobbed pods burst on marks around the mark, 6 each.
-- **Primordial Wave (Soul, below half only):** a ring rolls from its feet out to 8 blocks, 6 damage; solid cover stops it.
+- **Signature — Buried Things (Burrow Dig, Physical, shield facing it blocks):** stays rooted and erupts a tracked 4.2-block circle under its prey for 13 damage, turning up **two relics** (glowing seeds on the ground: step on one for Absorption II 10 s and Speed 4 s) and **one root pod** that bursts a beat later in a 3.0-block circle for 9.5 Soul (leave the pod, grab the relics).
+- **Root Eruption (Physical, shield facing it blocks):** 3 (4 below half) staggered root bursts around the mark, 12.5 each.
+- **Ancient Stomp (Physical, shield blocks):** a ring around its body (6.8 blocks, wider below half) bursts for 13.5 + shove, then it is slow to turn (8-tick opening).
+- **Seed Pods (Soul):** 4 (6 below half) lobbed pods burst on marks around the mark, 9.5 each.
+- **Primordial Wave (Soul, phase 2 below half):** a ring rolls from its feet out to 10 blocks, 9.5 damage; solid cover stops it.
 - **Weakness & prep:** grab relics before it can, step off the pod's ring; shields block Burrow Dig, Root Eruption and Stomp; cover blocks the Wave; ranged keeps you out of its reach.
-- Above half: Root Eruption, Ancient Stomp, Burrow Dig.
+- Phase 1: Burrow Dig, Ancient Stomp. Phase 2 adds Root Eruption and Seed Pods, then Primordial Wave below half.
 
 ### Snow Golem: The Snow Guardian
-- **Tier & size:** Humanoid duelist, 3.0 blocks (1.58×). **Health:** 100× a Snow Golem. **Armor:** 2 (extra below half). Fire is its weakness (no fire resistance).
+- **Tier & size:** Humanoid duelist, 3.0 blocks (1.58×). **Two phases** (35% / 65%; phase 2 **The Ever-Winter Warden**). **Health:** 100× a Snow Golem. **Armor:** 3, toughness 2 (extra below half). Fire is its weakness (no fire resistance).
 - **Rite:** `SSS / S@S / SSS` (S snow block); place an iron door in the middle last (keystone).
 - **Tells:** pale snow while aiming, glacier blue once locked.
-- **Signature — Whiteout:** a snowstorm blinds everyone near it for 6 s while snow drifts across the arena. It slips to a new spot and leaves **two snowman decoys** that throw phantom snowballs; read the sound cues (its real throw comes from its own position) and dodge the closing circles (5 Physical each, overhead shield blocks). The storm hides 2 volleys (3 below half).
-- **Snowball Volley (Physical, overhead shield blocks):** 6 (9 below half) marks around the target, snowballs falling in turn, 4 each.
-- **Ice Lance (Physical):** a cover-limited lane of ice spikes, 8 damage; two parallel lanes below half.
-- **Powder Roll (Physical):** a cover-limited lane it rolls down (8) and a crash burst at the far end (8, 3-block radius).
-- **Snowbound Sentinels (Physical, below half only):** 3 (4 below half) snow-and-pumpkin sentinels swell on marked circles around the target and burst, 5 each.
+- **Signature — Whiteout:** a snowstorm blinds everyone near it for 6 s while snow drifts across the arena. It slips to a new spot and leaves **two snowman decoys** that throw phantom snowballs; read the sound cues (its real throw comes from its own position) and dodge the closing circles (9.5 Physical each, overhead shield blocks). The storm hides 2 volleys (3 below half).
+- **Snowball Volley (Physical, overhead shield blocks):** 6 (9 below half) marks around the target, snowballs falling in turn, 7.5 each.
+- **Ice Lance (Physical):** a cover-limited lane of ice spikes, 12.5 damage; two parallel lanes below half.
+- **Avalanche (Physical, shield facing it blocks):** a ring band around itself (inner 2.8, outer 7.8) bursts for 13 + shove; hug inside the inner ring or stay beyond the outer.
+- **Snowbound Sentinels (Physical, phase 2 below half):** 3 (4 below half) snow-and-pumpkin sentinels swell on marked circles around the target and burst, 9.5 each.
 - **Weakness & prep:** fire hurts it; a shield for the volleys and the crashes; read the sound cues in the whiteout; close the distance.
-- Above half: Whiteout, Snowball Volley, Ice Lance.
+- Phase 1: Snowball Volley, Ice Lance. Phase 2 adds Whiteout and Avalanche, then Snowbound Sentinels below half.
 
 ### Spider: The Silk Widow
-- **Tier & size:** Large beast (wide), 3.1 blocks (3.44×). **Health:** 30× a Spider. **Armor:** 4, toughness 1.
+- **Tier & size:** Large beast (wide), 3.1 blocks (3.44×). **Two phases** (35% / 65%; phase 2 **The Soul-Weaver**). **Health:** 30× a Spider. **Armor:** 4, toughness 1.
 - **Rite:** `W...W / .W.W. / ..@.. / .W.W. / W...W` (W cobweb); drop 4 spider eyes.
 - **Tells:** pale silk while aiming, soul-green once locked.
-- **Signature — Web Bridges (Web Line, Physical):** three silk anchor pillars stand around her. She climbs onto the bridge between the two nearest her mark; the supporting anchors glow green. **Cut either supporting anchor** (strike its hitbox) and she falls to the ground, stunned 3 s. If the bridge holds, she drops onto the locked circle for 15 Physical.
-- **Web Snare (Soul):** a patch bursts for 6, then tightens over ~0.9 s and **roots anyone still inside** (Slowness VI, no damage); two patches below half.
-- **Pounce (Physical):** leaps onto a locked 4.2-block circle, 14 damage; a second shorter hop below half.
-- **Brood Sac (Soul, below half only):** 2 glowing sacs land on marks and hatch 2 cave spiderlings each, with a drop circle.
-- **Web Burst (Physical, below half only):** a 7.5-block ring around her lashes out, 9 damage + shove.
-- **Weakness & prep:** cut the supporting anchors to drop her; fire and swords work; step out of patches and circles; mind the broodlings.
-- Above half: Web Line, Web Snare, Pounce.
+- **Signature — Web Bridges (Web Line, Physical):** three silk anchor pillars stand around her. She climbs onto the bridge between the two nearest her mark; the supporting anchors glow green. **Cut either supporting anchor** (strike its hitbox) and she falls to the ground, stunned 3 s. If the bridge holds, she drops onto the locked circle for 18 Physical.
+- **Web Snare (Soul):** a patch bursts for 10, then tightens over ~0.9 s and **roots anyone still inside** (Slowness VI, no damage); two patches below half.
+- **Silk Reel (Physical, shield blocks):** a 150° silk lash arc (16 Physical) hooks and drags caught players toward her; a second lash below half.
+- **Brood Sac (Soul, phase 2 below half):** 3 glowing sacs land on marks and hatch 2 cave spiderlings each, with a drop circle.
+- **Web Burst (Physical, phase 2 below half):** a 9.4-block ring around her lashes out, 13 damage + shove.
+- **Weakness & prep:** cut the supporting anchors to drop her; fire and swords work; step out of patches and arcs; mind the broodlings.
+- Phase 1: Web Line, Web Snare, Silk Reel. Phase 2 adds Brood Sac and Web Burst below half.
 
 ### Stray: The Rimebound Archer
 - **Tier & size:** Humanoid duelist, 3.0 blocks (1.51×). **Two phases** (35% / 65%; phase 2 **The Rimebound Sentinel**). **Health:** 20× a Stray. **Armor:** 9, toughness 3. **Gear:** the bow *The Long Watch*.
@@ -392,16 +392,16 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Oath Line, Cinder Wave, Gate Slam. Phase 2 adds Black Flame.
 
 ### Wolf: The Grey Alpha
-- **Tier & size:** Humanoid duelist (quadruped), 2.6 blocks (3.06×). **Health:** 60× a Wolf. **Armor:** 2. Fireproof.
+- **Tier & size:** Humanoid duelist (quadruped), 2.6 blocks (3.06×). **Two phases** (35% / 65%; phase 2 **The Unending Hunt**). **Health:** 60× a Wolf. **Armor:** 2. Fireproof.
 - **Rite:** `S.S.S / .BBB. / SB@BS / .BBB. / S.S.S` (S snow block, B bone block); drop 2 rabbit's feet.
 - **Tells:** pale moonlight while aiming, ember orange once locked.
-- **Signature — Pack Circle:** three wolf-shadows ride a ring around the mark; when it breaks, **a shadow lunges only if your back is turned to it and no wall stands between you** (watched or walled shadows fade). Lunging shadows draw a locked lane for 10 ticks (9 Physical, shield facing the shadow blocks); below half the ring lunges twice. Keep them in front of you or put your back to a wall.
-- **Savage Bite (Physical, shield facing her blocks):** a 100° fang arc, 10 damage, 2 bites (3 below half).
-- **Alpha Howl (Physical, shield facing her blocks):** a ring rolls out to 7 blocks, 8 damage; calls 2 wolf helpers (3 below half) and gives her Speed (removed at clean-up).
-- **Pounce (Physical, shield blocks):** leaps in an arc over the mark onto a landing circle 5 blocks beyond it; the flight lane (10) and landing circle (13) both hurt.
-- **Frenzy Run (Physical, shield facing her start blocks; below half only):** a cover-limited lane she runs at speed, 11 damage once.
+- **Signature — Pack Circle:** three wolf-shadows ride a ring around the mark; when it breaks, **a shadow lunges only if your back is turned to it and no wall stands between you** (watched or walled shadows fade). Lunging shadows draw a locked lane for 10 ticks (12 Physical, shield facing the shadow blocks); below half the ring lunges twice. Keep them in front of you or put your back to a wall.
+- **Savage Bite (Physical, shield facing her blocks):** a 115° fang arc, 14 damage, 2 bites (3 below half).
+- **Alpha Howl (Physical, shield facing her blocks):** a ring rolls out to 8.8 blocks, 12 damage; calls 2 wolf helpers (3 below half) and gives her Speed (removed at clean-up).
+- **Pounce (Physical, shield blocks):** leaps in an arc over the mark onto a landing circle 5 blocks beyond it; the flight lane (12) and landing circle (16) both hurt.
+- **Frenzy (Physical, shield blocks; phase 2 below half):** a shockwave circle around her bursts for 11 + push, then she and nearby pack wolves gain Speed II and Strength I for 6 s; step out, then kite until the buffs lapse.
 - **Weakness & prep:** face the shadows or use a wall; shields block every blow; step out of the lanes and circles; AoE for the pack.
-- Above half: Pack Circle, Savage Bite, Alpha Howl, Pounce.
+- Phase 1: Pack Circle, Savage Bite, Alpha Howl. Phase 2 adds Pounce, then Frenzy below half.
 
 ### Zombie Villager: The Rotting Villager
 - **Tier & size:** Humanoid duelist, 2.8 blocks (1.44×). **Two phases** (35% / 65%; phase 2 **The Rot Unbound**). **Health:** 22× a Zombie Villager. **Armor:** 6, toughness 2. **Gear:** emerald talisman in the off hand.
@@ -415,16 +415,16 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Emerald Toss, Rot Bargain, Plague Cloud. Phase 2 adds Rot Feast.
 
 ### Zombified Piglin: The Wrathful Dead
-- **Tier & size:** Large knight, 4.0 blocks (2.05×). **Health:** 22× a Zombified Piglin. **Armor:** 6, toughness 2. **Gear:** golden sword.
+- **Tier & size:** Large knight, 4.0 blocks (2.05×). **Two phases** (35% / 65%; phase 2 **The Unquenched Wrath**). **Health:** 22× a Zombified Piglin. **Armor:** 6, toughness 2. **Gear:** golden sword.
 - **Rite:** `..N.. / .N.N. / N.@.N / .N.N. / ..N..` (N red nether bricks); drop a golden sword.
 - **Tells:** wrath red while aiming, pale wrath-white once locked; a ring of 12 ember segments around him shows his rage.
 - **Signature — Wrath Meter:** every hit a player lands adds rage (max 10; shown on the ring and an action bar meter). When full — or 75% below half — his next move is forced to **Wrath Unbound** and the meter resets. Stop hitting before it fills.
-- **Reaping Arc (Physical, shield blocks):** a 2.4×bulk arc (12 damage) with a 30% quick back-swing.
-- **Frenzy Leap (Physical, shield blocks):** a tracked landing circle (1.6×bulk), a parabolic leap and landing disc, 12 damage.
-- **Grave Miasma (Soul):** a tracked disc blooms into a 2.4 s cloud pulsing 3 Soul + Wither to whoever stands in it.
-- **Wrath Unbound (Soul, unblockable):** a wide locked disc (2.6×bulk) erupts for 14 + shove, and he gains Speed and Strength for 6 s; step out of the disc before it settles.
+- **Reaping Arc (Physical, shield blocks):** a 2.9×bulk arc (15.5 damage) with a 30% quick back-swing.
+- **Butcher's Haunt (Physical, shield blocks):** 3 (4 below half) spectral golden swords circle him and plunge in turn onto tracked circles, 10.5 damage each; step off each locking circle.
+- **Grave Miasma (Soul):** a tracked disc blooms into a 2.4 s cloud pulsing 9.5 Soul + Wither to whoever stands in it.
+- **Wrath Unbound (Soul, unblockable):** a wide locked disc (3.0×bulk) erupts for 14.5 + shove, and he gains Speed and Strength for 6 s; step out of the disc before it settles.
 - **Weakness & prep:** don't spam — burst, then stop before the meter fills; shields turn the physical moves; leave the miasma; punish after Wrath Unbound.
-- Above half: Reaping Arc, Frenzy Leap, Grave Miasma.
+- Phase 1: Reaping Arc, Grave Miasma. Phase 2 adds Butcher's Haunt, then Wrath Unbound below half.
 
 ## Mini-bosses
 
@@ -453,14 +453,14 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1 teases Spoken Runes only.
 
 ### Iron Golem: The Iron Warden (mini-boss)
-- **Tier & size:** Giant, 7.5 blocks (2.78×). **Two phases** (25% / 75%). **Health:** 16× an Iron Golem. **Armor:** 14 base + plates. Rite: `MIM / I@I / MIM` (I iron block, M mossy cobblestone); place a carved pumpkin in the middle last (keystone).
+- **Tier & size:** Giant, 7.5 blocks (2.78×). **Two phases** (25% / 75%; phase 2 **Forged Anew**). **Health:** 16× an Iron Golem. **Armor:** 14 base + plates. Rite: `MIM / I@I / MIM` (I iron block, M mossy cobblestone); place a carved pumpkin in the middle last (keystone).
 - **Tells:** cold iron grey while aiming, pale steel once locked.
 - **Signature — Ironhide:** 4 iron plates ride on its body, each worth +3 armor; one falls off at **75%, 50% and 25%** of each phase's health (a fresh phase brings a fresh set). With the last plate gone it is **exposed**: Plate Break and Fist Slam wind up 25% faster, Fist Slam always doubles, Shield Wall holds 20% shorter.
 - **Shield Wall flank weakness:** while its wall holds, a hit is refunded whole unless **someone stands behind it** (the wall swallows frontal hits). Circle behind; co-op can split front and back.
-- **Fist Slam (Physical, shield blocks):** a front slam (2×bulk lane), 13 damage; a 60% second slam (100% exposed).
-- **Plate Break (Soul):** an iron slab hangs over a tracked circle and crashes down, 18 damage + shove.
-- **Shield Wall (Physical, shield blocks):** a ring band bursts outward (8 + shove), then the wall holds 50 ticks.
-- **Vine Grasp (Physical, shield blocks; below half only):** a vine lane catches, yanks you toward it (10) and slows you 3 s.
+- **Fist Slam (Physical, shield blocks):** a front slam (2.5×bulk lane), 17 damage; a 60% second slam (100% exposed).
+- **Plate Break (Soul):** an iron slab hangs over a tracked 2.5×bulk circle and crashes down, 14 damage + shove.
+- **Shield Wall (Physical, shield blocks):** a ring band bursts outward (11 + shove, 2.75×bulk), then the wall holds 50 ticks.
+- **Vine Grasp (Physical, shield blocks; phase 2 below half):** a 5.6×bulk vine lane catches, yanks you toward it (13) and slows you 3 s.
 - **Weakness & prep:** strip the plates to expose it; flank Shield Wall; leave Plate Break's circle; shields for the physical moves.
 - Phase 1: Fist Slam, Plate Break; phase 2 adds Shield Wall, Vine Grasp below half.
 
@@ -476,14 +476,14 @@ Numbers are the defaults. Server owners can change all of them in
 - Phase 1: Axe Cyclone, Golden Hook. Phase 2 adds Crown Guard and Reforge.
 
 ### Polar Bear: The Glacier Bear (mini-boss)
-- **Tier & size:** Large beast, 4.5 blocks (3.21×). **Two phases** (25% / 75%). **Health:** 30× a Polar Bear. **Armor:** 4, toughness 3. Rite: `S.P.S / ..P.. / PP@PP / ..P.. / S.P.S` (P packed ice, S snow block); drop 8 salmon.
+- **Tier & size:** Large beast, 4.5 blocks (3.21×). **Two phases** (25% / 75%; the Rift opens before phase 2). **Health:** 30× a Polar Bear. **Armor:** 5, toughness 4. Rite: `S.P.S / ..P.. / PP@PP / ..P.. / S.P.S` (P packed ice, S snow block); drop 8 salmon.
 - **Tells:** pale frost while aiming, deep freeze blue once locked; snowflake drift and frost rings show cold.
-- **Signature — The Long Winter:** a Cold meter (0–100) builds on anyone near the bear (8-block aura, faster in phase 2 and while its Ice Armor is up) or in a Blizzard Aura; it is shown as Slowness I–IV. **Milk clears it**, and **fire** warms (burning players gain no Cold and lose it fast). At 100 you are **frozen**: Slowness IV plus freeze damage every second.
-- **Snow Quake (Physical, shield facing the bear blocks):** a 7-block circle around it bursts for 10 + launch, +25 Cold; wider below half.
-- **Ice Charge (Physical, shield facing the start blocks):** a tracked lane charge (12 + 25 Cold) and a crash burst at the far end (8 + 15 Cold).
-- **Blizzard Aura (Soul):** a 9-block ring stands ~6 s: inside, Cold builds 3× faster and it pulses 2.5 Soul + 12 Cold every second; leave the ring.
-- **Ice Armor (self-buff):** for ~6 s gains +8 armor and +4 toughness (frost plates), Cold builds 1.5× faster; **fire melts it** (burns down twice as fast).
-- **Hibernate (the opening):** curls up ~4.5 s healing 1.5 health a second; **any damage interrupts it at once** and wakes it dazed 1.5 s.
+- **Signature — The Long Winter:** a Cold meter (0–100) builds on anyone near the bear (8-block aura, faster in phase 2 and while its Ice Armor is up) or in a Blizzard Aura; it is shown as Slowness I–IV. **Milk clears it**, and **fire** warms (burning players gain no Cold and lose it fast). At 100 you are **frozen**: Slowness IV plus 2 freeze damage every second.
+- **Snow Quake (Physical, shield facing the bear blocks):** an 8.5-block circle around it bursts for 13.5 + launch, +25 Cold; wider below half.
+- **Ice Charge (Physical, shield facing the start blocks):** a tracked lane charge (16 + 25 Cold) and a crash burst at the far end (11.5 + 15 Cold).
+- **Blizzard Aura (Soul):** an 11-block ring stands ~6 s: inside, Cold builds 3× faster and it pulses 7.5 Soul + 12 Cold every second; leave the ring.
+- **Ice Armor (self-buff):** for ~6 s gains +10 armor and +5 toughness (frost plates), Cold builds 1.5× faster; **fire melts it** (burns down twice as fast).
+- **Hibernate (the opening):** curls up ~4.5 s healing 2.5 health a second; **any damage interrupts it at once** and wakes it dazed 1.5 s.
 - **Weakness & prep:** interrupt Hibernate; milk and fire (fire aspect/flame) counter the cold and armor; shields stop the physical moves; keep leaving the aura/ring.
 - Phase 1: Snow Quake, Ice Charge; phase 2 adds Blizzard Aura, Ice Armor, Hibernate.
 
@@ -655,27 +655,28 @@ does (skull volleys, its armored half).
 - **Spoils:** a sculk catalyst (a 25% chance of a second) and **150 experience**.
 
 ### Zombie: The Hollow Lord
-- **Tier & size:** Large knight, 4.5 blocks (2.31×). **Health:** 16× a Zombie. **Armor:** diamond armor (worn down as the fight goes on). **Gear:** nearly-broken diamond armor, a diamond sword.
+- **Tier & size:** Large knight, 4.5 blocks (2.31×). **Two phases** (35% / 65%; phase 2 **The Lord of Echoes**). **Health:** 16× a Zombie. **Armor:** diamond armor (worn down as the fight goes on). **Gear:** nearly-broken diamond armor, a diamond sword.
 - **Rite:** its own altar; a heap of rotten flesh calls him home.
 - **Tells:** grave violet while aiming, pale soul-white once locked; the court's echoes are pale teal.
-- **Signature — Court of Echoes:** **Audience** channels 46 (+0–8) ticks to raise 2 spectral courtiers (teal displays). **Deal any damage during the channel to shatter it** (no courtiers). Once raised, the next 3 of his Court Charge and Hollow Scepter blows are **echoed by the courtiers 12 ticks later** — their own teal danger marks, 8 Physical (shield blocks). Read violet vs teal; dodge his blow, then the teal beat, then punish.
-- **Court Charge (Physical, shield blocks):** a lane charge that breaks through breakable blocks, 17 damage, and a crash disc at the end (15, 50% rim).
-- **Hollow Scepter (Physical, shield blocks):** a phantom mace slams an expanding ring band (hug him inside or stand past the outer edge), 15; a held beat and a wider second ring below half.
-- **Soul Pull (Soul; cover blocks the pull):** a 4.2-block disc locks; everyone inside with line of sight is yanked toward him, then a 2-block disc at his feet bursts for 11 Soul. Stand behind cover or run clear.
-- **Sovereign's Fall (Soul, the one-time half-health turn):** a dark sun of crying obsidian gathers over a 7.4-block ring and falls, 20 Soul centre to 40% rim; his armor and arrow immunity then join in.
+- **Signature — Court of Echoes:** **Audience** channels 40 ticks to raise 2 spectral courtiers (teal displays). **Deal any damage during the channel to shatter it** (no courtiers). Once raised, the next 3 of his Hollow Cleave and Hollow Scepter blows are **echoed by the courtiers 10 ticks later** — their own teal danger marks, 10.5 Physical (shield blocks). Read violet vs teal; dodge his blow, then the teal beat, then punish.
+- **Hollow Cleave (Physical, shield blocks):** a stationary 150° front arc (17 damage; a second 170° arc below half, 14); echoed by the courtiers.
+- **Hollow Scepter (Physical, shield blocks):** a phantom mace slams an expanding ring band (hug him inside or stand past the outer edge), 18; a held beat and a wider second ring below half (14).
+- **Soul Pull (Soul, phase 2; cover blocks the pull):** a 5.25×bulk disc locks; everyone inside with line of sight is yanked toward him, then a 2.5×bulk disc at his feet bursts for 14 Soul. Stand behind cover or run clear.
+- **Sovereign's Fall (Soul, the half-health turn each phase):** a dark sun of crying obsidian gathers over a 4.0×bulk ring and falls, 15 Soul centre to 40% rim; his armor and arrow immunity then join in.
 - **Weakness & prep:** interrupt Audience; read the teal echoes and punish after they commit; cover for Soul Pull; hug or stand far for the Scepter; AoE and shields.
+- Phase 1: Hollow Cleave, Hollow Scepter, Audience. Phase 2 adds Soul Pull.
 
 ### Skeleton: The Bonewright
-- **Tier & size:** Large knight, 4.2 blocks (2.11×). **Health:** 20× a Skeleton. **Armor:** old diamond armor. **Gear:** his enchanted bow.
+- **Tier & size:** Large knight, 4.2 blocks (2.11×). **Two phases** (35% / 65%; phase 2 **The Bonewright Ascendant**). **Health:** 20× a Skeleton. **Armor:** old diamond armor. **Gear:** his enchanted bow.
 - **Rite:** `B.B.B / .D.D. / B.@.B / .D.D. / B.B.B` (B bone block, D deepslate diamond ore); drop 16 spectral arrows.
 - **Tells:** cold steel-grey while aiming, moonlit bone-white once locked; stuck arrows glow deeper blue.
-- **Signature — Endless Quiver:** every arrow that misses **sticks where it lands** (arrow display + strike hitbox with a shrinking countdown ring). **Break a stuck arrow** to cancel it; unbroken after ~3.2 s it lifts, draws a lane toward the nearest player (**stopped by cover**) and fires itself for 8 Physical (shield blocks). Up to 10 lie at once.
-- **Stuck Arrow Volley (Physical, overhead shield blocks):** 5 circles around the target, arrows falling in turn, 7 each; every circle that hits nobody leaves a stuck arrow.
-- **Bone Shot (Physical, shield blocks):** a fast, narrow 5-block lane arrow, 14 damage; a miss sticks.
-- **Knockback Shot (Physical, shield blocks):** a heavy wide arrow, 5 damage and a big shove (2.6) + lift; a miss sticks.
-- **Wheel (Physical, shield blocks; below half only):** 8 (10 below half) spinning spokes of lanes from him, each cut short by cover, 9 each; after 14 ticks the wheel turns again rotated half a gap.
+- **Signature — Endless Quiver:** every arrow that misses **sticks where it lands** (arrow display + strike hitbox with a shrinking countdown ring). **Break a stuck arrow** to cancel it; unbroken after ~2.8 s it lifts, draws a lane toward the nearest player (**stopped by cover**) and fires itself for 12 Physical (shield blocks). Up to 10 lie at once (14 in phase 2, where the wait is a quarter shorter).
+- **Stuck Arrow Volley (Physical, overhead shield blocks):** 5 circles around the target, arrows falling in turn, 12 each; every circle that hits nobody leaves a stuck arrow.
+- **Bone Shot (Physical, shield blocks):** a fast, narrow 5-block lane arrow, 18 damage; a miss sticks.
+- **Knockback Shot (Physical, shield blocks):** a heavy wide arrow, 10 damage and a big shove (2.6) + lift; a miss sticks.
+- **Wheel (Physical, shield blocks; phase 2):** 8 (10 below half) spinning spokes of lanes from him, each cut short by cover, 13 each (second turn 11); after 14 ticks the wheel turns again rotated half a gap.
 - **Weakness & prep:** close in and punish his 1.6 s recoveries; break stuck arrows; cover stops lanes and refires; a shield turns his arrows.
-- Above half: Stuck Arrow Volley, Bone Shot, Knockback Shot.
+- Phase 1: Stuck Arrow Volley, Bone Shot, Knockback Shot. Phase 2 adds Wheel.
 
 ### Elder Guardian: Ancient Guardian
 - **Tier & size:** Giant (wide), 4.8 blocks (5.6×). **Two phases** (25% / 75%). **Health:** 12× an Elder Guardian. **Armor:** 11, toughness 5. Never found outside its hall: **50% of naturally spawned Elder Guardians can be the boss** (no rite).

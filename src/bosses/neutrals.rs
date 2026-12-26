@@ -170,11 +170,20 @@ mod tests {
                 "{}: own name differs from its advancement title",
                 profile.name
             );
-            for phase in profile.phases {
-                assert_eq!(
-                    phase.name, name,
-                    "{}: phase {} uses a name other than {:?}",
-                    profile.name, phase.key, name
+            // Phase 1 keeps the boss's own name; a later phase may take its own (its second
+            // form), but it must have one.
+            let first = profile.phases.first().expect("a phase");
+            assert_eq!(
+                first.name, name,
+                "{}: phase {} uses a name other than {:?}",
+                profile.name, first.key, name
+            );
+            for phase in profile.phases.iter().skip(1) {
+                assert!(
+                    !phase.name.is_empty(),
+                    "{}: phase {} has no name",
+                    profile.name,
+                    phase.key
                 );
             }
         }
