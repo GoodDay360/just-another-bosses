@@ -239,3 +239,10 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   tracked boss holds a transient chunk ticket on its current chunk and a matching activation
   range, so it keeps ticking and fighting when the chunk would otherwise sleep. Targets beyond
   256 blocks are dropped, so a boss never chases someone a thousand blocks away.
+
+## 0.6.4 (2026-12-28)
+
+- **Simulation-distance guard trimmed:** the vigil checks five times a second instead of every
+  tick, only tickets a chunk that is not already entity ticking (normal nearby fights force no
+  chunks), and only within bow reach (128 blocks). The 256-block activation range and target
+  leash stay.

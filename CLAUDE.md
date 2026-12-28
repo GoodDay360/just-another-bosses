@@ -74,11 +74,11 @@ play-testing says otherwise; don't "rebalance" them on a hunch.
 - **No `entity_tick_*` hooks**: they cross into WASM for every mob every tick. Bosses are tracked on
   `entity_join_level`/`entity_leave_level` and ticked from `server_tick` (`src/lib.rs`).
 - **Ignore simulation distance, with a leash**: `common::vigil` gives every tracked boss a
-  256-block activation range and, while a player is within 256 blocks, a transient chunk ticket
-  that keeps its chunk entity ticking (the ticket follows it from chunk to chunk and is released
-  when nobody is near, it leaves or the server stops). Any target more than 256 blocks away is
-  dropped, so it can't be shot from outside simulation distance but never chases someone a
-  thousand blocks off either.
+  256-block activation range, and every 5 ticks checks whether a player is within bow reach
+  (128 blocks) of a chunk that is not already entity ticking; if so it holds a transient chunk
+  ticket there (following the boss from chunk to chunk, released when nobody is near, it
+  leaves or the server stops). Any target more than 256 blocks away is dropped, so it can't be
+  shot from outside simulation distance but never chases someone a thousand blocks off either.
 - **Never hold a lock across a host call.** A host call can fire one of our hooks at once (`summon` fires
   `entity_join_level` inside it); a WASM mutex taken twice panics and Horizon stops the whole mod.
   See `Tracker` in `src/lib.rs`.

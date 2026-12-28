@@ -2,27 +2,37 @@
 //!
 //! Vanilla ticks entities only in chunks a player's simulation distance reaches, and (dynamic
 //! activation of brain) runs a mob's AI only near a player. A player could then stand off at
-//! range and wear a boss down with projectiles while it stands inert. While a player who could
-//! still hit it is anywhere near (within [`VIGIL_RADIUS`], comfortably past a vanilla bow), a
-//! tracked boss holds a transient ticket on its chunk (so the chunk stays entity ticking) and a
-//! matching activation range (so its AI runs), and the ticket follows it from chunk to chunk.
-//! The ticket is released when the boss leaves, the server stops, or no player is near enough
-//! to matter; a target further away is dropped, so a boss never chases someone thousands of
-//! blocks off.
+//! range and wear a boss down with projectiles while it stands inert. This gives every tracked
+//! boss a 256-block activation range, and while a player is within bow reach of it
+//! ([`TICKET_RADIUS`]) whose chunk is not already entity ticking, holds a transient ticket on
+//! its chunk (so it is entity ticking, and follows the boss from chunk to chunk). A chunk a
+//! player's simulation distance already ticks is left alone: no ticket, no extra loaded chunks.
 //!
-//! Transient tickets are runtime only and never saved: a restart leaves nothing behind, and a
-//! boss reloaded from disk takes a fresh ticket on its next tick.
+//! The ticket is released when the boss leaves, the server stops, the boss moves on, or no
+//! player is near enough to matter; a target further than the leash is dropped, so a boss
+//! never chases someone thousands of blocks off.
+//!
+//! The checks are cheap and run five times a second, not every tick. Transient tickets are
+//! runtime only and never saved: a restart leaves nothing behind, and a boss reloaded from
+//! disk takes a fresh ticket on its next check.
 
 use std::sync::OnceLock;
 
-use mod_api::{EntityRef, LevelRef, ServerHost, TicketController, TicketFootprint};
+use mod_api::{EntityRef, FullChunkStatus, LevelRef, ServerHost, TicketController, TicketFootprint};
 
 use crate::common::boss::distance;
 
-/// How near a player has to be for the boss to keep ticking and fighting: farther than a
-/// vanilla bow or crossbow reaches (about 120 blocks), and far short of the thousands of
-/// blocks a player would expect to be left alone at.
-const VIGIL_RADIUS: f64 = 256.0;
+/// How near a player has to be for the boss's chunk to be force-ticketed: past a vanilla bow's
+/// longest shot (about 117 blocks at full charge), with a little margin.
+const TICKET_RADIUS: f64 = 128.0;
+
+/// How far a boss will chase: past any player who can still hit it, and far short of the
+/// thousands of blocks a player expects to be left alone at. Also the boss's activation range,
+/// so beyond this it goes back to sleep.
+const LEASH: f64 = 256.0;
+
+/// Ticks between the full checks (target, nearby players, chunk status): 0.25 s.
+const CHECK_EVERY: i32 = 5;
 
 /// The mod's ticket controller, registered once in `Hooks::register`.
 static CONTROLLER: OnceLock<TicketController> = OnceLock::new();
@@ -44,8 +54,10 @@ pub struct Vigil {
     uuid: Option<u128>,
     /// The chunk the boss's transient ticket is held on, when one is.
     chunk: Option<[i32; 2]>,
-    /// Its activation range has been widened.
+    /// Its activation range has been raised.
     active: bool,
+    /// Ticks to the next full check (`hold` runs it when this reaches 0).
+    check_in: i32,
 }
 
 impl Vigil {
@@ -53,8 +65,8 @@ impl Vigil {
         Self::default()
     }
 
-    /// One tick of keeping the boss up: widen its activation range once, then hold its chunk
-    /// entity ticking while a player is near enough to hit it.
+    /// Called each tick while the boss is loaded. Widens its activation range once, and every
+    /// few ticks leashes its target and keeps its chunk entity ticking if it needs it.
     pub fn hold(
         &mut self,
         host: &mut dyn ServerHost,
@@ -62,6 +74,14 @@ impl Vigil {
         entity: EntityRef,
         level: LevelRef,
     ) {
+        if !self.active && entity.set_activation_range(host, Some(LEASH)) {
+            self.active = true;
+        }
+        self.check_in -= 1;
+        if self.check_in > 0 {
+            return;
+        }
+        self.check_in = CHECK_EVERY - 1;
         let Some(at) = entity.position(&*host) else {
             return;
         };
@@ -71,22 +91,19 @@ impl Vigil {
             && let Some(target) = mob.target(&*host).map(|target| target.entity())
             && target
                 .position(&*host)
-                .is_some_and(|p| distance(p, at) > VIGIL_RADIUS)
+                .is_some_and(|p| distance(p, at) > LEASH)
         {
             mob.set_target(host, None);
         }
-        // Full AI within `VIGIL_RADIUS` (not the server setting, which under dynamic
-        // activation keeps mobs to a short range); beyond it the boss goes back to sleep.
-        if !self.active && entity.set_activation_range(host, Some(VIGIL_RADIUS)) {
-            self.active = true;
-        }
-        let near = level.online_players(&*host).is_some_and(|players| {
-            players.iter().any(|player| {
-                player
-                    .entity()
-                    .position(&*host)
-                    .is_some_and(|p| distance(p, at) <= VIGIL_RADIUS)
-            })
+        let Some(players) = level.online_players(&*host) else {
+            self.release(host, dimension);
+            return;
+        };
+        let near = players.iter().any(|player| {
+            player
+                .entity()
+                .position(&*host)
+                .is_some_and(|p| distance(p, at) <= TICKET_RADIUS)
         });
         if !near {
             self.release(host, dimension);
@@ -96,15 +113,20 @@ impl Vigil {
         if self.chunk == Some(chunk) {
             return;
         }
+        self.release(host, dimension);
+        let Some(chunk_ref) = level.chunk_ref(&*host, chunk) else {
+            return;
+        };
+        // A chunk a player's simulation distance already ticks needs no ticket from us, and
+        // force-loading 3x3 chunks around every boss near a player would cost far more than it
+        // is worth.
+        if chunk_ref.full_status(&*host) == Some(FullChunkStatus::EntityTicking) {
+            return;
+        }
         let Some(controller) = CONTROLLER.get().copied() else {
             return;
         };
         let Some(uuid) = self.owner(host, entity) else {
-            return;
-        };
-        // It moved on (or was let go earlier): drop the old chunk before taking the new one.
-        self.release(host, dimension);
-        let Some(chunk_ref) = level.chunk_ref(&*host, chunk) else {
             return;
         };
         if chunk_ref.set_transient_forced(host, controller, uuid, true, false) {
