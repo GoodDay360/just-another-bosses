@@ -73,6 +73,12 @@ play-testing says otherwise; don't "rebalance" them on a hunch.
 - **WASM, not native.** Same `mod_api` as native, but no threads, no mixins, no APIs marked `Not on wasm`.
 - **No `entity_tick_*` hooks**: they cross into WASM for every mob every tick. Bosses are tracked on
   `entity_join_level`/`entity_leave_level` and ticked from `server_tick` (`src/lib.rs`).
+- **Ignore simulation distance, with a leash**: `common::vigil` gives every tracked boss a
+  256-block activation range and, while a player is within 256 blocks, a transient chunk ticket
+  that keeps its chunk entity ticking (the ticket follows it from chunk to chunk and is released
+  when nobody is near, it leaves or the server stops). Any target more than 256 blocks away is
+  dropped, so it can't be shot from outside simulation distance but never chases someone a
+  thousand blocks off either.
 - **Never hold a lock across a host call.** A host call can fire one of our hooks at once (`summon` fires
   `entity_join_level` inside it); a WASM mutex taken twice panics and Horizon stops the whole mod.
   See `Tracker` in `src/lib.rs`.
@@ -224,7 +230,8 @@ all read it.
   (armor below a health share), `souls.rs` (soul drain on hits and heals, fed by the
   `living_damage_post`/`living_heal` hooks; `souls::spend`: an ability's health cost), `fx.rs` (particles, sounds, display NBT), `rng.rs`,
   `config.rs`, `health.rs`, `phases.rs`, `speech.rs` (chat lines and mid-screen words), `strikes.rs` (puzzle targets players
-  strike, via the `attack_entity` hook), `gate.rs` (the Ender Dragon's seal: only a player
+  strike, via the `attack_entity` hook), `vigil.rs` (keeps every boss ticking and active past
+  the simulation distance, within 256 blocks of a player), `gate.rs` (the Ender Dragon's seal: only a player
   holding every boss advancement may enter the End — a portal or a teleport turns them back
   with a line in chat; add a boss's advancement and it joins the seal).
 - `src/bosses/mod.rs`: **the registry**: entity kind → boss. One line per overhauled entity.

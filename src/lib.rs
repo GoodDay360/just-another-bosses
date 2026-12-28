@@ -51,6 +51,21 @@ pub const FX_TAG: &str = "just_another_bosses.fx";
 /// A tracked boss: dimension and entity id.
 type BossKey = (String, u32);
 
+/// A tracked boss and what keeps it ticking past the simulation distance (`common::vigil`).
+struct Tracked {
+    boss: Box<dyn Boss>,
+    vigil: common::vigil::Vigil,
+}
+
+impl Tracked {
+    fn new(boss: Box<dyn Boss>) -> Self {
+        Self {
+            boss,
+            vigil: common::vigil::Vigil::new(),
+        }
+    }
+}
+
 /// The tracked bosses.
 ///
 /// Never hold the lock across a call into the game: a call can fire another of this mod's hooks
@@ -59,7 +74,7 @@ type BossKey = (String, u32);
 /// puts them back with whatever joined or left meanwhile.
 #[derive(Default)]
 struct Tracker {
-    bosses: HashMap<BossKey, Box<dyn Boss>>,
+    bosses: HashMap<BossKey, Tracked>,
     /// Set while the tick has the bosses out.
     ticking: bool,
     /// Bosses that left while the tick had them out.
@@ -89,6 +104,7 @@ impl Hooks for Mod {
     fn register(&self, r: &mut dyn Registrar, _cx: &RegistrationContext) {
         common::fx::register(r);
         common::cine::look::register(r);
+        common::vigil::register(r);
         bosses::ender_dragon::register(r);
         bosses::passives::register(r);
     }
@@ -175,7 +191,7 @@ impl Hooks for Mod {
         }
         if let Some(boss) = bosses::create(&*host, event.kind, event.entity) {
             let key = (event.dimension.to_owned(), event.entity);
-            self.tracker().bosses.insert(key, boss);
+            self.tracker().bosses.insert(key, Tracked::new(boss));
         }
         Flow::Continue
     }
@@ -223,8 +239,9 @@ impl Hooks for Mod {
             }
             removed
         };
-        if let Some(mut boss) = removed {
-            boss.clean_up(host);
+        if let Some(mut tracked) = removed {
+            tracked.vigil.release(host, &event.dimension);
+            tracked.boss.clean_up(host);
         }
     }
 
@@ -257,8 +274,9 @@ impl Hooks for Mod {
             tracker.started = false;
             std::mem::take(&mut tracker.bosses)
         };
-        for (_, mut boss) in bosses {
-            boss.clean_up(host);
+        for ((dimension, _), mut tracked) in bosses {
+            tracked.vigil.release(host, &dimension);
+            tracked.boss.clean_up(host);
         }
         common::cine::stage::clear(host);
         common::fx::discard_all(host);
@@ -540,14 +558,17 @@ impl Hooks for Mod {
         // Phases rising after their silence; they join the tracker on their summon.
         common::phases::tick_pending(host);
 
-        bosses.retain(|(dimension, id), boss| {
+        bosses.retain(|(dimension, id), tracked| {
             let found = host
                 .entity(*id)
                 .and_then(|entity| Some((entity, host.living(entity)?, host.level(dimension)?)));
             let Some((entity, living, level)) = found else {
-                boss.clean_up(host);
+                tracked.vigil.release(host, dimension);
+                tracked.boss.clean_up(host);
                 return false;
             };
+            // Keep it ticking and active past the simulation distance (`common::vigil`).
+            tracked.vigil.hold(host, dimension, entity, level);
             // Undead bosses never burn in the sun: a non-damageable head item keeps the sun
             // off them (the vanilla way); put out any fire they already caught as a backstop.
             if common::undead::entity_is_undead(host, entity) {
@@ -563,7 +584,7 @@ impl Hooks for Mod {
                 entity,
                 living,
             };
-            boss.tick(&mut cx);
+            tracked.boss.tick(&mut cx);
             true
         });
         // The cinematic layer the bosses set off, from what's left of the budget.
@@ -574,22 +595,27 @@ impl Hooks for Mod {
             let mut tracker = self.tracker();
             tracker.ticking = false;
             for key in std::mem::take(&mut tracker.left) {
-                gone.extend(bosses.remove(&key));
+                if let Some(tracked) = bosses.remove(&key) {
+                    gone.push((key, tracked));
+                }
             }
             // Bosses that joined during the tick are in `tracker.bosses` already.
             let joined = std::mem::take(&mut tracker.bosses);
             bosses.extend(joined);
             tracker.bosses = bosses;
         }
-        for mut boss in gone {
-            boss.clean_up(host);
+        for ((dimension, _), mut tracked) in gone {
+            tracked.vigil.release(host, &dimension);
+            tracked.boss.clean_up(host);
         }
     }
 
     /// A new mob spawned: a world-spawned the `common::mob` brain mob may be its boss (configurable chance).
     fn mob_spawned(&self, host: &mut dyn ServerHost, event: &mut MobSpawnedEvent<'_>) {
         if let Some((dimension, id, boss)) = bosses::mobs::on_spawned(host, event) {
-            self.tracker().bosses.insert((dimension, id), boss);
+            self.tracker()
+                .bosses
+                .insert((dimension, id), Tracked::new(boss));
         }
     }
 }

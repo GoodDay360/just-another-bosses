@@ -36,3 +36,4 @@ pub mod strikes;
 pub mod tuning;
 pub mod undead;
 pub mod variant;
+pub mod vigil;

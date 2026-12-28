@@ -232,3 +232,10 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
 
 - **Greedy Villager:** the golden apple bite now spoils on any health loss, not a 0.6 drop;
   a poison tick (scaled to ~0.03 health) counts. Docs updated.
+
+## 0.6.3 (2026-12-28)
+
+- **All bosses past the simulation distance:** while a player is within 256 blocks, every
+  tracked boss holds a transient chunk ticket on its current chunk and a matching activation
+  range, so it keeps ticking and fighting when the chunk would otherwise sleep. Targets beyond
+  256 blocks are dropped, so a boss never chases someone a thousand blocks away.

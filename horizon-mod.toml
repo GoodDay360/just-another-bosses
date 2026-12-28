@@ -1,6 +1,6 @@
 id = "just_another_bosses"
 name = "Just Another Bosses"
-version = "0.6.2"
+version = "0.6.3"
 description = "Overhauls Minecraft's bosses and mini-bosses with new attacks, and gives hostile mobs boss variants. Server-side only: vanilla clients can join without the mod."
 authors = ["GoodDay360"]
 license = "MIT"
@@ -14,5 +14,5 @@ side = "server"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "09d44a152a33c5586759152660f1939bab31c80c1552db4ffe17c9dce779923da00b9df38e3d430136c5aa38806e387f3c46d317516eb69e4e7f6115dc8cfe30"
+sha512 = "a2677560bec60dc6e27ec4dc3df5831a309ec701245c2751c10e08f00c35b31f654e3bcdfa58af11b88ffe66d4fd8ca2f4c02eff2c556bab229f15093e21bd6b"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
