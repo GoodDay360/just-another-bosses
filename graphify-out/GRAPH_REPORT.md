@@ -1,17 +1,17 @@
-# Graph Report - just-another-bosses  (2026-12-27)
+# Graph Report - just-another-bosses  (2026-12-28)
 
 ## Corpus Check
-- 474 files · ~612,527 words
+- 474 files · ~612,552 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: .bat 2, (none) 1, .toml 1)
 
 ## Summary
-- 11126 nodes · 32801 edges · 473 communities (382 shown, 91 thin omitted)
+- 11126 nodes · 32783 edges · 481 communities (389 shown, 92 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1128 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `49c6f6b2`
+- Built from commit: `5395c718`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,7 +29,7 @@
 - play.sh
 - mod-just-another-bosses
 - soul_tether.rs
-- wither/mod.rs
+- current
 - phases.rs
 - pylons.rs
 - soul_blade.rs
@@ -56,17 +56,17 @@
 - common/fx.rs
 - reset_config.sh
 - Boss
-- PaleGrove
+- ServerHost
 - oath_line.rs
 - neutrals.rs
-- zombie_villager/mod.rs
+- neutral/attacks.rs
 - fuse.rs
 - zombie_villager/rite.rs
 - mob/profile.rs
-- zombie_villager/brain.rs
-- seconds
-- wolf/aim.rs
-- paint
+- GraveMiasma
+- shows.rs
+- wolf/pounce.rs
+- summoned/moves.rs
 - Pattern
 - lift
 - neutral/boss.rs
@@ -74,23 +74,23 @@
 - Rot
 - Cadence
 - session_d/rite.rs
-- score
-- Cadence
-- polar_bear/mod.rs
+- enderman/kit.rs
+- common/gate.rs
+- drowned/mod.rs
 - pillager/rite.rs
 - blaze/kit.rs
 - Warden
-- mob/specials.rs
+- PillarState
 - The Corrupted
 - health.rs
 - guarding_against
 - pillager/aim.rs
-- Cue
+- Presence
 - silverfish/mod.rs
 - Unyoked
 - Phase
 - BossAdvancement
-- Encounter
+- Cue
 - soul_whirl.rs
 - Score
 - warden/mod.rs
@@ -133,18 +133,18 @@
 - storm.rs
 - husk/hit.rs
 - witch/mod.rs
-- BottleToss
+- seconds
 - Gyre
-- skyfall.rs
+- discard_on
 - tail.rs
 - zombie_villager/brain.rs
 - souls_power.rs
 - quiver.rs
 - Mini-bosses
 - State
-- Stalker
+- cave_spider/mod.rs
 - vindicator/cleave.rs
-- Settings
+- hibernate.rs
 - skyfall.rs
 - EmberLattice
 - Nest
@@ -156,9 +156,9 @@
 - Session C progress — mob bosses
 - minis.rs
 - Altar
-- Hoard
+- enderman/mod.rs
 - zombie_villager/toss.rs
-- magma_cube/mod.rs
+- drowned/kit.rs
 - silverfish/rite.rs
 - name
 - pearls.rs
@@ -166,8 +166,8 @@
 - Sludge
 - FuseIsLit
 - polar_bear/kit.rs
-- Prelude
-- discard_helper
+- blaze/kit.rs
+- tag
 - pillager/aim.rs
 - parched/debt.rs
 - Phase
@@ -176,7 +176,7 @@
 - vex/wail.rs
 - skeleton/rite.rs
 - fx
-- Palette
+- Gnaw
 - SilkReel
 - zombie/hit.rs
 - Boss redesign — S2 (melee / brute / undead)
@@ -203,21 +203,21 @@
 - sentinels.rs
 - blades.rs
 - spider/mod.rs
-- .tick
+- art.rs
 - vex/rite.rs
 - wrath.rs
 - budget.rs
-- toxic_veil.rs
+- iron_golem/mod.rs
 - Vindicator
 - Smoke
 - beam.rs
 - tell.rs
 - HollowCleave
 - AxeThrow
-- Blast
+- evoker/kit.rs
 - ender_dragon/effects.rs
-- variant.rs
-- Shell
+- axe.rs
+- P
 - Vanish
 - silverfish/aim.rs
 - ButchersHaunt
@@ -236,16 +236,16 @@
 - passive/fx.rs
 - activeeffect
 - guardian/gate.rs
-- Phase
+- sonic_wave.rs
 - Whirlpool
 - Herd
 - .tick
 - DryCleave
 - Gyre
-- polar_bear/cold.rs
+- IceArmor
 - iron_golem/hit.rs
 - HallWakes
-- Wings
+- Moonless
 - SandShroud
 - zoglin/hit.rs
 - HollowScepter
@@ -256,34 +256,34 @@
 - StampedeRun
 - FangRing
 - lanes.rs
-- Seer
+- barrage.rs
 - GoldenHook
 - bargain.rs
 - S1 redesign notes — caster / spectral batch
-- PackCircle
+- pillager/mark.rs
 - take.rs
 - spin.rs
 - Wololo
 - P
 - spiral.rs
+- ServerHost
 - ghast/kit.rs
-- MourningPull
 - retreat.rs
 - SandTomb
 - spider/aim.rs
 - Watch
 - ground
-- Steps
+- ground
 - coin_toll.rs
 - hashmap
-- sentence.rs
+- sizes.rs
 - shared.rs
-- State
+- Wake
 - AnchorToss
 - bilge.rs
-- elder_guardian/kit.rs
+- score
 - FlareStep
-- BlinkStrike
+- RisingTide
 - BoneShards
 - CrownGuard
 - quake.rs
@@ -295,36 +295,36 @@
 - zombie_villager/hit.rs
 - burrow_dig.rs
 - WellOfCinders
-- WailEcho
+- Shell
 - Phase
 - FangChase
 - WitheringVolley
 - Phase
 - BlindingFlash
 - PlateBreak
-- tear_prop
+- Loom
 - Reforge
 - ShieldWall
 - Avalanche
 - Roar
-- distance
+- Wings
 - KnockbackShot
 - BoneShot
 - Executioner
 - Trample
 - WebLine
 - Audience
-- score
+- BarnacleMines
 - undead.rs
 - push.rs
 - SpokenRunes
 - TusksShove
 - FistSlam
 - AxeCyclone
-- piglin/kit.rs
+- frost.rs
 - FleetAnswers
 - pillars.rs
-- promote.rs
+- .tick
 - CovenCircle
 - GateSlam
 - CinderWave
@@ -333,10 +333,10 @@
 - Mood
 - RiftStep
 - WrathUnbound
-- egg_sacs.rs
+- Winter
 - StaringTether
 - BurrowBite
-- set_eye
+- guardian/kit.rs
 - Gore
 - Pillager
 - WitheringGrip
@@ -346,7 +346,7 @@
 - sniffer/rite.rs
 - LatchedGrudge
 - PlagueCloud
-- damage.rs
+- common/mod.rs
 - FangJaws
 - wolf/rite.rs
 - Crown
@@ -356,11 +356,11 @@
 - ReapingArc
 - Mirage
 - toll.rs
-- P
+- Clock
 - Rampager
-- NestWakes
+- RiteShow
 - DeepPressure
-- Move
+- Widow
 - Rootkeeper
 - StoneHide
 - Values
@@ -369,13 +369,13 @@
 - Toss
 - Call
 - Halo
-- wing_gale.rs
+- list
 - Snowman
 - WardenForged
 - parched/kit.rs
 - PearlToss
 - Frenzy
-- CeilingDrop
+- Phase
 - WrathWakes
 - sustain.rs
 - IceLance
@@ -385,69 +385,70 @@
 - Skitter
 - HerdWakes
 - land
-- Brew
+- Phase
 - piglin_brute/hit.rs
 - tuning.rs
-- cue.rs
+- GaleGathers
 - Prelude
 - pillager/volley.rs
 - Group A boss improvement pass
-- Hex
+- glint
 - Step
 - Improve pass B: neutral, passive and bespoke bosses
 - Improve pass C — variant mob bosses + Ender Dragon
 - hoglin/rise.rs
 - ironhide.rs
 - Deep
-- TrunkSlam
-- Charge
-- Style
-- Glare
+- LongWatch
+- RimeField
+- Tuning
+- IronKit
 - Queue
 - RotFeast
 - ClockWakes
-- slime/split.rs
-- Pounce
-- Phase
+- Split
+- tick_spawning
+- State
 - BeamCross
 - SeerLooks
 - CoreForms
-- tick_keystones
+- BlazeKit
 - trade.rs
-- SeerKit
+- watcher.rs
 - stray/aim.rs
 - Phase
-- ThirstCalls
-- summoned/moves.rs
+- CreeperKit
+- Phase
 - blast
-- WebSnare
-- WellOfTears
+- web_snare.rs
+- HoglinKit
 - SpectralEchoes
-- LongWinter
+- PhantomKit
 - sniffer/aim.rs
 - WebSpins
 - .tick
 - CutKind
 - EverWinter
 - Hex
-- Ring
-- P
+- SecondWind
+- EvokerKit
 - HoardOpens
 - FuseRelit
+- common/gate.rs
 - OpenedDoor
 - UnblinkingEye
 - KeptSoul
 - DryAnswer
 - SleeplessSky
 - GildedSovereign
-- .of
+- Phase
 - FirstRoot
 - Whiteout
 - LordOfEchoes
 - UnquenchedWrath
-- GhastKit
+- SecondWind
 - LavaPool
-- GoldenApple
+- gapple.rs
 - Unquenched
 - EndlessGale
 - BroodMother
@@ -457,32 +458,39 @@
 - ForgedAnew
 - Bounce
 - SoulWeaver
-- SunkenOath
+- Prelude
 - Phase
 - Thirst
 - Phase
 - EverWinterWarden
+- ServerHost
 - P
 - FrostShot
-- Phase
+- GlacialSnap
 - Step
-- Step
+- DebtChain
 - Step
 - Mire
-- .tick
+- HostSide
+- Phase
 - Step
 - Phase
-- Phase
+- Fight
 - Phase
 - Step
 - Ctx
 - AlphaHowl
-- Phase
+- .ticks
+- Tier
 - guarding_against
 - Step
+- Phase
+- Step
+- render
+- Step
+- Tuning
+- tick_spawning
 - State
-- Step
-- Step
 
 ## God Nodes (most connected - your core abstractions)
 1. `Ctx` - 2066 edges
@@ -511,26 +519,26 @@
 ## Import Cycles
 - 1-file cycle: `src/common/boss.rs -> src/common/boss.rs`
 - 1-file cycle: `src/common/health.rs -> src/common/health.rs`
+- 2-file cycle: `src/bosses/drowned/anchor.rs -> src/bosses/drowned/kit.rs -> src/bosses/drowned/anchor.rs`
 - 2-file cycle: `src/bosses/creaking/kit.rs -> src/bosses/creaking/moves.rs -> src/bosses/creaking/kit.rs`
 - 2-file cycle: `src/bosses/elder_guardian/kit.rs -> src/bosses/elder_guardian/whirl.rs -> src/bosses/elder_guardian/kit.rs`
 - 2-file cycle: `src/bosses/evoker/kit.rs -> src/bosses/evoker/runes.rs -> src/bosses/evoker/kit.rs`
-- 2-file cycle: `src/bosses/blaze/kit.rs -> src/bosses/blaze/lattice.rs -> src/bosses/blaze/kit.rs`
-- 2-file cycle: `src/bosses/blaze/kit.rs -> src/bosses/blaze/rods.rs -> src/bosses/blaze/kit.rs`
-- 2-file cycle: `src/bosses/blaze/kit.rs -> src/bosses/blaze/sunfall.rs -> src/bosses/blaze/kit.rs`
 - 2-file cycle: `src/bosses/drowned/kit.rs -> src/bosses/drowned/mines.rs -> src/bosses/drowned/kit.rs`
 - 2-file cycle: `src/bosses/drowned/kit.rs -> src/bosses/drowned/trident.rs -> src/bosses/drowned/kit.rs`
 - 2-file cycle: `src/bosses/drowned/kit.rs -> src/bosses/drowned/undertow.rs -> src/bosses/drowned/kit.rs`
-- 2-file cycle: `src/bosses/enderman/kit.rs -> src/bosses/enderman/tether.rs -> src/bosses/enderman/kit.rs`
 - 2-file cycle: `src/bosses/endermite/kit.rs -> src/bosses/endermite/rush.rs -> src/bosses/endermite/kit.rs`
 - 2-file cycle: `src/bosses/endermite/kit.rs -> src/bosses/endermite/spin.rs -> src/bosses/endermite/kit.rs`
-- 2-file cycle: `src/bosses/ghast/kit.rs -> src/bosses/ghast/rain.rs -> src/bosses/ghast/kit.rs`
 - 2-file cycle: `src/bosses/guardian/kit.rs -> src/bosses/guardian/retreat.rs -> src/bosses/guardian/kit.rs`
 - 2-file cycle: `src/bosses/guardian/kit.rs -> src/bosses/guardian/tail.rs -> src/bosses/guardian/kit.rs`
 - 2-file cycle: `src/bosses/parched/kit.rs -> src/bosses/parched/mirage.rs -> src/bosses/parched/kit.rs`
 - 2-file cycle: `src/bosses/parched/kit.rs -> src/bosses/parched/shards.rs -> src/bosses/parched/kit.rs`
 - 2-file cycle: `src/bosses/parched/kit.rs -> src/bosses/parched/sunsweep.rs -> src/bosses/parched/kit.rs`
+- 2-file cycle: `src/bosses/phantom/kit.rs -> src/bosses/phantom/perch.rs -> src/bosses/phantom/kit.rs`
+- 2-file cycle: `src/bosses/phantom/kit.rs -> src/bosses/phantom/stare.rs -> src/bosses/phantom/kit.rs`
+- 2-file cycle: `src/bosses/blaze/kit.rs -> src/bosses/blaze/lattice.rs -> src/bosses/blaze/kit.rs`
+- 2-file cycle: `src/bosses/blaze/kit.rs -> src/bosses/blaze/rods.rs -> src/bosses/blaze/kit.rs`
 
-## Communities (473 total, 91 thin omitted)
+## Communities (481 total, 92 thin omitted)
 
 ### Community 0 - "soul_rend.rs"
 Cohesion: 0.08
@@ -545,8 +553,8 @@ Cohesion: 0.06
 Nodes (33): burst(), DebuffAttack, helper_nbt(), horizontal(), hurt(), hurt_blockable(), lane_source(), launch_source() (+25 more)
 
 ### Community 3 - "compendium.rs"
-Cohesion: 0.06
-Nodes (71): a_defeated_boss_shines_and_its_tooltip_shows_its_bonus(), arrow_fill(), BACK_ICON, BACK_SLOT, blank(), block_name(), board_blank(), Book (+63 more)
+Cohesion: 0.07
+Nodes (42): BACK_ICON, BACK_SLOT, Book, BOOK, book(), cache(), CACHE, CacheKey (+34 more)
 
 ### Community 4 - "Kind"
 Cohesion: 0.01
@@ -568,7 +576,7 @@ Nodes (6): The Dragon's Vigil, The Last Flight, The Lore of the Rift, The Rift, 
 Cohesion: 0.07
 Nodes (27): CALL, CONFIG, ground(), GROUND_ABOVE, GROUND_BELOW, GUARD_CYCLE, GUARD_UP, HALF_WIDTH (+19 more)
 
-### Community 13 - "wither/mod.rs"
+### Community 13 - "current"
 Cohesion: 0.05
 Nodes (40): ADVANCEMENT, BARRAGE_CUE, BLADE_CUE, BOSS_CONFIG, BREAK_OFF, FIRST_COOLDOWN, KIND, Move (+32 more)
 
@@ -585,8 +593,8 @@ Cohesion: 0.06
 Nodes (38): blade_rotation(), BURIED, BURIED_JITTER, CONFIG, EDGE_DEGREES, FALL, GLOW, HALF_WIDTH (+30 more)
 
 ### Community 17 - "Zombie"
-Cohesion: 0.11
-Nodes (12): set_immune(), Settings, start_death(), State, Attacking, Dead, Idle, Recovering (+4 more)
+Cohesion: 0.18
+Nodes (4): face(), set_immune(), start_death(), Zombie
 
 ### Community 18 - "wither/rebirth.rs"
 Cohesion: 0.06
@@ -605,8 +613,8 @@ Cohesion: 0.05
 Nodes (28): Anchor, ANCHOR_RING, ANCHOR_UP, BOB, CLEARED, CONFIG, HALF_WIDTH, HEIGHT (+20 more)
 
 ### Community 22 - "advancements.rs"
-Cohesion: 0.05
-Nodes (55): a_win_is_recorded_in_the_part_of_player_data_that_survives_death(), BACKGROUND, bonus_line(), COMPENDIUM_LINE, defeat(), Lingering, escaped(), every_file_is_a_json_object_under_the_mods_namespace() (+47 more)
+Cohesion: 0.09
+Nodes (33): a_win_is_recorded_in_the_part_of_player_data_that_survives_death(), BACKGROUND, COMPENDIUM_LINE, defeat(), Lingering, escaped(), every_file_is_a_json_object_under_the_mods_namespace(), files() (+25 more)
 
 ### Community 23 - "Major bosses"
 Cohesion: 0.20
@@ -625,8 +633,8 @@ Cohesion: 0.14
 Nodes (18): ARC, BIG_HEAL, chest(), Event, Heal, Hit, FLIGHT, forget() (+10 more)
 
 ### Community 27 - "lib.rs"
-Cohesion: 0.05
-Nodes (8): forget_rites(), forget(), BossKey, is_player(), load_config(), Mod, SWEEP_EVERY, Tracker
+Cohesion: 0.06
+Nodes (6): forget(), BossKey, is_player(), Mod, SWEEP_EVERY, Tracker
 
 ### Community 28 - "prop.rs"
 Cohesion: 0.13
@@ -645,8 +653,8 @@ Cohesion: 0.06
 Nodes (34): ADVANCEMENT, ALTAR, ARMOR, ARMOR_REMAINING_MAX, ARMOR_REMAINING_MIN, ARMOR_WEAR, armored(), bow() (+26 more)
 
 ### Community 32 - "zombie/mod.rs"
-Cohesion: 0.04
-Nodes (64): ADVANCEMENT, altar_at(), altar_flesh(), ARMOR, ARMOR_REMAINING_MAX, ARMOR_REMAINING_MIN, ARMOR_WEAR, armored() (+56 more)
+Cohesion: 0.05
+Nodes (45): ADVANCEMENT, ARMOR, ARMOR_REMAINING_MAX, ARMOR_REMAINING_MIN, ARMOR_WEAR, ATTACK_RANGE, BODY, BREAK_LINES (+37 more)
 
 ### Community 33 - "shape.rs"
 Cohesion: 0.02
@@ -672,7 +680,7 @@ Nodes (41): block_nbt(), compound(), block_display(), compound(), DIMENSIONS, di
 Cohesion: 0.02
 Nodes (107): ADVANCEMENT, ALTAR, config_text(), FIGHT_SCALE, GOLDEN_AXE, is_marked(), KIND, MARKER_TAG (+99 more)
 
-### Community 40 - "PaleGrove"
+### Community 40 - "ServerHost"
 Cohesion: 0.22
 Nodes (5): PaleGrove, RootSnare, Square, StillnessAdvance, value()
 
@@ -684,7 +692,7 @@ Nodes (31): Knight, AIM, around(), BLIGHT, bulk(), danger(), disc_hit(), disc_po
 Cohesion: 0.11
 Nodes (8): advancement_for_kind(), create(), forget(), is_marked(), on_item(), PROFILES, REACH, tick()
 
-### Community 43 - "zombie_villager/mod.rs"
+### Community 43 - "neutral/attacks.rs"
 Cohesion: 0.13
 Nodes (13): ADVANCEMENT, ALTAR, EMERALD, FIGHT_SCALE, is_marked(), KIND, MARKER_TAG, NAME (+5 more)
 
@@ -700,19 +708,19 @@ Nodes (14): EMERALDS, GOOD, PALE, RISE_BURST, RISE_OPEN, RISE_TICKS, RITE_BURST,
 Cohesion: 0.10
 Nodes (35): Ability, Aura, CageSpec, ChainSpec, DeathFx, DebuffSpec, Display, display_id() (+27 more)
 
-### Community 47 - "zombie_villager/brain.rs"
+### Community 47 - "GraveMiasma"
 Cohesion: 0.05
 Nodes (32): CONFIG, CUE, DebtChain, HOOK, Settings, CLOSE, CONFIG, CUE (+24 more)
 
-### Community 48 - "seconds"
+### Community 48 - "shows.rs"
 Cohesion: 0.12
 Nodes (11): Settings, Settings, orbit_at(), orbit_config(), OrbitDefaults, OrbitSettings, seconds(), spawn_prop() (+3 more)
 
-### Community 49 - "wolf/aim.rs"
+### Community 49 - "wolf/pounce.rs"
 Cohesion: 0.23
 Nodes (10): AIM, circle_points(), ground(), lane_points(), LOCKED, near(), PALETTE, path_clear() (+2 more)
 
-### Community 50 - "paint"
+### Community 50 - "summoned/moves.rs"
 Cohesion: 0.15
 Nodes (5): Burst, discard(), Leap, paint(), Sweep
 
@@ -744,15 +752,15 @@ Nodes (21): active_rituals(), CHECK_EVERY, forget(), MAX_OFFERINGS, MAX_RITUALS,
 Cohesion: 0.17
 Nodes (21): Keystone, begin_ritual(), check_offerings(), forget(), Offering, OFFERINGS, offerings(), OFFERINGS_PER_TICK (+13 more)
 
-### Community 58 - "score"
+### Community 58 - "enderman/kit.rs"
 Cohesion: 0.17
 Nodes (18): AIM, apply_effect(), ARRIVE, clear_line(), danger(), DEATH, eye_prop(), gaze_clear() (+10 more)
 
-### Community 59 - "Cadence"
+### Community 59 - "common/gate.rs"
 Cohesion: 0.36
 Nodes (5): Cadence, CONFIG, never_more_chains_in_a_row_than_allowed(), Settings, settings()
 
-### Community 60 - "polar_bear/mod.rs"
+### Community 60 - "drowned/mod.rs"
 Cohesion: 0.05
 Nodes (28): ABILITIES, ADVANCEMENT, ALTAR, CUE_CAGE, CUE_CHAIN, CUE_LANES, CUE_TOLL, GEAR (+20 more)
 
@@ -764,7 +772,7 @@ Nodes (13): GOLD, RAID, raid_answers(), RaidAnswers, RaidUnending, RISE_BURST, R
 Cohesion: 0.05
 Nodes (41): AIM, ARRIVE, CROWN, CROWN_BLOCK, CROWN_HOT, DEATH, EMBER, FIRE_BLAST (+33 more)
 
-### Community 64 - "mob/specials.rs"
+### Community 64 - "PillarState"
 Cohesion: 0.07
 Nodes (14): CageAttack, ChainAttack, ground_center(), ground_of(), offset(), OrbitAttack, PillarState, Aim (+6 more)
 
@@ -784,7 +792,7 @@ Nodes (30): Cleave, Dart, Dash, discard(), glide(), glow(), ground(), Hex (+22 m
 Cohesion: 0.17
 Nodes (12): AddList, AIM, ground(), lane_cover(), lane_points(), LOCKED, near(), open_at() (+4 more)
 
-### Community 69 - "Cue"
+### Community 69 - "Presence"
 Cohesion: 0.03
 Nodes (81): ABILITIES, ADVANCEMENT, ALTAR, ARRIVE, BITE_CUE, DEATH, DEATH_BLAST, DROP_CUE (+73 more)
 
@@ -804,7 +812,7 @@ Nodes (20): Advancements (unique text, one per boss), Completion — 2026-12-14,
 Cohesion: 0.02
 Nodes (116): ADVANCEMENT, ALTAR, KIND, NAME, PHASES, PROFILE, TITLE, ADVANCEMENT (+108 more)
 
-### Community 74 - "Encounter"
+### Community 74 - "Cue"
 Cohesion: 0.03
 Nodes (65): ABILITIES, ADVANCEMENT, ALTAR, CopperKit, CUE_ARC, CUE_BELL, CUE_HAND, CUE_PULL (+57 more)
 
@@ -976,11 +984,11 @@ Nodes (16): AIM, arc_hit(), arc_points(), bulk(), danger(), disc_hit(), GLOW, gu
 Cohesion: 0.08
 Nodes (22): ACID, ADVANCEMENT, AIM, ALTAR, ARRIVAL, brew_heal(), DEATH, FIGHT_SCALE (+14 more)
 
-### Community 117 - "BottleToss"
+### Community 117 - "seconds"
 Cohesion: 0.18
 Nodes (7): hex(), landing(), Aim, BottleToss, Flight, Pool, Settings
 
-### Community 119 - "skyfall.rs"
+### Community 119 - "discard_on"
 Cohesion: 0.17
 Nodes (11): AFTER, CONFIG, DIVE, KIND, LOCK, PIVOT, RISE, WARD (+3 more)
 
@@ -1008,7 +1016,7 @@ Nodes (8): Creaking: Pale Creaking (mini-boss), Evoker: Rift Evoker (mini-boss),
 Cohesion: 0.08
 Nodes (25): SKY, STORM, WIND_BLAST, BURST_CALL, BURST_HIT, CONFIG, CRESCENT_CALL, CRESCENT_GO (+17 more)
 
-### Community 126 - "Stalker"
+### Community 126 - "cave_spider/mod.rs"
 Cohesion: 0.17
 Nodes (3): KIT, Stalker, StalkerKit
 
@@ -1016,7 +1024,7 @@ Nodes (3): KIT, Stalker, StalkerKit
 Cohesion: 0.23
 Nodes (3): cross_off(), Settings, VerdictCleave
 
-### Community 128 - "Settings"
+### Community 128 - "hibernate.rs"
 Cohesion: 0.17
 Nodes (11): fly(), height(), hit(), land(), Settings, SoulMeteorBarrage, spend_souls(), Spot (+3 more)
 
@@ -1064,7 +1072,7 @@ Nodes (14): Altar, block_id(), cells_turns_and_board(), check(), KEYSTONE_NOTE, 
 Cohesion: 0.13
 Nodes (12): CONFIG, CUE, EmeraldToss, FLIGHT, PICK_RADIUS, Settings, Step, Fly (+4 more)
 
-### Community 142 - "magma_cube/mod.rs"
+### Community 142 - "drowned/kit.rs"
 Cohesion: 0.15
 Nodes (9): ADVANCEMENT, ALTAR, KIND, KIT, MagmaKit, NAME, PHASES, PROFILE (+1 more)
 
@@ -1092,11 +1100,11 @@ Nodes (5): CreeperKit, FuseIsLit, KIT, spot(), UnlitFuse
 Cohesion: 0.08
 Nodes (26): add(), is_player(), AIM, ARRIVE, danger(), DEATH, GLINT, hit_disc() (+18 more)
 
-### Community 150 - "Prelude"
+### Community 150 - "blaze/kit.rs"
 Cohesion: 0.22
 Nodes (9): flush_pending(), PENDING, pending(), Prelude, raise(), Rise, schedule(), set() (+1 more)
 
-### Community 151 - "discard_helper"
+### Community 151 - "tag"
 Cohesion: 0.12
 Nodes (17): discard_helper(), Burst, BURSTS, forget(), IMPLODE, MAX_BURSTS, SCATTER, tick() (+9 more)
 
@@ -1129,10 +1137,10 @@ Cohesion: 0.12
 Nodes (12): BONE, BonewrightAscendant, DRAW, OPEN, quiver_fills(), QuiverFills, RISE_BURST, RISE_OPEN (+4 more)
 
 ### Community 159 - "fx"
-Cohesion: 0.07
-Nodes (31): disc(), GROUND_DOWN, GROUND_UP, line(), mark_lane(), segment_distance(), CONFIG, INTERVAL (+23 more)
+Cohesion: 0.06
+Nodes (39): disc(), GROUND_DOWN, GROUND_UP, line(), mark_lane(), segment_distance(), CONFIG, INTERVAL (+31 more)
 
-### Community 160 - "Palette"
+### Community 160 - "Gnaw"
 Cohesion: 0.15
 Nodes (11): FAST, BITE, CALL, CONFIG, FAST, Gnaw, GNAW_BLAST, Phase (+3 more)
 
@@ -1228,7 +1236,7 @@ Nodes (9): Flight, GrudgeBlades, Phase, Cast, Done, Gap, Settle, Settings (+1 mo
 Cohesion: 0.07
 Nodes (21): ABILITIES, ADVANCEMENT, ALTAR, ARRIVE, BROOD_CUE, BURST_CUE, DEATH, DEATH_BLAST (+13 more)
 
-### Community 191 - ".tick"
+### Community 191 - "art.rs"
 Cohesion: 0.15
 Nodes (9): band(), display(), ground(), mark_band(), place(), push(), under(), Settings (+1 more)
 
@@ -1237,14 +1245,14 @@ Cohesion: 0.12
 Nodes (13): AMBER, grudge_takes_shape(), GrudgeTakesShape, GrudgeUnbound, PALE, RISE_BURST, RISE_OPEN, RISE_TICKS (+5 more)
 
 ### Community 193 - "wrath.rs"
-Cohesion: 0.24
+Cohesion: 0.26
 Nodes (11): begin(), clear(), CONFIG, is_full(), Meter, METERS, rage(), reset() (+3 more)
 
 ### Community 194 - "budget.rs"
 Cohesion: 0.17
 Nodes (19): ACTIVE, CALLS, CALLS_LEFT, COMMAND_RESERVE, COMMANDS, COMMANDS_LEFT, detail(), pools_run_dry_refill_and_thin_with_crowds() (+11 more)
 
-### Community 195 - "toxic_veil.rs"
+### Community 195 - "iron_golem/mod.rs"
 Cohesion: 0.23
 Nodes (6): BITE_EVERY, BURST, CONFIG, SPIT, ToxicVeil, VEIL_BLAST
 
@@ -1268,7 +1276,7 @@ Nodes (7): blade(), HollowCleave, Settings, Step, SecondWind, Settle, Wind
 Cohesion: 0.18
 Nodes (10): AxeThrow, Phase, Fly, Return, Wind, Seg, seg_point(), Settings (+2 more)
 
-### Community 202 - "Blast"
+### Community 202 - "evoker/kit.rs"
 Cohesion: 0.02
 Nodes (113): ARRIVE, DEATH, DEATH_BLAST, TURN, TURN_BLAST, ARRIVE, BIG_BOOM, BOOM (+105 more)
 
@@ -1276,11 +1284,11 @@ Nodes (113): ARRIVE, DEATH, DEATH_BLAST, TURN, TURN_BLAST, ARRIVE, BIG_BOOM, BOO
 Cohesion: 0.08
 Nodes (28): burst(), dense(), dust(), dust_dense(), LIGHT, points(), register(), set_health() (+20 more)
 
-### Community 204 - "variant.rs"
+### Community 204 - "axe.rs"
 Cohesion: 0.23
 Nodes (8): Death, DEATH_IMPLODE, DEATH_SCATTER, DEATHS, no_drop(), RISE, vanilla_armor(), worn_gear()
 
-### Community 205 - "Shell"
+### Community 205 - "P"
 Cohesion: 0.12
 Nodes (5): crystal(), GuardianKit, KIT, Shell, TideWard
 
@@ -1348,7 +1356,7 @@ Nodes (5): Settings, Step, Leave, Wind, VineGrasp
 Cohesion: 0.24
 Nodes (9): eye(), EYES, is_open(), keep_alive(), lock(), refresh_scale(), seal(), ShellGate (+1 more)
 
-### Community 224 - "Phase"
+### Community 224 - "sonic_wave.rs"
 Cohesion: 0.33
 Nodes (6): Phase, Done, Fizzle, Fuse, Rush, Settle
 
@@ -1368,7 +1376,7 @@ Nodes (8): CutKind, Arc, Overhead, DryCleave, Settings, Step, Leave, Wind
 Cohesion: 0.13
 Nodes (11): ARRIVE, BreezeKit, DEATH, GaleGathers, KIT, PALETTE, PER_RING, RITE_FINALE (+3 more)
 
-### Community 230 - "polar_bear/cold.rs"
+### Community 230 - "IceArmor"
 Cohesion: 0.05
 Nodes (33): BLIZZARD, clear_blizzard(), COLD, CONFIG, Entry, forget(), ICE_ARMOR, ice_armor() (+25 more)
 
@@ -1376,7 +1384,7 @@ Nodes (33): BLIZZARD, clear_blizzard(), COLD, CONFIG, Entry, forget(), ICE_ARMOR
 Cohesion: 0.23
 Nodes (16): AIM, around(), bulk(), danger(), disc_hit(), disc_points(), GLOW, guarded() (+8 more)
 
-### Community 233 - "Wings"
+### Community 233 - "Moonless"
 Cohesion: 0.13
 Nodes (4): KIT, Moonless, PhantomKit, Wings
 
@@ -1420,7 +1428,7 @@ Nodes (5): RotBargain, Settings, Step, Leave, Wind
 Cohesion: 0.12
 Nodes (16): Blaze — Cinder Blaze (1 phase, size 1.67 → 3.0 blocks; mob brain, already on a bespoke `kit`), Bogged — Bogged Archer (1 phase, size 1.51 → 3.0 blocks; mob brain, already on a bespoke `kit`), Drowned — The Drowned Captain (1 phase, size 1.54 → 3.0 blocks; neutral brain with `kit: Some(&KIT)`), Elder Guardian — Ancient Guardian (mini-boss, 2 phases 25/75 kept, size 5.6 → 4.8 blocks; mob brain with `kit` + Prelude), Enderman — The Rift Seer (1 phase, size 1.21 → 3.5 blocks; neutral brain with `kit: Some(&KIT)`), Endermite — Pearl Endermite (1 phase, size 4.5 → 1.35 blocks; mob brain with `kit`), Evoker — Rift Evoker (2 phases, size 1.74 → 3.4 blocks), Ghast — Wailing Ghast (1 phase, size 1.75 → 7.0 blocks) (+8 more)
 
-### Community 248 - "PackCircle"
+### Community 248 - "pillager/mark.rs"
 Cohesion: 0.22
 Nodes (6): PackCircle, Phase, Circle, Tail, Tell, Shadow
 
@@ -1440,11 +1448,11 @@ Nodes (10): clear_line(), Settings, Phase, Aim, Done, Roll, seed_mask(), Setting
 Cohesion: 0.25
 Nodes (3): Fang, RiteUnbound, Settings
 
-### Community 254 - "ghast/kit.rs"
+### Community 254 - "ServerHost"
 Cohesion: 0.12
 Nodes (15): AIM, ARRIVE, DEATH, GHOST, LOCK, LOCKED, LOCKED_RGB, PALETTE (+7 more)
 
-### Community 255 - "MourningPull"
+### Community 255 - "ghast/kit.rs"
 Cohesion: 0.09
 Nodes (10): clear_line(), cover_above(), danger(), grounding_spot(), solid_at(), warn_sound(), MourningPull, Settings (+2 more)
 
@@ -1468,7 +1476,7 @@ Nodes (17): ADVANCEMENT, ALTAR, ARRIVE, ARROW, BOW, DEATH, FIGHT_SCALE, is_marke
 Cohesion: 0.19
 Nodes (7): ChainBlast, FuseBlast, ground(), LastFuse, ShrapnelBloom, Stretch, value()
 
-### Community 261 - "Steps"
+### Community 261 - "ground"
 Cohesion: 0.23
 Nodes (6): Drop, move_prop(), Steps, steps_config(), StepsDefaults, StepsSettings
 
@@ -1477,10 +1485,10 @@ Cohesion: 0.22
 Nodes (5): CoinToll, Settings, Step, Leave, Wind
 
 ### Community 263 - "hashmap"
-Cohesion: 0.40
+Cohesion: 0.35
 Nodes (7): forget(), forgetting_drops_what_was_noted(), kills(), kills_are_counted_per_boss_and_cleared_when_taken(), KILLS, note(), take()
 
-### Community 264 - "sentence.rs"
+### Community 264 - "sizes.rs"
 Cohesion: 0.13
 Nodes (15): CRIMSON, HITBOX, HOVER, MAX_CHANNEL, PALE, REEL, REEL_BURNT, RING (+7 more)
 
@@ -1488,7 +1496,7 @@ Nodes (15): CRIMSON, HITBOX, HOVER, MAX_CHANNEL, PALE, REEL, REEL_BURNT, RING (+
 Cohesion: 0.27
 Nodes (12): AIM, arc_hit(), arc_points(), danger(), disc_hit(), disc_points(), GLOW, guarded() (+4 more)
 
-### Community 266 - "State"
+### Community 266 - "Wake"
 Cohesion: 0.20
 Nodes (7): State, Attacking, Dead, Idle, Recovering, Transition, Transition
 
@@ -1500,11 +1508,11 @@ Nodes (10): anchor_prop(), AnchorToss, Phase, Aim, Done, Flight, Haul, Settle (+
 Cohesion: 0.18
 Nodes (6): BilgeBurst, Phase, Aim, Done, Settle, Settings
 
-### Community 269 - "elder_guardian/kit.rs"
+### Community 269 - "score"
 Cohesion: 0.12
 Nodes (17): AIM, AncientKit, apply_effect(), ARRIVE, CURSE, DEATH, GLINT, hit_disc() (+9 more)
 
-### Community 271 - "BlinkStrike"
+### Community 271 - "RisingTide"
 Cohesion: 0.17
 Nodes (7): BlinkStrike, Phase, Aim, Beat, Done, Settle, Settings
 
@@ -1552,7 +1560,7 @@ Nodes (13): AFTER_TICKS, BurrowDig, CALL, CONFIG, DIG, DIG_BLAST, Pod, POD (+5 m
 Cohesion: 0.14
 Nodes (5): BlazeKit, danger(), KIT, shape_axis(), WellOfCinders
 
-### Community 283 - "WailEcho"
+### Community 283 - "Shell"
 Cohesion: 0.21
 Nodes (6): Aim, Echo, Flight, Settings, WailEcho, landing()
 
@@ -1580,7 +1588,7 @@ Nodes (6): BlindingFlash, Phase, After, Charge, Done, Settings
 Cohesion: 0.22
 Nodes (5): PlateBreak, Settings, Step, Settle, Wind
 
-### Community 290 - "tear_prop"
+### Community 290 - "Loom"
 Cohesion: 0.36
 Nodes (3): Crier, scaled(), tear_prop()
 
@@ -1612,7 +1620,7 @@ Nodes (5): Settings, Step, Settle, Wind, Trample
 Cohesion: 0.17
 Nodes (5): Audience, Settings, Step, Channel, Leave
 
-### Community 302 - "score"
+### Community 302 - "BarnacleMines"
 Cohesion: 0.09
 Nodes (15): ARRIVE, danger(), DEATH, ground_at(), hit_disc(), landing(), mark_points(), score() (+7 more)
 
@@ -1636,7 +1644,7 @@ Nodes (5): Settings, Step, Leave, Wind, TusksShove
 Cohesion: 0.19
 Nodes (5): AxeCyclone, Settings, Step, Settle, Wind
 
-### Community 309 - "piglin/kit.rs"
+### Community 309 - "frost.rs"
 Cohesion: 0.06
 Nodes (28): ARMOR_ATTR, ARRIVE, DEATH, IRON_ARMOR_ID, IRON_BLAST, TURN, BARS, CONFIG (+20 more)
 
@@ -1648,7 +1656,7 @@ Nodes (4): CaptainKit, KIT, fleet_answers(), FleetAnswers
 Cohesion: 0.26
 Nodes (9): BLOCK, blocks_line(), clear_boss(), GLOW, lock(), Pillar, PILLARS, raise() (+1 more)
 
-### Community 312 - "promote.rs"
+### Community 312 - ".tick"
 Cohesion: 0.36
 Nodes (3): find(), MAX_SCAN, on_spawned()
 
@@ -1676,7 +1684,7 @@ Nodes (6): Settings, SoulPull, Step, BurstWind, Leave, Wind
 Cohesion: 0.17
 Nodes (8): landing(), Phase, Between, Done, Exit, Settle, RiftStep, Settings
 
-### Community 321 - "egg_sacs.rs"
+### Community 321 - "Winter"
 Cohesion: 0.24
 Nodes (7): CONFIG, DROP_BLAST, HANG, HATCH, HITBOX, POP, Sac
 
@@ -1688,7 +1696,7 @@ Nodes (7): Phase, Broken, Done, Gaze, Settle, Settings, StaringTether
 Cohesion: 0.20
 Nodes (6): BurrowBite, Phase, Burrow, Done, Settle, Settings
 
-### Community 324 - "set_eye"
+### Community 324 - "guardian/kit.rs"
 Cohesion: 0.15
 Nodes (15): apply_effect(), ARRIVE, danger(), DEATH, eye_flag(), glint(), ground_at(), landing() (+7 more)
 
@@ -1748,11 +1756,11 @@ Nodes (6): Mirage, Phase, Done, Flash, Settle, Settings
 Cohesion: 0.29
 Nodes (7): clear(), CONFIG, drop_coins(), DROPS, lock(), Settings, take_drops()
 
-### Community 344 - "P"
+### Community 344 - "Clock"
 Cohesion: 0.47
 Nodes (3): echo_points(), ghost_draw(), mark_points()
 
-### Community 346 - "NestWakes"
+### Community 346 - "RiteShow"
 Cohesion: 0.16
 Nodes (3): nest_wakes(), NestWakes, RiteShow
 
@@ -1760,7 +1768,7 @@ Nodes (3): nest_wakes(), NestWakes, RiteShow
 Cohesion: 0.15
 Nodes (9): danger(), mark_points(), warn_sound(), DeepPressure, Phase, Charge, Done, Settle (+1 more)
 
-### Community 348 - "Move"
+### Community 348 - "Widow"
 Cohesion: 0.25
 Nodes (6): Move, Breath, CrystalGuard, Skyfall, TurningEye, WingGale
 
@@ -1788,9 +1796,9 @@ Nodes (5): Settings, Step, Settle, Wind, Toss
 Cohesion: 0.36
 Nodes (3): Halo, scaled(), totem_prop()
 
-### Community 357 - "wing_gale.rs"
-Cohesion: 0.22
-Nodes (8): AFTER, CONFIG, FEATHER_GLOW, FEATHER_ITEM, FEATHER_SCALE, FEATHERS, KIND, LOCK
+### Community 357 - "list"
+Cohesion: 0.15
+Nodes (23): a_defeated_boss_shines_and_its_tooltip_shows_its_bonus(), arrow_fill(), block_name(), defeated(), entry_slots(), every_boss_gets_a_page(), every_list_page_plans_distinct_slots_inside_the_menu(), Fill (+15 more)
 
 ### Community 359 - "WardenForged"
 Cohesion: 0.16
@@ -1804,7 +1812,7 @@ Nodes (15): AIM, ARRIVE, DEATH, GOLD, LOCK, LOCKED, PALETTE, RITE_FINALE (+7 mor
 Cohesion: 0.20
 Nodes (4): Frenzy, Phase, Tail, Wind
 
-### Community 363 - "CeilingDrop"
+### Community 363 - "Phase"
 Cohesion: 0.22
 Nodes (5): CeilingDrop, Phase, Fall, Hang, Tail
 
@@ -1836,7 +1844,7 @@ Nodes (4): HoglinKit, KIT, herd_wakes(), HerdWakes
 Cohesion: 0.44
 Nodes (9): flat_distance(), a_lane_holds_exactly_its_strip(), band(), disc(), land(), lane(), near(), on_lane() (+1 more)
 
-### Community 373 - "Brew"
+### Community 373 - "Phase"
 Cohesion: 0.15
 Nodes (8): Brew, Phase, Channel, Done, Flight, Settle, Spoil, Settings
 
@@ -1845,10 +1853,10 @@ Cohesion: 0.24
 Nodes (14): AIM, around(), bulk(), danger(), disc_hit(), disc_points(), GLOW, guarded() (+6 more)
 
 ### Community 375 - "tuning.rs"
-Cohesion: 0.43
+Cohesion: 0.24
 Nodes (5): CADENCE_RATE, DAMAGE_SCALE, is_reference(), REFERENCE_KINDS, scale_damage()
 
-### Community 376 - "cue.rs"
+### Community 376 - "GaleGathers"
 Cohesion: 0.36
 Nodes (3): Layer, layer(), Playing
 
@@ -1876,15 +1884,15 @@ Nodes (12): clear(), CONFIG, exposed(), lower_shield(), plates(), raise_shield()
 Cohesion: 0.20
 Nodes (4): Deep, orb(), orb_plain(), RisingTide
 
-### Community 387 - "TrunkSlam"
+### Community 387 - "LongWatch"
 Cohesion: 0.29
 Nodes (5): bulk(), SlamStep, Settle, Wind, TrunkSlam
 
-### Community 388 - "Charge"
+### Community 388 - "RimeField"
 Cohesion: 0.23
 Nodes (6): Charge, charge_config(), ChargeDefaults, ChargeSettings, lunge_spot(), segment_distance()
 
-### Community 389 - "Style"
+### Community 389 - "Tuning"
 Cohesion: 0.23
 Nodes (6): Rain, rain_config(), RainDefaults, RainSettings, Shot, Style
 
@@ -1892,11 +1900,11 @@ Nodes (6): Rain, rain_config(), RainDefaults, RainSettings, Shot, Style
 Cohesion: 0.16
 Nodes (8): chill(), Event, Field, Hit, in_field(), new_queue(), Queue, LongWatch
 
-### Community 394 - "slime/split.rs"
+### Community 394 - "Split"
 Cohesion: 0.20
 Nodes (5): BURST, CALL, CONFIG, size_one(), Split
 
-### Community 396 - "Phase"
+### Community 396 - "State"
 Cohesion: 0.50
 Nodes (4): Phase, Charge, Pull, Tail
 
@@ -1908,7 +1916,7 @@ Nodes (7): BeamCross, Phase, Charge, Done, Settle, Settings, landing()
 Cohesion: 0.16
 Nodes (8): AMBER, core_forms(), CoreForms, FUSE, HOT, OPEN, PALE, TICKS
 
-### Community 400 - "tick_keystones"
+### Community 400 - "BlazeKit"
 Cohesion: 0.50
 Nodes (3): tick_keystones(), is_keystone(), is_keystone()
 
@@ -1924,11 +1932,11 @@ Nodes (10): AddList, AIM, ground(), lane_cover(), lane_points(), LOCKED, near_he
 Cohesion: 0.33
 Nodes (6): Phase, Climb, Leap, Perch, Stagger, Tail
 
-### Community 405 - "ThirstCalls"
+### Community 405 - "CreeperKit"
 Cohesion: 0.15
 Nodes (4): HuskKit, KIT, thirst_calls(), ThirstCalls
 
-### Community 406 - "summoned/moves.rs"
+### Community 406 - "Phase"
 Cohesion: 0.13
 Nodes (12): add_nbt(), burst_config(), BURST_LOCK, BurstDefaults, BurstSettings, leap_config(), LeapDefaults, LeapSettings (+4 more)
 
@@ -1948,17 +1956,21 @@ Nodes (5): frozen_mist(), ground(), phase_of(), square_points(), stalled()
 Cohesion: 0.25
 Nodes (8): CutKind, Arc, Overhead, Verdict, Step, Leave, Stagger, Wind
 
-### Community 418 - "Ring"
+### Community 418 - "SecondWind"
 Cohesion: 0.25
 Nodes (4): Ring, ring_config(), RingDefaults, RingSettings
 
-### Community 419 - "P"
+### Community 419 - "EvokerKit"
 Cohesion: 0.22
 Nodes (5): danger(), EvokerKit, KIT, mark_points(), rune_points()
 
 ### Community 420 - "HoardOpens"
 Cohesion: 0.16
 Nodes (5): KIT, PiglinKit, hoard_opens(), HoardOpens, page_center()
+
+### Community 422 - "common/gate.rs"
+Cohesion: 0.16
+Nodes (16): sample(), DRAGON_KEY, ENTRY_NOTICE, Gate, GATE, notice(), NOTICE_EVERY, player_worthy() (+8 more)
 
 ### Community 435 - "LavaPool"
 Cohesion: 0.24
@@ -1976,6 +1988,10 @@ Nodes (5): Phase, Done, Grounded, Settle, Wail
 Cohesion: 0.40
 Nodes (5): Phase, Done, Down, Gather, Settle
 
+### Community 451 - "ServerHost"
+Cohesion: 0.16
+Nodes (14): altar_at(), altar_flesh(), armored(), consume_altar(), forget_rites(), is_marked(), on_item(), ritual_lightning() (+6 more)
+
 ### Community 452 - "P"
 Cohesion: 0.42
 Nodes (5): apply_effect(), danger(), hit_disc(), mark_points(), warn_sound()
@@ -1984,7 +2000,7 @@ Nodes (5): apply_effect(), danger(), hit_disc(), mark_points(), warn_sound()
 Cohesion: 0.31
 Nodes (3): arrow_pose(), Flying, FrostShot
 
-### Community 454 - "Phase"
+### Community 454 - "GlacialSnap"
 Cohesion: 0.50
 Nodes (4): Phase, Ring, Tail, Windup
 
@@ -1992,7 +2008,7 @@ Nodes (4): Phase, Ring, Tail, Windup
 Cohesion: 0.50
 Nodes (4): Step, Hold, Leave, Wind
 
-### Community 456 - "Step"
+### Community 456 - "DebtChain"
 Cohesion: 0.50
 Nodes (4): Step, Fly, Leave, Wind
 
@@ -2004,7 +2020,7 @@ Nodes (4): Step, Leave, SecondWind, Wind
 Cohesion: 0.24
 Nodes (6): BURST, CALL, CONFIG, Mire, MIRE_BLAST, Patch
 
-### Community 460 - ".tick"
+### Community 460 - "Phase"
 Cohesion: 0.43
 Nodes (3): danger(), look_puff(), mark_points()
 
@@ -2016,7 +2032,7 @@ Nodes (5): Step, Ring, SecondWind, Settle, Wind
 Cohesion: 0.50
 Nodes (4): Phase, Done, Settle, Wind
 
-### Community 463 - "Phase"
+### Community 463 - "Fight"
 Cohesion: 0.50
 Nodes (4): Phase, Storm, Tail, Windup
 
@@ -2036,9 +2052,13 @@ Nodes (38): plant_rod(), arrow_pose(), ground(), near(), Rootsnare, value(), dra
 Cohesion: 0.22
 Nodes (5): AlphaHowl, Phase, Rush, Swell, Tail
 
-### Community 468 - "Phase"
+### Community 468 - ".ticks"
 Cohesion: 0.50
 Nodes (4): Phase, Aim, Leap, Tail
+
+### Community 469 - "Tier"
+Cohesion: 0.29
+Nodes (6): bonus_line(), Tier, FinalBoss, MajorBoss, MiniBoss, MobBoss
 
 ### Community 470 - "guarding_against"
 Cohesion: 0.14
@@ -2048,7 +2068,7 @@ Nodes (11): a_guard_holds_toward_the_blow_or_up(), ATTACK_WATCHDOG, block(), BRE
 Cohesion: 0.67
 Nodes (3): Step, Hidden, Out
 
-### Community 472 - "State"
+### Community 472 - "Phase"
 Cohesion: 0.67
 Nodes (3): State, Armed, Arming
 
@@ -2056,29 +2076,45 @@ Nodes (3): State, Armed, Arming
 Cohesion: 0.67
 Nodes (3): Step, Leave, Wind
 
+### Community 476 - "render"
+Cohesion: 0.46
+Nodes (6): blank(), board_blank(), render(), rite_slot(), stack(), the_rite_sits_in_the_middle_of_the_frame()
+
 ### Community 477 - "Step"
 Cohesion: 0.67
 Nodes (3): Step, Leave, Wind
 
+### Community 478 - "Tuning"
+Cohesion: 0.33
+Nodes (3): Settings, Tuning, .BOSS_TEXT
+
+### Community 479 - "tick_spawning"
+Cohesion: 0.33
+Nodes (5): drowned_reset(), flesh_start(), flesh_target(), summon_nbt(), tick_spawning()
+
+### Community 480 - "State"
+Cohesion: 0.33
+Nodes (6): State, Attacking, Dead, Idle, Recovering, Rising
+
 ## Knowledge Gaps
-- **582 isolated node(s):** `Lunge`, `WindUp`, `Dead`, `Idle`, `Recovering` (+577 more)
+- **582 isolated node(s):** `Offering`, `Keystone`, `Idle`, `Lunge`, `WindUp` (+577 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2819 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **91 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **92 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Ctx` connect `Ctx` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `wither/mod.rs`, `phases.rs`, `pylons.rs`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `soul_rift.rs`, `court.rs`, `souls.rs`, `lib.rs`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `health.rs`, `common/fx.rs`, `Boss`, `PaleGrove`, `oath_line.rs`, `fuse.rs`, `zombie_villager/brain.rs`, `seconds`, `wolf/aim.rs`, `paint`, `lift`, `neutral/boss.rs`, `Rot`, `score`, `blaze/kit.rs`, `Warden`, `mob/specials.rs`, `health.rs`, `guarding_against`, `pillager/aim.rs`, `Cue`, `silverfish/mod.rs`, `Unyoked`, `Encounter`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `transition.rs`, `burst`, `spider.rs`, `hoglin/hit.rs`, `mobs.rs`, `vex/mod.rs`, `web.rs`, `Shroud`, `Prop`, `ender_dragon/mod.rs`, `armor.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `venom.rs`, `Alpha`, `variant.rs`, `art.rs`, `zombified_piglin/hit.rs`, `SweepingBeam`, `EnderDragon`, `storm.rs`, `husk/hit.rs`, `witch/mod.rs`, `BottleToss`, `Gyre`, `skyfall.rs`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `Stalker`, `vindicator/cleave.rs`, `Settings`, `EmberLattice`, `Nest`, `passive/effects.rs`, `Heartwood`, `Hoard`, `zombie_villager/toss.rs`, `magma_cube/mod.rs`, `name`, `pearls.rs`, `pillager/mod.rs`, `Sludge`, `FuseIsLit`, `polar_bear/kit.rs`, `discard_helper`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `fx`, `Palette`, `SilkReel`, `zombie/hit.rs`, `trident.rs`, `state.rs`, `Warden`, `Glare`, `Boss`, `IceBloom`, `Charge`, `Heartwood`, `Attack`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `.tick`, `toxic_veil.rs`, `Vindicator`, `Smoke`, `tell.rs`, `HollowCleave`, `AxeThrow`, `Blast`, `ender_dragon/effects.rs`, `variant.rs`, `Shell`, `silverfish/aim.rs`, `ButchersHaunt`, `HallCurse`, `endermite/kit.rs`, `crumble.rs`, `cage.rs`, `piglin/hit.rs`, `Sunfall`, `cave_spider/aim.rs`, `slash.rs`, `WallBounce`, `guardian/gate.rs`, `Herd`, `DryCleave`, `Gyre`, `polar_bear/cold.rs`, `iron_golem/hit.rs`, `Wings`, `SandShroud`, `zoglin/hit.rs`, `HollowScepter`, `tick`, `brood_sac.rs`, `StampedeRun`, `FangRing`, `lanes.rs`, `Seer`, `GoldenHook`, `PackCircle`, `take.rs`, `Wololo`, `spiral.rs`, `ghast/kit.rs`, `MourningPull`, `retreat.rs`, `SandTomb`, `spider/aim.rs`, `Watch`, `ground`, `Steps`, `sentence.rs`, `shared.rs`, `State`, `AnchorToss`, `elder_guardian/kit.rs`, `FlareStep`, `BlinkStrike`, `BoneShards`, `CrownGuard`, `Devour`, `BlackFlame`, `SovereignsFall`, `zombie_villager/hit.rs`, `burrow_dig.rs`, `WellOfCinders`, `WailEcho`, `FangChase`, `WitheringVolley`, `PlateBreak`, `tear_prop`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `distance`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `score`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `piglin/kit.rs`, `pillars.rs`, `CovenCircle`, `GateSlam`, `ZoglinTusks`, `Mood`, `RiftStep`, `WrathUnbound`, `egg_sacs.rs`, `set_eye`, `Gore`, `Pillager`, `WitheringGrip`, `Shroud`, `SunSweep`, `LatchedGrudge`, `FangJaws`, `Crown`, `ReapingArc`, `P`, `Rampager`, `NestWakes`, `DeepPressure`, `Move`, `Rootkeeper`, `StoneHide`, `magma_cube/aim.rs`, `NamedMark`, `Call`, `Halo`, `wing_gale.rs`, `Snowman`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `slime/aim.rs`, `land`, `Brew`, `piglin_brute/hit.rs`, `pillager/volley.rs`, `Hex`, `Deep`, `TrunkSlam`, `Charge`, `Style`, `Glare`, `Queue`, `RotFeast`, `slime/split.rs`, `Pounce`, `BeamCross`, `stray/aim.rs`, `summoned/moves.rs`, `SpectralEchoes`, `sniffer/aim.rs`, `.tick`, `Hex`, `Ring`, `P`, `Whiteout`, `LavaPool`, `GoldenApple`, `Bounce`, `P`, `FrostShot`, `Mire`, `.tick`, `guarding_against`?**
-  _High betweenness centrality (0.243) - this node is a cross-community bridge._
-- **What connects `Lunge`, `WindUp`, `Dead` to the rest of the system?**
+- **Why does `Ctx` connect `Ctx` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `current`, `phases.rs`, `pylons.rs`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `soul_rift.rs`, `court.rs`, `souls.rs`, `lib.rs`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `health.rs`, `common/fx.rs`, `Boss`, `ServerHost`, `oath_line.rs`, `fuse.rs`, `GraveMiasma`, `shows.rs`, `wolf/pounce.rs`, `summoned/moves.rs`, `lift`, `neutral/boss.rs`, `Rot`, `enderman/kit.rs`, `blaze/kit.rs`, `Warden`, `PillarState`, `health.rs`, `guarding_against`, `pillager/aim.rs`, `Presence`, `silverfish/mod.rs`, `Unyoked`, `Cue`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `transition.rs`, `burst`, `spider.rs`, `hoglin/hit.rs`, `mobs.rs`, `vex/mod.rs`, `web.rs`, `Shroud`, `Prop`, `ender_dragon/mod.rs`, `armor.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `venom.rs`, `Alpha`, `variant.rs`, `art.rs`, `zombified_piglin/hit.rs`, `SweepingBeam`, `EnderDragon`, `storm.rs`, `husk/hit.rs`, `witch/mod.rs`, `seconds`, `Gyre`, `discard_on`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `cave_spider/mod.rs`, `vindicator/cleave.rs`, `hibernate.rs`, `EmberLattice`, `Nest`, `passive/effects.rs`, `Heartwood`, `enderman/mod.rs`, `zombie_villager/toss.rs`, `drowned/kit.rs`, `name`, `pearls.rs`, `pillager/mod.rs`, `Sludge`, `FuseIsLit`, `polar_bear/kit.rs`, `tag`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `fx`, `Gnaw`, `SilkReel`, `zombie/hit.rs`, `trident.rs`, `state.rs`, `Warden`, `Glare`, `Boss`, `IceBloom`, `Charge`, `Heartwood`, `Attack`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `art.rs`, `iron_golem/mod.rs`, `Vindicator`, `Smoke`, `tell.rs`, `HollowCleave`, `AxeThrow`, `evoker/kit.rs`, `ender_dragon/effects.rs`, `axe.rs`, `P`, `silverfish/aim.rs`, `ButchersHaunt`, `HallCurse`, `endermite/kit.rs`, `crumble.rs`, `cage.rs`, `piglin/hit.rs`, `Sunfall`, `cave_spider/aim.rs`, `slash.rs`, `WallBounce`, `guardian/gate.rs`, `Herd`, `DryCleave`, `Gyre`, `IceArmor`, `iron_golem/hit.rs`, `Moonless`, `SandShroud`, `zoglin/hit.rs`, `HollowScepter`, `tick`, `brood_sac.rs`, `StampedeRun`, `FangRing`, `lanes.rs`, `barrage.rs`, `GoldenHook`, `pillager/mark.rs`, `take.rs`, `Wololo`, `spiral.rs`, `ServerHost`, `ghast/kit.rs`, `retreat.rs`, `SandTomb`, `spider/aim.rs`, `Watch`, `ground`, `ground`, `sizes.rs`, `shared.rs`, `Wake`, `AnchorToss`, `score`, `FlareStep`, `RisingTide`, `BoneShards`, `CrownGuard`, `Devour`, `BlackFlame`, `SovereignsFall`, `zombie_villager/hit.rs`, `burrow_dig.rs`, `WellOfCinders`, `Shell`, `FangChase`, `WitheringVolley`, `PlateBreak`, `Loom`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `Wings`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `BarnacleMines`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `frost.rs`, `pillars.rs`, `CovenCircle`, `GateSlam`, `ZoglinTusks`, `Mood`, `RiftStep`, `WrathUnbound`, `Winter`, `guardian/kit.rs`, `Gore`, `Pillager`, `WitheringGrip`, `Shroud`, `SunSweep`, `LatchedGrudge`, `FangJaws`, `Crown`, `ReapingArc`, `Clock`, `Rampager`, `RiteShow`, `DeepPressure`, `Widow`, `Rootkeeper`, `StoneHide`, `magma_cube/aim.rs`, `NamedMark`, `Call`, `Halo`, `Snowman`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `slime/aim.rs`, `land`, `Phase`, `piglin_brute/hit.rs`, `pillager/volley.rs`, `glint`, `Deep`, `LongWatch`, `RimeField`, `Tuning`, `IronKit`, `Queue`, `RotFeast`, `Split`, `tick_spawning`, `BeamCross`, `stray/aim.rs`, `Phase`, `SpectralEchoes`, `sniffer/aim.rs`, `.tick`, `Hex`, `SecondWind`, `EvokerKit`, `Whiteout`, `LavaPool`, `gapple.rs`, `Bounce`, `ServerHost`, `P`, `FrostShot`, `Mire`, `Phase`, `guarding_against`?**
+  _High betweenness centrality (0.250) - this node is a cross-community bridge._
+- **What connects `Offering`, `Keystone`, `Idle` to the rest of the system?**
   _582 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `soul_rend.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.07563025210084033 - nodes in this community are weakly interconnected._
-- **Why does `Rng` connect `Ctx` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `wither/mod.rs`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `stage.rs`, `soul_rift.rs`, `court.rs`, `P`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `common/fx.rs`, `PaleGrove`, `oath_line.rs`, `zombie_villager/rite.rs`, `zombie_villager/brain.rs`, `seconds`, `wolf/aim.rs`, `paint`, `lift`, `neutral/boss.rs`, `piglin_brute/rite.rs`, `Rot`, `Cadence`, `score`, `Cadence`, `pillager/rite.rs`, `blaze/kit.rs`, `Warden`, `mob/specials.rs`, `health.rs`, `guarding_against`, `pillager/aim.rs`, `Cue`, `silverfish/mod.rs`, `Encounter`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `common/rite.rs`, `transition.rs`, `burst`, `spider.rs`, `vex/mod.rs`, `Shroud`, `Prop`, `ender_dragon/mod.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `magic.rs`, `Alpha`, `variant.rs`, `slime/rite.rs`, `art.rs`, `SweepingBeam`, `vindicator/rite.rs`, `EnderDragon`, `storm.rs`, `witch/mod.rs`, `BottleToss`, `Gyre`, `skyfall.rs`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `Stalker`, `vindicator/cleave.rs`, `Settings`, `EmberLattice`, `Nest`, `witch/rite.rs`, `Heartwood`, `Hoard`, `zombie_villager/toss.rs`, `magma_cube/mod.rs`, `silverfish/rite.rs`, `name`, `pillager/mod.rs`, `Sludge`, `FuseIsLit`, `polar_bear/kit.rs`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `skeleton/rite.rs`, `fx`, `Palette`, `SilkReel`, `trident.rs`, `state.rs`, `Warden`, `Glare`, `Boss`, `stray/rite.rs`, `wither_skeleton/rite.rs`, `IceBloom`, `Charge`, `Heartwood`, `Attack`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `.tick`, `vex/rite.rs`, `toxic_veil.rs`, `Vindicator`, `Smoke`, `tell.rs`, `HollowCleave`, `AxeThrow`, `Blast`, `ender_dragon/effects.rs`, `variant.rs`, `Shell`, `silverfish/aim.rs`, `ButchersHaunt`, `endermite/kit.rs`, `crumble.rs`, `cage.rs`, `Sunfall`, `cave_spider/aim.rs`, `zoglin/rite.rs`, `ravager/rite.rs`, `slash.rs`, `WallBounce`, `guardian/gate.rs`, `Herd`, `DryCleave`, `Gyre`, `HallWakes`, `Wings`, `SandShroud`, `HollowScepter`, `brood_sac.rs`, `FangRing`, `lanes.rs`, `Seer`, `GoldenHook`, `PackCircle`, `take.rs`, `Wololo`, `P`, `spiral.rs`, `ghast/kit.rs`, `MourningPull`, `retreat.rs`, `SandTomb`, `spider/aim.rs`, `Watch`, `ground`, `Steps`, `sentence.rs`, `elder_guardian/kit.rs`, `FlareStep`, `BlinkStrike`, `BoneShards`, `CrownGuard`, `Devour`, `BlackFlame`, `SovereignsFall`, `burrow_dig.rs`, `WellOfCinders`, `WailEcho`, `FangChase`, `WitheringVolley`, `PlateBreak`, `tear_prop`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `distance`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `score`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `piglin/kit.rs`, `FleetAnswers`, `promote.rs`, `CovenCircle`, `GateSlam`, `ZoglinTusks`, `Mood`, `RiftStep`, `WrathUnbound`, `egg_sacs.rs`, `set_eye`, `Gore`, `Pillager`, `WitheringGrip`, `Shroud`, `SunSweep`, `sniffer/rite.rs`, `LatchedGrudge`, `damage.rs`, `FangJaws`, `wolf/rite.rs`, `Crown`, `ReapingArc`, `Rampager`, `NestWakes`, `DeepPressure`, `Rootkeeper`, `StoneHide`, `magma_cube/aim.rs`, `NamedMark`, `Call`, `Halo`, `wing_gale.rs`, `Snowman`, `WardenForged`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `WrathWakes`, `slime/aim.rs`, `HerdWakes`, `Brew`, `pillager/volley.rs`, `Hex`, `Deep`, `TrunkSlam`, `Charge`, `Style`, `Glare`, `Queue`, `RotFeast`, `ClockWakes`, `slime/split.rs`, `Pounce`, `BeamCross`, `SeerLooks`, `CoreForms`, `stray/aim.rs`, `ThirstCalls`, `summoned/moves.rs`, `WellOfTears`, `SpectralEchoes`, `LongWinter`, `sniffer/aim.rs`, `WebSpins`, `.tick`, `EverWinter`, `Ring`, `HoardOpens`, `Whiteout`, `LavaPool`, `GoldenApple`, `Bounce`, `P`, `FrostShot`, `Mire`, `.tick`, `guarding_against`?**
+- **Why does `Rng` connect `Ctx` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `current`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `stage.rs`, `soul_rift.rs`, `court.rs`, `P`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `common/fx.rs`, `ServerHost`, `oath_line.rs`, `zombie_villager/rite.rs`, `GraveMiasma`, `shows.rs`, `wolf/pounce.rs`, `summoned/moves.rs`, `lift`, `neutral/boss.rs`, `piglin_brute/rite.rs`, `Rot`, `Cadence`, `enderman/kit.rs`, `common/gate.rs`, `pillager/rite.rs`, `blaze/kit.rs`, `Warden`, `PillarState`, `health.rs`, `guarding_against`, `pillager/aim.rs`, `Presence`, `silverfish/mod.rs`, `Cue`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `common/rite.rs`, `transition.rs`, `burst`, `spider.rs`, `vex/mod.rs`, `Shroud`, `Prop`, `ender_dragon/mod.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `magic.rs`, `Alpha`, `variant.rs`, `slime/rite.rs`, `art.rs`, `SweepingBeam`, `vindicator/rite.rs`, `EnderDragon`, `storm.rs`, `witch/mod.rs`, `seconds`, `Gyre`, `discard_on`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `cave_spider/mod.rs`, `vindicator/cleave.rs`, `hibernate.rs`, `EmberLattice`, `Nest`, `witch/rite.rs`, `Heartwood`, `enderman/mod.rs`, `zombie_villager/toss.rs`, `drowned/kit.rs`, `silverfish/rite.rs`, `name`, `pillager/mod.rs`, `Sludge`, `FuseIsLit`, `polar_bear/kit.rs`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `skeleton/rite.rs`, `fx`, `Gnaw`, `SilkReel`, `trident.rs`, `state.rs`, `Warden`, `Glare`, `Boss`, `stray/rite.rs`, `wither_skeleton/rite.rs`, `IceBloom`, `Charge`, `Heartwood`, `Attack`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `art.rs`, `vex/rite.rs`, `iron_golem/mod.rs`, `Vindicator`, `Smoke`, `tell.rs`, `HollowCleave`, `AxeThrow`, `evoker/kit.rs`, `ender_dragon/effects.rs`, `axe.rs`, `P`, `silverfish/aim.rs`, `ButchersHaunt`, `endermite/kit.rs`, `crumble.rs`, `cage.rs`, `Sunfall`, `cave_spider/aim.rs`, `zoglin/rite.rs`, `ravager/rite.rs`, `slash.rs`, `WallBounce`, `guardian/gate.rs`, `Herd`, `DryCleave`, `Gyre`, `HallWakes`, `Moonless`, `SandShroud`, `HollowScepter`, `brood_sac.rs`, `FangRing`, `lanes.rs`, `barrage.rs`, `GoldenHook`, `pillager/mark.rs`, `take.rs`, `Wololo`, `P`, `spiral.rs`, `ServerHost`, `ghast/kit.rs`, `retreat.rs`, `SandTomb`, `spider/aim.rs`, `Watch`, `ground`, `ground`, `sizes.rs`, `score`, `FlareStep`, `RisingTide`, `BoneShards`, `CrownGuard`, `Devour`, `BlackFlame`, `SovereignsFall`, `burrow_dig.rs`, `WellOfCinders`, `Shell`, `FangChase`, `WitheringVolley`, `PlateBreak`, `Loom`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `Wings`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `BarnacleMines`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `frost.rs`, `FleetAnswers`, `.tick`, `CovenCircle`, `GateSlam`, `ZoglinTusks`, `Mood`, `RiftStep`, `WrathUnbound`, `Winter`, `guardian/kit.rs`, `Gore`, `Pillager`, `WitheringGrip`, `Shroud`, `SunSweep`, `sniffer/rite.rs`, `LatchedGrudge`, `common/mod.rs`, `FangJaws`, `wolf/rite.rs`, `Crown`, `ReapingArc`, `Rampager`, `RiteShow`, `DeepPressure`, `Rootkeeper`, `StoneHide`, `magma_cube/aim.rs`, `NamedMark`, `Call`, `Halo`, `Snowman`, `WardenForged`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `WrathWakes`, `slime/aim.rs`, `HerdWakes`, `Phase`, `pillager/volley.rs`, `glint`, `Deep`, `LongWatch`, `RimeField`, `Tuning`, `IronKit`, `Queue`, `RotFeast`, `ClockWakes`, `Split`, `tick_spawning`, `BeamCross`, `SeerLooks`, `CoreForms`, `stray/aim.rs`, `CreeperKit`, `Phase`, `HoglinKit`, `SpectralEchoes`, `PhantomKit`, `sniffer/aim.rs`, `WebSpins`, `.tick`, `EverWinter`, `SecondWind`, `HoardOpens`, `Whiteout`, `LavaPool`, `gapple.rs`, `Bounce`, `P`, `FrostShot`, `Mire`, `Phase`, `guarding_against`?**
   _High betweenness centrality (0.148) - this node is a cross-community bridge._
 - **Should `soul_meteor_barrage.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.06349206349206349 - nodes in this community are weakly interconnected._
-- **Why does `Attack` connect `Attack` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `wither/mod.rs`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `PaleGrove`, `oath_line.rs`, `zombie_villager/brain.rs`, `paint`, `lift`, `neutral/boss.rs`, `Rot`, `score`, `blaze/kit.rs`, `mob/specials.rs`, `health.rs`, `guarding_against`, `Cue`, `silverfish/mod.rs`, `Encounter`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `burst`, `spider.rs`, `vex/mod.rs`, `Prop`, `ender_dragon/mod.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `variant.rs`, `SweepingBeam`, `witch/mod.rs`, `BottleToss`, `skyfall.rs`, `tail.rs`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `vindicator/cleave.rs`, `Settings`, `EmberLattice`, `Nest`, `zombie_villager/toss.rs`, `magma_cube/mod.rs`, `name`, `pillager/mod.rs`, `Sludge`, `polar_bear/kit.rs`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `fx`, `Palette`, `SilkReel`, `trident.rs`, `Warden`, `FenRain`, `IceBloom`, `Charge`, `ArcDischarge`, `Heartwood`, `HourHand`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `.tick`, `toxic_veil.rs`, `Smoke`, `beam.rs`, `HollowCleave`, `AxeThrow`, `Blast`, `ender_dragon/effects.rs`, `variant.rs`, `Vanish`, `ButchersHaunt`, `HallCurse`, `endermite/kit.rs`, `crumble.rs`, `MoltenCore`, `cage.rs`, `Sunfall`, `cave_spider/aim.rs`, `slash.rs`, `WallBounce`, `activeeffect`, `Whirlpool`, `.tick`, `DryCleave`, `Gyre`, `polar_bear/cold.rs`, `SandShroud`, `HollowScepter`, `brood_sac.rs`, `guardian/ring.rs`, `StampedeRun`, `FangRing`, `lanes.rs`, `GoldenHook`, `bargain.rs`, `PackCircle`, `take.rs`, `spin.rs`, `Wololo`, `spiral.rs`, `ghast/kit.rs`, `MourningPull`, `retreat.rs`, `SandTomb`, `Watch`, `ground`, `Steps`, `coin_toll.rs`, `sentence.rs`, `State`, `AnchorToss`, `bilge.rs`, `elder_guardian/kit.rs`, `FlareStep`, `BlinkStrike`, `BoneShards`, `CrownGuard`, `quake.rs`, `Devour`, `BlackFlame`, `FearlessCharge`, `SovereignsFall`, `burrow_dig.rs`, `WailEcho`, `FangChase`, `WitheringVolley`, `BlindingFlash`, `PlateBreak`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `score`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `piglin/kit.rs`, `CovenCircle`, `GateSlam`, `CinderWave`, `ZoglinTusks`, `SoulPull`, `RiftStep`, `WrathUnbound`, `egg_sacs.rs`, `StaringTether`, `BurrowBite`, `Gore`, `Pillager`, `WitheringGrip`, `SunSweep`, `Gore`, `LatchedGrudge`, `PlagueCloud`, `FangJaws`, `UndertowPull`, `RiftBloom`, `DebtMark`, `ReapingArc`, `Mirage`, `Rampager`, `NestWakes`, `DeepPressure`, `Move`, `StoneHide`, `NamedMark`, `Toss`, `Call`, `wing_gale.rs`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `CeilingDrop`, `IceLance`, `ArrowHail`, `Skitter`, `Brew`, `pillager/volley.rs`, `Hex`, `TrunkSlam`, `Charge`, `Style`, `Queue`, `RotFeast`, `slime/split.rs`, `Pounce`, `BeamCross`, `summoned/moves.rs`, `WebSnare`, `SpectralEchoes`, `Ring`, `Whiteout`, `LavaPool`, `GoldenApple`, `Bounce`, `FrostShot`, `Mire`, `Ctx`, `AlphaHowl`, `guarding_against`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `Attack` connect `Attack` to `soul_rend.rs`, `soul_meteor_barrage.rs`, `mob/attacks.rs`, `Kind`, `soul_tether.rs`, `current`, `soul_blade.rs`, `Zombie`, `ravager/hit.rs`, `skeleton/mod.rs`, `zombie/mod.rs`, `shape.rs`, `ServerHost`, `oath_line.rs`, `GraveMiasma`, `summoned/moves.rs`, `lift`, `neutral/boss.rs`, `Rot`, `enderman/kit.rs`, `blaze/kit.rs`, `PillarState`, `health.rs`, `guarding_against`, `Presence`, `silverfish/mod.rs`, `Cue`, `soul_whirl.rs`, `Score`, `warden/mod.rs`, `creaking/moves.rs`, `burst`, `spider.rs`, `vex/mod.rs`, `Prop`, `ender_dragon/mod.rs`, `Breath`, `Look`, `CinderRods`, `Ability`, `variant.rs`, `SweepingBeam`, `witch/mod.rs`, `seconds`, `discard_on`, `tail.rs`, `zombie_villager/brain.rs`, `quiver.rs`, `State`, `vindicator/cleave.rs`, `hibernate.rs`, `EmberLattice`, `Nest`, `zombie_villager/toss.rs`, `drowned/kit.rs`, `name`, `pillager/mod.rs`, `Sludge`, `polar_bear/kit.rs`, `pillager/aim.rs`, `parched/debt.rs`, `wheel.rs`, `vex/wail.rs`, `fx`, `Gnaw`, `SilkReel`, `trident.rs`, `Warden`, `FenRain`, `IceBloom`, `Charge`, `ArcDischarge`, `Heartwood`, `HourHand`, `.tick`, `sentinels.rs`, `blades.rs`, `spider/mod.rs`, `art.rs`, `iron_golem/mod.rs`, `Smoke`, `beam.rs`, `HollowCleave`, `AxeThrow`, `evoker/kit.rs`, `ender_dragon/effects.rs`, `axe.rs`, `Vanish`, `ButchersHaunt`, `HallCurse`, `endermite/kit.rs`, `crumble.rs`, `MoltenCore`, `cage.rs`, `Sunfall`, `cave_spider/aim.rs`, `slash.rs`, `WallBounce`, `activeeffect`, `Whirlpool`, `.tick`, `DryCleave`, `Gyre`, `IceArmor`, `SandShroud`, `HollowScepter`, `brood_sac.rs`, `guardian/ring.rs`, `StampedeRun`, `FangRing`, `lanes.rs`, `GoldenHook`, `bargain.rs`, `pillager/mark.rs`, `take.rs`, `spin.rs`, `Wololo`, `spiral.rs`, `ServerHost`, `ghast/kit.rs`, `retreat.rs`, `SandTomb`, `Watch`, `ground`, `ground`, `coin_toll.rs`, `sizes.rs`, `Wake`, `AnchorToss`, `bilge.rs`, `score`, `FlareStep`, `RisingTide`, `BoneShards`, `CrownGuard`, `quake.rs`, `Devour`, `BlackFlame`, `FearlessCharge`, `SovereignsFall`, `burrow_dig.rs`, `Shell`, `FangChase`, `WitheringVolley`, `BlindingFlash`, `PlateBreak`, `Reforge`, `ShieldWall`, `Avalanche`, `Roar`, `KnockbackShot`, `BoneShot`, `Executioner`, `Trample`, `WebLine`, `Audience`, `BarnacleMines`, `push.rs`, `SpokenRunes`, `TusksShove`, `FistSlam`, `AxeCyclone`, `frost.rs`, `CovenCircle`, `GateSlam`, `CinderWave`, `ZoglinTusks`, `SoulPull`, `RiftStep`, `WrathUnbound`, `Winter`, `StaringTether`, `BurrowBite`, `Gore`, `Pillager`, `WitheringGrip`, `SunSweep`, `Gore`, `LatchedGrudge`, `PlagueCloud`, `FangJaws`, `UndertowPull`, `RiftBloom`, `DebtMark`, `ReapingArc`, `Mirage`, `Rampager`, `RiteShow`, `DeepPressure`, `Widow`, `StoneHide`, `NamedMark`, `Toss`, `Call`, `parched/kit.rs`, `PearlToss`, `Frenzy`, `Phase`, `IceLance`, `ArrowHail`, `Skitter`, `Phase`, `pillager/volley.rs`, `glint`, `LongWatch`, `RimeField`, `Tuning`, `Queue`, `RotFeast`, `Split`, `tick_spawning`, `BeamCross`, `Phase`, `web_snare.rs`, `SpectralEchoes`, `SecondWind`, `Whiteout`, `LavaPool`, `gapple.rs`, `Bounce`, `FrostShot`, `Mire`, `Ctx`, `AlphaHowl`, `guarding_against`, `State`?**
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **Should `mob/attacks.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.06374829001367989 - nodes in this community are weakly interconnected._

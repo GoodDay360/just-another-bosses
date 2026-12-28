@@ -227,3 +227,8 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   opens its heart to full damage in phase 1 (unobserved still soaks half).
 - **Greedy Villager single phase:** one phase at 100% health; the second-wind moves (Rot Feast,
   two pearl hops, the below-half extras and faster rhythm) are merged into phase 1.
+
+## 0.6.2 (2026-12-28)
+
+- **Greedy Villager:** the golden apple bite now spoils on any health loss, not a 0.6 drop;
+  a poison tick (scaled to ~0.03 health) counts. Docs updated.

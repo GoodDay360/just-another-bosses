@@ -1,7 +1,7 @@
 //! The Greedy Villager eats a golden apple, just like a player: it brings out the apple, chews
 //! for a moment (eat sounds and a bob), and if left alone it swallows it — healing, gaining
-//! Absorption and a short Regeneration. Striking it while it eats interrupts the bite: the
-//! apple is wasted.
+//! Absorption and a short Regeneration. Any damage it takes while it eats interrupts the bite
+//! (even a poison tick, scaled down as it is): the apple is wasted.
 use mod_api::{ActiveEffect, ServerHost};
 
 use crate::common::boss::{Attack, Ctx, Progress};
@@ -73,9 +73,10 @@ impl Attack for GoldenApple {
         if self.done {
             return Progress::Done;
         }
-        // A hit while chewing spoils the bite.
+        // Any damage while chewing spoils the bite, however small after boss health scaling
+        // (a poison tick is enough).
         let health = cx.living.health(&*cx.host).unwrap_or(self.start_health);
-        if health < self.start_health - 0.6 {
+        if health < self.start_health {
             self.done = true;
             self.remove_prop(cx.host);
             let at = self.hand(cx);
