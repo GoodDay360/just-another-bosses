@@ -219,11 +219,12 @@ impl Hooks for Mod {
         Flow::Continue
     }
 
-    /// A player joined: cache the Souls Power their advancements already carry.
+    /// A player joined: reconcile their boss wins and cache the Souls Power they carry.
     fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
         let Some(player) = host.player(event.player) else {
             return;
         };
+        common::advancements::sync(host, player, bosses::ADVANCEMENTS);
         common::souls_power::refresh(host, player.entity().id(), bosses::ADVANCEMENTS);
     }
 

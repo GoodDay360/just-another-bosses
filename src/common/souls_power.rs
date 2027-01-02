@@ -150,4 +150,13 @@ mod tests {
         let toughness = toughness_of(&data, crate::bosses::ADVANCEMENTS);
         assert!((toughness - 6.0).abs() < 1e-9, "{toughness}");
     }
+
+    #[test]
+    fn recording_the_same_win_again_never_adds_another_share() {
+        let data = advancements::sample(&["wither", "wither", "warden", "warden"]);
+        let power = power_of(&data, crate::bosses::ADVANCEMENTS);
+        assert!((power - 0.10).abs() < 1e-6, "{power}");
+        let toughness = toughness_of(&data, crate::bosses::ADVANCEMENTS);
+        assert!((toughness - 6.0).abs() < 1e-9, "{toughness}");
+    }
 }

@@ -246,3 +246,12 @@ S1 and S2 both touched blaze & bogged due to a reassignment race. At merge, reso
   tick, only tickets a chunk that is not already entity ticking (normal nearby fights force no
   chunks), and only within bow reach (128 blocks). The 256-block activation range and target
   leash stay.
+
+## 0.6.5 (2027-01-02)
+
+- **Boss wins recover instead of sticking at 0:** killing a boss now records the win even when its
+  advancement was already earned (and skips the command then, so the "already granted" message is
+  gone). On login, desynced saves are reconciled once from the advancement into the saved win
+  record (and missing advancements are granted back), then marked with
+  `just_another_bosses.migrated` so later logins skip the check. A boss still only ever grants its
+  Souls Power share once.

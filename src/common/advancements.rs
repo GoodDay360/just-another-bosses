@@ -137,6 +137,8 @@ pub fn files(bosses: &[BossAdvancement]) -> Vec<(String, Vec<u8>)> {
 /// The player-data key the death-surviving compound lives under, and the prefix of each win.
 const PERSISTED: &str = "PlayerPersisted";
 const WIN_PREFIX: &str = "just_another_bosses.";
+/// Set once the one-time advancement-to-win reconciliation has run for this player.
+const MIGRATED: &str = "just_another_bosses.migrated";
 
 fn wins(data: &Compound) -> Option<&Compound> {
     match data.get(&PERSISTED.into())? {
@@ -156,8 +158,8 @@ pub fn recorded(data: &Compound, key: &str) -> bool {
     )
 }
 
-/// Records boss `key` as beaten in player data `data`.
-fn record(data: &mut Compound, key: &str) {
+/// The `PlayerPersisted` compound of `data`, creating it when missing.
+fn wins_mut(data: &mut Compound) -> &mut Compound {
     let persisted = data
         .entry(PERSISTED.into())
         .or_insert_with(|| Tag::Compound(Compound::new()));
@@ -167,7 +169,21 @@ fn record(data: &mut Compound, key: &str) {
     let Tag::Compound(wins) = persisted else {
         unreachable!()
     };
-    wins.insert(format!("{WIN_PREFIX}{key}").as_str().into(), Tag::Byte(1));
+    wins
+}
+
+/// Records boss `key` as beaten in player data `data`.
+fn record(data: &mut Compound, key: &str) {
+    wins_mut(data).insert(format!("{WIN_PREFIX}{key}").as_str().into(), Tag::Byte(1));
+}
+
+/// Whether the one-time reconciliation has already run for this player.
+fn migrated(data: &Compound) -> bool {
+    wins(data).is_some_and(|wins| matches!(wins.get(&MIGRATED.into()), Some(Tag::Byte(1))))
+}
+
+fn mark_migrated(data: &mut Compound) {
+    wins_mut(data).insert(MIGRATED.into(), Tag::Byte(1));
 }
 
 /// Whether player `player` has already beaten boss `key`.
@@ -243,6 +259,12 @@ pub fn grant(
     let at = source.position(&*host);
     let hurt = take_hurt(boss.key);
     let mut earned = Vec::new();
+    // Run it as each player, not as the boss: `@s` reaches a contributor in another dimension,
+    // and works even when the boss's body is already gone. The win record is what `/boss` and
+    // Souls Power read, so it is written even when the advancement was already earned (or the
+    // command is refused): otherwise a player who beat the boss before their record was lost
+    // could never be counted again.
+    let command = format!("advancement grant @s only {MOD_ID}:{}", boss.key);
     for player in host.players().server_players() {
         if player.is_spectator(&*host) == Some(true) {
             continue;
@@ -254,21 +276,85 @@ pub fn grant(
         if !near && !hurt.contains(&entity.id()) {
             continue;
         }
-        if !has_earned(&*host, player, boss.key) {
+        let already = has_earned(&*host, player, boss.key);
+        if !advancement_done(&*host, player, boss.key) {
+            let _ = entity.run_command(host, &command, PermissionLevel::Gamemasters);
+        }
+        if !already && mark(host, player, boss.key) {
             earned.push(player);
         }
     }
-    // Run it as each player, not as the boss: `@s` reaches a contributor in another dimension,
-    // and works even when the boss's body is already gone. A player the command refused keeps
-    // no share.
-    let command = format!("advancement grant @s only {MOD_ID}:{}", boss.key);
-    earned.retain(|player| {
-        player
-            .entity()
-            .run_command(host, &command, PermissionLevel::Gamemasters)
-            && mark(host, *player, boss.key)
-    });
     earned
+}
+
+/// Reconciles a player's two win records once on login: a boss beaten in an advancement but
+/// missing from the saved record is recorded, and a saved win whose advancement is missing is
+/// granted again. Fixes saves desynchronised by an older version or a partial world move, and
+/// marks the player so later logins skip the check altogether.
+pub fn sync(host: &mut dyn ServerHost, player: PlayerRef, bosses: &[BossAdvancement]) {
+    let mut data = player.persistent_data(&*host).unwrap_or_default();
+    if migrated(&data) {
+        return;
+    }
+    let Some(json) = player.advancements(&*host) else {
+        return;
+    };
+    let mut restore = Vec::new();
+    for boss in bosses {
+        let advancement = done(&json, boss.key);
+        let recorded = recorded(&data, boss.key);
+        if advancement && !recorded {
+            record(&mut data, boss.key);
+        } else if recorded && !advancement {
+            restore.push(boss.key);
+        }
+    }
+    mark_migrated(&mut data);
+    let _ = player.set_persistent_data(host, data);
+    for key in restore {
+        let command = format!("advancement grant @s only {MOD_ID}:{key}");
+        let _ = player
+            .entity()
+            .run_command(host, &command, PermissionLevel::Gamemasters);
+    }
+}
+
+/// Whether advancement `just_another_bosses:<key>` is done in `json`, the text
+/// `player_advancements` gives.
+fn done(json: &str, key: &str) -> bool {
+    let needle = format!("\"{MOD_ID}:{key}\"");
+    let Some(at) = json.find(&needle) else {
+        return false;
+    };
+    let rest = &json[at + needle.len()..];
+    let Some(open) = rest.find('{') else {
+        return false;
+    };
+    let mut depth = 0;
+    for (i, c) in rest[open..].char_indices() {
+        match c {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                if depth == 0 {
+                    let body: String = rest[open..open + i]
+                        .chars()
+                        .filter(|c| !c.is_whitespace())
+                        .collect();
+                    return body.contains("\"done\":true");
+                }
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Whether `player`'s vanilla advancement for `key` is done.
+fn advancement_done(host: &dyn ServerHost, player: PlayerRef, key: &str) -> bool {
+    player
+        .advancements(host)
+        .is_some_and(|json| done(&json, key))
 }
 
 fn path(key: &str) -> String {
@@ -378,6 +464,36 @@ mod tests {
         assert!(recorded(&data, "wither"));
         assert!(!recorded(&data, "warden"));
         assert!(matches!(data.get(&PERSISTED.into()), Some(Tag::Compound(_))));
+    }
+
+    #[test]
+    fn the_migration_flag_is_kept_with_the_wins() {
+        let mut data = Compound::new();
+        assert!(!migrated(&data));
+        ensure_wins_compound(&mut data);
+        assert!(!migrated(&data));
+        mark_migrated(&mut data);
+        assert!(migrated(&data));
+        record(&mut data, "wither");
+        assert!(migrated(&data));
+        assert!(recorded(&data, "wither"));
+    }
+
+    fn ensure_wins_compound(data: &mut Compound) {
+        let _ = wins_mut(data);
+    }
+
+    #[test]
+    fn advancement_done_reads_only_the_matching_entry() {
+        let json = r#"{
+            "DataVersion": 5141,
+            "just_another_bosses:root": {"criteria": {"joined": "2026-12-10 14:03:13 +0000"}, "done": true},
+            "just_another_bosses:zombie": {"criteria": {"defeated": "2026-12-16 16:13:20 +0000"}, "done": true},
+            "just_another_bosses:spider": {"criteria": {}, "done": false}
+        }"#;
+        assert!(done(json, "zombie"));
+        assert!(!done(json, "spider"));
+        assert!(!done(json, "wither"));
     }
 
     #[test]
